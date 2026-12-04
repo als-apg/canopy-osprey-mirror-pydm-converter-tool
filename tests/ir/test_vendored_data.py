@@ -20,7 +20,7 @@ import pytest
 from pydmconverter.ir.model import SchemaVersion, ScreenIR
 
 PINNED = {
-    "screen-ir.schema.json": "ec4352576211c113750f98eaa372e583856980e03d5e76340b539022c3099950",
+    "screen-ir.schema.json": "2b669dded68b112c5439d7c8bc7c21005988361e74db6b9effd67998066877ac",
     "canopy-color-scheme-1.schema.json": "df8f1e22d28263ce19b7c7726a61d78e12c866c0ad92565fe279a75cc39f83ce",
     "schemes/canopy-default.json": "0a8f403e70f0b9a5dc2eb9679da24f72f54209e19a8a9043d3de636e49ce810d",
 }
