@@ -17,7 +17,9 @@ import pytest
 
 from pydmconverter.bob.parser import BobWidget, parse_bob
 from pydmconverter.bob.rules import RuleContext, _pvstr_gateway_pvs, lower_rule, split_literals, syntax_check
+from pydmconverter.ir.emit import to_wire_dict
 from pydmconverter.ir.registry import VendoredRegistry
+from pydmconverter.react import convert_bytes
 
 _REGISTRY = VendoredRegistry()
 
@@ -499,3 +501,16 @@ def test_condition_at_the_cap_is_still_lowered():
     condition = "pv0 == " + "1" * (2048 - len("pv0 == "))
     spec, warnings = _lower(_widget(_rule_xml("visible", ["A"], [(condition, "false")])))
     assert spec is not None and warnings == []
+
+
+def test_a_text_rule_on_a_label_without_text_falls_back_to_the_phoebus_default():
+    data = (
+        b'<display version="2.0.0"><name>R</name><widget type="label"><name>L</name>'
+        b'<rules><rule name="r" prop_id="text" out_exp="false"><exp bool_exp="pv0 == 1"><value>Open</value></exp>'
+        b"<pv_name>Dev:State</pv_name></rule></rules></widget></display>"
+    )
+    (label,) = to_wire_dict(convert_bytes(data, kind="bob"))["root"]["children"]
+    (rule,) = label["rules"]
+    assert rule["targetProperty"] == "text"
+    assert rule["default"] == "Label text"
+    assert label["props"]["text"] == "Label text"

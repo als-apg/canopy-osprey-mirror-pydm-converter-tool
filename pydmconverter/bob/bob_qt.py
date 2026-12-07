@@ -215,7 +215,8 @@ BOB_DEFAULTS: dict[str, dict[str, Any]] = {
         "background_color": "#1e90ff",
         "total_angle": 90,
     },
-    "label": {"transparent": True, "foreground_color": "Text"},
+    # LabelWidget's text default (Messages.LabelWidget_Text).
+    "label": {"transparent": True, "foreground_color": "Text", "text": "Label text"},
     "textupdate": {
         "transparent": False,
         "foreground_color": "Text",

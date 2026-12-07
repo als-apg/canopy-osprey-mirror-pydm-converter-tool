@@ -153,7 +153,7 @@ def test_defaults_match_proposal():
     assert bob_qt.BOB_DEFAULTS["polyline"] == {"line_width": 3}
     # Phoebus-named widget colours are written as their names (resolved through
     # color.def / the built-ins: Text = #000000, Read_Background = #f0f0f0).
-    assert bob_qt.BOB_DEFAULTS["label"] == {"transparent": True, "foreground_color": "Text"}
+    assert bob_qt.BOB_DEFAULTS["label"] == {"transparent": True, "foreground_color": "Text", "text": "Label text"}
     assert bob_qt.BOB_DEFAULTS["textupdate"] == {
         "transparent": False,
         "foreground_color": "Text",
