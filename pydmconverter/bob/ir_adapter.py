@@ -63,6 +63,7 @@ from pydmconverter.bob.gates import FILE_REFERENCE_WARNING, file_reference
 from pydmconverter.bob.groups import child_geometry, group_node
 from pydmconverter.bob.local_pv import local_pv_key, plan_declarers, rewrite_local_pv
 from pydmconverter.bob.meta import build_meta
+from pydmconverter.bob.multistate import led_states
 from pydmconverter.bob.navtabs import NAVTABS_WARNING, navtab_buttons
 from pydmconverter.bob.parser import BobDisplay, BobRule, BobWidget, parse_bob, prop_text
 from pydmconverter.bob.rules import RuleContext, coerce_value, is_true, lower_rule
@@ -135,6 +136,7 @@ _BOB_CONSUMED = frozenset(
         ("symbol", "preserve_ratio"),
         ("text-symbol", "symbols"),
         ("text-symbol", "array_index"),
+        ("multi_state_led", "states"),
     }
 )
 _SYMBOL_TYPES = frozenset({"symbol", "text-symbol"})
@@ -157,6 +159,7 @@ _EXTRA_KINDS = {
     "increment": "number",
     "limits_from_pv": "bool",
     "buttons_on_left": "bool",
+    "square": "bool",
 }
 # Phoebus FormatOption ordinal (or name) -> the IR ``format`` vocabulary (default, decimal,
 # exponential, engineering, compact, significant, hex, binary, string); the runtime's text
@@ -645,6 +648,12 @@ class _WidgetLowering:
         self._pv(props)
         if wtype in _SYMBOL_TYPES:
             self._symbol(props)
+        elif wtype == "multi_state_led":
+            self.qt_props["states"] = led_states(
+                props.get("states"),
+                lambda element: self._nested_color(element, "state color"),
+                lambda name, rgba: named_color(name, rgba, "state color", self.state.color),
+            )
         if wtype in ALARM_BORDER_TYPES and "channel" in self.qt_props:
             self.node_props["alarmBorder"] = is_true(props.get("border_alarm_sensitive"), self.rule_ctx, self.name)
         self._text(props)
@@ -689,6 +698,13 @@ class _WidgetLowering:
         copy = READBACK_COPY.get(self.widget.type)
         if copy is not None and copy[0] == qt_prop:
             self.qt_props[copy[1]] = channel
+
+    def _nested_color(self, element: ET.Element, slot: str) -> Any:
+        """A colour inside a structured prop: a scheme role for a named colour, as for a prop."""
+        named = color_name_of(element, self.state.named, self.state.color)
+        if named is not None:
+            return named_color(*named, slot, self.state.color)
+        return self.coerce("color", element)
 
     def _symbol(self, props: dict[str, Any]) -> None:
         """A symbol's content and the rule that picks it by the PV's value (symbols.py)."""

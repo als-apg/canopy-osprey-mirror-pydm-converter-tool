@@ -59,6 +59,7 @@ BOB_TO_QT_CLASS: dict[str, tuple[str | None, str]] = {
     "meter": ("PyDMAnalogIndicator", "pv-meter"),
     "scaledslider": ("PyDMSlider", "pv-slider"),
     "arc": ("PyDMDrawingArc", "arc"),
+    "multi_state_led": (None, "pv-multi-state-led"),
     # symbols.py: the content a rule picks by the PV's value
     "symbol": ("PyDMDrawingImage", "image-view"),
     "text-symbol": ("QLabel", "text-label"),
@@ -104,6 +105,7 @@ BOB_TO_QT_PROP: dict[str, str] = {
     "pv_name": "channel",
     "text": "text",
     "foreground_color": "foregroundColor",
+    "fallback_color": "fallbackColor",
     "background_color": "backgroundColor",
     "line_color": "penColor",
     "line_width": "penWidth",
@@ -141,6 +143,7 @@ BOB_TO_QT_PROP_BY_TYPE: dict[str, dict[str, str | None]] = {
     "arc": {"background_color": "brushColor", "start_angle": "startAngle", "total_angle": "spanAngle"},
     # led: Phoebus draws a border in line_color; the registry has no slot for it
     "led": {"line_color": None},
+    "multi_state_led": {"line_color": "lineColor", "square": "square", "fallback_label": "fallbackLabel"},
     "byte_monitor": {"line_color": None, "numBits": "numBits", "startBit": "shift"},
     # Read by rules (pv-label's registry slot); the adapter writes the static value as
     # the node's alarmBorder (see ALARM_BORDER_TYPES).
@@ -158,7 +161,7 @@ READBACK_COPY: dict[str, tuple[str, str]] = {
 # (``border_alarm_sensitive``, on unless set false) and whose runtime widget draws one
 # too: the adapter writes the flag as the node's ``alarmBorder``.
 ALARM_BORDER_TYPES: frozenset[str] = frozenset(
-    {"textupdate", "textentry", "meter", "led", "combo", "bool_button", "spinner"}
+    {"textupdate", "textentry", "meter", "led", "multi_state_led", "combo", "bool_button", "spinner"}
 )
 
 # Phoebus types whose widget writes the operator's input to its own ``pv_name``
@@ -249,6 +252,12 @@ BOB_DEFAULTS: dict[str, dict[str, Any]] = {
         "border_alarm_sensitive": True,
     },
     "led": {"on_color": "#00ff00", "off_color": "#3c643c", "border_alarm_sensitive": True},
+    "multi_state_led": {
+        "foreground_color": "Text",
+        "fallback_label": "Err",
+        "fallback_color": "INVALID",
+        "border_alarm_sensitive": True,
+    },
     "text-symbol": {
         "transparent": True,
         "foreground_color": "Text",
@@ -362,6 +371,7 @@ RULE_TARGET_COERCION: dict[str, str] = {
     "line_color": "color",
     "on_color": "color",
     "off_color": "color",
+    "fallback_color": "color",
     "text": "str",
     "on_label": "str",
     "off_label": "str",
