@@ -77,7 +77,8 @@
           "buttonType": "toggle",
           "onColor": "#3cff3c",
           "offColor": "#3c643c",
-          "transparent": true
+          "transparent": true,
+          "alarmBorder": true
         },
         "geometry": {
           "x": 0,

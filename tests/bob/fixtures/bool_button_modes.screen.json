@@ -37,7 +37,8 @@
           "offLabel": "Off",
           "buttonType": "toggle",
           "onColor": "#3cff3c",
-          "offColor": "#3c643c"
+          "offColor": "#3c643c",
+          "alarmBorder": true
         },
         "geometry": {
           "x": 0,
@@ -58,7 +59,8 @@
           "offLabel": "Off",
           "buttonType": "push",
           "onColor": "#3cff3c",
-          "offColor": "#3c643c"
+          "offColor": "#3c643c",
+          "alarmBorder": true
         },
         "geometry": {
           "x": 0,
@@ -79,7 +81,8 @@
           "offLabel": "Off",
           "buttonType": "push",
           "onColor": "#3cff3c",
-          "offColor": "#ff0000"
+          "offColor": "#ff0000",
+          "alarmBorder": true
         },
         "geometry": {
           "x": 0,
@@ -100,7 +103,8 @@
           "onColor": "#3cff3c",
           "offColor": "#3c643c",
           "onImage": "on.png",
-          "offImage": "off.png"
+          "offImage": "off.png",
+          "alarmBorder": true
         },
         "geometry": {
           "x": 0,

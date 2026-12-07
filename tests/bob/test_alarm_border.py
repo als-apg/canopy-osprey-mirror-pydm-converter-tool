@@ -36,12 +36,26 @@ def test_an_explicit_false_turns_the_border_off():
     assert readout["props"]["alarmBorder"] is False
 
 
+def test_leds_combos_and_bool_buttons_ask_for_the_border_by_default():
+    nodes = _nodes(
+        *(
+            f'<widget type="{t}"><name>{t}</name><pv_name>Dev:V</pv_name></widget>'
+            for t in ("led", "combo", "bool_button")
+        )
+    )
+    assert [(n["type"], n["props"]["alarmBorder"]) for n in nodes] == [
+        ("pv-led", True),
+        ("pv-enum-combobox", True),
+        ("pv-button", True),
+    ]
+
+
 def test_types_without_a_runtime_border_and_widgets_without_a_pv_ask_for_nothing():
-    led, bare = _nodes(
-        '<widget type="led"><name>L</name><pv_name>Dev:V</pv_name></widget>',
+    choice, bare = _nodes(
+        '<widget type="checkbox"><name>C</name><pv_name>Dev:V</pv_name></widget>',
         '<widget type="textupdate"><name>T</name></widget>',
     )
-    assert "alarmBorder" not in led["props"] and "alarmBorder" not in bare["props"]
+    assert "alarmBorder" not in choice["props"] and "alarmBorder" not in bare["props"]
 
 
 def test_a_rule_on_the_border_of_a_readout_is_lowered():

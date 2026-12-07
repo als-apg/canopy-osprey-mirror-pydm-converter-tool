@@ -153,7 +153,7 @@ READBACK_COPY: dict[str, tuple[str, str]] = {
 # Phoebus types that draw an alarm-coloured border while their PV is in alarm
 # (``border_alarm_sensitive``, on unless set false) and whose runtime widget draws one
 # too: the adapter writes the flag as the node's ``alarmBorder``.
-ALARM_BORDER_TYPES: frozenset[str] = frozenset({"textupdate", "textentry", "meter"})
+ALARM_BORDER_TYPES: frozenset[str] = frozenset({"textupdate", "textentry", "meter", "led", "combo", "bool_button"})
 
 # Phoebus types whose widget writes the operator's input to its own ``pv_name``
 # (Phoebus ``WritePVActionInfo`` aside, which the adapter reads from ``<actions>``).
@@ -229,7 +229,7 @@ BOB_DEFAULTS: dict[str, dict[str, Any]] = {
     # ScaledSliderWidget). A bool_button's face shows its on/off colours here, so its
     # Button_Background default would not show and is left out.
     "action_button": {"foreground_color": "Text", "background_color": "Button_Background"},
-    "combo": {"foreground_color": "Text", "background_color": "Button_Background"},
+    "combo": {"foreground_color": "Text", "background_color": "Button_Background", "border_alarm_sensitive": True},
     "choice": {"foreground_color": "Text", "background_color": "Button_Background"},
     "radio": {"foreground_color": "Text"},
     "scaledslider": {"foreground_color": "Text"},
@@ -239,8 +239,9 @@ BOB_DEFAULTS: dict[str, dict[str, Any]] = {
         "off_label": "Off",
         "on_color": "#3cff3c",
         "off_color": "#3c643c",
+        "border_alarm_sensitive": True,
     },
-    "led": {"on_color": "#00ff00", "off_color": "#3c643c"},
+    "led": {"on_color": "#00ff00", "off_color": "#3c643c", "border_alarm_sensitive": True},
 }
 
 # The display ``<background_color>`` default, passed to build_screen(background=).

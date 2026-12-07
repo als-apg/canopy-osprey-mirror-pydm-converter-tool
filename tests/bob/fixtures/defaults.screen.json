@@ -209,7 +209,8 @@
         "props": {
           "pv": "SR:L",
           "onColor": "#00ff00",
-          "offColor": "#3c643c"
+          "offColor": "#3c643c",
+          "alarmBorder": true
         },
         "geometry": {
           "x": 0,

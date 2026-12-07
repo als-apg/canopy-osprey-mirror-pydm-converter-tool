@@ -167,7 +167,8 @@ def test_defaults_match_proposal():
         "background_color": "Write_Background",
     }
     button_colors = {"foreground_color": "Text", "background_color": "Button_Background"}
-    assert bob_qt.BOB_DEFAULTS["action_button"] == bob_qt.BOB_DEFAULTS["combo"] == button_colors
+    assert bob_qt.BOB_DEFAULTS["action_button"] == button_colors
+    assert bob_qt.BOB_DEFAULTS["combo"] == {**button_colors, "border_alarm_sensitive": True}
     assert bob_qt.BOB_DEFAULTS["choice"] == button_colors
     assert bob_qt.BOB_DEFAULTS["radio"] == bob_qt.BOB_DEFAULTS["scaledslider"] == {"foreground_color": "Text"}
     assert bob_qt.BOB_DEFAULTS["bool_button"] == {
@@ -175,8 +176,9 @@ def test_defaults_match_proposal():
         "off_label": "Off",
         "on_color": "#3cff3c",
         "off_color": "#3c643c",
+        "border_alarm_sensitive": True,
     }
-    assert bob_qt.BOB_DEFAULTS["led"] == {"on_color": "#00ff00", "off_color": "#3c643c"}
+    assert bob_qt.BOB_DEFAULTS["led"] == {"on_color": "#00ff00", "off_color": "#3c643c", "border_alarm_sensitive": True}
     assert bob_qt.DISPLAY_BACKGROUND_DEFAULT == "#ffffff"
 
 
