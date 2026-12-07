@@ -266,7 +266,13 @@ BOB_DEFAULTS: dict[str, dict[str, Any]] = {
         "background_color": "Read_Background",
         "border_alarm_sensitive": True,
     },
-    "textentry": {"border_alarm_sensitive": True, "foreground_color": "Text", "background_color": "Write_Background"},
+    # TextEntryWidget shows the channel's units unless ``show_units`` is false.
+    "textentry": {
+        "border_alarm_sensitive": True,
+        "foreground_color": "Text",
+        "background_color": "Write_Background",
+        "show_units": True,
+    },
     # The named colours Phoebus paints these writers with when the file sets none
     # (ActionButtonWidget, ComboWidget, ChoiceButtonWidget, RadioWidget,
     # ScaledSliderWidget). A bool_button's face shows its on/off colours here, so its

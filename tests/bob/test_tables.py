@@ -170,6 +170,7 @@ def test_defaults_match_proposal():
         "border_alarm_sensitive": True,
         "foreground_color": "Text",
         "background_color": "Write_Background",
+        "show_units": True,
     }
     button_colors = {"foreground_color": "Text", "background_color": "Button_Background"}
     assert bob_qt.BOB_DEFAULTS["action_button"] == button_colors

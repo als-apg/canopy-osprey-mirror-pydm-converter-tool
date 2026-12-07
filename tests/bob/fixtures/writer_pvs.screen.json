@@ -77,6 +77,8 @@
         "type": "pv-text-input",
         "props": {
           "pv": "loc://typed",
+          "showUnits": true,
+          "revertOnBlur": true,
           "foregroundColor": "#000000",
           "backgroundColor": "#80ffff",
           "alarmBorder": true

@@ -145,6 +145,7 @@ _BOB_CONSUMED = frozenset(
         ("choice", "items"),
         ("radio", "items"),
         ("embedded", "resize"),
+        ("textentry", "multi_line"),
     }
 )
 _SYMBOL_TYPES = frozenset({"symbol", "text-symbol"})
@@ -715,6 +716,12 @@ class _WidgetLowering:
         elif wtype == "slide_button":
             # The switch shows no on/off text (Phoebus draws a plain slide switch).
             self.qt_props.update({"onLabel": "", "offLabel": ""})
+        elif wtype == "textentry":
+            # TextEntryRepresentation: a single-line field that loses the focus with an
+            # edit not yet sent puts the channel's value back and writes nothing; a
+            # multi-line field sends the edit.
+            if not is_true(props.get("multi_line"), self.rule_ctx, self.name):
+                self.qt_props["revertOnBlur"] = True
         elif wtype == "embedded":
             self._embedded(props)
         elif wtype == "picture":
