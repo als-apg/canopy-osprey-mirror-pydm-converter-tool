@@ -28,7 +28,9 @@ warnings:
   relative (a protocol-relative `//host/...` is neither) is dropped with a warning; so
   is any file a display names (`open_file`,
   `open_display`, embedded/picture files, button images, `file` rule values) that is
-  not a path, or that starts with a macro. An `action_button` with two or more
+  not a path, or that starts with a macro. The one exception is a screen an action or a
+  navigation tab opens (`open_display`): the runtime opens it only by finding the
+  expanded name in the deployment's list of screens, so `$(dir)panel.bob` is kept. An `action_button` with two or more
   actions and no `execute_as_one` (BOY: `hook_all`) is a menu in Phoebus, so it gets
   `actionsAsMenu: true`; each action keeps its `<description>` as the menu item's
   name. Phoebus offers the actions of other widgets in their context menu; on a label,
