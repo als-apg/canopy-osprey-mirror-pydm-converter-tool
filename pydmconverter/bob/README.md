@@ -31,9 +31,9 @@ warnings:
   `open_display`, embedded/picture files, button images, `file` rule values) that is
   not a path, or that starts with a macro. The exceptions are a screen an action opens
   (`open_display`): the runtime opens it only by finding the expanded name in the
-  deployment's list of screens, so `$(dir)panel.bob` is kept; and a navigation tab's
-  display, which is embedded with `pathOnly`, so the runtime refuses it when the
-  expanded name has a URL scheme or a host. An `action_button` with two or more
+  deployment's list of screens, so `$(dir)panel.bob` is kept; and an embedded display,
+  template or navigation tab file, which the runtime loads only when the expanded name
+  is still a plain path (no scheme, no host). An `action_button` with two or more
   actions and no `execute_as_one` (BOY: `hook_all`) is a menu in Phoebus, so it gets
   `actionsAsMenu: true`; each action keeps its `<description>` as the menu item's
   name. Phoebus offers the actions of other widgets in their context menu; on a label,
