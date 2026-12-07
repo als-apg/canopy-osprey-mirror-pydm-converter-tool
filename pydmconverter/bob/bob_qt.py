@@ -58,6 +58,7 @@ BOB_TO_QT_CLASS: dict[str, tuple[str | None, str]] = {
     "progressbar": ("PyDMScaleIndicator", "pv-progress-bar"),
     "meter": ("PyDMAnalogIndicator", "pv-meter"),
     "scaledslider": ("PyDMSlider", "pv-slider"),
+    "arc": ("PyDMDrawingArc", "arc"),
 }
 
 # The Phoebus types the milestone set exercises (pinned; see PROPOSAL.md).
@@ -134,6 +135,7 @@ BOB_TO_QT_PROP_BY_TYPE: dict[str, dict[str, str | None]] = {
     "ellipse": {"background_color": "brushColor"},
     "polygon": {"background_color": "brushColor"},
     "polyline": {},
+    "arc": {"background_color": "brushColor", "start_angle": "startAngle", "total_angle": "spanAngle"},
     # led: Phoebus draws a border in line_color; the registry has no slot for it
     "led": {"line_color": None},
     "byte_monitor": {"line_color": None, "numBits": "numBits", "startBit": "shift"},
@@ -198,6 +200,13 @@ BOB_DEFAULTS: dict[str, dict[str, Any]] = {
         "background_color": "#3232ff",
     },
     "polyline": {"line_width": 3},
+    "arc": {
+        "transparent": False,
+        "line_width": 3,
+        "line_color": "#0000ff",
+        "background_color": "#1e90ff",
+        "total_angle": 90,
+    },
     "label": {"transparent": True, "foreground_color": "Text"},
     "textupdate": {
         "transparent": False,
@@ -237,6 +246,7 @@ DEFAULT_SIZES: dict[str, tuple[int, int]] = {
     "embedded": (400, 300),
     "xyplot": (400, 300),
     "tabs": (400, 300),
+    "arc": (100, 100),
 }
 
 
@@ -302,6 +312,8 @@ RULE_TARGET_COERCION: dict[str, str] = {
     "width": "number",
     "height": "number",
     "line_width": "number",
+    "start_angle": "number",
+    "total_angle": "number",
     "precision": "number",
     "minimum": "number",
     "maximum": "number",

@@ -26,6 +26,7 @@ from pydmconverter.ir.registry import VendoredRegistry
         ("embedded", (400, 300)),
         ("xyplot", (400, 300)),
         ("tabs", (400, 300)),
+        ("arc", (100, 100)),
         ("combo", (100, 20)),  # anything else falls back to 100x20
     ],
 )
@@ -36,7 +37,7 @@ def test_default_size(widget_type, expected):
 def test_every_default_size_row_is_tested():
     tested = {
         "label", "textupdate", "textentry", "rectangle", "ellipse", "action_button",
-        "bool_button", "led", "group", "embedded", "xyplot", "tabs",
+        "bool_button", "led", "group", "embedded", "xyplot", "tabs", "arc",
     }  # fmt: skip
     assert set(bob_qt.DEFAULT_SIZES) == tested
 
@@ -105,6 +106,7 @@ def test_class_table_covers_milestones_and_excludes_tabs():
         ("xyplot", "xy-plot"),
         ("group", "group-box"),
         ("picture", "image-view"),
+        ("arc", "arc"),
     ],
 )
 def test_pinned_class_mapping(widget_type, registry_id):

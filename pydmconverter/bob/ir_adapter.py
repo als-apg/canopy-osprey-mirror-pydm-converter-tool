@@ -128,7 +128,7 @@ _XY_SYMBOL = {0: "none", 1: "square", 2: "circle", 3: "diamond", 4: "x", 5: "tri
 _XY_PEN_STYLE = {0: 1, 1: 2, 2: 3, 3: 4, 4: 5}
 # Phoebus's default trace name ``$(traces[N].y_pv)``: a property path no macro regex expands.
 _XY_TRACE_REF = re.compile(r"\$\(traces\[(\d+)\]\.(x_pv|y_pv|name)\)")
-_SHAPE_TYPES = frozenset({"rectangle", "ellipse", "polygon"})
+_SHAPE_TYPES = frozenset({"rectangle", "ellipse", "polygon", "arc"})
 _BUTTON_TYPES = frozenset({"action_button", "bool_button"})
 _POINT_TYPES = frozenset({"polygon", "polyline"})
 _PRECISION_TYPES = frozenset({"textupdate", "textentry"})
