@@ -54,9 +54,10 @@ The runtime has no password and cannot disable a control, so a writing widget wi
 on the same channel (a `pv-label` readout; a `pv-led` for `bool_button` and `checkbox`),
 with a warning. On an `action_button` such a guard drops the `write_pv` actions and keeps
 the others; a button that is only statically disabled runs nothing, as in Phoebus. A
-`bit` of 0 or more on an `led` makes it a 1-bit `pv-byte-led` on that bit; on a
-`bool_button` or `checkbox` it does the same and the widget no longer writes (the runtime
-would write the whole channel), with a warning.
+`bit` of 0 or more on an `led` makes it a 1-bit `pv-byte-led` on that bit; a `bit` of 1
+or more on a `bool_button` or `checkbox` does the same and the widget no longer writes
+(the runtime would write the whole channel), with a warning. Bit 0 is their default,
+which Phoebus does not write out, and converts as a plain on/off control.
 
 ## Module layout
 

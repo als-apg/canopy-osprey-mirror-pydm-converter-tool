@@ -145,3 +145,15 @@ def test_an_enabled_writer_is_unchanged():
         '<widget type="textentry"><name>E</name><pv_name>Dev:Set</pv_name><enabled>true</enabled></widget>'
     )
     assert entry["type"] == "pv-text-input"
+
+
+def test_bit_0_on_a_bool_button_is_the_phoebus_default_and_still_writes():
+    (button,) = _nodes('<widget type="bool_button"><name>B</name><pv_name>Dev:On</pv_name><bit>0</bit></widget>')
+    assert button["type"] == "pv-button"
+    assert button["props"]["pv"] == "Dev:On"
+
+
+def test_bit_0_on_an_led_selects_bit_0():
+    (led,) = _nodes('<widget type="led"><name>L</name><pv_name>Dev:Word</pv_name><bit>0</bit></widget>')
+    assert led["type"] == "pv-byte-led"
+    assert led["props"]["shift"] == 0

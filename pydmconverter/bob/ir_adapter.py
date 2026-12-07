@@ -191,7 +191,10 @@ _READ_ONLY = ("PyDMLabel", "pv-label")
 _READ_ONLY_BY_TYPE = {"bool_button": ("PyDMSymbol", "pv-led"), "checkbox": ("PyDMSymbol", "pv-led")}
 # One bit of a channel shown as an LED: a 1-bit byte indicator.
 _BIT_LED = ("PyDMByteIndicator", "pv-byte-led")
-# Types whose ``bit`` (0 and up) selects the bit they show; on a writer, the bit it sets.
+# Types whose ``bit`` selects the bit they show; on a writer, the bit it sets. An led's
+# bit defaults to -1 (the whole value); a bool_button's and a checkbox's to 0, which
+# Phoebus's writer leaves out, so there bit 0 is the default case and only a higher bit
+# selects one bit of a word.
 _BIT_TYPES = frozenset({"led", "bool_button", "checkbox"})
 WRITE_LOCK_WARNING = "{widget}: shown read-only: the source guards its writes with {guard}, which the runtime cannot"
 WRITE_ACTIONS_DROPPED_WARNING = (
@@ -435,6 +438,8 @@ class _WidgetLowering:
 
         guards = self._write_guards()
         bit = _int(widget.props.get("bit"), -1) if widget.type in _BIT_TYPES else -1
+        if widget.type != "led" and bit == 0:
+            bit = -1
         if not self.unknown and bit >= 0:
             # The runtime's LED shows a whole value; a 1-bit indicator shows the one bit.
             qt_class, registry_id = _BIT_LED
