@@ -54,7 +54,7 @@ def test_action_button_tooltip_and_border_alarm_sensitive_are_recorded():
     node = _only(
         _display(
             '<widget type="action_button" version="2.0.0"><name>B</name><pv_name>X:Y</pv_name>'
-            "<text>Go</text><tooltip>hint</tooltip><border_alarm_sensitive>false</border_alarm_sensitive></widget>"
+            "<text>Go</text><tooltip>$(actions)</tooltip><border_alarm_sensitive>false</border_alarm_sensitive></widget>"
         )
     )
     assert "tooltip" in node.dropped_props

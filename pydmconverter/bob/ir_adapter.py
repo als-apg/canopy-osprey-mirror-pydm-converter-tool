@@ -488,17 +488,15 @@ class _WidgetLowering:
         )
 
     def _hover_label(self) -> None:
-        """An authored ``tooltip`` -> ``hoverLabel`` on a node that has actions.
+        """An authored ``tooltip`` -> ``hoverLabel``, which the runtime shows on hover.
 
-        The runtime shows a hover label only on a node with actions. Phoebus's default
-        tooltips (``$(actions)`` on a button, ``$(pv_name)`` and ``$(pv_value)`` on a PV
-        widget) say nothing the node does not already show, so a tooltip made only of
-        those is left out; ``$(pv_name)`` in other text becomes the widget's PV. A tooltip
+        Phoebus's default tooltips (``$(actions)`` on a button, ``$(pv_name)`` and
+        ``$(pv_value)`` on a PV widget) say nothing the node does not already show, so a
+        tooltip made only of those is left out; ``$(pv_name)`` in other text becomes the widget's PV. A tooltip
         that shows ``$(pv_value)`` has no static equivalent and is left out too.
         """
         text = prop_text(self.widget.props.get("tooltip")).strip()
-        actions = self.qt_props.get("actions") or self.node_props.get("actions")
-        if not text or not actions or _TOOLTIP_VALUE.search(text):
+        if not text or _TOOLTIP_VALUE.search(text):
             return
         if not _TOOLTIP_BUILTIN.sub("", text).strip():
             return
