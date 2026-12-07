@@ -51,6 +51,7 @@ __all__ = [
     "ActionContext",
     "action_button_label",
     "lower_actions",
+    "macro_values",
 ]
 
 # Phoebus <target> values -> builder targets (absent -> replace).
@@ -137,8 +138,19 @@ def _open_display(action: BobAction, widget: str, ctx: Any, scope: dict[str, str
     own = action.fields.get("macros")
     macros = {**(scope or {}), **(own if isinstance(own, dict) else {})}
     if macros:
-        entry["macros"] = {name: normalize_macro_syntax(value) for name, value in macros.items()}
+        entry["macros"] = macro_values(macros)
     return entry
+
+
+def macro_values(macros: dict[str, str]) -> dict[str, str]:
+    """A macro list as the screen it is handed to reads it: ``$(VAR)`` normalised, and a
+    value that names a ``.bob``/``.opi`` display the converted ``.screen.json`` (a value
+    may name the file an embedded display or a template loads: ``<file>$(F)</file>``)."""
+    out: dict[str, str] = {}
+    for name, value in macros.items():
+        text = normalize_macro_syntax(value)
+        out[name] = screen_ref(text) if text.strip().lower().endswith((".bob", ".opi")) else text
+    return out
 
 
 def _open_webpage(action: BobAction, widget: str, ctx: Any) -> dict | None:

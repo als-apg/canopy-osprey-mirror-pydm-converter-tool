@@ -57,7 +57,14 @@ def test_a_wrapped_row_with_its_gap():
     assert {(k["geometry"]["width"], k["geometry"]["height"]) for k in node["children"]} == {(50, 20)}
 
 
+def test_a_template_file_led_by_a_macro_is_kept():
+    node = _node(
+        '<widget type="template"><name>T</name><file>$(DIR)row.bob</file>' + _instances({"N": "1"}) + "</widget>"
+    )
+    assert [k["props"]["file"] for k in node["children"]] == ["${DIR}row.screen.json"]
+
+
 def test_a_template_without_a_file_path_shows_nothing_and_says_so():
-    node = _node('<widget type="template"><name>T</name><file>$(F)</file></widget>')
+    node = _node('<widget type="template"><name>T</name><file>https://evil.example/row.bob</file></widget>')
     assert node["type"] == "group" and "children" not in node
     assert any("not a file path" in w for w in node["warnings"])

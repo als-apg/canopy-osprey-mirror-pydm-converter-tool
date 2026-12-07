@@ -370,10 +370,10 @@ def test_group_macros_apply_to_descendants():
 def test_display_macros_background_and_size():
     wire = _wire("macros")
     assert wire["macros"] == [
+        {"name": "EPSFile", "default": "Mod1EPS.screen.json"},
         {"name": "P", "default": "SR:"},
         {"name": "R", "default": "STATION3-KNOB:"},
         {"name": "HOSTP", "default": "${HOST}"},
-        {"name": "EPSFile", "default": "Mod1EPS.screen.json"},
     ]
     assert wire["root"]["props"]["backgroundColor"] == "#c8c8c8"
     assert wire["root"]["children"][0]["props"]["pv"] == "${P}${R}VAL"
@@ -734,10 +734,25 @@ def test_bool_button_images_led_by_a_macro_are_dropped():
     ]
 
 
-def test_embedded_file_led_by_a_macro_is_dropped():
+def test_embedded_file_led_by_a_macro_is_kept():
+    """The runtime expands it when the screen opens and loads it only as a plain path."""
     embedded = _wire("macros")["root"]["children"][1]
-    assert "file" not in embedded["props"]
-    assert embedded["warnings"] == ["Child: file '$(EPSFile)' is not a file path; dropped"]
+    assert embedded["props"]["file"] == "${EPSFile}"
+    assert "warnings" not in embedded
+
+
+def test_embedded_file_after_a_directory_macro_is_the_converted_screen():
+    node = _one_widget('<widget type="embedded" version="2.0.0"><name>W</name><file>$(DIR)panel.bob</file></widget>')
+    assert node["props"]["file"] == "${DIR}panel.screen.json"
+    assert "warnings" not in node
+
+
+def test_an_embedded_macro_value_naming_a_display_names_the_converted_screen():
+    node = _one_widget(
+        '<widget type="embedded" version="2.0.0"><name>W</name><file>$(F)</file>'
+        "<macros><F>part.bob</F><P>DEV:1</P></macros></widget>"
+    )
+    assert node["props"]["macros"] == {"F": "part.screen.json", "P": "DEV:1"}
 
 
 # --------------------------------------------------------------------------
@@ -887,9 +902,17 @@ def _one_widget(body: str) -> dict:
 )
 @pytest.mark.parametrize(
     ("widget", "prop"),
-    [("picture", "file"), ("embedded", "file"), ("bool_button", "on_image"), ("bool_button", "off_image")],
+    [("picture", "file"), ("bool_button", "on_image"), ("bool_button", "off_image")],
 )
 def test_file_props_that_are_not_paths_are_dropped(widget, prop, ref):
+    node = _one_widget(f'<widget type="{widget}" version="2.0.0"><name>W</name><{prop}>{ref}</{prop}></widget>')
+    assert ref not in str(node["props"])
+    assert f"W: {prop} {ref!r} is not a file path; dropped" in node["warnings"]
+
+
+@pytest.mark.parametrize("ref", ["javascript:alert(1)", "https://evil.example/x.bob", "//evil.example/x.bob"])
+def test_embedded_files_that_are_not_paths_are_dropped(ref):
+    widget, prop = "embedded", "file"
     node = _one_widget(f'<widget type="{widget}" version="2.0.0"><name>W</name><{prop}>{ref}</{prop}></widget>')
     assert ref not in str(node["props"])
     assert f"W: {prop} {ref!r} is not a file path; dropped" in node["warnings"]

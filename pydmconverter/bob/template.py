@@ -18,9 +18,9 @@ from collections.abc import Callable
 from typing import Any
 from xml.etree import ElementTree as ET
 
-from pydmconverter.bob.gates import file_reference
+from pydmconverter.bob.actions import macro_values
+from pydmconverter.bob.gates import screen_reference
 from pydmconverter.bob.parser import BobWidget, _expand, prop_text
-from pydmconverter.ir.macros import normalize_macro_syntax
 from pydmconverter.ir.source import SourceNode
 
 __all__ = ["TEMPLATE_FILE_WARNING", "template_nodes"]
@@ -69,7 +69,7 @@ def _span(total: Any, parts: int, gap: int) -> int:
 def template_nodes(widget: BobWidget, geometry: Geometry, warn: Callable[[str], None]) -> list[SourceNode]:
     """One ``embedded-display`` per instance of ``widget``, placed within absolute ``geometry``."""
     raw_file = prop_text(widget.props.get("file")).strip()
-    file = file_reference(raw_file) if raw_file else None
+    file = screen_reference(raw_file) if raw_file else None
     if file is None:
         if raw_file:
             warn(TEMPLATE_FILE_WARNING.format(widget=widget.name, file=raw_file))
@@ -93,7 +93,7 @@ def template_nodes(widget: BobWidget, geometry: Geometry, warn: Callable[[str], 
                 qt_class="PyDMEmbeddedDisplay",
                 qt_props={
                     "filename": file,
-                    **({"macros": {k: normalize_macro_syntax(v) for k, v in macros.items()}} if macros else {}),
+                    **({"macros": macro_values(macros)} if macros else {}),
                 },
                 registry_id="embedded-display",
                 geometry=(x0 + x, y0 + y, w, h),

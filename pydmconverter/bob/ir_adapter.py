@@ -32,7 +32,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from pydmconverter.bob.actions import ActionContext, action_button_label, lower_actions
+from pydmconverter.bob.actions import ActionContext, action_button_label, lower_actions, macro_values
 from pydmconverter.bob.bob_qt import (
     ALARM_BORDER_TYPES,
     BOB_DEFAULTS,
@@ -59,7 +59,7 @@ from pydmconverter.bob.coercion import (
 from pydmconverter.colors import ColorContext, SchemeLike, named_color
 from pydmconverter.pairing import NamedColor, pair_text_colors
 from pydmconverter.bob.formula_pv import _PV_REF_RE, lower_formula_pv
-from pydmconverter.bob.gates import FILE_REFERENCE_WARNING, file_reference
+from pydmconverter.bob.gates import FILE_REFERENCE_WARNING, file_reference, screen_reference
 from pydmconverter.bob.groups import child_geometry, group_node
 from pydmconverter.bob.local_pv import local_pv_key, plan_declarers, rewrite_local_pv
 from pydmconverter.bob.meta import build_meta
@@ -77,7 +77,6 @@ from pydmconverter.ir.macros import normalize_macro_syntax
 from pydmconverter.ir.model import ScreenIR
 from pydmconverter.ir.registry import RegistryClient, VendoredRegistry
 from pydmconverter.ir.source import RuleSpec, SourceNode, conversion_failure
-from pydmconverter.ir.transforms import screen_ref
 
 __all__ = ["SOURCE_TYPE", "bob_file_to_ir"]
 
@@ -869,24 +868,26 @@ class _WidgetLowering:
         for prop, qt_prop in (("on_image", "onImage"), ("off_image", "offImage")):
             self._file_prop(props, prop, qt_prop)
 
-    def _file_prop(self, props: dict[str, Any], prop: str, qt_prop: str) -> None:
-        """Set ``qt_prop`` from the file named by ``prop`` when it is a file path; else warn."""
+    def _file_prop(
+        self, props: dict[str, Any], prop: str, qt_prop: str, gate: Callable[[str], str | None] = file_reference
+    ) -> None:
+        """Set ``qt_prop`` from the file named by ``prop`` when ``gate`` passes it; else warn."""
         raw = prop_text(props.get(prop)).strip()
         if not raw:
             return
-        file = file_reference(raw)
+        file = gate(raw)
         if file is None:
             self.warn(FILE_REFERENCE_WARNING.format(widget=self.name, what=prop, reference=raw))
         else:
             self.qt_props[qt_prop] = file
 
     def _embedded(self, props: dict[str, Any]) -> None:
-        self._file_prop(props, "file", "filename")
+        self._file_prop(props, "file", "filename", screen_reference)
         # Phoebus expands the embedded display with the widget's effective macros: the
         # group scope, then the widget's own (EmbeddedDisplayRepresentationUtil).
         macros = {**self.widget.macro_scope, **self.widget.macros}
         if macros:
-            self.qt_props["macros"] = {k: normalize_macro_syntax(v) for k, v in macros.items()}
+            self.qt_props["macros"] = macro_values(macros)
 
     def _xyplot(self, props: dict[str, Any]) -> None:
         traces = props.get("traces")
@@ -1205,13 +1206,7 @@ def _screen_size(display: BobDisplay, warn: Callable[[str], None]) -> tuple[Any,
 
 
 def _macro_defaults(display: BobDisplay) -> dict[str, str] | None:
-    defaults: dict[str, str] = {}
-    for name, value in display.macros.items():
-        text = normalize_macro_syntax(value)
-        if text.strip().lower().endswith((".bob", ".opi")):
-            text = screen_ref(text)
-        defaults[name] = text
-    return defaults or None
+    return macro_values(display.macros) or None
 
 
 def _display_to_ir(

@@ -8,9 +8,11 @@ runtime. Each kind has one gate here, and every sink calls it:
   scripts: the Formula Engine's expression subset over ``{N}`` bindings, no macros.
 * :func:`web_url` -- ``open_webpage``: ``http``, ``https`` or relative, never
   protocol-relative (``//host/...``).
-* :func:`file_reference` -- every file a display names (``open_file``,
-  ``open_display``, navigation tabs, embedded and picture files, button images,
-  ``file`` rule values): a relative or absolute path, nothing else.
+* :func:`file_reference` -- every file a display names (``open_file``, picture files,
+  button images, ``file`` rule values): a relative or absolute path, nothing else.
+  :func:`screen_reference` -- a screen it opens or embeds (``open_display``, navigation
+  tabs, embedded display and template files): the same, or a path that starts with a
+  macro.
 
 All scans are linear in the input, no expression over :data:`MAX_EXPRESSION_CHARS` or
 script over :data:`MAX_SCRIPT_CHARS` is parsed, and every parse goes through
@@ -35,6 +37,7 @@ __all__ = [
     "file_reference",
     "has_macro",
     "parse_python",
+    "screen_reference",
     "web_url",
 ]
 
@@ -284,14 +287,14 @@ def web_url(text: str) -> str | None:
 
 
 def screen_reference(text: str) -> str | None:
-    """:func:`file_reference` for a screen an action opens, which may also start with a macro.
+    """:func:`file_reference` for a screen the display opens or embeds, which may also start with a macro.
 
-    The runtime opens such a screen only by finding the macro-expanded name in the
-    deployment's list of screens (the action fails with "No screen for ..." otherwise),
-    so no value can make it fetch another file or a URL. ``${DIR}panel.bob`` and ``${F}``
-    pass; a literal scheme or host (``https://...``, ``C:/x``, ``//host/x``) is still
-    refused. An embedded display's file is fetched as written, so it goes through
-    :func:`file_reference`.
+    The runtime opens a screen an action names only by finding the macro-expanded name
+    in the deployment's list of screens (the action fails with "No screen for ..."
+    otherwise), and loads an embedded display or template file only when the expanded
+    name is still a plain path (no scheme, no host), so no value can make it fetch a URL
+    or another host. ``${DIR}panel.bob`` and ``${F}`` pass; a literal scheme or host
+    (``https://...``, ``C:/x``, ``//host/x``) is still refused.
     """
     reference = _clean(text).replace("\\", "/")
     if _names_host(reference):
