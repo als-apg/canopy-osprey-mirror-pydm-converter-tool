@@ -379,6 +379,21 @@ def test_display_macros_background_and_size():
     assert wire["root"]["children"][0]["props"]["pv"] == "${P}${R}VAL"
 
 
+def test_a_reference_with_a_default_is_carried_and_not_declared():
+    """Phoebus applies ``$(NAME=default)`` when NAME has no value; a declared macro always has one."""
+    data = (
+        b'<display version="2.0.0"><name>M</name>'
+        b'<widget type="textupdate" version="2.0.0"><name>T</name><pv_name>$(P=DEV:1):VAL $(Q)</pv_name>'
+        b"<tooltip>$(TIP=no tip)</tooltip></widget></display>"
+    )
+    wire = to_wire_dict(convert_bytes(data, kind="bob"))
+    assert validate_screen_json(wire) == []
+    (node,) = wire["root"]["children"]
+    assert node["props"]["pv"] == "${P=DEV:1}:VAL ${Q}"
+    assert node["props"]["hoverLabel"] == "${TIP=no tip}"
+    assert wire["macros"] == [{"name": "Q", "default": ""}]
+
+
 def test_display_macros_with_names_the_ir_rejects():
     """A ``<macros>`` name the IR rejects never fails the conversion.
 

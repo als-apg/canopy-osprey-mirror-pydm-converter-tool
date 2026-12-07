@@ -212,6 +212,12 @@ def test_normalize_macro_syntax_reexported():
     assert coercion.normalize_macro_syntax is normalize_macro_syntax
 
 
+def test_normalize_macro_syntax_keeps_a_default():
+    assert normalize_macro_syntax("$(P=DEV:1):X $(VIS=false) $(R=)") == "${P=DEV:1}:X ${VIS=false} ${R=}"
+    # A default holding a macro keeps the paren form around it; the inner reference is normalised.
+    assert normalize_macro_syntax("$(A=$(B))") == "$(A=${B})"
+
+
 def test_points():
     elem = _xml('<points><point x="0.0" y="10.0"/><point x="2.5" y="3"/><point x="bad" y="1"/></points>')
     assert points(elem) == [(0, 10), (2.5, 3)]

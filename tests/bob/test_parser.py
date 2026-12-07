@@ -365,6 +365,19 @@ def test_group_macro_values_expand_against_the_enclosing_scope():
     assert inner.children[0].props["pv_name"] == "DEV2:SUB:VAL DEV2:SUB-q $(D)"
 
 
+def test_group_macro_reference_with_a_default():
+    display = parse_bob(
+        _doc(
+            _group(
+                '<widget type="textupdate"><name>T</name><pv_name>$(P=DEV9):A $(Z=zz):B</pv_name></widget>',
+                macros="<P>DEV2</P>",
+            )
+        )
+    )
+    # A default is Phoebus's value for a name with none; a name outside the scope is kept for the runtime.
+    assert display.widgets[0].children[0].props["pv_name"] == "DEV2:A $(Z=zz):B"
+
+
 def test_macro_scope_is_kept_on_every_widget():
     display = parse_bob(
         _doc(

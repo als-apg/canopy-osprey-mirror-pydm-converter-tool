@@ -23,8 +23,11 @@ MACRO_REF_RE = re.compile(r"\$\{(\w+)\}")
 
 _VALID_NAME_RE = re.compile(MACRO_NAME_PATTERN)
 
-# EDM-style ``$(VAR)`` to tolerate on input; normalized to ``${VAR}`` (M1).
-_EDM_MACRO_RE = re.compile(r"\$\(([A-Za-z_][A-Za-z0-9_]*)\)")
+# EDM-style ``$(VAR)`` to tolerate on input; normalized to ``${VAR}`` (M1). A Phoebus
+# default (``$(VAR=text)``, ``text`` when VAR has no value) is kept: ``${VAR=text}``. A
+# default holding a brace or a macro (``$(A=$(B))``) stays in the ``$(...)`` form, which
+# the runtime reads too.
+_EDM_MACRO_RE = re.compile(r"\$\(([A-Za-z_][A-Za-z0-9_]*)(=[^(){}$]*)?\)")
 
 # Front-ends write this private-use character in place of the ``{`` of a
 # literal ``${VAR}`` (EDM expands only ``$(VAR)``, so its ``$\{VAR\}`` is a
@@ -36,10 +39,14 @@ LITERAL_REF_RE = re.compile(r"\$" + LITERAL_BRACE + r"(\w+)\}")
 
 
 def normalize_macro_syntax(value: Any) -> Any:
-    """Rewrite ``$(VAR)`` -> ``${VAR}``. Non-strings pass through unchanged."""
+    """Rewrite ``$(VAR)`` -> ``${VAR}`` and ``$(VAR=text)`` -> ``${VAR=text}``. Non-strings pass through unchanged.
+
+    A reference with a default is not a ``${VAR}`` reference (:data:`MACRO_REF_RE`), so
+    it is not declared: a declared macro always has a value, and the default would never apply.
+    """
     if not isinstance(value, str):
         return value
-    return _EDM_MACRO_RE.sub(r"${\1}", value)
+    return _EDM_MACRO_RE.sub(lambda m: "${" + m.group(1) + (m.group(2) or "") + "}", value)
 
 
 def find_macro_references(template: Any) -> list[str]:
