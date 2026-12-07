@@ -344,13 +344,18 @@ def _raw_props(widget: BobWidget) -> dict[str, Any]:
 
 
 def _size(widget: BobWidget, warn: Callable[[str], None] | None = None) -> tuple[Any, Any]:
-    """(width, height): authored, else the points' bounding box (shapes), else the table."""
-    default_w, default_h = default_size(widget.type)
+    """(width, height): a polyline's or polygon's points, else authored, else the table.
+
+    Phoebus draws a polyline or polygon from its points, offset by x/y and not scaled to
+    the authored size (``PolyBaseRepresentation.scalePoints`` starts at scale 1), so the
+    box is the points' extent whatever ``<width>``/``<height>`` say. A side of 0 (a
+    straight line) becomes 1: a box with no width or height draws nothing.
+    """
     if widget.type in _POINT_TYPES:
         pts = points(widget.props.get("points"))
         if pts:
-            default_w = max(x for x, _y in pts)
-            default_h = max(y for _x, y in pts)
+            return max(1, max(x for x, _y in pts)), max(1, max(y for _x, y in pts))
+    default_w, default_h = default_size(widget.type)
     props = widget.props
     return _number(props.get("width"), default_w, warn, "width"), _number(
         props.get("height"), default_h, warn, "height"

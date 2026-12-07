@@ -76,6 +76,23 @@ def test_malformed_input_raises_parse_error():
         convert_bytes(b"<display><widget></display>", kind="bob")
 
 
+def test_polyline_box_is_its_points_extent():
+    """Phoebus draws the points offset by x/y, whatever the authored width and height."""
+    body = "".join(
+        f'<widget type="polyline" version="2.0.0"><name>L{i}</name><x>752</x><y>{y}</y>'
+        f"<width>{width}</width><height>1</height>"
+        '<points><point x="0" y="0"/><point x="740" y="0"/></points></widget>'
+        for i, (y, width) in enumerate([(10, 1492), (20, 0)])
+    )
+    data = f'<display version="2.0.0"><name>D</name><width>1502</width><height>40</height>{body}</display>'
+    wire = to_wire_dict(convert_bytes(data.encode(), kind="bob"))
+    assert [c["geometry"] for c in wire["root"]["children"]] == [
+        {"x": 752, "y": 10, "width": 740, "height": 1},
+        {"x": 752, "y": 20, "width": 740, "height": 1},
+    ]
+    assert wire["root"]["geometry"]["width"] == 1502
+
+
 def test_screen_metadata_and_source_type():
     ir = _convert("defaults")
     assert ir.id == "defaults"
