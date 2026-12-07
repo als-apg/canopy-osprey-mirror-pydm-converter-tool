@@ -157,6 +157,9 @@ BOB_TO_QT_PROP_BY_TYPE: dict[str, dict[str, str | None]] = {
     # ChoiceButtonWidget / RadioWidget; their ``items`` list is read by the adapter.
     "choice": {"selected_color": "selectedColor", "items_from_pv": "itemsFromPV"},
     "radio": {"items_from_pv": "itemsFromPV"},
+    # Its own Qt key, so that the ``showUnits`` the EDM front-end puts on every line
+    # edit stays unmapped there, as before.
+    "textentry": {"show_units": "entryShowUnits"},
     "spinner": {"increment": "increment", "limits_from_pv": "limitsFromPV", "buttons_on_left": "buttonsOnLeft"},
     "scrollbar": {"increment": "increment", "limits_from_pv": "limitsFromPV", "bar_length": "barLength"},
     "slide_button": {"label": "label"},
