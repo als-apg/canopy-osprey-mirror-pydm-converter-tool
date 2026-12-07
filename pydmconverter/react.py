@@ -13,6 +13,7 @@ from __future__ import annotations
 import logging
 import shutil
 import tempfile
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Literal
 
@@ -302,10 +303,16 @@ def convert_folder(
     color_def_path: str | Path | None = None,
     scheme: SchemeLike | None = None,
     display_roots: SearchPaths = None,
+    suffixes: Iterable[str] | None = None,
 ) -> tuple[int, list[str]]:
     """Recursively convert every ``.edl``/``.ui``/``.bob`` under ``input_dir``.
 
     Returns ``(files_found, files_failed)``.
+
+    ``suffixes`` (for example ``[".bob"]``) limits the run to those input types; by
+    default every supported type converts. Two inputs that would write the same output
+    (``a.bob`` and ``a.edl`` side by side) are a failure: the first one converted keeps
+    the output and the other is reported, never written over it.
 
     ``color_list_path`` (``.edl`` inputs only) points at an EDM ``colors.list`` palette
     used to resolve "index N" color props; when omitted it falls back to the
@@ -320,15 +327,22 @@ def convert_folder(
     """
     input_dir = Path(input_dir)
     output_dir = Path(output_dir)
+    wanted = SUPPORTED_SUFFIXES if suffixes is None else tuple(s.lower() for s in suffixes)
     found = 0
     failed: list[str] = []
+    written: dict[Path, Path] = {}
     for source in sorted(input_dir.rglob("*")):
         # By name, as in convert_to_ir: a file named just ".edl" has no Path.suffix.
-        if not source.is_file() or not source.name.lower().endswith(SUPPORTED_SUFFIXES):
+        name = source.name.lower()
+        if not name.endswith(SUPPORTED_SUFFIXES) or not name.endswith(wanted) or not source.is_file():
             continue
         found += 1
         relative = source.relative_to(input_dir)
         out = (output_dir / relative).parent / f"{source.stem}.screen.json"
+        if out in written:
+            failed.append(str(source))
+            logger.warning("Skipped: %s and %s both convert to %s; kept the first", written[out], source, out)
+            continue
         if out.is_file() and not override:
             failed.append(str(source))
             logger.warning("Skipped: %s already exists. Use --override or -o to overwrite it.", out)
@@ -347,6 +361,7 @@ def convert_folder(
                 ),
                 out,
             )
+            written[out] = source
         except Exception as exc:  # noqa: BLE001 - report and continue the walk
             failed.append(str(source))
             logger.warning("Failed to convert %s: %s", source, exc)
