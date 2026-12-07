@@ -61,6 +61,7 @@ BOB_TO_QT_CLASS: dict[str, tuple[str | None, str]] = {
     "arc": ("PyDMDrawingArc", "arc"),
     "multi_state_led": (None, "pv-multi-state-led"),
     "scrollbar": (None, "pv-scrollbar"),
+    "slide_button": (None, "pv-toggle"),
     # symbols.py: the content a rule picks by the PV's value
     "symbol": ("PyDMDrawingImage", "image-view"),
     "text-symbol": ("QLabel", "text-label"),
@@ -152,6 +153,7 @@ BOB_TO_QT_PROP_BY_TYPE: dict[str, dict[str, str | None]] = {
     "picture": {"file": "filename"},
     "spinner": {"increment": "increment", "limits_from_pv": "limitsFromPV", "buttons_on_left": "buttonsOnLeft"},
     "scrollbar": {"increment": "increment", "limits_from_pv": "limitsFromPV", "bar_length": "barLength"},
+    "slide_button": {"label": "label"},
 }
 
 # Qt prop that stands for the widget's primary PV readback when one exists.
@@ -163,7 +165,18 @@ READBACK_COPY: dict[str, tuple[str, str]] = {
 # (``border_alarm_sensitive``, on unless set false) and whose runtime widget draws one
 # too: the adapter writes the flag as the node's ``alarmBorder``.
 ALARM_BORDER_TYPES: frozenset[str] = frozenset(
-    {"textupdate", "textentry", "meter", "led", "multi_state_led", "combo", "bool_button", "spinner", "scrollbar"}
+    {
+        "textupdate",
+        "textentry",
+        "meter",
+        "led",
+        "multi_state_led",
+        "combo",
+        "bool_button",
+        "slide_button",
+        "spinner",
+        "scrollbar",
+    }
 )
 
 # Phoebus types whose widget writes the operator's input to its own ``pv_name``
@@ -174,6 +187,7 @@ WRITER_TYPES: frozenset[str] = frozenset(
     {
         "textentry",
         "bool_button",
+        "slide_button",
         "combo",
         "choice",
         "radio",
@@ -246,6 +260,14 @@ BOB_DEFAULTS: dict[str, dict[str, Any]] = {
     "scaledslider": {"foreground_color": "Text"},
     "spinner": {"foreground_color": "Text", "background_color": "Write_Background", "border_alarm_sensitive": True},
     "meter": {"border_alarm_sensitive": True},
+    # SlideButtonWidget (its label default is Messages.SlideButton_Label).
+    "slide_button": {
+        "label": "Label",
+        "foreground_color": "Text",
+        "off_color": "Button_Background",
+        "on_color": "OK",
+        "border_alarm_sensitive": True,
+    },
     # ScrollBarWidget: horizontal unless set false.
     "scrollbar": {"horizontal": True, "border_alarm_sensitive": True},
     "bool_button": {

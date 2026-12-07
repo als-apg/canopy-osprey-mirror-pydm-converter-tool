@@ -116,6 +116,7 @@ _STRUCTURAL_PROPS = frozenset(
         "arrows",
         "visible",
         "show_confirm_dialog",
+        "confirm_dialog",
         "confirm_message",
         "password",
         "enabled",
@@ -214,13 +215,17 @@ ACTIONS_NOT_CARRIED_WARNING = "{widget}: actions dropped: a click on this {type}
 # A writing widget the runtime cannot guard as the source does becomes this read-only
 # widget on the same channel: a value readout, or an LED for an on/off control.
 _READ_ONLY = ("PyDMLabel", "pv-label")
-_READ_ONLY_BY_TYPE = {"bool_button": ("PyDMSymbol", "pv-led"), "checkbox": ("PyDMSymbol", "pv-led")}
+_READ_ONLY_BY_TYPE = {
+    "bool_button": ("PyDMSymbol", "pv-led"),
+    "checkbox": ("PyDMSymbol", "pv-led"),
+    "slide_button": ("PyDMSymbol", "pv-led"),
+}
 # Types whose ``bit`` selects the bit they show; on a writer, the bit it changes (the
 # runtime writes the current word with only that bit changed). An led's bit defaults to
 # -1 (the whole value); a bool_button's and a checkbox's to 0, which Phoebus's writer
 # leaves out, so there bit 0 is the default case (a plain 0/1 control) and only a
 # higher bit selects one bit of a word.
-_BIT_TYPES = frozenset({"led", "bool_button", "checkbox"})
+_BIT_TYPES = frozenset({"led", "bool_button", "checkbox", "slide_button"})
 WRITE_LOCK_WARNING = "{widget}: shown read-only: the source guards its writes with {guard}, which the runtime cannot"
 WRITE_ACTIONS_DROPPED_WARNING = (
     "{widget}: write actions dropped: the source guards them with {guard}, which the runtime cannot"
@@ -596,8 +601,10 @@ class _WidgetLowering:
         switches the dialog leaves it always on (warned).
         """
         props = self.widget.props
-        raw = prop_text(props.get("show_confirm_dialog")).strip().lower()
-        ruled = any(rule.prop_id == "show_confirm_dialog" for rule in self.widget.rules)
+        # A slide_button names the same ConfirmDialog property confirm_dialog.
+        key = "confirm_dialog" if self.widget.type == "slide_button" else "show_confirm_dialog"
+        raw = prop_text(props.get(key)).strip().lower()
+        ruled = any(rule.prop_id == key for rule in self.widget.rules)
         if raw in _CONFIRM_OFF and not ruled:
             return
         self.node_props["confirmWrites"] = True
@@ -669,6 +676,9 @@ class _WidgetLowering:
             self.qt_props["orientation"] = "horizontal" if self.coerce("bool", props["horizontal"]) else "vertical"
         if wtype == "bool_button":
             self._bool_button(props)
+        elif wtype == "slide_button":
+            # The switch shows no on/off text (Phoebus draws a plain slide switch).
+            self.qt_props.update({"onLabel": "", "offLabel": ""})
         elif wtype == "embedded":
             self._embedded(props)
         elif wtype == "picture":

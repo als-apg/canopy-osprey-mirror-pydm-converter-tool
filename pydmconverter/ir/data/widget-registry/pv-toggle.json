@@ -1,0 +1,14 @@
+{
+  "id": "pv-toggle",
+  "qtPropMap": {
+    "channel": { "to": "pv", "transform": "stripProtocol" },
+    "bit": { "to": "bit" },
+    "label": { "to": "label" },
+    "onLabel": { "to": "onLabel" },
+    "offLabel": { "to": "offLabel" },
+    "onColor": { "to": "onColor" },
+    "offColor": { "to": "offColor" },
+    "foregroundColor": { "to": "foregroundColor" },
+    "fontSize": { "to": "fontSize" }
+  }
+}
