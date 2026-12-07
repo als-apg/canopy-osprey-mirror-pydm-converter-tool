@@ -1,4 +1,4 @@
-"""An authored ``tooltip`` -> the node's ``hoverLabel``, where the runtime shows one."""
+"""An authored ``tooltip`` -> the node's ``hoverLabel``, shown on every hover, where the runtime shows one."""
 
 from __future__ import annotations
 
@@ -30,15 +30,16 @@ def _button(tooltip: str, actions: str = _OPEN) -> dict:
 
 
 def test_an_authored_tooltip_becomes_the_hover_label():
-    assert (
-        _button("Open the $(SYS) detail for $(pv_name)")["props"]["hoverLabel"]
-        == "Open the ${SYS} detail for Dev:State"
-    )
+    props = _button("Open the $(SYS) detail for $(pv_name)")["props"]
+    assert props["hoverLabel"] == "Open the ${SYS} detail for Dev:State"
+    assert props["hoverLabelAlways"] is True
 
 
 @pytest.mark.parametrize("tooltip", ["$(actions)", "$(pv_name)", "$(pv_name)\n$(pv_value)", "  ", "Now: $(pv_value)"])
 def test_default_and_live_value_tooltips_are_left_out(tooltip):
-    assert "hoverLabel" not in _button(tooltip)["props"]
+    props = _button(tooltip)["props"]
+    assert "hoverLabel" not in props
+    assert "hoverLabelAlways" not in props
 
 
 def test_a_node_without_actions_gets_no_hover_label():
