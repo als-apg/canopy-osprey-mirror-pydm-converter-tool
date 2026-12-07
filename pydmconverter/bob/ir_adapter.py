@@ -34,6 +34,7 @@ from typing import Any
 
 from pydmconverter.bob.actions import ActionContext, action_button_label, lower_actions
 from pydmconverter.bob.bob_qt import (
+    ALARM_BORDER_TYPES,
     BOB_DEFAULTS,
     BOOL_BUTTON_MODE,
     DISPLAY_BACKGROUND_DEFAULT,
@@ -574,7 +575,7 @@ class _WidgetLowering:
         props = _effective_props(widget)
 
         for prop, value in props.items():
-            if prop in _STRUCTURAL_PROPS:
+            if prop in _STRUCTURAL_PROPS or (prop == "border_alarm_sensitive" and wtype in ALARM_BORDER_TYPES):
                 continue
             qt_prop = qt_prop_for(wtype, prop)
             if qt_prop is None:
@@ -591,6 +592,8 @@ class _WidgetLowering:
                         self.named_props[qt_prop] = (*named, prop)
 
         self._pv(props)
+        if wtype in ALARM_BORDER_TYPES and "channel" in self.qt_props:
+            self.node_props["alarmBorder"] = is_true(props.get("border_alarm_sensitive"), self.rule_ctx, self.name)
         self._text(props)
         self._font(props)
         self._alignment(props)

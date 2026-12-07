@@ -91,7 +91,8 @@
         "props": {
           "pv": "formula://f-001",
           "foregroundColor": "#000000",
-          "backgroundColor": "#f0f0f0"
+          "backgroundColor": "#f0f0f0",
+          "alarmBorder": true
         },
         "geometry": {
           "x": 0,
@@ -136,7 +137,8 @@
         "props": {
           "pv": "formula://f-004",
           "foregroundColor": "#000000",
-          "backgroundColor": "#f0f0f0"
+          "backgroundColor": "#f0f0f0",
+          "alarmBorder": true
         },
         "geometry": {
           "x": 0,

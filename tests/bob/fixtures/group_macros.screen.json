@@ -56,7 +56,8 @@
             "props": {
               "pv": "DEV2:VAL",
               "foregroundColor": "#000000",
-              "backgroundColor": "#f0f0f0"
+              "backgroundColor": "#f0f0f0",
+              "alarmBorder": true
             },
             "geometry": {
               "x": 28,
@@ -71,7 +72,8 @@
             "props": {
               "pv": "DEV2:Q",
               "foregroundColor": "#000000",
-              "backgroundColor": "#f0f0f0"
+              "backgroundColor": "#f0f0f0",
+              "alarmBorder": true
             },
             "geometry": {
               "x": 28,
@@ -190,7 +192,8 @@
                 "props": {
                   "pv": "DEV2:SUB:VAL",
                   "foregroundColor": "#000000",
-                  "backgroundColor": "#f0f0f0"
+                  "backgroundColor": "#f0f0f0",
+                  "alarmBorder": true
                 },
                 "geometry": {
                   "x": 178,
@@ -209,7 +212,8 @@
         "props": {
           "pv": "${P}:VAL",
           "foregroundColor": "#000000",
-          "backgroundColor": "#f0f0f0"
+          "backgroundColor": "#f0f0f0",
+          "alarmBorder": true
         },
         "geometry": {
           "x": 10,

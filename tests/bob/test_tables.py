@@ -158,7 +158,9 @@ def test_defaults_match_proposal():
         "transparent": False,
         "foreground_color": "Text",
         "background_color": "Read_Background",
+        "border_alarm_sensitive": True,
     }
+    assert bob_qt.BOB_DEFAULTS["textentry"] == bob_qt.BOB_DEFAULTS["meter"] == {"border_alarm_sensitive": True}
     assert bob_qt.BOB_DEFAULTS["bool_button"] == {
         "on_label": "On",
         "off_label": "Off",

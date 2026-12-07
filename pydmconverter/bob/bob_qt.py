@@ -139,6 +139,9 @@ BOB_TO_QT_PROP_BY_TYPE: dict[str, dict[str, str | None]] = {
     # led: Phoebus draws a border in line_color; the registry has no slot for it
     "led": {"line_color": None},
     "byte_monitor": {"line_color": None, "numBits": "numBits", "startBit": "shift"},
+    # Read by rules (pv-label's registry slot); the adapter writes the static value as
+    # the node's alarmBorder (see ALARM_BORDER_TYPES).
+    "textupdate": {"border_alarm_sensitive": "alarmSensitiveBorder"},
     "picture": {"file": "filename"},
 }
 
@@ -146,6 +149,11 @@ BOB_TO_QT_PROP_BY_TYPE: dict[str, dict[str, str | None]] = {
 READBACK_COPY: dict[str, tuple[str, str]] = {
     "bool_button": ("channel", "readbackChannel"),
 }
+
+# Phoebus types that draw an alarm-coloured border while their PV is in alarm
+# (``border_alarm_sensitive``, on unless set false) and whose runtime widget draws one
+# too: the adapter writes the flag as the node's ``alarmBorder``.
+ALARM_BORDER_TYPES: frozenset[str] = frozenset({"textupdate", "textentry", "meter"})
 
 # Phoebus types whose widget writes the operator's input to its own ``pv_name``
 # (Phoebus ``WritePVActionInfo`` aside, which the adapter reads from ``<actions>``).
@@ -212,7 +220,10 @@ BOB_DEFAULTS: dict[str, dict[str, Any]] = {
         "transparent": False,
         "foreground_color": "Text",
         "background_color": "Read_Background",
+        "border_alarm_sensitive": True,
     },
+    "textentry": {"border_alarm_sensitive": True},
+    "meter": {"border_alarm_sensitive": True},
     "bool_button": {
         "on_label": "On",
         "off_label": "Off",
@@ -306,6 +317,7 @@ RULE_DIRECT_TARGETS: dict[str, str] = {
 RULE_TARGET_COERCION: dict[str, str] = {
     "visible": "bool",
     "transparent": "bool",
+    "border_alarm_sensitive": "bool",
     "enabled": "bool",
     "x": "number",
     "y": "number",

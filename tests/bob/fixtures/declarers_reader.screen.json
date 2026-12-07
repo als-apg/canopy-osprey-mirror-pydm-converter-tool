@@ -67,7 +67,8 @@
         "props": {
           "pv": "loc://testtriggercolorcode",
           "foregroundColor": "#000000",
-          "backgroundColor": "#f0f0f0"
+          "backgroundColor": "#f0f0f0",
+          "alarmBorder": true
         },
         "geometry": {
           "x": 0,
