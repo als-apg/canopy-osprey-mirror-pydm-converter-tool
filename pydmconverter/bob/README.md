@@ -35,6 +35,15 @@ warnings:
 - **Tier 2**: needs a script runtime. Any other script or `execute` action warns and is
   carried in `meta.comment` instead of being converted.
 
+### Write guards
+
+A guard the source puts on a write is kept or made stricter, never dropped.
+`show_confirm_dialog` (true, or a `bool_button`'s BOTH/PUSH/RELEASE) becomes
+`confirmWrites: true` on the node, with `confirm_message` as `confirmText`; the runtime
+then asks before every write of the node (its click actions and its own widget's). It
+cannot ask on one edge only, so a `bool_button` confirmed on push or release is
+confirmed on both, and a rule that switches the dialog leaves it always on; both warn.
+
 ## Module layout
 
 - **`parser.py`** — `parse_bob(path_or_bytes) -> BobDisplay`. Turns the `.bob` XML

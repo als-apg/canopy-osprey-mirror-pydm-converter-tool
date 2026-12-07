@@ -111,6 +111,8 @@ _STRUCTURAL_PROPS = frozenset(
         "text",
         "arrows",
         "visible",
+        "show_confirm_dialog",
+        "confirm_message",
     }
 )
 # (widget type, prop) pairs the prop table leaves unmapped because another module reads
@@ -148,6 +150,12 @@ _FORMAT = {
     "STRING": "string",
     "BINARY": "binary",
 }
+# Phoebus ``show_confirm_dialog`` values that ask for no dialog: the boolean false, and
+# a bool_button's ConfirmDialog NONE (0). BOTH (1), PUSH (2) and RELEASE (3) ask.
+_CONFIRM_OFF = frozenset({"", "false", "0", "none"})
+_CONFIRM_ONE_EDGE = {"2": "push", "push": "push", "3": "release", "release": "release"}
+CONFIRM_EDGE_WARNING = "{widget}: the confirmation dialog opens before every write; Phoebus asks only on {edge}"
+CONFIRM_RULE_WARNING = "{widget}: a rule switches the confirmation dialog; it is always asked for"
 # Named colour Phoebus paints a colour prop with when the widget has no value of its own.
 _RULE_COLOR_FALLBACK = {"background_color": "Background", "foreground_color": "Text"}
 # RGBA of :data:`DISPLAY_BACKGROUND_DEFAULT`, the display background Phoebus paints when none is set.
@@ -324,6 +332,8 @@ class _WidgetLowering:
         # A ``tabs`` widget: its page channel number and its page-body colour.
         self.tab_number = 0
         self.tab_background: Any = None
+        # IR props the runtime reads on any node (ir.source.NODE_PROPS).
+        self.node_props: dict[str, Any] = {}
 
     # -- helpers ------------------------------------------------------------
     def warn(self, message: str) -> None:
@@ -398,6 +408,8 @@ class _WidgetLowering:
         elif actions:
             self.qt_props["actions"] = actions
 
+        self._confirm()
+
         meta = build_meta(
             widget,
             unlowered_scripts,
@@ -421,7 +433,30 @@ class _WidgetLowering:
             meta=meta,
             dropped_props=self.dropped_props,
             visible=self._visible(),
+            node_props=self.node_props,
         )
+
+    def _confirm(self) -> None:
+        """``show_confirm_dialog`` -> ``confirmWrites`` (and ``confirm_message`` -> ``confirmText``).
+
+        The runtime asks before every write of the node: its click actions and its own
+        widget's writes. It cannot tell a push from a release, so a bool_button that
+        Phoebus confirms on one edge only is confirmed on both (warned), and a rule that
+        switches the dialog leaves it always on (warned).
+        """
+        props = self.widget.props
+        raw = prop_text(props.get("show_confirm_dialog")).strip().lower()
+        ruled = any(rule.prop_id == "show_confirm_dialog" for rule in self.widget.rules)
+        if raw in _CONFIRM_OFF and not ruled:
+            return
+        self.node_props["confirmWrites"] = True
+        message = normalize_macro_syntax(prop_text(props.get("confirm_message")).strip())
+        if message:
+            self.node_props["confirmText"] = message
+        if ruled:
+            self.warn(CONFIRM_RULE_WARNING.format(widget=self.name))
+        elif raw in _CONFIRM_ONE_EDGE:
+            self.warn(CONFIRM_EDGE_WARNING.format(widget=self.name, edge=_CONFIRM_ONE_EDGE[raw]))
 
     def _visible(self) -> bool | None:
         """``False`` when ``<visible>false</visible>`` is the widget's static visibility.

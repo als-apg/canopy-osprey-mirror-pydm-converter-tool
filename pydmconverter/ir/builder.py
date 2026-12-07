@@ -44,7 +44,7 @@ from pydmconverter.ir.model import (
     WidgetNode,
 )
 from pydmconverter.ir.registry import RegistryClient, WidgetDefinition
-from pydmconverter.ir.source import RuleSpec, SourceNode, conversion_failure
+from pydmconverter.ir.source import NODE_PROPS, RuleSpec, SourceNode, conversion_failure
 from pydmconverter.ir.transforms import DROP, apply_transform
 
 logger = logging.getLogger(__name__)
@@ -206,7 +206,7 @@ class IRBuilder:
         return WidgetNode(
             id=self.ids.widget(),
             type=definition.id,
-            props=self._with_visibility(self._map_props(node.qt_props, definition), node),
+            props=self._with_visibility(self._with_node_props(self._map_props(node.qt_props, definition), node), node),
             geometry=self._geometry(node.geometry),
             rules=self._build_rules(node.rules),
             children=[self._build_node(child) for child in node.children],
@@ -217,12 +217,28 @@ class IRBuilder:
 
     @staticmethod
     def _dropped_props(node: SourceNode, definition: WidgetDefinition) -> list[str]:
-        """The front-end's dropped props, then the Qt props :meth:`_map_props` drops (no ``qtPropMap`` entry)."""
+        """The front-end's dropped props, then the Qt props :meth:`_map_props` drops (no ``qtPropMap`` entry)
+        and the ``node_props`` outside :data:`~pydmconverter.ir.source.NODE_PROPS`."""
         dropped = list(node.dropped_props)
         for qt_prop in node.qt_props:
             if qt_prop not in definition.qt_prop_map and qt_prop not in dropped:
                 dropped.append(qt_prop)
+        for key in node.node_props:
+            if key not in NODE_PROPS and key not in dropped:
+                dropped.append(key)
         return dropped
+
+    @staticmethod
+    def _with_node_props(props: dict[str, Any], node: SourceNode) -> dict[str, Any]:
+        """``props`` plus the node's :data:`~pydmconverter.ir.source.NODE_PROPS` carriers.
+
+        The runtime reads these on every node whatever its type, so they need no
+        registry slot; one the registry mapping already wrote is kept as mapped.
+        """
+        for key, value in node.node_props.items():
+            if key in NODE_PROPS and key not in props:
+                props[key] = value
+        return props
 
     def _map_props(self, qt_props: dict[str, Any], definition: WidgetDefinition) -> dict[str, Any]:
         """Translate Qt props to IR props via the widget's ``qtPropMap`` (the allowlist).
