@@ -365,6 +365,18 @@ def test_group_macro_values_expand_against_the_enclosing_scope():
     assert inner.children[0].props["pv_name"] == "DEV2:SUB:VAL DEV2:SUB-q $(D)"
 
 
+def test_group_macro_value_naming_a_later_macro_of_the_group_resolves():
+    display = parse_bob(
+        _doc(
+            _group(
+                '<widget type="textupdate"><name>T</name><pv_name>$(A) $(B)</pv_name></widget>',
+                macros="<A>$(S):X</A><B>$(A)-b</B><S>AB01</S>",
+            )
+        )
+    )
+    assert display.widgets[0].children[0].props["pv_name"] == "AB01:X AB01:X-b"
+
+
 def test_group_macro_reference_with_a_default():
     display = parse_bob(
         _doc(
