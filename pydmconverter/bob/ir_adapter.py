@@ -68,6 +68,7 @@ from pydmconverter.bob.parser import BobDisplay, BobRule, BobWidget, parse_bob, 
 from pydmconverter.bob.rules import RuleContext, coerce_value, is_true, lower_rule
 from pydmconverter.bob.scripts import ScriptFileContext, build_writer_census, match_alarm_boilerplate, match_loc_formula
 from pydmconverter.bob.tabs import TABS_WARNING, tab_nodes, tab_props
+from pydmconverter.bob.template import template_nodes
 from pydmconverter.ir.builder import IRBuilder
 from pydmconverter.ir.macros import normalize_macro_syntax
 from pydmconverter.ir.model import ScreenIR
@@ -418,6 +419,10 @@ class _WidgetLowering:
             qt_class, registry_id = None, "group"
             self.qt_props["layoutMode"] = "absolute"
             self.warn(NAVTABS_WARNING.format(widget=self.name))
+        elif widget.type == "template":
+            # A frameless group of embedded displays, one per instance (template.py).
+            qt_class, registry_id = None, "group"
+            self.qt_props["layoutMode"] = "absolute"
         elif widget.type == "tabs":
             # A tab container naming its pages; tabs.py builds the props and the pages.
             qt_class, registry_id = None, "tabs"
@@ -438,7 +443,7 @@ class _WidgetLowering:
             qt_class, registry_id = _READ_ONLY_BY_TYPE.get(widget.type, _READ_ONLY)
             self.warn(WRITE_LOCK_WARNING.format(widget=self.name, guard=" and ".join(guards)))
 
-        if not self.unknown and widget.type not in ("navtabs", "tabs"):
+        if not self.unknown and widget.type not in ("navtabs", "tabs", "template"):
             self._props()
         bit = _int(widget.props.get("bit"), -1) if widget.type in _BIT_TYPES else -1
         if bit >= (0 if widget.type == "led" else 1):
@@ -960,6 +965,8 @@ def _lower_tree(
                 state.targets.setdefault(key, _Target(name=name, pv=pv, widget=widget.name, node=node))
         if widget.type == "navtabs" and node.placeholder_reason is None:
             node.children = navtab_buttons(widget, (geometry[0], geometry[1]), node.warnings.append)
+        elif widget.type == "template" and node.placeholder_reason is None:
+            node.children = template_nodes(widget, geometry, node.warnings.append)
         elif widget.type == "tabs" and node.placeholder_reason is None:
             node.children = tab_nodes(
                 widget, geometry, lambda children, corner: _lower_tree(children, state, widget, corner)

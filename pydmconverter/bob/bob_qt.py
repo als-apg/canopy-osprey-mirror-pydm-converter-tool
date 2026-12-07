@@ -273,6 +273,7 @@ DEFAULT_SIZES: dict[str, tuple[int, int]] = {
     "xyplot": (400, 300),
     "tabs": (400, 300),
     "arc": (100, 100),
+    "template": (400, 300),
 }
 
 
