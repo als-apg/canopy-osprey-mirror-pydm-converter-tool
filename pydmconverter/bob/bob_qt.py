@@ -394,6 +394,26 @@ def inset(style: int, font_size: float | None = GROUP_DEFAULT_FONT_SIZE) -> tupl
 
 
 # --------------------------------------------------------------------------
+# embedded <resize> (EmbeddedDisplayWidget.Resize, by ordinal or name) -> the
+# embedded-display ``resize`` the runtime draws: 0 None (content at its own size,
+# scroll bars when it is larger; the Phoebus default), 1 ResizeContent (scaled to
+# fit, aspect kept), 2 SizeToContent (the widget takes the content's size),
+# 3 StretchContent (scaled to fill), 4 Crop (own size, cut at the widget).
+# --------------------------------------------------------------------------
+EMBED_RESIZE: dict[str, str] = {
+    "0": "scroll",
+    "1": "fit",
+    "2": "size-to-content",
+    "3": "stretch",
+    "4": "crop",
+    "NONE": "scroll",
+    "RESIZECONTENT": "fit",
+    "SIZETOCONTENT": "size-to-content",
+    "STRETCHCONTENT": "stretch",
+    "CROP": "crop",
+}
+
+# --------------------------------------------------------------------------
 # bool_button <mode> -> pv-button props (absent == 0).
 # --------------------------------------------------------------------------
 BOOL_BUTTON_MODE: dict[int, dict[str, Any]] = {

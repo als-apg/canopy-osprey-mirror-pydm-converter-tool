@@ -1,0 +1,48 @@
+"""Phoebus embedded ``resize`` -> the embedded-display ``resize`` the runtime draws."""
+
+from __future__ import annotations
+
+import pytest
+
+from pydmconverter.ir.emit import to_wire_dict
+from pydmconverter.ir.schema import validate_screen_json
+from pydmconverter.react import convert_bytes
+
+
+def _embed(resize: str | None) -> dict:
+    element = "" if resize is None else f"<resize>{resize}</resize>"
+    data = (
+        '<display version="2.0.0"><name>D</name><widget type="embedded" version="2.0.0"><name>E</name>'
+        f"<file>panel.bob</file><width>100</width><height>50</height>{element}</widget></display>"
+    ).encode()
+    wire = to_wire_dict(convert_bytes(data, kind="bob"))
+    assert validate_screen_json(wire) == []
+    (node,) = wire["root"]["children"]
+    assert node["type"] == "embedded-display"
+    return node
+
+
+@pytest.mark.parametrize(
+    "resize, mode",
+    [
+        ("0", "scroll"),
+        ("1", "fit"),
+        ("2", "size-to-content"),
+        ("3", "stretch"),
+        ("4", "crop"),
+        ("SizeToContent", "size-to-content"),
+        ("StretchContent", "stretch"),
+    ],
+)
+def test_each_resize_mode_is_carried(resize, mode):
+    assert _embed(resize)["props"]["resize"] == mode
+
+
+def test_without_resize_the_content_keeps_its_size_with_scroll_bars():
+    assert _embed(None)["props"]["resize"] == "scroll"
+
+
+def test_an_unknown_resize_warns_and_scrolls():
+    node = _embed("9")
+    assert node["props"]["resize"] == "scroll"
+    assert any("resize '9' not understood" in w for w in node["warnings"])

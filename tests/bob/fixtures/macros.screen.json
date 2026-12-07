@@ -65,7 +65,8 @@
         "id": "w-003",
         "type": "embedded-display",
         "props": {
-          "file": "${EPSFile}"
+          "file": "${EPSFile}",
+          "resize": "scroll"
         },
         "geometry": {
           "x": 0,

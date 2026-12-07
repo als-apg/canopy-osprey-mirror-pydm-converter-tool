@@ -40,16 +40,6 @@ def _only(data: bytes) -> WidgetNode:
     return nodes[0]
 
 
-def test_embedded_resize_is_recorded():
-    node = _only(
-        _display(
-            '<widget type="embedded" version="2.0.0"><name>E</name><file>other.bob</file>'
-            "<resize>2</resize><width>100</width><height>50</height></widget>"
-        )
-    )
-    assert "resize" in node.dropped_props
-
-
 def test_action_button_tooltip_and_border_alarm_sensitive_are_recorded():
     node = _only(
         _display(

@@ -136,7 +136,11 @@ def test_defaults_fixture_acceptance():
     assert nodes["pv-text-input"]["props"]["fontSize"] == 16
     assert nodes["line"]["props"]["arrowEnd"] is True
     assert nodes["line"]["props"]["arrowStart"] is False
-    assert nodes["embedded-display"]["props"] == {"file": "embedded/_host.screen.json", "macros": {"HOST": "${P}HOST"}}
+    assert nodes["embedded-display"]["props"] == {
+        "file": "embedded/_host.screen.json",
+        "macros": {"HOST": "${P}HOST"},
+        "resize": "scroll",
+    }
     assert nodes["image-view"].get("warnings", []) == []
     assert nodes["image-view"]["props"]["src"] == "logo.png"
 

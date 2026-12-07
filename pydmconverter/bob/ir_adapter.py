@@ -39,6 +39,7 @@ from pydmconverter.bob.bob_qt import (
     BOOL_BUTTON_MODE,
     DISPLAY_BACKGROUND_DEFAULT,
     DISPLAY_DEFAULT_SIZE,
+    EMBED_RESIZE,
     READBACK_COPY,
     TRANSPARENT_BG_RULE_TYPES,
     WRITER_TYPES,
@@ -143,6 +144,7 @@ _BOB_CONSUMED = frozenset(
         ("stripchart", "time_range"),
         ("choice", "items"),
         ("radio", "items"),
+        ("embedded", "resize"),
     }
 )
 _SYMBOL_TYPES = frozenset({"symbol", "text-symbol"})
@@ -909,6 +911,11 @@ class _WidgetLowering:
         macros = {**self.widget.macro_scope, **self.widget.macros}
         if macros:
             self.qt_props["macros"] = macro_values(macros)
+        raw = prop_text(props.get("resize")).strip()
+        resize = EMBED_RESIZE.get(raw.upper() or "0")
+        if resize is None:
+            self.warn(f"{self.name}: resize {raw!r} not understood; no resize, with scroll bars")
+        self.qt_props["resize"] = resize or EMBED_RESIZE["0"]
 
     def _xyplot(self, props: dict[str, Any]) -> None:
         traces = props.get("traces")

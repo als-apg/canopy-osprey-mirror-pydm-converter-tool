@@ -226,7 +226,8 @@
           "file": "embedded/_host.screen.json",
           "macros": {
             "HOST": "${P}HOST"
-          }
+          },
+          "resize": "scroll"
         },
         "geometry": {
           "x": 0,
