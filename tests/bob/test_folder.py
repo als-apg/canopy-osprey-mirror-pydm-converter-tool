@@ -44,3 +44,29 @@ def test_two_sources_of_one_output_fail_instead_of_overwriting(tmp_path, caplog)
     assert failed == [str(src / "sub" / "panel.edl")]
     assert _source_type(tmp_path / "out" / "sub" / "panel.screen.json") == "bob-converter"
     assert "both convert to" in caplog.text
+
+
+def _linked_tree(tmp_path: Path) -> Path:
+    src = tmp_path / "src"
+    (src / "real").mkdir(parents=True)
+    (src / "real" / "panel.bob").write_bytes(_BOB)
+    os.symlink("real", src / "alias")  # a link to a folder inside the tree
+    os.symlink("..", src / "real" / "up")  # a link back up: would loop
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (outside / "far.bob").write_bytes(_BOB)
+    os.symlink(outside, src / "away")  # leads out of the tree
+    return src
+
+
+def test_a_folder_link_inside_the_tree_is_converted_under_its_own_path(tmp_path):
+    src = _linked_tree(tmp_path)
+    out = tmp_path / "out"
+    found, failed = react.convert_folder(src, out, override=True)
+    assert failed == []
+    assert (out / "real" / "panel.screen.json").is_file()
+    assert (out / "alias" / "panel.screen.json").is_file()
+    # The link back up is entered once per path, never in a loop; the link out is not entered.
+    assert not (out / "away").exists()
+    assert found == len(list(out.rglob("*.screen.json")))
+    assert all(len(path.relative_to(out).parts) <= 4 for path in out.rglob("*.screen.json"))

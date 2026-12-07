@@ -11,9 +11,10 @@ TSX is intentionally not produced here — that is the Screen Builder's eject pa
 from __future__ import annotations
 
 import logging
+import os
 import shutil
 import tempfile
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 from pathlib import Path
 from typing import Literal
 
@@ -291,6 +292,39 @@ def convert_file(
     )
 
 
+def _folder_sources(root: Path) -> Iterator[Path]:
+    """Every path under ``root``, depth-first with each directory's entries sorted by name.
+
+    A link to a directory is entered when its target lies inside ``root`` and is not a
+    directory the walk is already inside (a link back up would loop); the paths below it
+    are given through the link, so each converted file lands at the path that names it.
+    A link that leads out of ``root`` is not entered (warned).
+    """
+    real_root = root.resolve()
+
+    def walk(directory: Path, inside: tuple[Path, ...]) -> Iterator[Path]:
+        try:
+            entries = sorted(os.scandir(directory), key=lambda entry: entry.name)
+        except OSError as exc:
+            logger.warning("Cannot list %s: %s", directory, exc)
+            return
+        for entry in entries:
+            path = directory / entry.name
+            yield path
+            if not entry.is_dir():
+                continue
+            if not entry.is_symlink():
+                yield from walk(path, (*inside, path.resolve()))
+                continue
+            target = path.resolve()
+            if not target.is_relative_to(real_root):
+                logger.warning("Not entered: %s links to %s, outside %s", path, target, root)
+            elif target not in inside:
+                yield from walk(path, (*inside, target))
+
+    yield from walk(root, (real_root,))
+
+
 def convert_folder(
     input_dir: str | Path,
     output_dir: str | Path,
@@ -310,7 +344,8 @@ def convert_folder(
     Returns ``(files_found, files_failed)``.
 
     ``suffixes`` (for example ``[".bob"]``) limits the run to those input types; by
-    default every supported type converts. Two inputs that would write the same output
+    default every supported type converts. Links to directories inside ``input_dir`` are
+    followed (see :func:`_folder_sources`). Two inputs that would write the same output
     (``a.bob`` and ``a.edl`` side by side) are a failure: the first one converted keeps
     the output and the other is reported, never written over it.
 
@@ -331,7 +366,7 @@ def convert_folder(
     found = 0
     failed: list[str] = []
     written: dict[Path, Path] = {}
-    for source in sorted(input_dir.rglob("*")):
+    for source in _folder_sources(input_dir):
         # By name, as in convert_to_ir: a file named just ".edl" has no Path.suffix.
         name = source.name.lower()
         if not name.endswith(SUPPORTED_SUFFIXES) or not name.endswith(wanted) or not source.is_file():
