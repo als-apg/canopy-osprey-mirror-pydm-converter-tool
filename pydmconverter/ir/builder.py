@@ -267,8 +267,8 @@ class IRBuilder:
         as the base visibility (absent is visible) and ANDs its ``visible`` rules onto
         it, which is also how the Screen Builder stashes a hidden widget on export.
         """
-        if node.visible is False:
-            props["visible"] = False
+        if node.visible is False or isinstance(node.visible, str):
+            props["visible"] = node.visible
         return props
 
     def _hoist_formulas(self, props: dict[str, Any]) -> dict[str, Any]:

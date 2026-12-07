@@ -113,8 +113,9 @@ class SourceNode:
     visible:
         ``False`` for a widget the source hides statically. The builder writes it as
         the ``props.visible`` carrier the runtime reads as the base visibility (absent
-        means visible), on the mapped and the ``unknown-widget`` path alike. ``None``
-        leaves the prop out.
+        means visible), on the mapped and the ``unknown-widget`` path alike. A string is a
+        visibility written with a macro (``${SHOW=false}``), which the runtime reads once
+        the macro is substituted. ``None`` leaves the prop out.
     """
 
     qt_class: str | None
@@ -129,7 +130,7 @@ class SourceNode:
     meta: NodeMeta | None = None
     dropped_props: list[str] = field(default_factory=list)
     placeholder_reason: str | None = None
-    visible: bool | None = None
+    visible: bool | str | None = None
     node_props: dict[str, Any] = field(default_factory=dict)
 
     @property

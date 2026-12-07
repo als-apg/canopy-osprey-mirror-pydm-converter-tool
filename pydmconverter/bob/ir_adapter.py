@@ -60,7 +60,7 @@ from pydmconverter.bob.coercion import (
 from pydmconverter.colors import ColorContext, SchemeLike, named_color
 from pydmconverter.pairing import NamedColor, pair_text_colors
 from pydmconverter.bob.formula_pv import _PV_REF_RE, lower_formula_pv
-from pydmconverter.bob.gates import FILE_REFERENCE_WARNING, file_reference, screen_reference
+from pydmconverter.bob.gates import FILE_REFERENCE_WARNING, file_reference, has_macro, screen_reference
 from pydmconverter.bob.groups import child_geometry, group_node
 from pydmconverter.bob.local_pv import local_pv_key, plan_declarers, rewrite_local_pv
 from pydmconverter.bob.meta import build_meta
@@ -653,17 +653,24 @@ class _WidgetLowering:
         elif raw in _CONFIRM_ONE_EDGE:
             self.warn(CONFIRM_EDGE_WARNING.format(widget=self.name, edge=_CONFIRM_ONE_EDGE[raw]))
 
-    def _visible(self) -> bool | None:
+    def _visible(self) -> bool | str | None:
         """``False`` when ``<visible>false</visible>`` is the widget's static visibility.
+
+        A visibility written with a macro (``$(SHOW=false)``) is carried as its text
+        (``${SHOW=false}``): the runtime hides the widget when the substituted text is
+        ``false``, ``no`` or ``0``, as Phoebus's ``BooleanWidgetProperty`` reads it.
 
         A lowered ``visible`` rule already carries that value as its default, and the
         runtime ANDs the base with every rule, so the carrier is left out then: the
         rule alone decides, as in Phoebus.
         """
         value = self.widget.props.get("visible")
-        if value is None or is_true(value, self.rule_ctx, self.name):
+        if value is None or any(rule.target_property == "visible" for rule in self.rules):
             return None
-        if any(rule.target_property == "visible" for rule in self.rules):
+        text = prop_text(value).strip()
+        if has_macro(text):
+            return normalize_macro_syntax(text)
+        if is_true(value, self.rule_ctx, self.name):
             return None
         return False
 
