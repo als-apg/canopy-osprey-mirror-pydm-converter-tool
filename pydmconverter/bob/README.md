@@ -112,6 +112,8 @@ which Phoebus does not write out, and converts as a plain on/off control.
   (see table 1 below).
 - **`multistate.py`** — `multi_state_led` widgets: the `states` list (value, label,
   colour per state, with Phoebus's defaults for fields the file leaves out).
+- **`stripchart.py`** — `stripchart` widgets: the time span a `start` (or `time_range`)
+  names, in seconds, and the trace type; the adapter builds the traces and value axes.
 - **`symbols.py`** — `symbol` and `text-symbol` widgets: an `image-view` or a
   `text-label` whose `src` or `text` a rule picks from the symbols by the PV's value.
 - **`template.py`** — `template` widgets: one `embedded-display` per instance (see

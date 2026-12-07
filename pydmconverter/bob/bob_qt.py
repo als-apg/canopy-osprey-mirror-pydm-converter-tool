@@ -63,6 +63,7 @@ BOB_TO_QT_CLASS: dict[str, tuple[str | None, str]] = {
     "scrollbar": (None, "pv-scrollbar"),
     "slide_button": (None, "pv-toggle"),
     "tank": (None, "pv-tank"),
+    "stripchart": (None, "strip-chart"),
     # symbols.py: the content a rule picks by the PV's value
     "symbol": ("PyDMDrawingImage", "image-view"),
     "text-symbol": ("QLabel", "text-label"),
@@ -155,6 +156,7 @@ BOB_TO_QT_PROP_BY_TYPE: dict[str, dict[str, str | None]] = {
     "spinner": {"increment": "increment", "limits_from_pv": "limitsFromPV", "buttons_on_left": "buttonsOnLeft"},
     "scrollbar": {"increment": "increment", "limits_from_pv": "limitsFromPV", "bar_length": "barLength"},
     "slide_button": {"label": "label"},
+    "stripchart": {"show_legend": "showLegend", "show_grid": "showGrid"},
     "tank": {
         "fill_color": "fillColor",
         "empty_color": "emptyColor",
@@ -278,6 +280,7 @@ BOB_DEFAULTS: dict[str, dict[str, Any]] = {
         "on_color": "OK",
         "border_alarm_sensitive": True,
     },
+    "stripchart": {"foreground_color": "Text", "background_color": "Background"},
     # TankWidget: blue on silver, vertical.
     "tank": {
         "foreground_color": "Text",

@@ -1,0 +1,13 @@
+{
+  "id": "strip-chart",
+  "qtPropMap": {
+    "title": { "to": "title" },
+    "timeRange": { "to": "timeRange" },
+    "traces": { "to": "traces" },
+    "yAxes": { "to": "yAxes" },
+    "showLegend": { "to": "showLegend" },
+    "showGrid": { "to": "showGrid" },
+    "foregroundColor": { "to": "foregroundColor" },
+    "backgroundColor": { "to": "backgroundColor" }
+  }
+}

@@ -68,6 +68,7 @@ from pydmconverter.bob.navtabs import NAVTABS_WARNING, navtab_buttons
 from pydmconverter.bob.parser import BobDisplay, BobRule, BobWidget, parse_bob, prop_text
 from pydmconverter.bob.rules import RuleContext, coerce_value, is_true, lower_rule
 from pydmconverter.bob.scripts import ScriptFileContext, build_writer_census, match_alarm_boilerplate, match_loc_formula
+from pydmconverter.bob.stripchart import DEFAULT_SPAN_S, STRIPCHART_HISTORY_WARNING, time_span, trace_type
 from pydmconverter.bob.symbols import image_symbol, symbol_list, text_symbol
 from pydmconverter.bob.tabs import TABS_WARNING, tab_nodes, tab_props
 from pydmconverter.bob.template import template_nodes
@@ -138,6 +139,9 @@ _BOB_CONSUMED = frozenset(
         ("text-symbol", "symbols"),
         ("text-symbol", "array_index"),
         ("multi_state_led", "states"),
+        ("stripchart", "start"),
+        ("stripchart", "end"),
+        ("stripchart", "time_range"),
     }
 )
 _SYMBOL_TYPES = frozenset({"symbol", "text-symbol"})
@@ -165,6 +169,8 @@ _EXTRA_KINDS = {
     "scale_visible": "bool",
     "opposite_scale_visible": "bool",
     "log_scale": "bool",
+    "show_legend": "bool",
+    "show_grid": "bool",
 }
 # Phoebus FormatOption ordinal (or name) -> the IR ``format`` vocabulary (default, decimal,
 # exponential, engineering, compact, significant, hex, binary, string); the runtime's text
@@ -688,6 +694,8 @@ class _WidgetLowering:
             self._file_prop(props, "file", "filename")
         elif wtype == "xyplot":
             self._xyplot(props)
+        elif wtype == "stripchart":
+            self._stripchart(props)
 
     def _pv(self, props: dict[str, Any]) -> None:
         qt_prop = qt_prop_for(self.widget.type, "pv_name")
@@ -851,6 +859,72 @@ class _WidgetLowering:
         legend = props.get("show_legend")
         # Phoebus shows the legend by default and its writer omits the default value.
         self.qt_props["showLegend"] = is_true(legend, self.rule_ctx, self.name) if legend is not None else True
+
+    def _stripchart(self, props: dict[str, Any]) -> None:
+        """A strip chart's time span, traces and value axes (stripchart.py)."""
+        raw = prop_text(props.get("start", props.get("time_range"))).strip() or "1 minute"
+        span = time_span(raw)
+        if span is None:
+            self.warn(f"{self.name}: strip chart time span {raw!r} not understood; 60 seconds shown")
+        self.qt_props["timeRange"] = span or DEFAULT_SPAN_S
+        end = prop_text(props.get("end")).strip()
+        if end and end.lower() != "now":
+            self.warn(f"{self.name}: strip chart end {end!r} not applied; the chart ends now")
+        traces = props.get("traces")
+        trace_list = traces.findall("trace") if isinstance(traces, ET.Element) else []
+        out: list[dict[str, Any]] = []
+        for trace in trace_list:
+            text = (trace.findtext("y_pv") or "").strip()
+            if not text:
+                continue
+            name = self._trace_name(trace, trace_list)
+            channel = self.channel(text)
+            if channel is None:
+                self.declined.append(text)
+                self.warn(TRACE_FORMULA_WARNING.format(widget=self.name, trace=name or text, pv=text))
+                continue
+            item: dict[str, Any] = {
+                "pv": channel,
+                "name": name,
+                "axis": _int(trace.findtext("axis"), 0),
+                "traceType": trace_type(_int(trace.findtext("trace_type"), 2)),
+                "lineWidth": _number(trace.findtext("line_width"), 2, self.warn_number, "line_width"),
+            }
+            color = trace.find("color")
+            if color is not None and color.find("color") is not None:
+                item["color"] = self._nested_color(color.find("color"), "trace color")
+            visible = trace.find("visible")
+            if visible is not None and not is_true(visible, self.rule_ctx, self.name):
+                item["visible"] = False
+            out.append(item)
+        self.qt_props["traces"] = out
+        axes = props.get("y_axes")
+        axis_list = axes.findall("y_axis") if isinstance(axes, ET.Element) else []
+        self.qt_props["yAxes"] = [self._strip_axis(axis) for axis in axis_list] or [self._strip_axis(None)]
+        self.warn(STRIPCHART_HISTORY_WARNING.format(widget=self.name))
+
+    def _strip_axis(self, axis: ET.Element | None) -> dict[str, Any]:
+        """One strip-chart value axis; absent fields take Phoebus's defaults."""
+
+        def flag(tag: str, default: bool) -> bool:
+            element = axis.find(tag) if axis is not None else None
+            return is_true(element, self.rule_ctx, self.name) if element is not None else default
+
+        out: dict[str, Any] = {
+            "title": normalize_macro_syntax((axis.findtext("title") or "").strip()) if axis is not None else "",
+            "autoscale": flag("autoscale", False),
+            "logScale": flag("log_scale", False),
+            "minimum": _number(axis.findtext("minimum") if axis is not None else None, 0, self.warn_number, "minimum"),
+            "maximum": _number(
+                axis.findtext("maximum") if axis is not None else None, 100, self.warn_number, "maximum"
+            ),
+            "grid": flag("show_grid", False),
+            "visible": flag("visible", True),
+        }
+        color = axis.find("color") if axis is not None else None
+        if color is not None and color.find("color") is not None:
+            out["color"] = self._nested_color(color.find("color"), "axis color")
+        return out
 
     def _axis(self, axis: ET.Element | None, name: str, default_label: str) -> dict[str, Any]:
         """One Phoebus axis -> an xy-plot axis; absent fields take Phoebus's defaults."""
