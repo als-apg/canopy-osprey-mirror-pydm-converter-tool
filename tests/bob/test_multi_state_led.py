@@ -71,3 +71,19 @@ def test_named_state_colours_become_roles_under_a_scheme():
         {"$role": "MINOR", "fallback": "#ff8000"},
         {"$role": "On", "fallback": "#00ff00"},
     ]
+
+
+def test_a_highest_severity_formula_becomes_severity_channels():
+    node = _node(
+        '<widget type="multi_state_led"><name>M</name>'
+        "<pv_name>=highestSeverity(`$(P)A`, 'Dev:B', pv(\"Dev:C\"))</pv_name></widget>"
+    )
+    assert node["type"] == "pv-multi-state-led"
+    assert node["props"]["severity_channels"] == ["${P}A", "Dev:B", "Dev:C"]
+    assert "pv" not in node["props"]
+    assert not any("not lowered" in w for w in node.get("warnings", []))
+
+
+def test_a_highest_severity_of_an_expression_is_not_lowered():
+    node = _node('<widget type="multi_state_led"><name>M</name><pv_name>=highestSeverity(`A` + 1)</pv_name></widget>')
+    assert node["type"] == "unknown-widget"

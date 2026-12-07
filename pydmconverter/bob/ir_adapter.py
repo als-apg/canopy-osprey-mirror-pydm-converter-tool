@@ -58,7 +58,7 @@ from pydmconverter.bob.coercion import (
 )
 from pydmconverter.colors import ColorContext, SchemeLike, named_color
 from pydmconverter.pairing import NamedColor, pair_text_colors
-from pydmconverter.bob.formula_pv import lower_formula_pv
+from pydmconverter.bob.formula_pv import _PV_REF_RE, lower_formula_pv
 from pydmconverter.bob.gates import FILE_REFERENCE_WARNING, file_reference
 from pydmconverter.bob.groups import child_geometry, group_node
 from pydmconverter.bob.local_pv import local_pv_key, plan_declarers, rewrite_local_pv
@@ -152,6 +152,8 @@ _BIT_FORMULA_RE = re.compile(
     r"""(?:pv\(\s*"(?P<dq>[^"]*)"\s*\)|pv\(\s*'(?P<sq>[^']*)'\s*\)|`(?P<bt>[^`]*)`|'(?P<q>[^']*)')"""
     r"\s*,\s*(?P<bit>\d{1,2}|\$\([A-Za-z_]\w*\)|\$\{[A-Za-z_]\w*\})\s*\)\s*,\s*1\s*\)\s*"
 )
+# A formula PV that is the highest alarm severity of PVs: ``=highestSeverity(`A`, `B`)``.
+_HIGHEST_SEVERITY_RE = re.compile(r"=\s*highestSeverity\s*\((.*)\)\s*", re.DOTALL)
 # A formula PV that is one number: ``=1.01``.
 _CONSTANT_FORMULA_RE = re.compile(r"=\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)\s*")
 SYMBOL_ARRAY_INDEX_WARNING = "{widget}: array_index {index} not applied; the symbol follows the PV's whole value"
@@ -718,6 +720,20 @@ class _WidgetLowering:
             self.declined.append(text)
             self.unknown = True
             return
+        severity_of = _HIGHEST_SEVERITY_RE.fullmatch(text.strip())
+        if severity_of is not None and self.widget.type == "multi_state_led":
+            refs = list(_PV_REF_RE.finditer(severity_of.group(1)))
+            if refs and not _PV_REF_RE.sub("", severity_of.group(1)).replace(",", "").strip():
+                # The highest alarm severity of PVs, which the runtime LED reads itself.
+                self.qt_props["severityChannels"] = [
+                    normalize_macro_syntax(
+                        rewrite_local_pv(
+                            next(g for g in ref.groups() if g is not None).strip(), self.warn, widget=self.name
+                        )
+                    )
+                    for ref in refs
+                ]
+                return
         bit_of = _BIT_FORMULA_RE.fullmatch(text.strip())
         if bit_of is not None and self.widget.type == "led":
             # An LED on one bit of a word, written as a formula: the word and the bit.
