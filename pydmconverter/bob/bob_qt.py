@@ -313,6 +313,8 @@ RULE_DIRECT_TARGETS: dict[str, str] = {
     "y": "y",
     "width": "width",
     "height": "height",
+    # The node prop the runtime reads on every node (ir.source.NODE_PROPS).
+    "enabled": "enabled",
 }
 
 RULE_TARGET_COERCION: dict[str, str] = {

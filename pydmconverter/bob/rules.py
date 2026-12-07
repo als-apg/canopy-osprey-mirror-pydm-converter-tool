@@ -320,7 +320,7 @@ def _static_value(widget: BobWidget, prop: str) -> Any:
     defaults = BOB_DEFAULTS.get(widget.type, {})
     if prop in defaults:
         return defaults[prop]
-    if prop == "visible":
+    if prop in ("visible", "enabled"):
         return True
     if prop in ("width", "height"):
         return default_size(widget.type)[0 if prop == "width" else 1]

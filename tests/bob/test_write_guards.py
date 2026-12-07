@@ -76,41 +76,6 @@ def test_a_password_drops_the_write_actions_and_keeps_the_rest():
     assert "1234" not in str(button)
 
 
-def test_a_disabled_action_button_runs_nothing():
-    (button,) = _nodes(_button("<enabled>false</enabled>", actions=f"<actions>{_WRITE[9:-10]}{_OPEN}</actions>"))
-    assert button["props"].get("actions", []) == []
-    assert any("disabled in the source" in w for w in button["warnings"])
-
-
-def test_an_enabled_rule_drops_the_writes_of_an_action_button():
-    rule = (
-        '<rules><rule name="r" prop_id="enabled" out_exp="false"><exp bool_exp="pv0 == 1"><value>false</value>'
-        "</exp><pv_name>Dev:Busy</pv_name></rule></rules>"
-    )
-    (button,) = _nodes(_button(rule, actions=f"<actions>{_WRITE[9:-10]}{_OPEN}</actions>"))
-    assert [a["type"] for a in button["props"]["actions"]] == ["open_display"]
-
-
-def test_a_disabled_text_entry_becomes_a_readout_of_its_channel():
-    (entry,) = _nodes(
-        '<widget type="textentry"><name>E</name><pv_name>Dev:Set</pv_name><enabled>false</enabled>'
-        "<precision>2</precision></widget>"
-    )
-    assert entry["type"] == "pv-label"
-    assert entry["props"]["pv"] == "Dev:Set"
-    assert entry["props"]["precision"] == 2
-    assert any("shown read-only" in w and "enabled=false" in w for w in entry["warnings"])
-
-
-def test_an_enabled_rule_makes_a_writer_read_only():
-    (choice,) = _nodes(
-        '<widget type="choice"><name>C</name><pv_name>Dev:Mode</pv_name>'
-        '<rules><rule name="r" prop_id="enabled" out_exp="false"><exp bool_exp="pv0 == 1"><value>false</value>'
-        "</exp><pv_name>Dev:Busy</pv_name></rule></rules></widget>"
-    )
-    assert choice["type"] == "pv-label"
-
-
 def test_a_password_on_a_bool_button_makes_it_a_read_only_led():
     (led,) = _nodes(
         '<widget type="bool_button"><name>B</name><pv_name>Dev:On</pv_name><password>x</password>'
@@ -157,3 +122,40 @@ def test_bit_0_on_an_led_selects_bit_0():
     (led,) = _nodes('<widget type="led"><name>L</name><pv_name>Dev:Word</pv_name><bit>0</bit></widget>')
     assert led["type"] == "pv-byte-led"
     assert led["props"]["shift"] == 0
+
+
+def test_a_disabled_action_button_keeps_its_actions_and_is_disabled():
+    (button,) = _nodes(_button("<enabled>false</enabled>", actions=f"<actions>{_WRITE[9:-10]}{_OPEN}</actions>"))
+    assert button["props"]["enabled"] is False
+    assert [a["type"] for a in button["props"]["actions"]] == ["write_pv", "open_display"]
+
+
+def test_a_disabled_text_entry_stays_an_entry_and_is_disabled():
+    (entry,) = _nodes(
+        '<widget type="textentry"><name>E</name><pv_name>Dev:Set</pv_name><enabled>false</enabled>'
+        "<precision>2</precision></widget>"
+    )
+    assert entry["type"] == "pv-text-input"
+    assert entry["props"]["enabled"] is False
+    assert not any("read-only" in w for w in entry.get("warnings", []))
+
+
+_ENABLED_RULE = (
+    '<rules><rule name="lock" prop_id="enabled" out_exp="false"><exp bool_exp="pv0 == 1"><value>false</value>'
+    "</exp><pv_name>Dev:Busy</pv_name></rule></rules>"
+)
+
+
+def test_a_rule_on_enabled_lowers_and_the_rule_alone_decides():
+    choice, disabled = _nodes(
+        f'<widget type="choice"><name>C</name><pv_name>Dev:Mode</pv_name>{_ENABLED_RULE}</widget>',
+        f'<widget type="combo"><name>D</name><pv_name>Dev:Mode</pv_name><enabled>false</enabled>{_ENABLED_RULE}'
+        "</widget>",
+    )
+    assert choice["type"] == "pv-radio-group"
+    (rule,) = choice["rules"]
+    assert (rule["targetProperty"], rule["default"]) == ("enabled", True)
+    assert rule["conditions"] == [{"expression": "{0} == 1", "value": False}]
+    assert "enabled" not in choice["props"]
+    assert disabled["rules"][0]["default"] is False and "enabled" not in disabled["props"]
+    assert not any("unsupported rule target" in w for w in choice.get("warnings", []))

@@ -200,7 +200,6 @@ WRITE_LOCK_WARNING = "{widget}: shown read-only: the source guards its writes wi
 WRITE_ACTIONS_DROPPED_WARNING = (
     "{widget}: write actions dropped: the source guards them with {guard}, which the runtime cannot"
 )
-DISABLED_ACTIONS_WARNING = "{widget}: actions dropped: the widget is disabled in the source"
 # Named colour Phoebus paints a colour prop with when the widget has no value of its own.
 _RULE_COLOR_FALLBACK = {"background_color": "Background", "foreground_color": "Text"}
 # RGBA of :data:`DISPLAY_BACKGROUND_DEFAULT`, the display background Phoebus paints when none is set.
@@ -476,6 +475,7 @@ class _WidgetLowering:
                 self.warn(ACTIONS_NOT_CARRIED_WARNING.format(widget=self.name, type=widget.type))
 
         self._confirm()
+        self._enabled()
         self._hover_label()
 
         meta = build_meta(
@@ -543,35 +543,37 @@ class _WidgetLowering:
     def _write_guards(self) -> list[str]:
         """The guards the source puts on this widget's writes that the runtime cannot keep.
 
-        A ``password``, a static ``<enabled>false</enabled>`` and a rule on ``enabled``
-        (it may disable the widget at run time). Each is described for the warning.
+        A ``password``: the runtime has no password prompt. Described for the warning.
         """
-        props = self.widget.props
-        guards: list[str] = []
-        if prop_text(props.get("password")).strip():
-            guards.append("a password")
-        if "enabled" in props and not is_true(props["enabled"], self.rule_ctx, self.name):
-            guards.append("enabled=false")
-        if any(rule.prop_id == "enabled" for rule in self.widget.rules):
-            guards.append("a rule on enabled")
-        return guards
+        if prop_text(self.widget.props.get("password")).strip():
+            return ["a password"]
+        return []
 
     def _guard_actions(self, actions: list[dict], guards: list[str]) -> list[dict]:
-        """``actions`` with nothing the source guards in a way the runtime cannot.
+        """``actions`` without the ``write_pv`` actions a guard the runtime cannot keep covers.
 
-        A widget disabled in the source with no rule that could enable it runs nothing,
-        as in Phoebus. Under any other guard its ``write_pv`` actions are dropped and the
-        rest (opening a display, a web page) stay.
+        The rest (opening a display, a web page) stay.
         """
         if not guards or not actions:
             return actions
-        if guards == ["enabled=false"]:
-            self.warn(DISABLED_ACTIONS_WARNING.format(widget=self.name))
-            return []
         kept = [action for action in actions if action.get("type") != "write_pv"]
         if len(kept) < len(actions):
             self.warn(WRITE_ACTIONS_DROPPED_WARNING.format(widget=self.name, guard=" and ".join(guards)))
         return kept
+
+    def _enabled(self) -> None:
+        """A static ``<enabled>false</enabled>`` -> the node's ``enabled: false``.
+
+        The runtime disables such a node: its widget writes nothing, its actions do not
+        run, and it is drawn faded. A rule on ``enabled`` carries the static value as its
+        default and alone decides (as ``visible`` does), so the node prop is left out then.
+        """
+        value = self.widget.props.get("enabled")
+        if value is None or is_true(value, self.rule_ctx, self.name):
+            return
+        if any(rule.target_property == "enabled" for rule in self.rules):
+            return
+        self.node_props["enabled"] = False
 
     def _confirm(self) -> None:
         """``show_confirm_dialog`` -> ``confirmWrites`` (and ``confirm_message`` -> ``confirmText``).

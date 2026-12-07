@@ -190,7 +190,7 @@ def test_bool_button_mode_props_exist_on_pv_button():
 
 
 def test_rule_direct_targets():
-    assert set(bob_qt.RULE_DIRECT_TARGETS) == {"visible", "x", "y", "width", "height"}
+    assert set(bob_qt.RULE_DIRECT_TARGETS) == {"visible", "x", "y", "width", "height", "enabled"}
 
 
 @pytest.mark.parametrize(

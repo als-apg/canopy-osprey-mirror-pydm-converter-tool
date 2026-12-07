@@ -30,11 +30,13 @@ from pydmconverter.ir.model import NodeMeta, Number
 #:   actions (a prop the screen schema lists for every widget);
 #: * ``alarmBorder``: the IR alarm-border flag, translated for every widget type by the
 #:   renderer's widget mapping.
+#: * ``enabled``: ``false`` disables the node: its widget writes nothing, its actions do
+#:   not run, and it is drawn faded.
 #:
 #: A registry slot that later covers one of these replaces its entry here: a prop the
 #: registry mapping already wrote is never overwritten by the carrier.
 NODE_PROPS: frozenset[str] = frozenset(
-    {"actions", "actionsAsMenu", "confirmWrites", "confirmText", "hoverLabel", "alarmBorder"}
+    {"actions", "actionsAsMenu", "confirmWrites", "confirmText", "hoverLabel", "alarmBorder", "enabled"}
 )
 
 

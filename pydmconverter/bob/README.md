@@ -49,11 +49,12 @@ then asks before every write of the node (its click actions and its own widget's
 cannot ask on one edge only, so a `bool_button` confirmed on push or release is
 confirmed on both, and a rule that switches the dialog leaves it always on; both warn.
 
-The runtime has no password and cannot disable a control, so a writing widget with a
-`password`, `<enabled>false</enabled>` or a rule on `enabled` becomes a read-only widget
-on the same channel (a `pv-label` readout; a `pv-led` for `bool_button` and `checkbox`),
-with a warning. On an `action_button` such a guard drops the `write_pv` actions and keeps
-the others; a button that is only statically disabled runs nothing, as in Phoebus. A
+The runtime has no password, so a writing widget with a `password` becomes a read-only
+widget on the same channel (a `pv-label` readout; a `pv-led` for `bool_button` and
+`checkbox`), with a warning, and on an `action_button` the password drops the
+`write_pv` actions and keeps the others. `<enabled>false</enabled>` becomes the node's
+`enabled: false`, and a rule on `enabled` lowers to an `enabled` rule (its default the
+static value); the runtime then disables the node: no write, no action, drawn faded. A
 `bit` of 0 or more on an `led` makes it a 1-bit `pv-byte-led` on that bit; a `bit` of 1
 or more on a `bool_button` or `checkbox` does the same and the widget no longer writes
 (the runtime would write the whole channel), with a warning. Bit 0 is their default,
