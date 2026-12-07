@@ -59,6 +59,9 @@ BOB_TO_QT_CLASS: dict[str, tuple[str | None, str]] = {
     "meter": ("PyDMAnalogIndicator", "pv-meter"),
     "scaledslider": ("PyDMSlider", "pv-slider"),
     "arc": ("PyDMDrawingArc", "arc"),
+    # symbols.py: the content a rule picks by the PV's value
+    "symbol": ("PyDMDrawingImage", "image-view"),
+    "text-symbol": ("QLabel", "text-label"),
 }
 
 # The Phoebus types the milestone set exercises (pinned; see PROPOSAL.md).
@@ -246,6 +249,13 @@ BOB_DEFAULTS: dict[str, dict[str, Any]] = {
         "border_alarm_sensitive": True,
     },
     "led": {"on_color": "#00ff00", "off_color": "#3c643c", "border_alarm_sensitive": True},
+    "text-symbol": {
+        "transparent": True,
+        "foreground_color": "Text",
+        "background_color": "Background",
+        "horizontal_alignment": "1",
+        "vertical_alignment": "1",
+    },
 }
 
 # The display ``<background_color>`` default, passed to build_screen(background=).
@@ -360,7 +370,7 @@ RULE_TARGET_COERCION: dict[str, str] = {
 }
 
 RULE_TARGET_UNSUPPORTED_WARNING = "{widget}: unsupported rule target {target}"
-TRANSPARENT_BG_RULE_TYPES: frozenset[str] = frozenset({"label", "textupdate"})
+TRANSPARENT_BG_RULE_TYPES: frozenset[str] = frozenset({"label", "textupdate", "text-symbol"})
 TRANSPARENT_BG_RULE_WARNING = "{widget}: background_color rule ignored on a transparent widget (Phoebus semantics)"
 
 

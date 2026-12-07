@@ -67,6 +67,7 @@ from pydmconverter.bob.navtabs import NAVTABS_WARNING, navtab_buttons
 from pydmconverter.bob.parser import BobDisplay, BobRule, BobWidget, parse_bob, prop_text
 from pydmconverter.bob.rules import RuleContext, coerce_value, is_true, lower_rule
 from pydmconverter.bob.scripts import ScriptFileContext, build_writer_census, match_alarm_boilerplate, match_loc_formula
+from pydmconverter.bob.symbols import image_symbol, symbol_list, text_symbol
 from pydmconverter.bob.tabs import TABS_WARNING, tab_nodes, tab_props
 from pydmconverter.bob.template import template_nodes
 from pydmconverter.ir.builder import IRBuilder
@@ -123,7 +124,21 @@ _STRUCTURAL_PROPS = frozenset(
 # (widget type, prop) pairs the prop table leaves unmapped because another module reads
 # them: ``groups.group_style`` consumes a group's ``style``; ``_xyplot`` consumes an
 # xyplot's ``x_axis`` and ``show_legend``. Not recorded as dropped.
-_BOB_CONSUMED = frozenset({("group", "style"), ("xyplot", "x_axis"), ("xyplot", "show_legend")})
+_BOB_CONSUMED = frozenset(
+    {
+        ("group", "style"),
+        ("xyplot", "x_axis"),
+        ("xyplot", "show_legend"),
+        ("symbol", "symbols"),
+        ("symbol", "initial_index"),
+        ("symbol", "array_index"),
+        ("symbol", "preserve_ratio"),
+        ("text-symbol", "symbols"),
+        ("text-symbol", "array_index"),
+    }
+)
+_SYMBOL_TYPES = frozenset({"symbol", "text-symbol"})
+SYMBOL_ARRAY_INDEX_WARNING = "{widget}: array_index {index} not applied; the symbol follows the PV's whole value"
 # Phoebus trace ``point_type`` -> xy-plot curve ``symbol``.
 _XY_SYMBOL = {0: "none", 1: "square", 2: "circle", 3: "diamond", 4: "x", 5: "triangle"}
 # Phoebus trace ``line_style`` -> Qt::PenStyle (1 solid, 2 dash, 3 dot, 4 dashdot, 5 dashdotdot).
@@ -628,6 +643,8 @@ class _WidgetLowering:
                         self.named_props[qt_prop] = (*named, prop)
 
         self._pv(props)
+        if wtype in _SYMBOL_TYPES:
+            self._symbol(props)
         if wtype in ALARM_BORDER_TYPES and "channel" in self.qt_props:
             self.node_props["alarmBorder"] = is_true(props.get("border_alarm_sensitive"), self.rule_ctx, self.name)
         self._text(props)
@@ -672,6 +689,31 @@ class _WidgetLowering:
         copy = READBACK_COPY.get(self.widget.type)
         if copy is not None and copy[0] == qt_prop:
             self.qt_props[copy[1]] = channel
+
+    def _symbol(self, props: dict[str, Any]) -> None:
+        """A symbol's content and the rule that picks it by the PV's value (symbols.py)."""
+        channel = self.qt_props.pop("channel", None)
+        texts = symbol_list(props.get("symbols"))
+        index = _int(props.get("array_index"), 0)
+        if index > 0:
+            self.warn(SYMBOL_ARRAY_INDEX_WARNING.format(widget=self.name, index=index))
+        if self.widget.type == "text-symbol":
+            text, spec = text_symbol(texts, channel, "text")
+            self.qt_props["text"] = text
+        else:
+            files: list[str | None] = []
+            for raw in texts:
+                file = file_reference(raw) if raw else None
+                if raw and file is None:
+                    self.warn(FILE_REFERENCE_WARNING.format(widget=self.name, what="symbol", reference=raw))
+                files.append(file)
+            start, spec = image_symbol(files, _int(props.get("initial_index"), 0), channel, "src")
+            if start is not None:
+                self.qt_props["filename"] = start
+            if not is_true(props.get("preserve_ratio", "true"), self.rule_ctx, self.name):
+                self.qt_props["stretchMode"] = "stretch"
+        if spec is not None:
+            self.rules.append(spec)
 
     def _text(self, props: dict[str, Any]) -> None:
         if self.widget.type == "action_button" or "text" not in props:

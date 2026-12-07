@@ -110,6 +110,8 @@ which Phoebus does not write out, and converts as a plain on/off control.
   `open_webpage`, `open_file`, `close_display`).
 - **`tabs.py`** — `tabs` widgets: the tab container's props and one group per page
   (see table 1 below).
+- **`symbols.py`** — `symbol` and `text-symbol` widgets: an `image-view` or a
+  `text-label` whose `src` or `text` a rule picks from the symbols by the PV's value.
 - **`template.py`** — `template` widgets: one `embedded-display` per instance (see
   table 1 below).
 - **`meta.py`** — `build_meta`: assembles the `meta.comment` carry-over for whatever a
