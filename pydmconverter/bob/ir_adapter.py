@@ -188,12 +188,11 @@ ACTIONS_NOT_CARRIED_WARNING = "{widget}: actions dropped: a click on this {type}
 # widget on the same channel: a value readout, or an LED for an on/off control.
 _READ_ONLY = ("PyDMLabel", "pv-label")
 _READ_ONLY_BY_TYPE = {"bool_button": ("PyDMSymbol", "pv-led"), "checkbox": ("PyDMSymbol", "pv-led")}
-# One bit of a channel shown as an LED: a 1-bit byte indicator.
-_BIT_LED = ("PyDMByteIndicator", "pv-byte-led")
-# Types whose ``bit`` selects the bit they show; on a writer, the bit it sets. An led's
-# bit defaults to -1 (the whole value); a bool_button's and a checkbox's to 0, which
-# Phoebus's writer leaves out, so there bit 0 is the default case and only a higher bit
-# selects one bit of a word.
+# Types whose ``bit`` selects the bit they show; on a writer, the bit it changes (the
+# runtime writes the current word with only that bit changed). An led's bit defaults to
+# -1 (the whole value); a bool_button's and a checkbox's to 0, which Phoebus's writer
+# leaves out, so there bit 0 is the default case (a plain 0/1 control) and only a
+# higher bit selects one bit of a word.
 _BIT_TYPES = frozenset({"led", "bool_button", "checkbox"})
 WRITE_LOCK_WARNING = "{widget}: shown read-only: the source guards its writes with {guard}, which the runtime cannot"
 WRITE_ACTIONS_DROPPED_WARNING = (
@@ -435,23 +434,15 @@ class _WidgetLowering:
             self.warn(message)
 
         guards = self._write_guards()
-        bit = _int(widget.props.get("bit"), -1) if widget.type in _BIT_TYPES else -1
-        if widget.type != "led" and bit == 0:
-            bit = -1
-        if not self.unknown and bit >= 0:
-            # The runtime's LED shows a whole value; a 1-bit indicator shows the one bit.
-            qt_class, registry_id = _BIT_LED
-            if widget.type != "led":
-                guards.append(f"bit {bit}")
         if not self.unknown and guards and widget.type in WRITER_TYPES:
-            if bit < 0:
-                qt_class, registry_id = _READ_ONLY_BY_TYPE.get(widget.type, _READ_ONLY)
+            qt_class, registry_id = _READ_ONLY_BY_TYPE.get(widget.type, _READ_ONLY)
             self.warn(WRITE_LOCK_WARNING.format(widget=self.name, guard=" and ".join(guards)))
 
         if not self.unknown and widget.type not in ("navtabs", "tabs"):
             self._props()
-        if registry_id == _BIT_LED[1]:
-            self.qt_props.update({"numBits": 1, "shift": bit})
+        bit = _int(widget.props.get("bit"), -1) if widget.type in _BIT_TYPES else -1
+        if bit >= (0 if widget.type == "led" else 1):
+            self.qt_props["bit"] = bit
         self._rules(registry_id)
         unlowered_scripts = self._scripts(registry_id)
         own_actions = self._guard_actions(lower_actions(widget, self.action_ctx), guards)

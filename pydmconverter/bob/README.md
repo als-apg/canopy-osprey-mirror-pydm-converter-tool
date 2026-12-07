@@ -55,9 +55,9 @@ widget on the same channel (a `pv-label` readout; a `pv-led` for `bool_button` a
 `write_pv` actions and keeps the others. `<enabled>false</enabled>` becomes the node's
 `enabled: false`, and a rule on `enabled` lowers to an `enabled` rule (its default the
 static value); the runtime then disables the node: no write, no action, drawn faded. A
-`bit` of 0 or more on an `led` makes it a 1-bit `pv-byte-led` on that bit; a `bit` of 1
-or more on a `bool_button` or `checkbox` does the same and the widget no longer writes
-(the runtime would write the whole channel), with a warning. Bit 0 is their default,
+`bit` of 0 or more on an `led`, and of 1 or more on a `bool_button` or `checkbox`, is
+the node's `bit`: the runtime shows that bit, and a button or checkbox writes the
+channel's current word with only that bit changed. Bit 0 is the button's default,
 which Phoebus does not write out, and converts as a plain on/off control.
 
 ## Module layout
