@@ -136,29 +136,28 @@ _PRECISION_TYPES = frozenset({"textupdate", "textentry"})
 # Kinds for props the rule-target table does not name.
 _EXTRA_KINDS = {"show_units": "bool", "numBits": "number", "startBit": "number"}
 # Phoebus FormatOption ordinal (or name) -> the IR ``format`` vocabulary (default, decimal,
-# exponential, engineering, hex, binary, string). COMPACT (decimal or exponential by
-# magnitude) and SIGNIFICANT (%g) have none and keep ``default``, the PV's own format;
-# the sexagesimal formats have none either and warn.
+# exponential, engineering, compact, significant, hex, binary, string); the runtime's text
+# widgets write each as Phoebus does. The sexagesimal formats have none and warn.
 _FORMAT = {
     "0": "default",
     "1": "decimal",
     "2": "exponential",
     "3": "engineering",
     "4": "hex",
-    "5": "default",
+    "5": "compact",
     "6": "string",
     "10": "binary",
-    "11": "default",
+    "11": "significant",
     "DEFAULT": "default",
     "DECIMAL": "decimal",
     "EXPONENTIAL": "exponential",
     "ENGINEERING": "engineering",
     "HEX": "hex",
     "HEXADECIMAL": "hex",
-    "COMPACT": "default",
+    "COMPACT": "compact",
     "STRING": "string",
     "BINARY": "binary",
-    "SIGNIFICANT": "default",
+    "SIGNIFICANT": "significant",
 }
 _SEXAGESIMAL = frozenset({"7", "8", "9", "SEXAGESIMAL", "SEXAGESIMAL_HMS", "SEXAGESIMAL_DMS"})
 SEXAGESIMAL_WARNING = "{widget}: sexagesimal format has no equivalent; the value shows in the PV's own format"

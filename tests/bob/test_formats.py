@@ -25,13 +25,14 @@ def _readout(fmt: str) -> dict:
         ("2", "exponential"),
         ("3", "engineering"),
         ("4", "hex"),
-        ("5", "default"),  # COMPACT: no equivalent, the PV's own format
+        ("5", "compact"),
         ("6", "string"),
         ("10", "binary"),
-        ("11", "default"),  # SIGNIFICANT
+        ("11", "significant"),
         ("DECIMAL", "decimal"),
         ("ENGINEERING", "engineering"),
         ("HEX", "hex"),
+        ("COMPACT", "compact"),
     ],
 )
 def test_format_maps_to_the_closest_ir_format(fmt, expected):
@@ -43,3 +44,13 @@ def test_sexagesimal_formats_keep_the_pv_format_and_warn(fmt):
     node = _readout(fmt)
     assert node["props"]["format"] == "default"
     assert any("sexagesimal format has no equivalent" in w for w in node["warnings"])
+
+
+def test_a_text_entry_keeps_its_format():
+    data = (
+        b'<display version="2.0.0"><name>F</name><widget type="textentry"><name>E</name>'
+        b"<pv_name>Dev:V</pv_name><format>4</format><precision>4</precision></widget></display>"
+    )
+    (node,) = to_wire_dict(convert_bytes(data, kind="bob"))["root"]["children"]
+    assert node["type"] == "pv-text-input"
+    assert (node["props"]["format"], node["props"]["precision"]) == ("hex", 4)

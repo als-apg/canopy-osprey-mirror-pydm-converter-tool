@@ -6,6 +6,7 @@
     "writeOnPress": { "to": "writeOnEnter" },
     "precision": { "to": "precision" },
     "precisionFromPV": { "to": "precisionFromPV", "transform": "falseOnly" },
+    "displayFormat": { "to": "format" },
     "placeholderText": { "to": "placeholder" },
     "alarmSensitiveContent": { "to": "alarmSensitive" },
     "fontSize": { "to": "fontSize" }
