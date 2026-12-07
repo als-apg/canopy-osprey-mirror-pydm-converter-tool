@@ -28,6 +28,8 @@ from pydmconverter.ir.registry import VendoredRegistry
         ("tabs", (400, 300)),
         ("arc", (100, 100)),
         ("template", (400, 300)),
+        ("choice", (100, 43)),
+        ("radio", (100, 60)),
         ("combo", (100, 20)),  # anything else falls back to 100x20
     ],
 )
@@ -38,7 +40,7 @@ def test_default_size(widget_type, expected):
 def test_every_default_size_row_is_tested():
     tested = {
         "label", "textupdate", "textentry", "rectangle", "ellipse", "action_button",
-        "bool_button", "led", "group", "embedded", "xyplot", "tabs", "arc", "template",
+        "bool_button", "led", "group", "embedded", "xyplot", "tabs", "arc", "template", "choice", "radio",
     }  # fmt: skip
     assert set(bob_qt.DEFAULT_SIZES) == tested
 
@@ -170,8 +172,14 @@ def test_defaults_match_proposal():
     button_colors = {"foreground_color": "Text", "background_color": "Button_Background"}
     assert bob_qt.BOB_DEFAULTS["action_button"] == button_colors
     assert bob_qt.BOB_DEFAULTS["combo"] == {**button_colors, "border_alarm_sensitive": True}
-    assert bob_qt.BOB_DEFAULTS["choice"] == button_colors
-    assert bob_qt.BOB_DEFAULTS["radio"] == bob_qt.BOB_DEFAULTS["scaledslider"] == {"foreground_color": "Text"}
+    assert bob_qt.BOB_DEFAULTS["choice"] == {
+        **button_colors,
+        "selected_color": "#c8c8c8",
+        "horizontal": True,
+        "items_from_pv": True,
+    }
+    assert bob_qt.BOB_DEFAULTS["radio"] == {"foreground_color": "Text", "horizontal": True, "items_from_pv": True}
+    assert bob_qt.BOB_DEFAULTS["scaledslider"] == {"foreground_color": "Text"}
     assert bob_qt.BOB_DEFAULTS["bool_button"] == {
         "on_label": "On",
         "off_label": "Off",

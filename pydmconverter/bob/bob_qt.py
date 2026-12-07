@@ -154,6 +154,9 @@ BOB_TO_QT_PROP_BY_TYPE: dict[str, dict[str, str | None]] = {
     # the node's alarmBorder (see ALARM_BORDER_TYPES).
     "textupdate": {"border_alarm_sensitive": "alarmSensitiveBorder"},
     "picture": {"file": "filename"},
+    # ChoiceButtonWidget / RadioWidget; their ``items`` list is read by the adapter.
+    "choice": {"selected_color": "selectedColor", "items_from_pv": "itemsFromPV"},
+    "radio": {"items_from_pv": "itemsFromPV"},
     "spinner": {"increment": "increment", "limits_from_pv": "limitsFromPV", "buttons_on_left": "buttonsOnLeft"},
     "scrollbar": {"increment": "increment", "limits_from_pv": "limitsFromPV", "bar_length": "barLength"},
     "slide_button": {"label": "label"},
@@ -270,8 +273,16 @@ BOB_DEFAULTS: dict[str, dict[str, Any]] = {
     # Button_Background default would not show and is left out.
     "action_button": {"foreground_color": "Text", "background_color": "Button_Background"},
     "combo": {"foreground_color": "Text", "background_color": "Button_Background", "border_alarm_sensitive": True},
-    "choice": {"foreground_color": "Text", "background_color": "Button_Background"},
-    "radio": {"foreground_color": "Text"},
+    # ChoiceButtonWidget and RadioWidget are horizontal and take their items from an
+    # enum channel unless set otherwise; a choice paints its selected button grey 200.
+    "choice": {
+        "foreground_color": "Text",
+        "background_color": "Button_Background",
+        "selected_color": "#c8c8c8",
+        "horizontal": True,
+        "items_from_pv": True,
+    },
+    "radio": {"foreground_color": "Text", "horizontal": True, "items_from_pv": True},
     "scaledslider": {"foreground_color": "Text"},
     "spinner": {"foreground_color": "Text", "background_color": "Write_Background", "border_alarm_sensitive": True},
     "meter": {"border_alarm_sensitive": True},
@@ -345,6 +356,8 @@ DEFAULT_SIZES: dict[str, tuple[int, int]] = {
     "embedded": (400, 300),
     "xyplot": (400, 300),
     "tabs": (400, 300),
+    "choice": (100, 43),
+    "radio": (100, 60),
     "arc": (100, 100),
     "template": (400, 300),
 }
@@ -428,6 +441,7 @@ RULE_TARGET_COERCION: dict[str, str] = {
     "fallback_color": "color",
     "fill_color": "color",
     "empty_color": "color",
+    "selected_color": "color",
     "text": "str",
     "on_label": "str",
     "off_label": "str",

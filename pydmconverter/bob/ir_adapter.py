@@ -141,6 +141,8 @@ _BOB_CONSUMED = frozenset(
         ("stripchart", "start"),
         ("stripchart", "end"),
         ("stripchart", "time_range"),
+        ("choice", "items"),
+        ("radio", "items"),
     }
 )
 _SYMBOL_TYPES = frozenset({"symbol", "text-symbol"})
@@ -181,7 +183,14 @@ _EXTRA_KINDS = {
     "log_scale": "bool",
     "show_legend": "bool",
     "show_grid": "bool",
+    "items_from_pv": "bool",
 }
+# How the runtime draws a ``pv-radio-group``: a Phoebus choice is a row (or column) of
+# toggle buttons that fills the widget (``ChoiceButtonRepresentation``), a radio a list
+# of radio buttons at the widget's font (``RadioRepresentation``).
+_CHOICE_VARIANT = {"choice": "buttons", "radio": "radio"}
+# The items a new ChoiceButtonWidget or RadioWidget has: ``Messages.ComboWidget_Item`` + N.
+_DEFAULT_CHOICE_ITEMS = ["Item 1", "Item 2"]
 # Phoebus FormatOption ordinal (or name) -> the IR ``format`` vocabulary (default, decimal,
 # exponential, engineering, compact, significant, hex, binary, string); the runtime's text
 # widgets write each as Phoebus does. The sexagesimal formats have none and warn.
@@ -713,6 +722,18 @@ class _WidgetLowering:
             self._xyplot(props)
         elif wtype == "stripchart":
             self._stripchart(props)
+        elif wtype in _CHOICE_VARIANT:
+            self._choices(props)
+
+    def _choices(self, props: dict[str, Any]) -> None:
+        """A choice's or radio's drawing and its ``items`` (shown when the channel gives no enum labels)."""
+        self.qt_props["variant"] = _CHOICE_VARIANT[self.widget.type]
+        element = props.get("items")
+        if isinstance(element, ET.Element):
+            items = [normalize_macro_syntax(item.text or "") for item in element.findall("item")]
+        else:
+            items = list(_DEFAULT_CHOICE_ITEMS)
+        self.qt_props["items"] = items
 
     def _pv(self, props: dict[str, Any]) -> None:
         qt_prop = qt_prop_for(self.widget.type, "pv_name")
