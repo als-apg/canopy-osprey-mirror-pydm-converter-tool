@@ -139,7 +139,11 @@ which Phoebus does not write out, and converts as a plain on/off control.
    `rectangle` is `transparent: false, line_width: 3, line_color: #0000ff,
    background_color: #1e90ff`; a bare `bool_button` carries On/Off labels and colours;
    and so on). The adapter fills these in whenever the corresponding element is
-   absent, before the prop table runs.
+   absent, before the prop table runs. A colour Phoebus takes from a named widget
+   colour is written as that name (`Text`, `Button_Background`, `Write_Background`,
+   ...), so it follows `color.def`: action buttons, text entries, combos and choice
+   buttons get their foreground and background this way, radios and sliders their
+   foreground.
 4. **`DEFAULT_SIZES`** — `(width, height)` used when a widget's `<width>`/`<height>`
    are absent (`label`/`textupdate`/`textentry`/`rectangle` 100x20, `led` 20x20,
    `group` 300x200, ...). `polyline`/`polygon` instead derive their box from the

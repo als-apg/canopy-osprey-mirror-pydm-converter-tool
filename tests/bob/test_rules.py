@@ -263,11 +263,20 @@ def test_unsupported_rule_target_warns():
 
 
 def test_prop_absent_from_qt_prop_map_is_unsupported():
-    # action_button (regular-button) has no foregroundColor in its qtPropMap
-    w = _widget(_rule_xml("foreground_color", ["A"], [("pv0 == 1", "#ff0000")]), wtype="action_button")
+    # led (pv-led) has no foregroundColor in its qtPropMap
+    w = _widget(_rule_xml("foreground_color", ["A"], [("pv0 == 1", "#ff0000")]), wtype="led")
     spec, warnings = _lower(w)
     assert spec is None
     assert warnings == ["W: unsupported rule target foreground_color"]
+
+
+def test_a_colour_rule_on_an_action_button_lowers_with_the_phoebus_default():
+    w = _widget(_rule_xml("background_color", ["A"], [("pv0 == 1", "#ff0000")]), wtype="action_button")
+    spec, warnings = _lower(w)
+    assert warnings == []
+    assert spec.target_property == "backgroundColor"
+    assert spec.conditions == [("{0} == 1", "#ff0000")]
+    assert spec.default == "#d2d2d2"  # Button_Background, built-in table
 
 
 # --- out_exp ------------------------------------------------------------------------

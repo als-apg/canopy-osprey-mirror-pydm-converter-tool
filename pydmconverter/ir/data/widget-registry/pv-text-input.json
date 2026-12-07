@@ -9,6 +9,8 @@
     "displayFormat": { "to": "format" },
     "placeholderText": { "to": "placeholder" },
     "alarmSensitiveContent": { "to": "alarmSensitive" },
+    "foregroundColor": { "to": "foregroundColor" },
+    "backgroundColor": { "to": "backgroundColor" },
     "fontSize": { "to": "fontSize" }
   }
 }

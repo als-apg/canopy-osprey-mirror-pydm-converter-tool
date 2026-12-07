@@ -40,6 +40,8 @@
               "description": "Write own"
             }
           ],
+          "foregroundColor": "#000000",
+          "backgroundColor": "#d2d2d2",
           "transparent": true
         },
         "geometry": {
@@ -53,7 +55,9 @@
         "id": "w-003",
         "type": "regular-button",
         "props": {
-          "label": "Go"
+          "label": "Go",
+          "foregroundColor": "#000000",
+          "backgroundColor": "#d2d2d2"
         },
         "geometry": {
           "x": 0,

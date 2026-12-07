@@ -223,7 +223,16 @@ BOB_DEFAULTS: dict[str, dict[str, Any]] = {
         "background_color": "Read_Background",
         "border_alarm_sensitive": True,
     },
-    "textentry": {"border_alarm_sensitive": True},
+    "textentry": {"border_alarm_sensitive": True, "foreground_color": "Text", "background_color": "Write_Background"},
+    # The named colours Phoebus paints these writers with when the file sets none
+    # (ActionButtonWidget, ComboWidget, ChoiceButtonWidget, RadioWidget,
+    # ScaledSliderWidget). A bool_button's face shows its on/off colours here, so its
+    # Button_Background default would not show and is left out.
+    "action_button": {"foreground_color": "Text", "background_color": "Button_Background"},
+    "combo": {"foreground_color": "Text", "background_color": "Button_Background"},
+    "choice": {"foreground_color": "Text", "background_color": "Button_Background"},
+    "radio": {"foreground_color": "Text"},
+    "scaledslider": {"foreground_color": "Text"},
     "meter": {"border_alarm_sensitive": True},
     "bool_button": {
         "on_label": "On",

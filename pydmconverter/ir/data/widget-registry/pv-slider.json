@@ -6,6 +6,8 @@
     "userMinimum": { "to": "min" },
     "userMaximum": { "to": "max" },
     "showValueLabel": { "to": "showValue" },
-    "orientation": { "to": "orientation", "transform": "qtOrientation" }
+    "orientation": { "to": "orientation", "transform": "qtOrientation" },
+    "foregroundColor": { "to": "foregroundColor" },
+    "backgroundColor": { "to": "backgroundColor" }
   }
 }

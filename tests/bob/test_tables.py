@@ -160,7 +160,16 @@ def test_defaults_match_proposal():
         "background_color": "Read_Background",
         "border_alarm_sensitive": True,
     }
-    assert bob_qt.BOB_DEFAULTS["textentry"] == bob_qt.BOB_DEFAULTS["meter"] == {"border_alarm_sensitive": True}
+    assert bob_qt.BOB_DEFAULTS["meter"] == {"border_alarm_sensitive": True}
+    assert bob_qt.BOB_DEFAULTS["textentry"] == {
+        "border_alarm_sensitive": True,
+        "foreground_color": "Text",
+        "background_color": "Write_Background",
+    }
+    button_colors = {"foreground_color": "Text", "background_color": "Button_Background"}
+    assert bob_qt.BOB_DEFAULTS["action_button"] == bob_qt.BOB_DEFAULTS["combo"] == button_colors
+    assert bob_qt.BOB_DEFAULTS["choice"] == button_colors
+    assert bob_qt.BOB_DEFAULTS["radio"] == bob_qt.BOB_DEFAULTS["scaledslider"] == {"foreground_color": "Text"}
     assert bob_qt.BOB_DEFAULTS["bool_button"] == {
         "on_label": "On",
         "off_label": "Off",
