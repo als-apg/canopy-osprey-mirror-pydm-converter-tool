@@ -160,6 +160,7 @@ _EXTRA_KINDS = {
     "limits_from_pv": "bool",
     "buttons_on_left": "bool",
     "square": "bool",
+    "bar_length": "number",
 }
 # Phoebus FormatOption ordinal (or name) -> the IR ``format`` vocabulary (default, decimal,
 # exponential, engineering, compact, significant, hex, binary, string); the runtime's text

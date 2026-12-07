@@ -1,0 +1,12 @@
+{
+  "id": "pv-scrollbar",
+  "qtPropMap": {
+    "channel": { "to": "pv", "transform": "stripProtocol" },
+    "userMinimum": { "to": "minValue" },
+    "userMaximum": { "to": "maxValue" },
+    "limitsFromPV": { "to": "limitsFromPV" },
+    "increment": { "to": "increment" },
+    "barLength": { "to": "barLength" },
+    "orientation": { "to": "orientation" }
+  }
+}
