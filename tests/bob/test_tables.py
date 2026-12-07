@@ -180,7 +180,7 @@ def test_defaults_match_proposal():
         "border_alarm_sensitive": True,
     }
     assert bob_qt.BOB_DEFAULTS["led"] == {"on_color": "#00ff00", "off_color": "#3c643c", "border_alarm_sensitive": True}
-    assert bob_qt.DISPLAY_BACKGROUND_DEFAULT == "#ffffff"
+    assert bob_qt.DISPLAY_BACKGROUND_DEFAULT == "Background"
 
 
 # --- bool_button mode ------------------------------------------------------------

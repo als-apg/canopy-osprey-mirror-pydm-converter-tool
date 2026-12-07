@@ -76,6 +76,18 @@ def test_malformed_input_raises_parse_error():
         convert_bytes(b"<display><widget></display>", kind="bob")
 
 
+def test_undeclared_display_background_is_the_colour_files_background(tmp_path):
+    color_def = tmp_path / "color.def"
+    color_def.write_text("Background = 188, 188, 188\n", encoding="utf-8")
+    data = (
+        b'<display version="2.0.0"><name>D</name><widget type="label" version="2.0.0"><name>L</name></widget></display>'
+    )
+    path = tmp_path / "panel.bob"
+    path.write_bytes(data)
+    wire = to_wire_dict(bob_file_to_ir(path, color_def_path=color_def))
+    assert wire["root"]["props"]["backgroundColor"] == "#bcbcbc"
+
+
 def test_polyline_box_is_its_points_extent():
     """Phoebus draws the points offset by x/y, whatever the authored width and height."""
     body = "".join(

@@ -252,8 +252,6 @@ WRITE_ACTIONS_DROPPED_WARNING = (
 )
 # Named colour Phoebus paints a colour prop with when the widget has no value of its own.
 _RULE_COLOR_FALLBACK = {"background_color": "Background", "foreground_color": "Text"}
-# RGBA of :data:`DISPLAY_BACKGROUND_DEFAULT`, the display background Phoebus paints when none is set.
-_DISPLAY_BACKGROUND_RGB: RGBA = (255, 255, 255, 255)
 # Phoebus polyline ``<arrows>``: 0 NONE, 1 FROM, 2 TO, 3 BOTH.
 _ARROW_START = frozenset({1, 3})
 _ARROW_END = frozenset({2, 3})
@@ -1258,14 +1256,17 @@ def _display_to_ir(
         background = coerce_value(
             "color", bg, RuleContext(named_colors=named, warnings=file_warnings, color=color), "display"
         )
-    elif color is not None:
-        # An undeclared display background is the scheme's Display_Background when its
-        # light value is Phoebus's white; otherwise the literal white, with a parity note.
-        background = named_color("Display_Background", _DISPLAY_BACKGROUND_RGB, "background_color", color)
+    if background is None:
+        # Phoebus paints an undeclared display background with the named colour
+        # Background: the colour file's, else the built-in. With a scheme it is the
+        # scheme's Display_Background when that equals it; otherwise the literal, with a
+        # parity note.
+        rgb = (named or BUILTIN_NAMED_COLORS)[DISPLAY_BACKGROUND_DEFAULT]
+        background = named_color("Display_Background", rgb, "background_color", color)
     # Text and the ground under it become roles together or stay literal together.
     background = pair_text_colors(
         nodes,
-        background or DISPLAY_BACKGROUND_DEFAULT,
+        background,
         color,
         lambda node, prop: state.named_props.get(id(node), {}).get(prop),
     )
@@ -1283,7 +1284,7 @@ def _display_to_ir(
         source_type=SOURCE_TYPE,
         size=size,
         top_level=declarers + nodes,
-        background=background or DISPLAY_BACKGROUND_DEFAULT,
+        background=background,
         macro_defaults=_macro_defaults(display),
     )
 

@@ -319,8 +319,10 @@ BOB_DEFAULTS: dict[str, dict[str, Any]] = {
     },
 }
 
-# The display ``<background_color>`` default, passed to build_screen(background=).
-DISPLAY_BACKGROUND_DEFAULT = "#ffffff"
+# The named colour Phoebus paints a display with no ``<background_color>``
+# (``DisplayModel``: ``NamedWidgetColors.BACKGROUND``), resolved like the named
+# defaults above.
+DISPLAY_BACKGROUND_DEFAULT = "Background"
 
 # --------------------------------------------------------------------------
 # Default sizes (width, height) when ``<width>``/``<height>`` are absent.
