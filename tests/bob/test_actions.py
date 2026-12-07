@@ -174,7 +174,6 @@ def test_open_webpage_keeps_web_and_relative_urls(url):
         "vbscript:msgbox(1)",
         "file:///etc/passwd",
         "ftp://example.com/a",
-        "$(URL)",
         "${BASE}/page.html",
         "java$(X)script:alert(1)",
         "//example.com/a",

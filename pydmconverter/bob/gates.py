@@ -273,14 +273,26 @@ def _names_host(reference: str) -> bool:
     return len(reference) >= 2 and reference[0] in "/\\" and reference[1] in "/\\"
 
 
+# A URL that is one macro reference, with an optional default: ``${URL}``, ``${URL=text}``.
+_WHOLE_MACRO_RE = re.compile(r"\$\{(\w+)(?:=([^{}$]*))?\}")
+
+
 def web_url(text: str) -> str | None:
     """``text`` cleaned when it is an ``http``/``https`` or relative URL, else ``None``.
 
     ``https://${HOST}/x``, ``docs/${X}.html`` and ``/abs/path.html`` pass;
     ``javascript:``, ``data:``, ``file:``, ``${BASE}/x`` and a protocol-relative
     ``//host/x`` (in any mix of ``/`` and ``\\``, after the browser's cleaning) do not.
+    A URL that is one macro and nothing else (``$(URL)``, ``$(URL=)``) passes.
     """
     url = _clean(text)
+    whole = _WHOLE_MACRO_RE.fullmatch(url)
+    if whole is not None:
+        # The whole URL is one macro (``${URL}``, ``${URL=default}``): carried, since the
+        # runtime checks the substituted URL when the action runs; a default must pass
+        # on its own.
+        default = whole.group(2)
+        return url if not default or web_url(default) is not None else None
     if _names_host(url) or not _relative_or_scheme(url, _WEB_SCHEMES):
         return None
     return url
