@@ -67,7 +67,7 @@ from pydmconverter.bob.navtabs import NAVTABS_WARNING, navtab_buttons
 from pydmconverter.bob.parser import BobDisplay, BobRule, BobWidget, parse_bob, prop_text
 from pydmconverter.bob.rules import RuleContext, coerce_value, is_true, lower_rule
 from pydmconverter.bob.scripts import ScriptFileContext, build_writer_census, match_alarm_boilerplate, match_loc_formula
-from pydmconverter.bob.tabs import TABS_WARNING, tab_channel, tab_nodes
+from pydmconverter.bob.tabs import TABS_WARNING, tab_nodes, tab_props
 from pydmconverter.ir.builder import IRBuilder
 from pydmconverter.ir.macros import normalize_macro_syntax
 from pydmconverter.ir.model import ScreenIR
@@ -250,8 +250,6 @@ class _File:
     color: ColorContext | None = None
     # id(node) -> {qt prop: (source colour name, RGBA, Phoebus prop)} for the pairing pass.
     named_props: dict[int, dict[str, NamedColor]] = field(default_factory=dict)
-    # How many ``tabs`` widgets have been lowered; numbers each one's page channel.
-    tabs: int = 0
 
 
 # --------------------------------------------------------------------------
@@ -371,9 +369,6 @@ class _WidgetLowering:
         self.unknown = False
         self._script_actions: list[dict] = []
         self.named_props: dict[str, NamedColor] = {}
-        # A ``tabs`` widget: its page channel number and its page-body colour.
-        self.tab_number = 0
-        self.tab_background: Any = None
         # IR props the runtime reads on any node (ir.source.NODE_PROPS).
         self.node_props: dict[str, Any] = {}
 
@@ -417,13 +412,11 @@ class _WidgetLowering:
             self.qt_props["layoutMode"] = "absolute"
             self.warn(NAVTABS_WARNING.format(widget=self.name))
         elif widget.type == "tabs":
-            # Pages, headers and their channel are built by tabs.py.
+            # A tab container naming its pages; tabs.py builds the props and the pages.
             qt_class, registry_id = None, "tabs"
-            self.state.tabs += 1
-            self.tab_number = self.state.tabs
             background = widget.props.get("background_color", _default_value("background_color", "Background"))
-            self.tab_background = self.coerce("color", background)
-            self.warn(TABS_WARNING.format(widget=self.name, channel=tab_channel(self.tab_number)))
+            self.qt_props.update(tab_props(widget, self.coerce("color", background)))
+            self.warn(TABS_WARNING.format(widget=self.name))
         elif mapped is not None:
             qt_class, registry_id = mapped
         else:
@@ -964,11 +957,7 @@ def _lower_tree(
             node.children = navtab_buttons(widget, (geometry[0], geometry[1]), node.warnings.append)
         elif widget.type == "tabs" and node.placeholder_reason is None:
             node.children = tab_nodes(
-                widget,
-                geometry,
-                lowering.tab_number,
-                lambda children, corner: _lower_tree(children, state, widget, corner),
-                lowering.tab_background,
+                widget, geometry, lambda children, corner: _lower_tree(children, state, widget, corner)
             )
         else:
             node.children = _lower_tree(widget.children, state, widget, (geometry[0], geometry[1]))

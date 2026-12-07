@@ -115,7 +115,7 @@ def test_defaults_fixture_acceptance():
 def test_tabs_become_a_tabs_node_with_a_warning():
     (tabs,) = [n for n in _children("defaults") if n["type"] == "tabs"]
     assert tabs["geometry"] == {"x": 0, "y": 620, "width": 400, "height": 300}
-    assert tabs["warnings"][0].startswith("Tabs: tabs converted to one group per tab")
+    assert tabs["warnings"][0].startswith("Tabs: tabs converted to a tab container")
 
 
 def test_bool_button_modes_and_images():

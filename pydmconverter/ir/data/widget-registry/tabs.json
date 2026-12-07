@@ -1,4 +1,12 @@
 {
   "id": "tabs",
-  "qtMapping": { "class": "QTabWidget", "extends": "QWidget" }
+  "qtMapping": { "class": "QTabWidget", "extends": "QWidget" },
+  "qtPropMap": {
+    "tabNames": { "to": "tabs" },
+    "activeTab": { "to": "activeTab" },
+    "tabHeight": { "to": "tabHeight" },
+    "tabDirection": { "to": "tabDirection" },
+    "fontSize": { "to": "fontSize" },
+    "backgroundColor": { "to": "backgroundColor" }
+  }
 }

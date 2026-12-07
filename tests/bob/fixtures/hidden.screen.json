@@ -128,6 +128,10 @@
         "id": "w-007",
         "type": "tabs",
         "props": {
+          "activeTab": 0,
+          "tabHeight": 30,
+          "tabDirection": "horizontal",
+          "backgroundColor": "#ffffff",
           "visible": false
         },
         "geometry": {
@@ -136,40 +140,8 @@
           "width": 400,
           "height": 300
         },
-        "children": [
-          {
-            "id": "w-008",
-            "type": "pv-label",
-            "props": {
-              "pv": "loc://__tabs_1?type=int&init=0",
-              "backgroundColor": "#00000000"
-            },
-            "geometry": {
-              "x": 0,
-              "y": 0,
-              "width": 0,
-              "height": 0
-            }
-          },
-          {
-            "id": "w-009",
-            "type": "rectangle",
-            "props": {
-              "lineColor": "#ffffff",
-              "lineWidth": 1,
-              "fill": true,
-              "fillColor": "#ffffff"
-            },
-            "geometry": {
-              "x": 0,
-              "y": 180,
-              "width": 400,
-              "height": 270
-            }
-          }
-        ],
         "warnings": [
-          "Hidden tabs: tabs converted to one group per tab, shown by header buttons that write loc://__tabs_1; the header layout is estimated"
+          "Hidden tabs: tabs converted to a tab container, one group per page; the header layout differs"
         ]
       }
     ]
