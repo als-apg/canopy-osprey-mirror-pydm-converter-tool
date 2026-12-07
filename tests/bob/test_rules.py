@@ -539,3 +539,22 @@ def test_a_text_rule_on_a_label_without_text_falls_back_to_the_phoebus_default()
     assert rule["targetProperty"] == "text"
     assert rule["default"] == "Label text"
     assert label["props"]["text"] == "Label text"
+
+
+def test_a_rule_without_conditions_is_emitted_valid():
+    from pydmconverter.ir.emit import to_wire_dict
+    from pydmconverter.ir.schema import validate_screen_json
+    from pydmconverter.react import convert_bytes
+
+    widget = (
+        '<widget type="textupdate"><name>T</name><pv_name>A:B</pv_name>'
+        '<background_color><color red="1" green="2" blue="3"/></background_color>'
+        '<rules><rule name="c" prop_id="background_color" out_exp="false"><pv_name>A:C</pv_name></rule></rules>'
+        "</widget>"
+    )
+    wire = to_wire_dict(
+        convert_bytes(f'<display version="2.0.0"><name>S</name>{widget}</display>'.encode(), kind="bob")
+    )
+    assert validate_screen_json(wire) == []
+    (rule,) = wire["root"]["children"][0]["rules"]
+    assert rule["conditions"] == [] and rule["default"] == "#010203"

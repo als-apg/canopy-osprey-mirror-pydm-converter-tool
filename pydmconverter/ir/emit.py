@@ -32,6 +32,19 @@ def _prune(value: Any) -> Any:
     return value
 
 
+def _keep_rule_arms(node: dict[str, Any]) -> None:
+    """Restore the empty ``pvs``/``conditions`` of each rule under ``node``.
+
+    A rule's conditional arm requires both keys; a rule with no condition (it sets
+    its default) is valid with an empty list, not with the key pruned.
+    """
+    for rule in node.get("rules", []):
+        rule.setdefault("pvs", [])
+        rule.setdefault("conditions", [])
+    for child in node.get("children", []):
+        _keep_rule_arms(child)
+
+
 def to_wire_dict(screen: ScreenIR) -> dict[str, Any]:
     """Return the camelCase wire dict for ``screen`` (pruned, deterministic)."""
     raw = screen.model_dump(by_alias=True, exclude_none=True)
@@ -40,6 +53,7 @@ def to_wire_dict(screen: ScreenIR) -> dict[str, Any]:
     # the schema requires "macros" to be present as a key even when the screen
     # declares none — an empty list is valid content, just not an absent key.
     wire.setdefault("macros", [])
+    _keep_rule_arms(wire["root"])
     return wire
 
 
