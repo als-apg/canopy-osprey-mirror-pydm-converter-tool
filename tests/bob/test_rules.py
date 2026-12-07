@@ -16,7 +16,14 @@ from xml.sax.saxutils import escape
 import pytest
 
 from pydmconverter.bob.parser import BobWidget, parse_bob
-from pydmconverter.bob.rules import RuleContext, _pvstr_gateway_pvs, lower_rule, split_literals, syntax_check
+from pydmconverter.bob.rules import (
+    RuleContext,
+    _pvstr_gateway_pvs,
+    _rewrite_condition,
+    lower_rule,
+    split_literals,
+    syntax_check,
+)
 from pydmconverter.ir.emit import to_wire_dict
 from pydmconverter.ir.registry import VendoredRegistry
 from pydmconverter.react import convert_bytes
@@ -70,19 +77,28 @@ def test_value_tokens(cond, expected):
     assert spec.target_property == "visible"
 
 
-def test_pvsev_binds_severity_channel():
+def test_pvsev_reads_the_severity_of_the_channel_itself():
     w = _widget(_rule_xml("visible", ["A:B.RBV"], [("pvSev0 >= 2", "false")]))
     spec, _ = _lower(w)
-    assert spec.pvs == [("A:B.RBV", True), ("A:B.SEVR", True)]
-    assert spec.conditions == [("{1} >= 2", False)]
+    assert spec.pvs == [("A:B.RBV", True)]
+    assert spec.conditions == [("severity({0}) >= 2", False)]
 
 
-def test_pvlegacysev_ladder_and_shared_severity_binding():
+def test_pvlegacysev_ladder_over_the_channel_severity():
     w = _widget(_rule_xml("visible", ["A:B", "C:D"], [("pvLegacySev1 == 1 || pvSev1 == 2", "false")]))
     spec, _ = _lower(w)
-    assert spec.pvs == [("A:B", True), ("C:D", True), ("C:D.SEVR", True)]
-    ladder = "(2 if {2}==1 else (1 if {2}==2 else (-1 if {2}>=3 else 0)))"
-    assert spec.conditions == [(f"{ladder} == 1  or  {{2}} == 2", False)]
+    assert spec.pvs == [("A:B", True), ("C:D", True)]
+    k = "severity({1})"
+    ladder = f"(2 if {k}==1 else (1 if {k}==2 else (-1 if {k}>=3 else 0)))"
+    assert spec.conditions == [(f"{ladder} == 1  or  {k} == 2", False)]
+
+
+def test_pvsev_of_a_computed_pv_still_binds_the_severity_channel():
+    pvs = [("formula://f-001", True)]
+    text, bad = _rewrite_condition("pvSev0 >= 2", pvs, {}, 1)
+    assert bad is None
+    assert text == "{1} >= 2"
+    assert pvs == [("formula://f-001", True), ("formula://f-001.SEVR", True)]
 
 
 def test_untriggered_pv_keeps_trigger_flag_and_macro_syntax():

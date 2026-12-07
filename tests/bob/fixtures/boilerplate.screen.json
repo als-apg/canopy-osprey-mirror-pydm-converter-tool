@@ -49,21 +49,21 @@
             "targetProperty": "foregroundColor",
             "pvs": [
               {
-                "name": "SR:BEAM.SEVR",
+                "name": "SR:BEAM",
                 "trigger": true
               }
             ],
             "conditions": [
               {
-                "expression": "{0}==1",
+                "expression": "severity({0})==1",
                 "value": "#ff8000"
               },
               {
-                "expression": "{0}==2",
+                "expression": "severity({0})==2",
                 "value": "#ff0000"
               },
               {
-                "expression": "{0}>=3",
+                "expression": "severity({0})>=3",
                 "value": "#ff00ff"
               }
             ],

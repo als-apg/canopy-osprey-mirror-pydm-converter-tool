@@ -149,6 +149,10 @@ _ALLOWED_NODES: tuple[type, ...] = (
     ast.GtE,
 )
 _ALLOWED_FUNCTIONS = frozenset({"abs", "floor"})
+# Calls a rule condition may apply to one ``{N}`` binding that is a plain channel: the
+# channel's alarm severity (0 to 3) and whether it is connected (the runtime's rule
+# language; a formula expression has neither).
+STATUS_FUNCTIONS = frozenset({"severity", "connected"})
 _ALLOWED_CONSTANTS = (bool, int, float, str)
 
 
@@ -181,7 +185,8 @@ def has_macro(text: str) -> bool:
     return replace_macros(text, "") != text
 
 
-def _allowed_tree(tree: ast.AST, names: set[str]) -> bool:
+def _allowed_tree(tree: ast.AST, names: set[str], status_calls: bool = False) -> bool:
+    functions = _ALLOWED_FUNCTIONS | STATUS_FUNCTIONS if status_calls else _ALLOWED_FUNCTIONS
     callees: set[int] = set()
     for node in ast.walk(tree):
         if not isinstance(node, _ALLOWED_NODES):
@@ -189,23 +194,28 @@ def _allowed_tree(tree: ast.AST, names: set[str]) -> bool:
         if isinstance(node, ast.Constant) and type(node.value) not in _ALLOWED_CONSTANTS:
             return False
         if isinstance(node, ast.Call):
-            if not (isinstance(node.func, ast.Name) and node.func.id in _ALLOWED_FUNCTIONS) or node.keywords:
+            if not (isinstance(node.func, ast.Name) and node.func.id in functions) or node.keywords:
                 return False
+            if node.func.id in STATUS_FUNCTIONS and not (
+                len(node.args) == 1 and isinstance(node.args[0], ast.Name) and node.args[0].id in names
+            ):
+                return False  # a status call takes exactly one binding
             callees.add(id(node.func))
     # Function names may only appear as the callee; other names must be bindings.
     return all(
-        node.id in names or (node.id in _ALLOWED_FUNCTIONS and id(node) in callees)
+        node.id in names or (node.id in functions and id(node) in callees)
         for node in ast.walk(tree)
         if isinstance(node, ast.Name)
     )
 
 
-def expression_allowed(expression: str, binding_count: int | None = None) -> bool:
+def expression_allowed(expression: str, binding_count: int | None = None, *, status_calls: bool = False) -> bool:
     """Whether ``expression`` stays inside the subset the Formula Engine evaluates.
 
     Arithmetic, comparisons, ``and``/``or``/``not``, conditional expressions, number,
     string and bool constants, ``abs``/``floor`` calls (positional arguments) and
-    ``{N}`` bindings; no attributes, subscripts, other names or calls. A macro anywhere
+    ``{N}`` bindings; no attributes, subscripts, other names or calls. With
+    ``status_calls`` (a rule condition) also ``severity({N})`` and ``connected({N})``. A macro anywhere
     fails: the check would see its name, while a consumer that substitutes it could
     run its value as code (in code position, or after closing a string literal).
     ``binding_count`` limits the bindings to ``{0}``..``{binding_count - 1}``; ``None``
@@ -221,7 +231,7 @@ def expression_allowed(expression: str, binding_count: int | None = None) -> boo
         tree = parse_python(text.strip(), mode="eval")
     except PARSE_ERRORS:
         return False
-    return _allowed_tree(tree, {f"_pv{n}" for n in indices})
+    return _allowed_tree(tree, {f"_pv{n}" for n in indices}, status_calls)
 
 
 # --- references --------------------------------------------------------------------------

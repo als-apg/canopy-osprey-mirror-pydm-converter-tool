@@ -2,7 +2,7 @@
 
 The EDM-to-Phoebus converter stamps one fixed Jython script onto every alarm-sensitive
 widget, in two textual variants that differ only in the target property
-(``background_color`` / ``line_color``). Each one lowers to a rule on the target prop bound to ``<pv>.SEVR`` with the Phoebus palette.
+(``background_color`` / ``line_color``). Each one lowers to a rule on the target prop over ``severity(<pv>)`` with the Phoebus palette.
 """
 
 from __future__ import annotations
@@ -50,9 +50,9 @@ def _hex(name: str) -> str:
 
 
 EXPECTED_CONDITIONS = [
-    ("{0}==1", _hex("MINOR")),
-    ("{0}==2", _hex("MAJOR")),
-    ("{0}>=3", _hex("INVALID")),
+    ("severity({0})==1", _hex("MINOR")),
+    ("severity({0})==2", _hex("MAJOR")),
+    ("severity({0})>=3", _hex("INVALID")),
 ]
 
 
@@ -74,7 +74,7 @@ def test_boilerplate_variant_lowers_to_severity_rule(text: str, wtype: str, targ
     rule = match_alarm_boilerplate(widget.scripts[0], widget, ctx)
     assert rule is not None
     assert rule.target_property == target
-    assert rule.pvs == [("SR10C___SHD2___BM02.SEVR", True)]
+    assert rule.pvs == [("SR10C___SHD2___BM02", True)]
     assert rule.conditions == EXPECTED_CONDITIONS
     assert rule.default == _hex("OK")
     assert ctx.warnings == []
@@ -96,14 +96,14 @@ def test_boilerplate_parsed_from_bob_xml() -> None:
     rule = match_alarm_boilerplate(widget.scripts[0], widget, RuleContext())
     assert rule is not None
     assert rule.target_property == "lineColor"
-    assert rule.pvs == [("${P}:STATUS.SEVR", True)]
+    assert rule.pvs == [("${P}:STATUS", True)]
 
 
-def test_field_pv_binds_record_severity() -> None:
+def test_field_pv_binds_the_channel_itself() -> None:
     widget = _widget(BACKGROUND_BOILERPLATE, "SR01:BPM:X.VAL")
     rule = match_alarm_boilerplate(widget.scripts[0], widget, RuleContext())
     assert rule is not None
-    assert rule.pvs == [("SR01:BPM:X.SEVR", True)]
+    assert rule.pvs == [("SR01:BPM:X.VAL", True)]
 
 
 def test_colours_come_from_named_colour_table() -> None:
@@ -112,7 +112,7 @@ def test_colours_come_from_named_colour_table() -> None:
     widget = _widget(BACKGROUND_BOILERPLATE, "A:B")
     rule = match_alarm_boilerplate(widget.scripts[0], widget, RuleContext(named_colors=named))
     assert rule is not None
-    assert rule.conditions[1] == ("{0}==2", "#0a141e")
+    assert rule.conditions[1] == ("severity({0})==2", "#0a141e")
 
 
 # --- loc/sim/calc guard ---

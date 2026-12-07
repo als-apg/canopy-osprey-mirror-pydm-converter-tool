@@ -18,7 +18,8 @@ Phoebus. The adapter sorts what it converts into three tiers, used in its docstr
 warnings:
 
 - **Tier 0**: scripts lowered declaratively. The EDM-to-Phoebus alarm-colour boilerplate
-  becomes a severity rule on `<pv>.SEVR`; a script that reads PVs, does arithmetic and
+  becomes a severity rule on `severity({0})` of the PV itself (its own alarm state, no
+  `.SEVR` record field); a script that reads PVs, does arithmetic and
   is the sole writer of one `loc://` PV becomes a formula (at most 500 expression nodes
   once inlined), with every reader of that PV retargeted to `formula://<name>`.
 - **Tier 1**: actions. A widget's `<actions>` (`open_display`, `write_pv`, `command`,

@@ -373,7 +373,7 @@ def test_rule_token_forms():
     (node,) = _children("rule_tokens")
     value, severity = node["rules"]
     assert value["conditions"][1]["expression"].startswith("floor({1}) == 2")
-    assert [p["name"] for p in severity["pvs"]] == ["SR:A", "SR:A.SEVR"]
+    assert [p["name"] for p in severity["pvs"]] == ["SR:A"]
     assert severity["default"] == "#010203"  # trailing literal-true arm
     assert node["warnings"] == [
         "Tokens: rule 'macro' condition not lowered: !(pv0 == ${COLOR_CODE})",
@@ -413,7 +413,8 @@ def test_pvstr_compare_on_gateway_pv_warns():
 def test_alarm_boilerplate_and_guard():
     real, loc, sim, calc = _children("boilerplate")
     rule = real["rules"][0]
-    assert rule["pvs"] == [{"name": "SR:BEAM.SEVR", "trigger": True}]
+    assert rule["pvs"] == [{"name": "SR:BEAM", "trigger": True}]
+    assert rule["conditions"][0]["expression"] == "severity({0})==1"
     assert [c["value"] for c in rule["conditions"]] == ["#ff8000", "#ff0000", "#ff00ff"]
     assert rule["default"] == "#00ff00"
     assert "meta" not in real or real["meta"] is None

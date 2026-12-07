@@ -188,3 +188,18 @@ def test_screen_references_may_start_with_a_macro(text, reference):
 )
 def test_screen_references_still_refuse_a_scheme_or_host(text):
     assert gates.screen_reference(text) is None
+
+
+@pytest.mark.parametrize(
+    "condition, allowed",
+    [
+        ("severity({0}) >= 2", True),
+        ("not connected({1})", True),
+        ("severity({0} + 1) > 1", False),  # a status call takes one binding
+        ("severity(2) > 1", False),
+        ("severity({0}, {1}) > 1", False),
+    ],
+)
+def test_status_calls_pass_only_in_rule_conditions(condition, allowed):
+    assert gates.expression_allowed(condition, status_calls=True) is allowed
+    assert gates.expression_allowed(condition) is False
