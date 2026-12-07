@@ -162,6 +162,9 @@ _EXTRA_KINDS = {
     "buttons_on_left": "bool",
     "square": "bool",
     "bar_length": "number",
+    "scale_visible": "bool",
+    "opposite_scale_visible": "bool",
+    "log_scale": "bool",
 }
 # Phoebus FormatOption ordinal (or name) -> the IR ``format`` vocabulary (default, decimal,
 # exponential, engineering, compact, significant, hex, binary, string); the runtime's text

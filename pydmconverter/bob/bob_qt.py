@@ -62,6 +62,7 @@ BOB_TO_QT_CLASS: dict[str, tuple[str | None, str]] = {
     "multi_state_led": (None, "pv-multi-state-led"),
     "scrollbar": (None, "pv-scrollbar"),
     "slide_button": (None, "pv-toggle"),
+    "tank": (None, "pv-tank"),
     # symbols.py: the content a rule picks by the PV's value
     "symbol": ("PyDMDrawingImage", "image-view"),
     "text-symbol": ("QLabel", "text-label"),
@@ -154,6 +155,14 @@ BOB_TO_QT_PROP_BY_TYPE: dict[str, dict[str, str | None]] = {
     "spinner": {"increment": "increment", "limits_from_pv": "limitsFromPV", "buttons_on_left": "buttonsOnLeft"},
     "scrollbar": {"increment": "increment", "limits_from_pv": "limitsFromPV", "bar_length": "barLength"},
     "slide_button": {"label": "label"},
+    "tank": {
+        "fill_color": "fillColor",
+        "empty_color": "emptyColor",
+        "scale_visible": "scaleVisible",
+        "opposite_scale_visible": "oppositeScaleVisible",
+        "log_scale": "logScale",
+        "limits_from_pv": "limitsFromPV",
+    },
 }
 
 # Qt prop that stands for the widget's primary PV readback when one exists.
@@ -176,6 +185,7 @@ ALARM_BORDER_TYPES: frozenset[str] = frozenset(
         "slide_button",
         "spinner",
         "scrollbar",
+        "tank",
     }
 )
 
@@ -266,6 +276,15 @@ BOB_DEFAULTS: dict[str, dict[str, Any]] = {
         "foreground_color": "Text",
         "off_color": "Button_Background",
         "on_color": "OK",
+        "border_alarm_sensitive": True,
+    },
+    # TankWidget: blue on silver, vertical.
+    "tank": {
+        "foreground_color": "Text",
+        "background_color": "Read_Background",
+        "fill_color": "#0000ff",
+        "empty_color": "#c0c0c0",
+        "horizontal": False,
         "border_alarm_sensitive": True,
     },
     # ScrollBarWidget: horizontal unless set false.
@@ -398,6 +417,8 @@ RULE_TARGET_COERCION: dict[str, str] = {
     "on_color": "color",
     "off_color": "color",
     "fallback_color": "color",
+    "fill_color": "color",
+    "empty_color": "color",
     "text": "str",
     "on_label": "str",
     "off_label": "str",

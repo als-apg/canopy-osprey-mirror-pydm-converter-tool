@@ -1,0 +1,18 @@
+{
+  "id": "pv-tank",
+  "qtPropMap": {
+    "channel": { "to": "pv", "transform": "stripProtocol" },
+    "userMinimum": { "to": "minValue" },
+    "userMaximum": { "to": "maxValue" },
+    "limitsFromPV": { "to": "limitsFromPV" },
+    "logScale": { "to": "logScale" },
+    "fillColor": { "to": "fillColor" },
+    "emptyColor": { "to": "emptyColor" },
+    "scaleVisible": { "to": "scaleVisible" },
+    "oppositeScaleVisible": { "to": "oppositeScaleVisible" },
+    "orientation": { "to": "orientation" },
+    "foregroundColor": { "to": "foregroundColor" },
+    "backgroundColor": { "to": "backgroundColor" },
+    "fontSize": { "to": "fontSize" }
+  }
+}
