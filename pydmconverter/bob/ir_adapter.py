@@ -544,7 +544,10 @@ class _WidgetLowering:
         )
 
     def _hover_label(self) -> None:
-        """An authored ``tooltip`` -> ``hoverLabel``, which the runtime shows on hover.
+        """An authored ``tooltip`` -> ``hoverLabel`` with ``hoverLabelAlways``.
+
+        Phoebus shows a tooltip on every hover, so the label is marked to show in a viewer
+        whose hover labels are switched off too.
 
         Phoebus's default tooltips (``$(actions)`` on a button, ``$(pv_name)`` and
         ``$(pv_value)`` on a PV widget) say nothing the node does not already show, so a
@@ -560,6 +563,7 @@ class _WidgetLowering:
         label = _TOOLTIP_PV_NAME.sub(lambda _m: pv, text)
         label = _TOOLTIP_ACTIONS.sub(lambda _m: action_button_label(self.widget), label)
         self.node_props["hoverLabel"] = normalize_macro_syntax(label)
+        self.node_props["hoverLabelAlways"] = True
         if "tooltip" in self.dropped_props:
             self.dropped_props.remove("tooltip")
 

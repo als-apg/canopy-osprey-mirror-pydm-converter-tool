@@ -26,8 +26,9 @@ from pydmconverter.ir.model import NodeMeta, Number
 #:   menu) on any node, not only on a button;
 #: * ``confirmWrites`` / ``confirmText``: the node asks for the write-confirmation dialog
 #:   before its writes (its click actions' and its own widget's), and what the dialog says;
-#: * ``hoverLabel``: the label the renderer shows while the pointer is on a node with
-#:   actions (a prop the screen schema lists for every widget);
+#: * ``hoverLabel`` / ``hoverLabelAlways``: the label the renderer shows while the pointer
+#:   is on a node (props the screen schema lists for every widget), and that it shows in a
+#:   viewer whose hover labels are switched off too;
 #: * ``alarmBorder``: the IR alarm-border flag, translated for every widget type by the
 #:   renderer's widget mapping.
 #: * ``enabled``: ``false`` disables the node: its widget writes nothing, its actions do
@@ -36,7 +37,16 @@ from pydmconverter.ir.model import NodeMeta, Number
 #: A registry slot that later covers one of these replaces its entry here: a prop the
 #: registry mapping already wrote is never overwritten by the carrier.
 NODE_PROPS: frozenset[str] = frozenset(
-    {"actions", "actionsAsMenu", "confirmWrites", "confirmText", "hoverLabel", "alarmBorder", "enabled"}
+    {
+        "actions",
+        "actionsAsMenu",
+        "confirmWrites",
+        "confirmText",
+        "hoverLabel",
+        "hoverLabelAlways",
+        "alarmBorder",
+        "enabled",
+    }
 )
 
 
