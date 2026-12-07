@@ -15,6 +15,7 @@ from urllib.parse import quote
 
 from pydmconverter.bob.bob_qt import qt_class_for
 from pydmconverter.bob.coercion import coerce
+from pydmconverter.bob.tabs import active_tab
 from pydmconverter.ir.macros import normalize_macro_syntax
 from pydmconverter.ir.source import SourceNode
 
@@ -186,10 +187,19 @@ def _statically_hidden(widget: BobWidget) -> bool:
 
 
 def _walk_with_visibility(widgets: Iterable[BobWidget], hidden: bool = False) -> Iterator[tuple[BobWidget, bool]]:
-    """Every widget depth-first with whether it, or a widget above it, is statically hidden."""
+    """Every widget depth-first with whether it, or a widget above it, is statically hidden.
+
+    A page of a ``tabs`` widget other than the one shown at load counts as hidden: the
+    runtime mounts it only once its header is clicked.
+    """
     for widget in widgets:
         own_hidden = hidden or _statically_hidden(widget)
         yield widget, own_hidden
+        if widget.tabs:
+            shown = active_tab(widget)
+            for index, tab in enumerate(widget.tabs):
+                yield from _walk_with_visibility(tab.children, own_hidden or index != shown)
+            continue
         yield from _walk_with_visibility(widget.children, own_hidden)
 
 

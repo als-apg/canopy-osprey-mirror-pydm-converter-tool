@@ -232,28 +232,52 @@
       },
       {
         "id": "w-012",
-        "type": "unknown-widget",
-        "props": {
-          "originalClass": "tabs",
-          "originalProps": {
-            "name": "Tabs",
-            "x": "0",
-            "y": "620"
-          }
-        },
+        "type": "tabs",
+        "props": {},
         "geometry": {
           "x": 0,
           "y": 620,
           "width": 400,
           "height": 300
         },
+        "children": [
+          {
+            "id": "w-013",
+            "type": "pv-label",
+            "props": {
+              "pv": "loc://__tabs_1?type=int&init=0",
+              "backgroundColor": "#00000000"
+            },
+            "geometry": {
+              "x": 0,
+              "y": 0,
+              "width": 0,
+              "height": 0
+            }
+          },
+          {
+            "id": "w-014",
+            "type": "rectangle",
+            "props": {
+              "lineColor": "#ffffff",
+              "lineWidth": 1,
+              "fill": true,
+              "fillColor": "#ffffff"
+            },
+            "geometry": {
+              "x": 0,
+              "y": 650,
+              "width": 400,
+              "height": 270
+            }
+          }
+        ],
         "warnings": [
-          "Tabs: Phoebus tabs need a registry qtPropMap for tabs[]",
-          "No registry entry for tabs; rendering placeholder"
+          "Tabs: tabs converted to one group per tab, shown by header buttons that write loc://__tabs_1; the header layout is estimated"
         ]
       },
       {
-        "id": "w-013",
+        "id": "w-015",
         "type": "image-view",
         "props": {
           "src": "logo.png"

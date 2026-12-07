@@ -27,9 +27,8 @@ from typing import Any, Callable
 # --------------------------------------------------------------------------
 # Class table: Phoebus widget type -> (Qt class, registry id).
 #
-# ``tabs`` is deliberately absent: the registry has no qtPropMap for tabs
-# (``tabs[]``), so a Phoebus tabs widget stays an unknown-widget node with the
-# warning in :data:`TABS_WARNING`. ``group`` maps to ``group-box`` here; styles
+# ``tabs`` and ``navtabs`` are absent: ``tabs.py`` and ``navtabs.py`` build them from
+# existing types. ``group`` maps to ``group-box`` here; styles
 # 2/3 (no border / no title) switch to the plain ``group`` id via
 # :data:`GROUP_STYLE_TO_ID`.
 # --------------------------------------------------------------------------
@@ -87,8 +86,6 @@ GROUP_STYLE_TO_ID: dict[int, tuple[str | None, str]] = {
     2: (None, "group"),
     3: (None, "group"),
 }
-
-TABS_WARNING = "{widget}: Phoebus tabs need a registry qtPropMap for tabs[]"
 
 # --------------------------------------------------------------------------
 # Prop table: Phoebus prop -> Qt prop (as used by the registry qtPropMaps).

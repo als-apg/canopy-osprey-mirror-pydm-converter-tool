@@ -82,6 +82,8 @@ warnings:
 - **`actions.py`** — lowers a widget's `<actions>` list into the Screen Builder's
   `props.actions` shape (`open_display`, `write_pv`, `command`/`execute`,
   `open_webpage`, `open_file`, `close_display`).
+- **`tabs.py`** — `tabs` widgets: page groups, header buttons and the local channel
+  that switches them (see table 1 below).
 - **`meta.py`** — `build_meta`: assembles the `meta.comment` carry-over for whatever a
   widget could not lower (an unmatched script, a Jython `execute` action, a declined
   formula PV), one block per item in document order, each headed by a one-line
@@ -96,8 +98,12 @@ warnings:
 
 1. **`BOB_TO_QT_CLASS`** — Phoebus widget `type` -> `(Qt class, registry id)`, e.g.
    `action_button` -> `("QPushButton", "regular-button")`, `led` -> `("PyDMSymbol",
-   "pv-led")`. `tabs` is deliberately absent (the registry has no `qtPropMap` for
-   tabs) and stays `unknown-widget`. `navtabs` is absent too: `navtabs.py` lowers it to a frameless group of
+   "pv-led")`. `tabs` is absent: `tabs.py` lowers it to a `tabs` node (drawn as a group)
+   holding one `group` per page, each shown by a `visible` rule while the screen-local
+   channel `loc://__tabs_<n>` holds its index, and one header `regular-button` per page
+   that writes that index; the page shown at load is `active_tab`. Page widgets convert as
+   anywhere else, placed relative to the page body below (or, vertical, beside) the
+   `tab_height` header band. `navtabs` is absent too: `navtabs.py` lowers it to a frameless group of
    open-display buttons, one per tab with that tab's own file and macros (the tab body is not embedded).
 2. **`BOB_TO_QT_PROP`** / **`BOB_TO_QT_PROP_BY_TYPE`** — Phoebus property name -> Qt
    property name. The by-type table overrides the generic table per widget type,
