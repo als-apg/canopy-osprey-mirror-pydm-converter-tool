@@ -30,6 +30,7 @@ from pydmconverter.ir.registry import VendoredRegistry
         ("template", (400, 300)),
         ("choice", (100, 43)),
         ("radio", (100, 60)),
+        ("navtabs", (500, 300)),
         ("combo", (100, 20)),  # anything else falls back to 100x20
     ],
 )
@@ -41,6 +42,7 @@ def test_every_default_size_row_is_tested():
     tested = {
         "label", "textupdate", "textentry", "rectangle", "ellipse", "action_button",
         "bool_button", "led", "group", "embedded", "xyplot", "tabs", "arc", "template", "choice", "radio",
+        "navtabs",
     }  # fmt: skip
     assert set(bob_qt.DEFAULT_SIZES) == tested
 

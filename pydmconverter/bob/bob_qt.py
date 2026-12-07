@@ -360,6 +360,8 @@ DEFAULT_SIZES: dict[str, tuple[int, int]] = {
     "radio": (100, 60),
     "arc": (100, 100),
     "template": (400, 300),
+    # NavigationTabsWidget: a 100 px tab column beside a 400 x 300 embedded display.
+    "navtabs": (500, 300),
 }
 
 

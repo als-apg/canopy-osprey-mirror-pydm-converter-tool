@@ -5,7 +5,11 @@
     "tabNames": { "to": "tabs" },
     "activeTab": { "to": "activeTab" },
     "tabHeight": { "to": "tabHeight" },
+    "tabWidth": { "to": "tabWidth" },
+    "tabSpacing": { "to": "tabSpacing" },
     "tabDirection": { "to": "tabDirection" },
+    "selectedColor": { "to": "selectedColor" },
+    "deselectedColor": { "to": "deselectedColor" },
     "fontSize": { "to": "fontSize" },
     "backgroundColor": { "to": "backgroundColor" }
   }

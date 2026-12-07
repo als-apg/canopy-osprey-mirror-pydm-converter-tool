@@ -65,7 +65,7 @@ from pydmconverter.bob.groups import child_geometry, group_node
 from pydmconverter.bob.local_pv import local_pv_key, plan_declarers, rewrite_local_pv
 from pydmconverter.bob.meta import build_meta
 from pydmconverter.bob.multistate import led_states
-from pydmconverter.bob.navtabs import NAVTABS_WARNING, navtab_buttons
+from pydmconverter.bob.navtabs import navtab_pages, navtab_props
 from pydmconverter.bob.parser import BobDisplay, BobRule, BobWidget, parse_bob, prop_text
 from pydmconverter.bob.rules import RuleContext, coerce_value, is_true, lower_rule
 from pydmconverter.bob.scripts import ScriptFileContext, build_writer_census, match_alarm_boilerplate, match_loc_formula
@@ -472,10 +472,9 @@ class _WidgetLowering:
             if registry_id == "group":
                 self.qt_props["layoutMode"] = "absolute"
         elif widget.type == "navtabs":
-            # A frameless group holding one open-display button per tab (navtabs.py).
-            qt_class, registry_id = None, "group"
-            self.qt_props["layoutMode"] = "absolute"
-            self.warn(NAVTABS_WARNING.format(widget=self.name))
+            # A tab container whose pages embed the tab displays (navtabs.py).
+            qt_class, registry_id = None, "tabs"
+            self.qt_props.update(navtab_props(widget, lambda value: self.coerce("color", value), self.warn))
         elif widget.type == "template":
             # A frameless group of embedded displays, one per instance (template.py).
             qt_class, registry_id = None, "group"
@@ -1187,7 +1186,7 @@ def _lower_tree(
             for key, name, pv in lowering.targets:
                 state.targets.setdefault(key, _Target(name=name, pv=pv, widget=widget.name, node=node))
         if widget.type == "navtabs" and node.placeholder_reason is None:
-            node.children = navtab_buttons(widget, (geometry[0], geometry[1]), node.warnings.append)
+            node.children = navtab_pages(widget, geometry, node.warnings.append)
         elif widget.type == "template" and node.placeholder_reason is None:
             node.children = template_nodes(widget, geometry, node.warnings.append)
         elif widget.type == "tabs" and node.placeholder_reason is None:
