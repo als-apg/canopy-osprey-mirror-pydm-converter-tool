@@ -8,6 +8,13 @@
     "showStepExponent": { "to": "showStepExponent" },
     "userMinimum": { "to": "minValue" },
     "userMaximum": { "to": "maxValue" },
-    "alarmSensitiveContent": { "to": "alarmSensitive" }
+    "alarmSensitiveContent": { "to": "alarmSensitive" },
+    "displayFormat": { "to": "format" },
+    "increment": { "to": "increment" },
+    "limitsFromPV": { "to": "limitsFromPV" },
+    "buttonsOnLeft": { "to": "buttonsOnLeft" },
+    "foregroundColor": { "to": "foregroundColor" },
+    "backgroundColor": { "to": "backgroundColor" },
+    "fontSize": { "to": "fontSize" }
   }
 }

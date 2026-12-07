@@ -132,9 +132,16 @@ _XY_TRACE_REF = re.compile(r"\$\(traces\[(\d+)\]\.(x_pv|y_pv|name)\)")
 _SHAPE_TYPES = frozenset({"rectangle", "ellipse", "polygon", "arc"})
 _BUTTON_TYPES = frozenset({"action_button", "bool_button"})
 _POINT_TYPES = frozenset({"polygon", "polyline"})
-_PRECISION_TYPES = frozenset({"textupdate", "textentry"})
+_PRECISION_TYPES = frozenset({"textupdate", "textentry", "spinner"})
 # Kinds for props the rule-target table does not name.
-_EXTRA_KINDS = {"show_units": "bool", "numBits": "number", "startBit": "number"}
+_EXTRA_KINDS = {
+    "show_units": "bool",
+    "numBits": "number",
+    "startBit": "number",
+    "increment": "number",
+    "limits_from_pv": "bool",
+    "buttons_on_left": "bool",
+}
 # Phoebus FormatOption ordinal (or name) -> the IR ``format`` vocabulary (default, decimal,
 # exponential, engineering, compact, significant, hex, binary, string); the runtime's text
 # widgets write each as Phoebus does. The sexagesimal formats have none and warn.

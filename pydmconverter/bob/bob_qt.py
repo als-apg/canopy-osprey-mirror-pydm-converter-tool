@@ -143,6 +143,7 @@ BOB_TO_QT_PROP_BY_TYPE: dict[str, dict[str, str | None]] = {
     # the node's alarmBorder (see ALARM_BORDER_TYPES).
     "textupdate": {"border_alarm_sensitive": "alarmSensitiveBorder"},
     "picture": {"file": "filename"},
+    "spinner": {"increment": "increment", "limits_from_pv": "limitsFromPV", "buttons_on_left": "buttonsOnLeft"},
 }
 
 # Qt prop that stands for the widget's primary PV readback when one exists.
@@ -153,7 +154,9 @@ READBACK_COPY: dict[str, tuple[str, str]] = {
 # Phoebus types that draw an alarm-coloured border while their PV is in alarm
 # (``border_alarm_sensitive``, on unless set false) and whose runtime widget draws one
 # too: the adapter writes the flag as the node's ``alarmBorder``.
-ALARM_BORDER_TYPES: frozenset[str] = frozenset({"textupdate", "textentry", "meter", "led", "combo", "bool_button"})
+ALARM_BORDER_TYPES: frozenset[str] = frozenset(
+    {"textupdate", "textentry", "meter", "led", "combo", "bool_button", "spinner"}
+)
 
 # Phoebus types whose widget writes the operator's input to its own ``pv_name``
 # (Phoebus ``WritePVActionInfo`` aside, which the adapter reads from ``<actions>``).
@@ -233,6 +236,7 @@ BOB_DEFAULTS: dict[str, dict[str, Any]] = {
     "choice": {"foreground_color": "Text", "background_color": "Button_Background"},
     "radio": {"foreground_color": "Text"},
     "scaledslider": {"foreground_color": "Text"},
+    "spinner": {"foreground_color": "Text", "background_color": "Write_Background", "border_alarm_sensitive": True},
     "meter": {"border_alarm_sensitive": True},
     "bool_button": {
         "on_label": "On",
