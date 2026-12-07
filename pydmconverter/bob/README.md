@@ -44,6 +44,15 @@ then asks before every write of the node (its click actions and its own widget's
 cannot ask on one edge only, so a `bool_button` confirmed on push or release is
 confirmed on both, and a rule that switches the dialog leaves it always on; both warn.
 
+The runtime has no password and cannot disable a control, so a writing widget with a
+`password`, `<enabled>false</enabled>` or a rule on `enabled` becomes a read-only widget
+on the same channel (a `pv-label` readout; a `pv-led` for `bool_button` and `checkbox`),
+with a warning. On an `action_button` such a guard drops the `write_pv` actions and keeps
+the others; a button that is only statically disabled runs nothing, as in Phoebus. A
+`bit` of 0 or more on an `led` makes it a 1-bit `pv-byte-led` on that bit; on a
+`bool_button` or `checkbox` it does the same and the widget no longer writes (the runtime
+would write the whole channel), with a warning.
+
 ## Module layout
 
 - **`parser.py`** — `parse_bob(path_or_bytes) -> BobDisplay`. Turns the `.bob` XML

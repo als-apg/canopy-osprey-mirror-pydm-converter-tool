@@ -113,6 +113,9 @@ _STRUCTURAL_PROPS = frozenset(
         "visible",
         "show_confirm_dialog",
         "confirm_message",
+        "password",
+        "enabled",
+        "bit",
     }
 )
 # (widget type, prop) pairs the prop table leaves unmapped because another module reads
@@ -156,6 +159,19 @@ _CONFIRM_OFF = frozenset({"", "false", "0", "none"})
 _CONFIRM_ONE_EDGE = {"2": "push", "push": "push", "3": "release", "release": "release"}
 CONFIRM_EDGE_WARNING = "{widget}: the confirmation dialog opens before every write; Phoebus asks only on {edge}"
 CONFIRM_RULE_WARNING = "{widget}: a rule switches the confirmation dialog; it is always asked for"
+# A writing widget the runtime cannot guard as the source does becomes this read-only
+# widget on the same channel: a value readout, or an LED for an on/off control.
+_READ_ONLY = ("PyDMLabel", "pv-label")
+_READ_ONLY_BY_TYPE = {"bool_button": ("PyDMSymbol", "pv-led"), "checkbox": ("PyDMSymbol", "pv-led")}
+# One bit of a channel shown as an LED: a 1-bit byte indicator.
+_BIT_LED = ("PyDMByteIndicator", "pv-byte-led")
+# Types whose ``bit`` (0 and up) selects the bit they show; on a writer, the bit it sets.
+_BIT_TYPES = frozenset({"led", "bool_button", "checkbox"})
+WRITE_LOCK_WARNING = "{widget}: shown read-only: the source guards its writes with {guard}, which the runtime cannot"
+WRITE_ACTIONS_DROPPED_WARNING = (
+    "{widget}: write actions dropped: the source guards them with {guard}, which the runtime cannot"
+)
+DISABLED_ACTIONS_WARNING = "{widget}: actions dropped: the widget is disabled in the source"
 # Named colour Phoebus paints a colour prop with when the widget has no value of its own.
 _RULE_COLOR_FALLBACK = {"background_color": "Background", "foreground_color": "Text"}
 # RGBA of :data:`DISPLAY_BACKGROUND_DEFAULT`, the display background Phoebus paints when none is set.
@@ -391,11 +407,25 @@ class _WidgetLowering:
         for message in self.state.declarer_warnings.pop(self.name, []):
             self.warn(message)
 
+        guards = self._write_guards()
+        bit = _int(widget.props.get("bit"), -1) if widget.type in _BIT_TYPES else -1
+        if not self.unknown and bit >= 0:
+            # The runtime's LED shows a whole value; a 1-bit indicator shows the one bit.
+            qt_class, registry_id = _BIT_LED
+            if widget.type != "led":
+                guards.append(f"bit {bit}")
+        if not self.unknown and guards and widget.type in WRITER_TYPES:
+            if bit < 0:
+                qt_class, registry_id = _READ_ONLY_BY_TYPE.get(widget.type, _READ_ONLY)
+            self.warn(WRITE_LOCK_WARNING.format(widget=self.name, guard=" and ".join(guards)))
+
         if not self.unknown and widget.type not in ("navtabs", "tabs"):
             self._props()
+        if registry_id == _BIT_LED[1]:
+            self.qt_props.update({"numBits": 1, "shift": bit})
         self._rules(registry_id)
         unlowered_scripts = self._scripts(registry_id)
-        own_actions = lower_actions(widget, self.action_ctx)
+        own_actions = self._guard_actions(lower_actions(widget, self.action_ctx), guards)
         actions = own_actions + self._script_actions
         if widget.type == "action_button":
             self.qt_props["text"] = action_button_label(widget)
@@ -435,6 +465,39 @@ class _WidgetLowering:
             visible=self._visible(),
             node_props=self.node_props,
         )
+
+    def _write_guards(self) -> list[str]:
+        """The guards the source puts on this widget's writes that the runtime cannot keep.
+
+        A ``password``, a static ``<enabled>false</enabled>`` and a rule on ``enabled``
+        (it may disable the widget at run time). Each is described for the warning.
+        """
+        props = self.widget.props
+        guards: list[str] = []
+        if prop_text(props.get("password")).strip():
+            guards.append("a password")
+        if "enabled" in props and not is_true(props["enabled"], self.rule_ctx, self.name):
+            guards.append("enabled=false")
+        if any(rule.prop_id == "enabled" for rule in self.widget.rules):
+            guards.append("a rule on enabled")
+        return guards
+
+    def _guard_actions(self, actions: list[dict], guards: list[str]) -> list[dict]:
+        """``actions`` with nothing the source guards in a way the runtime cannot.
+
+        A widget disabled in the source with no rule that could enable it runs nothing,
+        as in Phoebus. Under any other guard its ``write_pv`` actions are dropped and the
+        rest (opening a display, a web page) stay.
+        """
+        if not guards or not actions:
+            return actions
+        if guards == ["enabled=false"]:
+            self.warn(DISABLED_ACTIONS_WARNING.format(widget=self.name))
+            return []
+        kept = [action for action in actions if action.get("type") != "write_pv"]
+        if len(kept) < len(actions):
+            self.warn(WRITE_ACTIONS_DROPPED_WARNING.format(widget=self.name, guard=" and ".join(guards)))
+        return kept
 
     def _confirm(self) -> None:
         """``show_confirm_dialog`` -> ``confirmWrites`` (and ``confirm_message`` -> ``confirmText``).
