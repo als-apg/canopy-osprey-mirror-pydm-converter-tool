@@ -29,9 +29,11 @@ warnings:
   relative (a protocol-relative `//host/...` is neither) is dropped with a warning; so
   is any file a display names (`open_file`,
   `open_display`, embedded/picture files, button images, `file` rule values) that is
-  not a path, or that starts with a macro. The one exception is a screen an action or a
-  navigation tab opens (`open_display`): the runtime opens it only by finding the
-  expanded name in the deployment's list of screens, so `$(dir)panel.bob` is kept. An `action_button` with two or more
+  not a path, or that starts with a macro. The exceptions are a screen an action opens
+  (`open_display`): the runtime opens it only by finding the expanded name in the
+  deployment's list of screens, so `$(dir)panel.bob` is kept; and a navigation tab's
+  display, which is embedded with `pathOnly`, so the runtime refuses it when the
+  expanded name has a URL scheme or a host. An `action_button` with two or more
   actions and no `execute_as_one` (BOY: `hook_all`) is a menu in Phoebus, so it gets
   `actionsAsMenu: true`; each action keeps its `<description>` as the menu item's
   name. Phoebus offers the actions of other widgets in their context menu; on a label,
@@ -137,8 +139,10 @@ which Phoebus does not write out, and converts as a plain on/off control.
    `backgroundColor`), which the runtime draws as a tab container, one `group` child per
    page; which page shows is held per rendered instance. Page widgets convert as
    anywhere else, placed relative to the page body below (or, vertical, beside) the
-   `tab_height` header band. `navtabs` is absent too: `navtabs.py` lowers it to a frameless group of
-   open-display buttons, one per tab with that tab's own file and macros (the tab body is not embedded).
+   `tab_height` header band. `navtabs` is absent too: `navtabs.py` lowers it to a `tabs` node
+   (with `tabWidth`, `tabSpacing`, `selectedColor` and `deselectedColor`, so the runtime draws
+   Phoebus's fixed-size tab buttons) whose pages are `embedded-display` nodes, one per tab with
+   that tab's file and macros, scrolled (`resize: scroll`) in the body beside the buttons.
    `template` is absent: `template.py` lowers it to a frameless group of `embedded-display`
    nodes, one per instance with the widget's macros and then the instance's, laid out as
    Phoebus does (a column, or a row with `horizontal`; `gap` apart; a new row or column
