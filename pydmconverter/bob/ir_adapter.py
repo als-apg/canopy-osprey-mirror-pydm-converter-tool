@@ -145,6 +145,8 @@ _BOB_CONSUMED = frozenset(
     }
 )
 _SYMBOL_TYPES = frozenset({"symbol", "text-symbol"})
+# A formula PV that is one number: ``=1.01``.
+_CONSTANT_FORMULA_RE = re.compile(r"=\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)\s*")
 SYMBOL_ARRAY_INDEX_WARNING = "{widget}: array_index {index} not applied; the symbol follows the PV's whole value"
 # Phoebus trace ``point_type`` -> xy-plot curve ``symbol``.
 _XY_SYMBOL = {0: "none", 1: "square", 2: "circle", 3: "diamond", 4: "x", 5: "triangle"}
@@ -708,6 +710,14 @@ class _WidgetLowering:
             self.warn(WRITER_FORMULA_WARNING.format(widget=self.name, type=self.widget.type, pv=text.strip()))
             self.declined.append(text)
             self.unknown = True
+            return
+        constant = _CONSTANT_FORMULA_RE.fullmatch(text.strip())
+        if constant is not None and self.widget.type == "textupdate":
+            # A formula of one number never changes: the text it shows, at the
+            # widget's own precision when it sets one.
+            number = float(constant.group(1))
+            precision = _int(props.get("precision"), -1)
+            self.qt_props["text"] = f"{number:.{precision}f}" if 0 <= precision <= 15 else constant.group(1)
             return
         channel = self.channel(text)
         if channel is None:
