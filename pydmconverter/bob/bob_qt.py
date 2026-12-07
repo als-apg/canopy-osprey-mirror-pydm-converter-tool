@@ -63,6 +63,7 @@ BOB_TO_QT_CLASS: dict[str, tuple[str | None, str]] = {
     "scrollbar": (None, "pv-scrollbar"),
     "slide_button": (None, "pv-toggle"),
     "tank": (None, "pv-tank"),
+    "thermometer": (None, "pv-thermometer"),
     "stripchart": (None, "strip-chart"),
     # symbols.py: the content a rule picks by the PV's value
     "symbol": ("PyDMDrawingImage", "image-view"),
@@ -157,6 +158,7 @@ BOB_TO_QT_PROP_BY_TYPE: dict[str, dict[str, str | None]] = {
     "scrollbar": {"increment": "increment", "limits_from_pv": "limitsFromPV", "bar_length": "barLength"},
     "slide_button": {"label": "label"},
     "stripchart": {"show_legend": "showLegend", "show_grid": "showGrid"},
+    "thermometer": {"fill_color": "fillColor", "limits_from_pv": "limitsFromPV"},
     "tank": {
         "fill_color": "fillColor",
         "empty_color": "emptyColor",
@@ -188,6 +190,7 @@ ALARM_BORDER_TYPES: frozenset[str] = frozenset(
         "spinner",
         "scrollbar",
         "tank",
+        "thermometer",
     }
 )
 
@@ -281,6 +284,7 @@ BOB_DEFAULTS: dict[str, dict[str, Any]] = {
         "border_alarm_sensitive": True,
     },
     "stripchart": {"foreground_color": "Text", "background_color": "Background"},
+    "thermometer": {"fill_color": "#3cff3c", "border_alarm_sensitive": True},
     # TankWidget: blue on silver, vertical.
     "tank": {
         "foreground_color": "Text",

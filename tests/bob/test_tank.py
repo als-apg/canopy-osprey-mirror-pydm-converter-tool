@@ -1,4 +1,4 @@
-"""Phoebus ``tank`` -> ``pv-tank`` with its range, colours, scale and orientation."""
+"""Phoebus ``tank`` and ``thermometer`` -> ``pv-tank`` and ``pv-thermometer``."""
 
 from __future__ import annotations
 
@@ -34,3 +34,14 @@ def test_a_bare_tank_takes_the_phoebus_defaults():
     props = _node('<widget type="tank"><name>T</name><pv_name>Dev:Level</pv_name></widget>')["props"]
     assert (props["fillColor"], props["emptyColor"], props["orientation"]) == ("#0000ff", "#c0c0c0", "vertical")
     assert (props["foregroundColor"], props["backgroundColor"], props["alarmBorder"]) == ("#000000", "#f0f0f0", True)
+
+
+def test_a_thermometer_keeps_its_range_and_fill():
+    node = _node(
+        '<widget type="thermometer"><name>T</name><pv_name>Dev:Temp</pv_name><minimum>10</minimum>'
+        "<maximum>40</maximum><limits_from_pv>false</limits_from_pv></widget>"
+    )
+    assert node["type"] == "pv-thermometer"
+    props = node["props"]
+    assert (props["pv"], props["minValue"], props["maxValue"], props["limitsFromPV"]) == ("Dev:Temp", 10, 40, False)
+    assert (props["fillColor"], props["alarmBorder"]) == ("#3cff3c", True)

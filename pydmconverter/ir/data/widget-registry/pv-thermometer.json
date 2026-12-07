@@ -1,0 +1,10 @@
+{
+  "id": "pv-thermometer",
+  "qtPropMap": {
+    "channel": { "to": "pv", "transform": "stripProtocol" },
+    "userMinimum": { "to": "minValue" },
+    "userMaximum": { "to": "maxValue" },
+    "limitsFromPV": { "to": "limitsFromPV" },
+    "fillColor": { "to": "fillColor" }
+  }
+}
