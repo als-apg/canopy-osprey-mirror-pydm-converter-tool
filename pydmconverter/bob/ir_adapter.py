@@ -159,6 +159,18 @@ _CONFIRM_OFF = frozenset({"", "false", "0", "none"})
 _CONFIRM_ONE_EDGE = {"2": "push", "push": "push", "3": "release", "release": "release"}
 CONFIRM_EDGE_WARNING = "{widget}: the confirmation dialog opens before every write; Phoebus asks only on {edge}"
 CONFIRM_RULE_WARNING = "{widget}: a rule switches the confirmation dialog; it is always asked for"
+# Types that are not buttons whose actions (a context menu in Phoebus) run on a click on the
+# node. Not writers (a click sets the value), containers (a click on a child would run them
+# too) or the xyplot (a click works the plot).
+_CLICK_ACTION_TYPES = frozenset(
+    {"label", "textupdate", "rectangle", "ellipse", "polygon", "polyline", "arc", "picture", "led", "byte_monitor",
+     "progressbar", "meter"}
+)  # fmt: skip
+CLICK_ACTIONS_WARNING = (
+    "{widget}: actions run on a click (Phoebus offers them in the context menu); two or more are a menu, "
+    "and a write asks for confirmation"
+)
+ACTIONS_NOT_CARRIED_WARNING = "{widget}: actions dropped: a click on this {type} widget would also run them"
 # A writing widget the runtime cannot guard as the source does becomes this read-only
 # widget on the same channel: a value readout, or an LED for an on/off control.
 _READ_ONLY = ("PyDMLabel", "pv-label")
@@ -435,8 +447,14 @@ class _WidgetLowering:
             # A button that also carries script actions keeps running the list.
             if len(own_actions) >= 2 and not widget.actions_as_one and not self._script_actions:
                 self.qt_props["actionsAsMenu"] = True
+        elif own_actions and widget.type in _CLICK_ACTION_TYPES and not self.unknown:
+            self._click_actions(own_actions)
+            if self._script_actions:
+                self.qt_props["actions"] = self._script_actions
         elif actions:
             self.qt_props["actions"] = actions
+            if own_actions and not self.unknown:
+                self.warn(ACTIONS_NOT_CARRIED_WARNING.format(widget=self.name, type=widget.type))
 
         self._confirm()
 
@@ -465,6 +483,20 @@ class _WidgetLowering:
             visible=self._visible(),
             node_props=self.node_props,
         )
+
+    def _click_actions(self, actions: list[dict]) -> None:
+        """Carry the actions of a widget that is not a button as the node's click actions.
+
+        Phoebus offers them in the widget's context menu, so the operator picks one; the
+        runtime runs a node's actions on a click. Two or more stay a menu to pick from,
+        and a write asks for confirmation, so a stray click never writes unasked.
+        """
+        self.node_props["actions"] = actions
+        if len(actions) >= 2:
+            self.node_props["actionsAsMenu"] = True
+        if any(action.get("type") == "write_pv" for action in actions):
+            self.node_props["confirmWrites"] = True
+        self.warn(CLICK_ACTIONS_WARNING.format(widget=self.name))
 
     def _write_guards(self) -> list[str]:
         """The guards the source puts on this widget's writes that the runtime cannot keep.
