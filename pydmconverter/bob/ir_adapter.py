@@ -160,6 +160,11 @@ _CONFIRM_OFF = frozenset({"", "false", "0", "none"})
 _CONFIRM_ONE_EDGE = {"2": "push", "push": "push", "3": "release", "release": "release"}
 CONFIRM_EDGE_WARNING = "{widget}: the confirmation dialog opens before every write; Phoebus asks only on {edge}"
 CONFIRM_RULE_WARNING = "{widget}: a rule switches the confirmation dialog; it is always asked for"
+# Phoebus's built-in tooltip macros: the widget's PV name and value, its actions' text.
+_TOOLTIP_PV_NAME = re.compile(r"\$\(pv_name\)|\$\{pv_name\}")
+_TOOLTIP_VALUE = re.compile(r"\$\(pv_value\)|\$\{pv_value\}")
+_TOOLTIP_ACTIONS = re.compile(r"\$\(actions\)|\$\{actions\}")
+_TOOLTIP_BUILTIN = re.compile(r"\$[({](?:pv_name|pv_value|actions)[)}]")
 # Types that are not buttons whose actions (a context menu in Phoebus) run on a click on the
 # node. Not writers (a click sets the value), containers (a click on a child would run them
 # too) or the xyplot (a click works the plot).
@@ -458,6 +463,7 @@ class _WidgetLowering:
                 self.warn(ACTIONS_NOT_CARRIED_WARNING.format(widget=self.name, type=widget.type))
 
         self._confirm()
+        self._hover_label()
 
         meta = build_meta(
             widget,
@@ -484,6 +490,28 @@ class _WidgetLowering:
             visible=self._visible(),
             node_props=self.node_props,
         )
+
+    def _hover_label(self) -> None:
+        """An authored ``tooltip`` -> ``hoverLabel`` on a node that has actions.
+
+        The runtime shows a hover label only on a node with actions. Phoebus's default
+        tooltips (``$(actions)`` on a button, ``$(pv_name)`` and ``$(pv_value)`` on a PV
+        widget) say nothing the node does not already show, so a tooltip made only of
+        those is left out; ``$(pv_name)`` in other text becomes the widget's PV. A tooltip
+        that shows ``$(pv_value)`` has no static equivalent and is left out too.
+        """
+        text = prop_text(self.widget.props.get("tooltip")).strip()
+        actions = self.qt_props.get("actions") or self.node_props.get("actions")
+        if not text or not actions or _TOOLTIP_VALUE.search(text):
+            return
+        if not _TOOLTIP_BUILTIN.sub("", text).strip():
+            return
+        pv = prop_text(self.widget.props.get("pv_name")).strip()
+        label = _TOOLTIP_PV_NAME.sub(lambda _m: pv, text)
+        label = _TOOLTIP_ACTIONS.sub(lambda _m: action_button_label(self.widget), label)
+        self.node_props["hoverLabel"] = normalize_macro_syntax(label)
+        if "tooltip" in self.dropped_props:
+            self.dropped_props.remove("tooltip")
 
     def _click_actions(self, actions: list[dict]) -> None:
         """Carry the actions of a widget that is not a button as the node's click actions.
