@@ -135,25 +135,33 @@ _POINT_TYPES = frozenset({"polygon", "polyline"})
 _PRECISION_TYPES = frozenset({"textupdate", "textentry"})
 # Kinds for props the rule-target table does not name.
 _EXTRA_KINDS = {"show_units": "bool", "numBits": "number", "startBit": "number"}
-# Phoebus FormatOption ordinal (or name) -> pv-label ``format`` vocabulary.
+# Phoebus FormatOption ordinal (or name) -> the IR ``format`` vocabulary (default, decimal,
+# exponential, engineering, hex, binary, string). COMPACT (decimal or exponential by
+# magnitude) and SIGNIFICANT (%g) have none and keep ``default``, the PV's own format;
+# the sexagesimal formats have none either and warn.
 _FORMAT = {
     "0": "default",
-    "1": "default",
+    "1": "decimal",
     "2": "exponential",
-    "3": "exponential",
+    "3": "engineering",
     "4": "hex",
     "5": "default",
     "6": "string",
     "10": "binary",
+    "11": "default",
     "DEFAULT": "default",
-    "DECIMAL": "default",
+    "DECIMAL": "decimal",
     "EXPONENTIAL": "exponential",
-    "ENGINEERING": "exponential",
+    "ENGINEERING": "engineering",
+    "HEX": "hex",
     "HEXADECIMAL": "hex",
     "COMPACT": "default",
     "STRING": "string",
     "BINARY": "binary",
+    "SIGNIFICANT": "default",
 }
+_SEXAGESIMAL = frozenset({"7", "8", "9", "SEXAGESIMAL", "SEXAGESIMAL_HMS", "SEXAGESIMAL_DMS"})
+SEXAGESIMAL_WARNING = "{widget}: sexagesimal format has no equivalent; the value shows in the PV's own format"
 # Phoebus ``show_confirm_dialog`` values that ask for no dialog: the boolean false, and
 # a bool_button's ConfirmDialog NONE (0). BOTH (1), PUSH (2) and RELEASE (3) ask.
 _CONFIRM_OFF = frozenset({"", "false", "0", "none"})
@@ -697,7 +705,10 @@ class _WidgetLowering:
     def _format(self, props: dict[str, Any]) -> None:
         if "format" not in props or qt_prop_for(self.widget.type, "format") is None:
             return
-        self.qt_props["displayFormat"] = _FORMAT.get(prop_text(props["format"]).strip().upper(), "default")
+        key = prop_text(props["format"]).strip().upper()
+        if key in _SEXAGESIMAL:
+            self.warn(SEXAGESIMAL_WARNING.format(widget=self.name))
+        self.qt_props["displayFormat"] = _FORMAT.get(key, "default")
 
     def _precision(self) -> None:
         """Phoebus ``precision`` -1 means "use the PV"; 0 and up is the widget's own.
