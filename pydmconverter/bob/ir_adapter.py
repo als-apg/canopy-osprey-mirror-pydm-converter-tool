@@ -145,6 +145,13 @@ _BOB_CONSUMED = frozenset(
     }
 )
 _SYMBOL_TYPES = frozenset({"symbol", "text-symbol"})
+# A formula PV that is one bit of a word: ``=bitAND(bitRightShift('W', 3), 1)``; the shift
+# may be a macro, which the runtime substitutes.
+_BIT_FORMULA_RE = re.compile(
+    r"=\s*bitAND\(\s*bitRightShift\(\s*"
+    r"""(?:pv\(\s*"(?P<dq>[^"]*)"\s*\)|pv\(\s*'(?P<sq>[^']*)'\s*\)|`(?P<bt>[^`]*)`|'(?P<q>[^']*)')"""
+    r"\s*,\s*(?P<bit>\d{1,2}|\$\([A-Za-z_]\w*\)|\$\{[A-Za-z_]\w*\})\s*\)\s*,\s*1\s*\)\s*"
+)
 # A formula PV that is one number: ``=1.01``.
 _CONSTANT_FORMULA_RE = re.compile(r"=\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)\s*")
 SYMBOL_ARRAY_INDEX_WARNING = "{widget}: array_index {index} not applied; the symbol follows the PV's whole value"
@@ -710,6 +717,14 @@ class _WidgetLowering:
             self.warn(WRITER_FORMULA_WARNING.format(widget=self.name, type=self.widget.type, pv=text.strip()))
             self.declined.append(text)
             self.unknown = True
+            return
+        bit_of = _BIT_FORMULA_RE.fullmatch(text.strip())
+        if bit_of is not None and self.widget.type == "led":
+            # An LED on one bit of a word, written as a formula: the word and the bit.
+            pv = next(g for g in bit_of.group("dq", "sq", "bt", "q") if g is not None)
+            self.qt_props[qt_prop] = normalize_macro_syntax(rewrite_local_pv(pv.strip(), self.warn, widget=self.name))
+            shift = bit_of.group("bit")
+            self.qt_props["bit"] = int(shift) if shift.isdigit() else normalize_macro_syntax(shift)
             return
         constant = _CONSTANT_FORMULA_RE.fullmatch(text.strip())
         if constant is not None and self.widget.type == "textupdate":
