@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<display version="2.0.0">
+  <name>child</name>
+  <widget type="label" version="2.0.0"><name>outside</name><y>0</y><tooltip>outside</tooltip><text>out</text></widget>
+  <widget type="group" version="3.0.0"><name>G1</name><y>24</y><tooltip>G1</tooltip><macros><M>g1</M></macros><width>400</width><height>300</height><widget type="label" version="2.0.0"><name>in_g1</name><tooltip>in_g1</tooltip><text>$(M)</text></widget></widget>
+  <widget type="group" version="3.0.0"><name>G2</name><y>48</y><tooltip>G2</tooltip><width>400</width><height>300</height><widget type="label" version="2.0.0"><name>in_g2</name><tooltip>in_g2</tooltip><text>g2</text></widget></widget>
+</display>

@@ -1011,6 +1011,10 @@ class _WidgetLowering:
 
     def _embedded(self, props: dict[str, Any]) -> None:
         self._file_prop(props, "file", "filename", screen_file)
+        group = prop_text(props.get("group_name")).strip()
+        if group and "filename" in self.qt_props:
+            file = prop_text(props.get("file")).strip()
+            self.warn(f"{self.name}: shows all of {file}; Phoebus shows only the widgets in its group {group}")
         # Phoebus expands the embedded display with the widget's effective macros: the
         # group scope, then the widget's own (EmbeddedDisplayRepresentationUtil).
         macros = {**self.widget.macro_scope, **self.widget.macros}

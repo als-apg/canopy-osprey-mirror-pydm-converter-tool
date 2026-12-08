@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<display version="2.0.0">
+  <name>embed_group_name</name>
+  <widget type="embedded" version="2.0.0"><name>E</name><y>0</y><tooltip>E</tooltip><file>child.bob</file><width>400</width><height>200</height><group_name>G1</group_name></widget>
+</display>

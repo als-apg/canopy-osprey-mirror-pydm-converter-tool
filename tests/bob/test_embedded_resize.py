@@ -77,3 +77,13 @@ def test_a_file_a_macro_default_or_an_empty_macro_turns_into_a_host_is_refused(f
     node = _embedded_file(file)
     assert "file" not in node["props"]
     assert any("evil" in w for w in node["warnings"])
+
+
+def test_a_group_name_warns_that_the_whole_display_is_shown():
+    data = (
+        b'<display version="2.0.0"><name>D</name><widget type="embedded" version="2.0.0"><name>E</name>'
+        b"<file>panel.bob</file><group_name>G1</group_name></widget></display>"
+    )
+    (node,) = to_wire_dict(convert_bytes(data, kind="bob"))["root"]["children"]
+    assert node["props"]["file"] == "panel.screen.json"
+    assert "E: shows all of panel.bob; Phoebus shows only the widgets in its group G1" in node["warnings"]

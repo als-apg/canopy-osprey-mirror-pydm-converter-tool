@@ -14,6 +14,10 @@ _SPELLING = "an unset macro shows in the IR's one spelling, ${NAME}, not $(NAME)
 # runtime makes its own ("WD1"). Both are unique per open display; neither is meant to be read.
 _DID = "$(DID) is an opaque display id; the runtime makes its own"
 
+# The runtime's embedded display has no group selection: it shows the whole file
+# (the conversion warns), where Phoebus shows only the named group's widgets.
+_GROUP_NAME = "an embedded display's group_name is not carried; the whole file is shown (warned)"
+
 ALLOWED: dict[tuple[str, str, str], str] = {
     ("builtins", "did", "text"): _DID,
     ("builtins", "child/child_did", "text"): _DID,
@@ -26,4 +30,8 @@ ALLOWED: dict[tuple[str, str, str], str] = {
     ("local_forms", "ampersand", "pvs"): (
         "the runtime reads loc://name?init= without percent-decoding, so '&' can only be carried as %26 (warned)"
     ),
+    ("embed_group_name", "E/G1", "exists"): _GROUP_NAME,
+    ("embed_group_name", "E/G2", "exists"): _GROUP_NAME,
+    ("embed_group_name", "E/in_g2", "exists"): _GROUP_NAME,
+    ("embed_group_name", "E/outside", "exists"): _GROUP_NAME,
 }
