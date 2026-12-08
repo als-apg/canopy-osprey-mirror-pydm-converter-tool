@@ -117,7 +117,8 @@
             }
           ],
           "arrowStart": false,
-          "arrowEnd": true
+          "arrowEnd": true,
+          "arrowLength": 20
         },
         "geometry": {
           "x": 0,

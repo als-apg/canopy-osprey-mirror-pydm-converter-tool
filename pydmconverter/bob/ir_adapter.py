@@ -152,6 +152,7 @@ _BOB_CONSUMED = frozenset(
         ("label", "border_color"),
         ("textupdate", "border_width"),
         ("textupdate", "border_color"),
+        ("polyline", "arrow_length"),
         ("xyplot", "x_axis"),
         ("xyplot", "show_legend"),
         ("symbol", "symbols"),
@@ -342,6 +343,8 @@ _RULE_COLOR_FALLBACK = {"background_color": "Background", "foreground_color": "T
 # Phoebus polyline ``<arrows>``: 0 NONE, 1 FROM, 2 TO, 3 BOTH.
 _ARROW_START = frozenset({1, 3})
 _ARROW_END = frozenset({2, 3})
+# PolylineWidget's arrow_length default.
+_ARROW_LENGTH = 20
 
 Geometry = tuple[Any, Any, Any, Any]
 
@@ -1120,6 +1123,9 @@ class _WidgetLowering:
             arrows = _int(props.get("arrows"), 0)
             self.qt_props["arrowStartPoint"] = arrows in _ARROW_START
             self.qt_props["arrowEndPoint"] = arrows in _ARROW_END
+            if arrows in _ARROW_START | _ARROW_END:
+                # PolylineRepresentation draws each arrow arrow_length long from its tip.
+                self.qt_props["arrowLength"] = _int(props.get("arrow_length"), _ARROW_LENGTH)
 
     def _bool_button(self, props: dict[str, Any]) -> None:
         mode = _int(props.get("mode"), 0)
