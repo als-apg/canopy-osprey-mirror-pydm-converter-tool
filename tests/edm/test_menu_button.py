@@ -33,10 +33,6 @@ PLAIN, READBACK, GATED, SAME = 20, 60, 100, 140
 CONTROL_PVS = {PLAIN: "DEMO:MODE", READBACK: "DEMO:MODE_SET", GATED: "DEMO:GATED", SAME: "DEMO:SAME"}
 # fgColor index 25 and bgColor index 14 in the fixture's palette.
 BLUE, YELLOW = "rgba(0, 0, 255, 255)", "rgba(255, 255, 0, 255)"
-COLOURS_DROPPED = [
-    "EDM fgColor dropped (the widget has no foregroundColor)",
-    "EDM bgColor dropped (the widget has no backgroundColor)",
-]
 
 
 @pytest.fixture
@@ -127,11 +123,11 @@ def test_ir_menu_button_is_an_enum_combo_box_on_its_control_pv(ir, row):
 @pytest.mark.parametrize(
     "row, warnings",
     [
-        pytest.param(PLAIN, COLOURS_DROPPED, id="colours"),
+        pytest.param(PLAIN, None, id="colours carried"),
         pytest.param(
             READBACK,
-            ["EDM indicatorPv readback dropped (controlPv kept as the channel)", *COLOURS_DROPPED],
-            id="readback and colours",
+            ["EDM indicatorPv readback dropped (controlPv kept as the channel)"],
+            id="readback",
         ),
         pytest.param(SAME, None, id="indicatorPv is the controlPv"),
     ],
@@ -214,8 +210,8 @@ def _palette(tmp_path):
     return parse_colors_list(str(path))
 
 
-class _ComboBoxWithForeground:
-    """The vendored registry, with pv-enum-combobox mapping foregroundColor."""
+class _ComboBoxWithoutBackground:
+    """The vendored registry, with pv-enum-combobox not mapping backgroundColor."""
 
     def __init__(self):
         self._inner = VendoredRegistry()
@@ -227,7 +223,7 @@ class _ComboBoxWithForeground:
         definition = self._inner.by_qt_class(qt_class)
         if qt_class != "PyDMEnumComboBox":
             return definition
-        prop_map = {**definition.qt_prop_map, "foregroundColor": {"to": "foregroundColor"}}
+        prop_map = {key: value for key, value in definition.qt_prop_map.items() if key != "backgroundColor"}
         return definition.model_copy(update={"qt_prop_map": prop_map})
 
 
@@ -236,12 +232,10 @@ def test_color_pv_goes_with_the_rule_colours_it_picks(tmp_path):
     source = _object_to_source(
         _obj({"colorPv": "X:COLOR", "fgColor": "index 84", "bgColor": "index 14"}), _palette(tmp_path)
     )
-    assert source.rules == []
-    assert source.warnings == [
-        "EDM fgColor dropped (the widget has no foregroundColor)",
-        "EDM bgColor dropped (the widget has no backgroundColor)",
-        "EDM colorPv dropped (it picks only rule colours the widget has no prop for)",
-    ]
+    (rule,) = source.rules
+    assert (rule.target_property, rule.pvs) == ("foregroundColor", [("X:COLOR", True)])
+    assert source.qt_props["backgroundColor"] == "#ffff00"
+    assert source.warnings == []
 
 
 def test_color_pv_with_static_colours_drops_nothing_more(tmp_path):
@@ -249,14 +243,17 @@ def test_color_pv_with_static_colours_drops_nothing_more(tmp_path):
     source = _object_to_source(
         _obj({"colorPv": "X:COLOR", "fgColor": "index 25", "bgColor": "index 14"}), _palette(tmp_path)
     )
-    assert source.warnings == COLOURS_DROPPED
+    assert source.rules == []
+    assert (source.qt_props["foregroundColor"], source.qt_props["backgroundColor"]) == ("#0000ff", "#ffff00")
+    assert source.warnings == []
 
 
 def test_display_background_is_not_a_dropped_colour(tmp_path):
     source = _object_to_source(
         _obj({"fgColor": "index 25", "bgColor": "index 14", "useDisplayBg": True}), _palette(tmp_path)
     )
-    assert source.warnings == ["EDM fgColor dropped (the widget has no foregroundColor)"]
+    assert "backgroundColor" not in source.qt_props
+    assert source.warnings == []
 
 
 def test_colours_the_registry_maps_are_carried(tmp_path):
@@ -265,7 +262,7 @@ def test_colours_the_registry_maps_are_carried(tmp_path):
     source = _object_to_source(
         _obj({"colorPv": "X:COLOR", "fgColor": "index 84", "bgColor": "index 84"}),
         _palette(tmp_path),
-        registry=_ComboBoxWithForeground(),
+        registry=_ComboBoxWithoutBackground(),
     )
     (rule,) = source.rules
     assert rule.target_property == "foregroundColor"

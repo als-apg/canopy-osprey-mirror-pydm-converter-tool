@@ -213,21 +213,26 @@ def test_reads_are_tracked_per_object_and_properties_restored():
 
 def test_builder_appends_the_qt_props_it_cannot_map():
     """The IR node lists the EDM keys first, then the Qt props its widget's qtPropMap lacks."""
+    screen = edm_file_to_ir(FIXTURES / "meter.edl", color_list_path=COLORS)
+    meters = [node for node in screen.root.children if node.type == "pv-meter"]
+    assert meters
+    for meter in meters:
+        assert meter.dropped_props[0] == "caseColor"
+        assert meter.dropped_props[-2:] == ["foregroundColor", "backgroundColor"]
+
+
+def test_a_menu_button_drops_only_its_edm_colour_keys():
+    """pv-enum-combobox maps foregroundColor and backgroundColor, so only the EDM keys stay dropped."""
     screen = edm_file_to_ir(FIXTURES / "menu_button.edl", color_list_path=COLORS)
-    menus = [node for node in screen.root.children if node.type == "pv-enum-combobox"]
-    assert menus
-    shadowed = [menu for menu in menus if "topShadowColor" in menu.dropped_props]
+    shadowed = [
+        node
+        for node in screen.root.children
+        if node.type == "pv-enum-combobox" and "topShadowColor" in node.dropped_props
+    ]
     assert shadowed
     for menu in shadowed:
-        assert menu.dropped_props == [
-            "inconsistentColor",
-            "topShadowColor",
-            "botShadowColor",
-            "foregroundColor",
-            "backgroundColor",
-        ]
-        # The same loss also has a prose warning for this class (_dropped_colors).
-        assert "EDM fgColor dropped (the widget has no foregroundColor)" in menu.warnings
+        assert menu.dropped_props == ["inconsistentColor", "topShadowColor", "botShadowColor"]
+        assert "EDM fgColor dropped (the widget has no foregroundColor)" not in menu.warnings
 
 
 def test_dropped_props_never_reach_the_wire():

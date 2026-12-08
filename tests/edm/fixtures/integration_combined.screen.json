@@ -189,7 +189,9 @@
               "type": "execute",
               "command": "xterm -e top"
             }
-          ]
+          ],
+          "foregroundColor": "#ffff00",
+          "backgroundColor": "#000000"
         },
         "geometry": {
           "x": 420,
@@ -211,7 +213,9 @@
               "type": "close_display"
             }
           ],
-          "fontSize": 12
+          "fontSize": 12,
+          "foregroundColor": "#ffff00",
+          "backgroundColor": "#000000"
         },
         "geometry": {
           "x": 420,
@@ -241,6 +245,8 @@
         "type": "pv-radio-group",
         "props": {
           "pv": "${P}:MODE",
+          "foregroundColor": "#ffff00",
+          "backgroundColor": "#000000",
           "fontSize": 12
         },
         "geometry": {
