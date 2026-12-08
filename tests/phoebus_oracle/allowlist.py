@@ -40,4 +40,14 @@ ALLOWED: dict[tuple[str, str, str], str] = {
     ("embed_group_name", "E/outside", "exists"): _GROUP_NAME,
     ("system", "env_var", "text"): _SYSTEM,
     ("system", "system_property", "text"): _SYSTEM,
+    ("button_pv", "with_pv", "pvs"): (
+        "the IR's button has no channel; Phoebus uses an action button's pv_name for its alarm border "
+        "and its $(pv_name), which the conversion substitutes into the actions"
+    ),
+    ("sim_passthrough", "pva", "pvs"): "the IR's channel is the PV name; the gateway picks the protocol",
+    ("sim_passthrough", "ca", "pvs"): "the IR's channel is the PV name; the gateway picks the protocol",
+    ("caller_flows", "B#open1/c", "text"): (
+        "the runtime opens a display with the action's own macros only; Phoebus hands on the "
+        "button's effective macros (those the caller opened the display with included) under them"
+    ),
 }

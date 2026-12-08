@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<display version="2.0.0">
+  <name>caller_flows</name>
+  <widget type="label" version="2.0.0"><name>top</name><y>0</y><tooltip>top</tooltip><text>$(C)</text></widget>
+  <widget type="embedded" version="2.0.0"><name>E</name><y>24</y><tooltip>E</tooltip><file>child.bob</file><width>400</width><height>200</height></widget>
+  <widget type="action_button" version="3.0.0"><name>B</name><y>48</y><tooltip>B</tooltip><actions><action type="open_display"><file>child.bob</file><target>tab</target><description>open</description></action></actions></widget>
+</display>

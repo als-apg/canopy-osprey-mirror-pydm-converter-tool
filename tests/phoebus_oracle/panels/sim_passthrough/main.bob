@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<display version="2.0.0">
+  <name>sim_passthrough</name>
+  <macros><F>sine</F></macros>
+  <widget type="textupdate" version="2.0.0"><name>sine</name><y>0</y><tooltip>sine</tooltip><pv_name>sim://sine</pv_name></widget>
+  <widget type="textupdate" version="2.0.0"><name>ramp</name><y>24</y><tooltip>ramp</tooltip><pv_name>sim://ramp(0,10,1)</pv_name></widget>
+  <widget type="textupdate" version="2.0.0"><name>noise</name><y>48</y><tooltip>noise</tooltip><pv_name>sim://noise(-5,5,0.5)</pv_name></widget>
+  <widget type="textupdate" version="2.0.0"><name>pva</name><y>72</y><tooltip>pva</tooltip><pv_name>pva://DEV:X</pv_name></widget>
+  <widget type="textupdate" version="2.0.0"><name>ca</name><y>96</y><tooltip>ca</tooltip><pv_name>ca://DEV:Y</pv_name></widget>
+  <widget type="textupdate" version="2.0.0"><name>macro</name><y>120</y><tooltip>macro</tooltip><pv_name>sim://$(F)</pv_name></widget>
+</display>
