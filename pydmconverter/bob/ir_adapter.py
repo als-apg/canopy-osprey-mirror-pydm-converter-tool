@@ -14,8 +14,9 @@
    and the ``meta.comment`` carry-over.
 4. Readers of every loc-formula target (widget channels, rule PVs, trace channels) are
    retargeted to ``formula://<name>``; a formula nobody reads warns.
-5. ``build_screen``. The display ``<macros>`` were substituted by the parser (they win
-   over what the display is handed, as in Phoebus), so they are not screen defaults.
+5. ``build_screen``, declaring no macros. The display ``<macros>`` were substituted by
+   the parser (they win over what the display is handed, as in Phoebus); a reference no
+   macro sets stays as written, as Phoebus shows it.
 
 Nothing raises on unmapped input: every problem is a warning on the node of the widget
 it concerns.
@@ -1434,6 +1435,10 @@ def _display_to_ir(
         size=size,
         top_level=declarers + nodes,
         background=background,
+        # Phoebus shows a reference no macro sets as written: none is declared with an
+        # invented default, so the runtime leaves it as written too (and no channel or
+        # writer is formed from it).
+        macros=[],
     )
 
 

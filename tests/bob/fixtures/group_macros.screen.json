@@ -12,12 +12,6 @@
       "height": 486
     }
   },
-  "macros": [
-    {
-      "name": "D",
-      "default": ""
-    }
-  ],
   "root": {
     "id": "w-001",
     "type": "absolute-canvas",
@@ -222,5 +216,6 @@
         }
       }
     ]
-  }
+  },
+  "macros": []
 }

@@ -6,4 +6,12 @@ accepted. An entry a run does not need fails that panel, so the list stays exact
 
 from __future__ import annotations
 
-ALLOWED: dict[tuple[str, str, str], str] = {}
+# The IR has one spelling for a macro reference, ``${NAME}``; a reference nothing sets
+# is shown in it where Phoebus shows the author's ``$(NAME)``.
+_SPELLING = "an unset macro shows in the IR's one spelling, ${NAME}, not $(NAME)"
+
+ALLOWED: dict[tuple[str, str, str], str] = {
+    ("unset", "paren", "text"): _SPELLING,
+    ("unset", "pv", "pvs"): _SPELLING,
+    ("embed_vs_display", "E_plain/w", "text"): _SPELLING,
+}

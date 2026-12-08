@@ -351,8 +351,8 @@ def test_color_def_alias_resolves():
 def test_group_macros_apply_to_descendants():
     """A group's own ``<macros>`` win over the display's for everything under it (fixture ``group_macros``)."""
     wire = _wire("group_macros")
-    # The display's P and the group's P are substituted; D, handed in at runtime, is a reference the builder collects.
-    assert wire["macros"] == [{"name": "D", "default": ""}]
+    # The display's P and the group's P are substituted; D, handed in at runtime, is not declared.
+    assert wire["macros"] == []
     group, outside = wire["root"]["children"]
     assert group["props"]["title"] == "Pump DEV2"
     scoped, sibling, mixed, ruled, button, embedded, nested = group["children"]
@@ -374,7 +374,7 @@ def test_group_macros_apply_to_descendants():
 def test_display_macros_background_and_size():
     """A display's own macros win over what it is handed (Phoebus): substituted, not screen defaults."""
     wire = _wire("macros")
-    assert wire["macros"] == [{"name": "HOST", "default": ""}]
+    assert wire["macros"] == []
     assert wire["root"]["props"]["backgroundColor"] == "#c8c8c8"
     assert wire["root"]["children"][0]["props"]["pv"] == "SR:STATION3-KNOB:VAL"
     # An embedded display is handed the display's macros, as Phoebus hands on its effective macros.
@@ -398,7 +398,20 @@ def test_a_reference_with_a_default_is_carried_and_not_declared():
     (node,) = wire["root"]["children"]
     assert node["props"]["pv"] == "${P=DEV:1}:VAL ${Q}"
     assert node["props"]["hoverLabel"] == "${TIP=no tip}"
-    assert wire["macros"] == [{"name": "Q", "default": ""}]
+    assert wire["macros"] == []
+
+
+def test_a_macro_nothing_sets_is_not_declared():
+    """Phoebus shows a reference no macro sets as written; a declared default would blank it."""
+    data = (
+        b'<display version="2.0.0"><name>M</name>'
+        b'<widget type="textupdate" version="2.0.0"><name>T</name><pv_name>$(P):VAL</pv_name></widget>'
+        b'<widget type="label" version="2.0.0"><name>L</name><text>a${U}b</text></widget></display>'
+    )
+    wire = to_wire_dict(convert_bytes(data, kind="bob"))
+    assert validate_screen_json(wire) == []
+    assert wire["macros"] == []
+    assert [n["props"].get("pv") or n["props"].get("text") for n in wire["root"]["children"]] == ["${P}:VAL", "a${U}b"]
 
 
 def test_display_macros_with_names_the_ir_rejects():

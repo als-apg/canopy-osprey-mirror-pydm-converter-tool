@@ -12,12 +12,6 @@
       "height": 600
     }
   },
-  "macros": [
-    {
-      "name": "P",
-      "default": ""
-    }
-  ],
   "formulas": [
     {
       "name": "f-001",
@@ -77,5 +71,6 @@
         }
       }
     ]
-  }
+  },
+  "macros": []
 }
