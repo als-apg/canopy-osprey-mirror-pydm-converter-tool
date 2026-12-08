@@ -26,18 +26,17 @@ _VALID_NAME_RE = re.compile(MACRO_NAME_PATTERN)
 # EDM-style ``$(VAR)`` to tolerate on input; normalized to ``${VAR}`` (M1). A Phoebus
 # default (``$(VAR=text)``, ``text`` when VAR has no value) is kept: ``${VAR=text}``. A
 # default holding a brace or a macro (``$(A=$(B))``) stays in the ``$(...)`` form, which
-# the runtime reads too.
-_EDM_MACRO_RE = re.compile(r"\$\(([A-Za-z_][A-Za-z0-9_]*)(=[^(){}$]*)?\)")
+# the runtime reads too. An escaped ``\\$(VAR)`` (Phoebus text) is left as it is.
+_EDM_MACRO_RE = re.compile(r"(?<!\\)\$\(([A-Za-z_][A-Za-z0-9_]*)(=[^(){}$]*)?\)")
 
 # Front-ends write this private-use character in place of the ``{`` of a
 # literal ``${VAR}`` (EDM expands only ``$(VAR)``, so its ``$\{VAR\}`` is a
-# shell variable), so macro collection and renaming skip it. The builder turns
-# it back into ``{`` once the macros are collected. The runtime has no escape
-# for a literal ``${``: a macro of the same name still replaces it.
+# shell variable), so macro collection and renaming skip it. The builder writes it
+# as the escaped ``\${VAR}`` once the macros are collected; the runtime shows that
+# as ``${VAR}`` and reads no macro from it.
 LITERAL_BRACE = "\ue000"
-LITERAL_REF_RE = re.compile(r"\$" + LITERAL_BRACE + r"(\w+)\}")
 # The same for the ``(`` of a literal ``$(VAR)`` (a Phoebus ``\$(VAR)``), which is not
-# normalized to ``${VAR}`` either; the builder turns it back into ``(``.
+# normalized to ``${VAR}`` either; the builder writes it as ``\$(VAR)``.
 LITERAL_PAREN = "\ue001"
 
 

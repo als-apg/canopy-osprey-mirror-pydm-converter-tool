@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- N is handed in by the caller (macros.json), so an escaped reference written back
+     as a live one would read it. -->
 <display version="2.0.0">
   <name>escape</name>
   <macros><M>m</M></macros>
@@ -6,4 +8,6 @@
   <widget type="label" version="2.0.0"><name>brace</name><y>24</y><tooltip>brace</tooltip><text>\${M}</text></widget>
   <widget type="label" version="2.0.0"><name>mixed</name><y>48</y><tooltip>mixed</tooltip><text>$(M) \$(M)</text></widget>
   <widget type="textupdate" version="2.0.0"><name>pv</name><y>72</y><tooltip>pv</tooltip><pv_name>pv:\$(M)</pv_name></widget>
+  <widget type="label" version="2.0.0"><name>handed</name><y>96</y><tooltip>handed</tooltip><text>\$(N) \${N} $(N)</text></widget>
+  <widget type="textupdate" version="2.0.0"><name>handed_pv</name><y>120</y><tooltip>handed_pv</tooltip><pv_name>pv:\$(N)</pv_name></widget>
 </display>

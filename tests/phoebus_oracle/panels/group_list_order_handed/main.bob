@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<display version="2.0.0">
+  <name>group_list_order_handed</name>
+  <!-- A group macro reads N, which the embed's list sets; the caller may hand N too. -->
+  <widget type="group" version="2.0.0"><name>G</name><macros><R>Amp$(N)</R></macros><width>400</width><height>200</height><transparent>true</transparent>
+    <widget type="label" version="2.0.0"><name>top</name><y>0</y><tooltip>top</tooltip><text>$(R)</text></widget>
+    <widget type="embedded" version="2.0.0"><name>E</name><y>24</y><tooltip>E</tooltip><macros><N>1</N></macros><file>child.bob</file><width>300</width><height>100</height></widget>
+  </widget>
+</display>

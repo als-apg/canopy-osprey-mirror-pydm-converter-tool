@@ -339,7 +339,8 @@ def test_shell_variables_are_not_declared_as_macros(tmp_path):
     """EDM expands only $(NAME). A command that runs
     `for m in \\{1..5\\}; do caput $(CM):CM$\\{m\\}CALIBRATE.PROC 1; done` or
     passes CRATE=$\\{CRATE\\} to pydm: ${m} and ${CRATE}
-    are shell variables. Declared with default "", the runtime would blank them."""
+    are shell variables. Declared with default "", the runtime would blank them; they
+    are written escaped, which the runtime shows as ${m} and ${CRATE}."""
     edl = tmp_path / "shell.edl"
     edl.write_text(
         r"""4 0 0
@@ -375,8 +376,8 @@ endObjectProperties
     screen = edm_file_to_ir(edl)
     (button,) = screen.root.children
     assert [action["command"] for action in button.props["actions"]] == [
-        "for m in {1..5}; do caput ${CM}:CM${m}CALIBRATE.PROC 1; done",
-        'pydm -m "LOCA=IN10,CRATE=${CRATE}" tprDiagNC.ui',
+        "for m in {1..5}; do caput ${CM}:CM\\${m}CALIBRATE.PROC 1; done",
+        'pydm -m "LOCA=IN10,CRATE=\\${CRATE}" tprDiagNC.ui',
     ]
     assert [m.name for m in screen.macros] == ["CM"]
     assert screen.root.warnings == []

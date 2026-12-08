@@ -91,8 +91,11 @@ control read-only (a `pv-led`, warned), because the runtime cannot change one bi
   every consumer needs done first: substituting the display's and each `group`'s own
   `<macros>` in the widgets under them as Phoebus resolves them (a display's own macros
   win over the ones it is handed, inner definitions win, `$(P$(I))` reads `P1`, an
-  escaped `\$(M)` stays text, and a name no macro sets reads the widget's own property,
-  as `$(name)`; a name handed in at runtime stays a reference and is not declared),
+  escaped `\$(M)` stays text and is written escaped, which the runtime shows as `$(M)`
+  (one in a screen's file is refused, as the runtime refuses it), and a name no macro sets reads the widget's own property,
+  as `$(name)`; a name handed in at runtime stays a reference and is not declared; a display macro
+  whose value reads a name a widget's macro list sets is declared on the screen instead
+  of written into that list, so the list does not shadow the caller's value),
   substituting widget-scope `$(pv_name)`/`${pv_name}` macros in a widget's own
   action/rule/script PV references, and reading `<script file=...>` script bodies from
   beside the input file.

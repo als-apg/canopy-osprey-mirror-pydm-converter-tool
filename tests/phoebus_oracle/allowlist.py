@@ -47,18 +47,15 @@ ALLOWED: dict[tuple[str, str, str], str] = {
     ),
     ("sim_passthrough", "pva", "pvs"): "the IR's channel is the PV name; the gateway picks the protocol",
     ("sim_passthrough", "ca", "pvs"): "the IR's channel is the PV name; the gateway picks the protocol",
-    ("caller_flows", "B#open1/c", "text"): (
-        "the runtime opens a display with the action's own macros only; Phoebus hands on the "
-        "button's effective macros (those the caller opened the display with included) under them"
-    ),
-    ("handed_vs_embed", "E/z", "text"): (
-        "the runtime reads a reference in an embed's macro list from the list when the list sets "
-        "that name; Phoebus expands the list in order, so Z=$(P)_z, which comes first, reads the "
-        "P the display was handed"
-    ),
     ("group_actions", "G#open1/w", "exists"): (
         "a group's actions are dropped (warned): Phoebus offers them in the context menu of the "
         "group's own area, and the runtime has no container whose click skips its children"
+    ),
+    ("group_list_order", "top", "text"): _SPELLING,
+    ("group_list_order_handed", "E/r", "text"): (
+        "a group macro is expanded at conversion; R=Amp$(N) with N handed in at runtime stays a "
+        "reference, which the runtime reads from the embed's list (N=1) when the list sets N; "
+        "Phoebus expands it against the handed N (Amp9) before the list applies"
     ),
     ("builtins", "child/child_dname", "text"): (
         "$(DNAME) is substituted with each file's own display name; inside an embed Phoebus shows "

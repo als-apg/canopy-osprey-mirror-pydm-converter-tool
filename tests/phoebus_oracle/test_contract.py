@@ -7,7 +7,8 @@ navigation tab and an ``open_display`` action. Handed values that would make the
 a host, a scheme, a backslash or a climb out of the screens (or empty ones, which make
 ``//leaf``), the viewer loads and opens nothing. The same values after a literal
 segment (``sub/${B}``) make at most a path below the screens. Handed plain values it
-loads or opens the screen, so the check can see one.
+loads or opens the screen (an opened one with the macros it was handed), so the check
+can see one.
 
 Needs ``CANOPY_RUNTIME_DIR`` and ``node`` as the rest of this folder does.
 """
@@ -20,7 +21,7 @@ import posixpath
 import shutil
 import subprocess
 from pathlib import Path
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import parse_qs, urljoin, urlsplit
 
 import pytest
 
@@ -77,7 +78,10 @@ def test_the_conversion_keeps_a_screen_file_that_starts_with_two_macros(kind, vi
     run = viewer_runs[(kind, "sub", "inner")]
     assert "error" not in run, run.get("error")
     if kind == "open_display":
-        assert run["urls"] == [f"/s/contract/{LEAF}"]
+        [url] = run["urls"]
+        path, _, query = url.partition("?")
+        assert path == f"/s/contract/{LEAF}"
+        assert parse_qs(query) == {"A": ["sub"], "B": ["inner"]}
     else:
         assert run["loaded"] == [LEAF]
 

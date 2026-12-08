@@ -38,6 +38,9 @@ REFERENCES = [
     "$(D=%2e%2e)/panel.bob",
     "$(D) //host.invalid/panel.bob",
     "$(D)/a b.bob",
+    "\\$(A)/panel.bob",
+    "\\${A}/panel.bob",
+    "sub/\\$(A).bob",
 ]
 
 _WIDGETS = {
@@ -82,3 +85,9 @@ def _emitted(kind: str, reference: str) -> str | None:
 def test_every_kind_that_names_a_screen_keeps_or_drops_it_alike(reference):
     verdicts = {kind: _emitted(kind, reference) for kind in _WIDGETS}
     assert verdicts == dict.fromkeys(_WIDGETS, gates.screen_file(reference))
+
+
+@pytest.mark.parametrize("reference", ["\\$(A)/panel.bob", "sub/\\${A}.bob"])
+def test_an_escaped_reference_in_a_screen_file_is_refused(reference):
+    """The runtime refuses a backslash in an embedded screen's file; every kind does the same."""
+    assert gates.screen_file(reference) is None
