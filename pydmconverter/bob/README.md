@@ -72,10 +72,11 @@ the runtime shows that bit. On a `bool_button`, `checkbox` or `slide_button`, a 
 0 to 31 is the node's `bit`, and so is the default bit 0 that Phoebus does not write
 out: the runtime shows that bit and writes the channel's current word with only that
 bit changed, as Phoebus does, and writes nothing while it does not know the current
-word as a whole number. A bit of -1 carries no `bit`: the control shows the whole value
-(on when it is not 0) and writes 1 or 0. A bit written with a macro, above 31, or
-negative other than -1 makes the control read-only (a `pv-led`, warned), because the
-runtime cannot change one bit for it.
+word as a whole number. A bit written with a macro is carried as its text (`${BIT}`);
+the runtime substitutes it and writes nothing unless it reads 0 to 31. A bit of -1
+carries no `bit`: the control shows the whole value (on when it is not 0) and writes 1
+or 0. A bit above 31, negative other than -1, or text that is not a number makes the
+control read-only (a `pv-led`, warned), because the runtime cannot change one bit for it.
 
 ## Module layout
 

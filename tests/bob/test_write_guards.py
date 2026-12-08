@@ -222,15 +222,21 @@ def test_a_literal_enabled_is_read_as_phoebus_does(value, enabled):
 
 
 @pytest.mark.parametrize("kind", ["bool_button", "checkbox", "slide_button"])
-@pytest.mark.parametrize("bit", ["$(BIT)", "${BIT=3}", "40", "32", "-2", "two"])
+@pytest.mark.parametrize("bit", ["40", "32", "-2", "two"])
 def test_a_writer_on_a_bit_the_runtime_cannot_address_is_read_only(kind, bit):
     (led,) = _nodes(f'<widget type="{kind}"><name>B</name><pv_name>Dev:Word</pv_name><bit>{bit}</bit></widget>')
     assert led["type"] == "pv-led"
     assert any("shown read-only: its bit" in w for w in led["warnings"])
-    if bit.startswith("$"):
-        assert led["props"]["bit"] in ("${BIT}", "${BIT=3}")  # read-only, so the shown bit may stay a macro
-    else:
-        assert "bit" not in led["props"]
+    assert "bit" not in led["props"]
+
+
+@pytest.mark.parametrize("kind", ["bool_button", "checkbox", "slide_button"])
+@pytest.mark.parametrize(("bit", "carried"), [("$(BIT)", "${BIT}"), ("${BIT=3}", "${BIT=3}"), (" $(BIT) ", "${BIT}")])
+def test_a_writer_on_a_macro_bit_carries_it_for_the_runtime(kind, bit, carried):
+    (control,) = _nodes(f'<widget type="{kind}"><name>B</name><pv_name>Dev:Word</pv_name><bit>{bit}</bit></widget>')
+    assert control["type"] != "pv-led"
+    assert control["props"]["bit"] == carried
+    assert not any("read-only" in w for w in control.get("warnings", []))
 
 
 @pytest.mark.parametrize("kind", ["bool_button", "checkbox", "slide_button"])

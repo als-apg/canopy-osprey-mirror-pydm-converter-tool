@@ -264,8 +264,9 @@ _READ_ONLY_BY_TYPE = {
 # carries bit 0 when the file sets none.
 _BIT_TYPES = frozenset({"led", "bool_button", "checkbox", "slide_button"})
 WRITE_LOCK_WARNING = "{widget}: shown read-only: the source guards its writes with {guard}, which the runtime cannot"
-# The runtime changes one bit only for a ``bit`` it reads as 0 to 31; any other value
-# (a macro that substitutes to something else, or none) makes it write the whole value.
+# The runtime changes one bit only for a ``bit`` it reads as 0 to 31, and writes nothing
+# for another (a macro that substitutes to something else); a literal bit it cannot
+# address has no Phoebus meaning it could keep, so that writer is shown read-only.
 BIT_LOCK_WARNING = (
     "{widget}: shown read-only: its bit {bit!r} is not a number from 0 to 31 here, "
     "and the runtime would write the whole value"
@@ -648,9 +649,8 @@ class _WidgetLowering:
     def _bit(self) -> tuple[int | str | None, bool]:
         """The ``bit`` to carry (``None``: the whole value) and whether a writer cannot keep it.
 
-        A macro is carried as its text for the runtime to substitute; on a writer it is
-        also refused, since a value that does not substitute to 0..31 would make the
-        runtime write the whole value. On a writer, no bit is bit 0 (Phoebus's default) and
+        A macro is carried as its text for the runtime to substitute; a writer whose bit
+        does not substitute to 0..31 is inert there. On a writer, no bit is bit 0 (Phoebus's default) and
         -1 (Phoebus's whole value) carries no bit; a bit above 31, another negative bit or
         text is refused.
         """
@@ -661,7 +661,7 @@ class _WidgetLowering:
         if not text:
             return (0 if writer else None), False
         if has_macro(text):
-            return normalize_macro_syntax(text), writer
+            return normalize_macro_syntax(text), False
         bit = _number(text, None)
         if not isinstance(bit, (int, float)):
             return None, writer
