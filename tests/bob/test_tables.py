@@ -252,9 +252,10 @@ def test_defaults_match_proposal():
         "selected_color": "#c8c8c8",
         "horizontal": True,
         "items_from_pv": True,
+        "border_alarm_sensitive": True,
     }
     assert bob_qt.BOB_DEFAULTS["radio"] == {"foreground_color": "Text", "horizontal": True, "items_from_pv": True}
-    assert bob_qt.BOB_DEFAULTS["scaledslider"] == {"foreground_color": "Text"}
+    assert bob_qt.BOB_DEFAULTS["scaledslider"] == {"foreground_color": "Text", "border_alarm_sensitive": True}
     assert bob_qt.BOB_DEFAULTS["bool_button"] == {
         "on_label": "On",
         "off_label": "Off",

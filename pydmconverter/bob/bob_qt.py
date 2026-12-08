@@ -182,8 +182,9 @@ READBACK_COPY: dict[str, tuple[str, str]] = {
 }
 
 # Phoebus types that draw an alarm-coloured border while their PV is in alarm
-# (``border_alarm_sensitive``, on unless set false) and whose runtime widget draws one
-# too: the adapter writes the flag as the node's ``alarmBorder``.
+# (``border_alarm_sensitive``, on unless set false; RegionBaseRepresentation) and whose
+# runtime widget draws one too: the adapter writes the flag as the node's
+# ``alarmBorder``. A radio is drawn by a plain JFXBaseRepresentation: no border.
 ALARM_BORDER_TYPES: frozenset[str] = frozenset(
     {
         "textupdate",
@@ -192,10 +193,15 @@ ALARM_BORDER_TYPES: frozenset[str] = frozenset(
         "led",
         "multi_state_led",
         "combo",
+        "choice",
+        "checkbox",
         "bool_button",
         "slide_button",
         "spinner",
         "scrollbar",
+        "scaledslider",
+        "progressbar",
+        "byte_monitor",
         "tank",
         "thermometer",
     }
@@ -291,9 +297,14 @@ BOB_DEFAULTS: dict[str, dict[str, Any]] = {
         "selected_color": "#c8c8c8",
         "horizontal": True,
         "items_from_pv": True,
+        "border_alarm_sensitive": True,
     },
     "radio": {"foreground_color": "Text", "horizontal": True, "items_from_pv": True},
-    "scaledslider": {"foreground_color": "Text"},
+    "scaledslider": {"foreground_color": "Text", "border_alarm_sensitive": True},
+    # PVWidget's alarm border is on unless the file sets it off.
+    "checkbox": {"border_alarm_sensitive": True},
+    "progressbar": {"border_alarm_sensitive": True},
+    "byte_monitor": {"border_alarm_sensitive": True},
     "spinner": {"foreground_color": "Text", "background_color": "Write_Background", "border_alarm_sensitive": True},
     "meter": {"border_alarm_sensitive": True},
     # SlideButtonWidget (its label default is Messages.SlideButton_Label).

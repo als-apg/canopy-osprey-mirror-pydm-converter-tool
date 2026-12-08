@@ -50,12 +50,29 @@ def test_leds_combos_and_bool_buttons_ask_for_the_border_by_default():
     ]
 
 
+def test_choices_checkboxes_sliders_progress_bars_and_byte_monitors_ask_for_the_border_by_default():
+    nodes = _nodes(
+        *(
+            f'<widget type="{t}"><name>{t}</name><pv_name>Dev:V</pv_name></widget>'
+            for t in ("choice", "checkbox", "scaledslider", "progressbar", "byte_monitor")
+        )
+    )
+    assert [(n["type"], n["props"]["alarmBorder"]) for n in nodes] == [
+        ("pv-radio-group", True),
+        ("pv-checkbox", True),
+        ("pv-slider", True),
+        ("pv-progress-bar", True),
+        ("pv-byte-led", True),
+    ]
+
+
 def test_types_without_a_runtime_border_and_widgets_without_a_pv_ask_for_nothing():
-    choice, bare = _nodes(
-        '<widget type="checkbox"><name>C</name><pv_name>Dev:V</pv_name></widget>',
+    # A radio is a plain JFXBaseRepresentation in Phoebus: no alarm border.
+    radio, bare = _nodes(
+        '<widget type="radio"><name>R</name><pv_name>Dev:V</pv_name></widget>',
         '<widget type="textupdate"><name>T</name></widget>',
     )
-    assert "alarmBorder" not in choice["props"] and "alarmBorder" not in bare["props"]
+    assert "alarmBorder" not in radio["props"] and "alarmBorder" not in bare["props"]
 
 
 def test_a_rule_on_the_border_of_a_readout_is_lowered():
