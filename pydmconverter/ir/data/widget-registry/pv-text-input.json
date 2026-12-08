@@ -16,6 +16,8 @@
     "fontSize": { "to": "fontSize" },
     "fontFamily": { "to": "fontFamily" },
     "fontBold": { "to": "fontBold" },
-    "fontItalic": { "to": "fontItalic" }
+    "fontItalic": { "to": "fontItalic" },
+    "entryAlignment": { "to": "align", "transform": "qtAlignment" },
+    "verticalAlign": { "to": "valign" }
   }
 }

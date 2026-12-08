@@ -1059,11 +1059,19 @@ class _WidgetLowering:
             # says otherwise (LabelWidget, TextUpdateWidget: TOP by default).
             vertical = prop_text(props.get("vertical_alignment")).strip().upper()
             self.qt_props["verticalAlign"] = _VERTICAL_ALIGN.get(vertical, "top")
+        if self.widget.type == "textentry" and "vertical_alignment" in props:
+            # TextEntryRepresentation places the value by both alignments
+            # (TextField.setAlignment); TextEntryWidget's vertical one is MIDDLE by default.
+            vertical = prop_text(props.get("vertical_alignment")).strip().upper()
+            self.qt_props["verticalAlign"] = _VERTICAL_ALIGN.get(vertical, "middle")
         if "horizontal_alignment" not in props and "vertical_alignment" not in props:
             return
         horizontal = prop_text(props.get("horizontal_alignment")) or "0"
         vertical = prop_text(props.get("vertical_alignment")) or None
-        self.qt_props["alignment"] = alignment(horizontal, vertical)
+        # A text entry's own Qt key (see BOB_TO_QT_PROP_BY_TYPE), so that the alignment
+        # of a .ui line edit stays unmapped there.
+        key = "entryAlignment" if self.widget.type == "textentry" else "alignment"
+        self.qt_props[key] = alignment(horizontal, vertical)
 
     def _group_colours(self, widget: BobWidget) -> None:
         """A group's fill, frame and title colours (GroupRepresentation).

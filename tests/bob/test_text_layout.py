@@ -73,3 +73,20 @@ def test_a_label_and_a_text_update_sit_at_the_top_unless_their_vertical_alignmen
 def test_a_button_states_no_vertical_alignment():
     (button,) = _nodes('<widget type="action_button"><name>B</name><text>Go</text></widget>')
     assert "valign" not in button["props"]
+
+
+def test_a_text_entry_places_its_value_by_its_alignments():
+    centred, right, top, plain = _nodes(
+        '<widget type="textentry"><name>A</name><pv_name>DEV:SP</pv_name>'
+        "<horizontal_alignment>1</horizontal_alignment><vertical_alignment>1</vertical_alignment></widget>"
+        '<widget type="textentry"><name>B</name><pv_name>DEV:SP</pv_name>'
+        "<horizontal_alignment>2</horizontal_alignment></widget>"
+        '<widget type="textentry"><name>C</name><pv_name>DEV:SP</pv_name>'
+        "<vertical_alignment>0</vertical_alignment></widget>"
+        '<widget type="textentry"><name>D</name><pv_name>DEV:SP</pv_name></widget>'
+    )
+    assert (centred["props"]["align"], centred["props"]["valign"]) == ("center", "middle")
+    # TextEntryWidget's vertical alignment is MIDDLE unless the file says otherwise.
+    assert right["props"]["align"] == "right" and "valign" not in right["props"]
+    assert (top["props"]["align"], top["props"]["valign"]) == ("left", "top")
+    assert "align" not in plain["props"] and "valign" not in plain["props"]
