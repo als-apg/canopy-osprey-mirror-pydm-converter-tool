@@ -73,7 +73,9 @@
               "visible": true
             }
           ],
-          "showLegend": false
+          "showLegend": false,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#ffffff"
         },
         "geometry": {
           "x": 0,

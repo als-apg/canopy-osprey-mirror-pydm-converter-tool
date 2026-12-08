@@ -335,6 +335,7 @@ BOB_DEFAULTS: dict[str, dict[str, Any]] = {
         "border_alarm_sensitive": True,
     },
     "stripchart": {"foreground_color": "Text", "background_color": "Background"},
+    "xyplot": {"foreground_color": "Text", "background_color": "Background"},
     "thermometer": {"fill_color": "#3cff3c", "border_alarm_sensitive": True},
     # TankWidget: blue on silver, vertical.
     "tank": {

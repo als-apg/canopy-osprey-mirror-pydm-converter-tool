@@ -84,7 +84,9 @@
               "visible": true
             }
           ],
-          "showLegend": true
+          "showLegend": true,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#ffffff"
         },
         "geometry": {
           "x": 0,

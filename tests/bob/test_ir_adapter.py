@@ -1025,3 +1025,18 @@ def test_a_reference_to_a_java_system_property_is_reported():
         "L: $(user.home) is no macro the runtime can set; Phoebus reads a Java system property "
         "or environment variable of that name",
     ]
+
+
+def test_xyplot_colours_default_to_phoebus_text_and_background():
+    (plot,) = _wire_children('<widget type="xyplot" version="2.0.0"><name>P</name></widget>')
+    assert (plot["props"]["foregroundColor"], plot["props"]["backgroundColor"]) == ("#000000", "#ffffff")
+    (coloured,) = _wire_children(
+        '<widget type="xyplot" version="2.0.0"><name>P</name>'
+        '<foreground_color><color red="255" green="255" blue="255"/></foreground_color>'
+        '<background_color><color red="0" green="0" blue="136"/></background_color></widget>'
+    )
+    assert (coloured["props"]["foregroundColor"], coloured["props"]["backgroundColor"]) == ("#ffffff", "#000088")
+
+
+def _wire_children(body: str) -> list[dict]:
+    return to_wire_dict(convert_bytes(_display(body), kind="bob"))["root"]["children"]
