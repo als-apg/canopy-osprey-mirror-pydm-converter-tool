@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<display version="2.0.0">
+  <name>child</name>
+  <widget type="label" version="2.0.0"><name>z</name><y>0</y><tooltip>z</tooltip><text>$(Z)</text></widget>
+  <widget type="label" version="2.0.0"><name>p</name><y>24</y><tooltip>p</tooltip><text>$(P)</text></widget>
+</display>
