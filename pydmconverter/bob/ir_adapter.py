@@ -145,6 +145,7 @@ _BOB_CONSUMED = frozenset(
         ("label", "wrap_words"),
         ("label", "rotation_step"),
         ("textupdate", "wrap_words"),
+        ("scaledslider", "show_scale"),
         ("xyplot", "x_axis"),
         ("xyplot", "show_legend"),
         ("symbol", "symbols"),
@@ -831,6 +832,7 @@ class _WidgetLowering:
         self._text(props)
         self._font(props, registry_id)
         self._wrap_and_rotation(props)
+        self._slider_scale(props)
         self._alignment(props)
         self._transparent(props)
         self._format(props)
@@ -1005,6 +1007,13 @@ class _WidgetLowering:
             degrees = _ROTATION_STEP_DEGREES.get(prop_text(props.get("rotation_step")).strip())
             if degrees is not None:
                 self.qt_props["rotation"] = degrees
+
+    def _slider_scale(self, props: dict[str, Any]) -> None:
+        """A scaled slider draws its scale unless show_scale is false (ScaledSliderWidget; omitted when default)."""
+        if self.widget.type != "scaledslider":
+            return
+        shown = props.get("show_scale")
+        self.qt_props["showScale"] = True if shown is None else is_true(shown, self.rule_ctx, self.name)
 
     def _alignment(self, props: dict[str, Any]) -> None:
         if "horizontal_alignment" not in props and "vertical_alignment" not in props:

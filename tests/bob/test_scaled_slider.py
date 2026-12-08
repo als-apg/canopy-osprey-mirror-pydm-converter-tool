@@ -1,0 +1,25 @@
+"""Phoebus ``scaledslider`` -> ``pv-slider``: its scale of round values is drawn unless the file turns it off."""
+
+from __future__ import annotations
+
+from pydmconverter.ir.emit import to_wire_dict
+from pydmconverter.ir.schema import validate_screen_json
+from pydmconverter.react import convert_bytes
+
+
+def _node(widget: str) -> dict:
+    data = ('<display version="2.0.0"><name>S</name>' + widget + "</display>").encode()
+    wire = to_wire_dict(convert_bytes(data, kind="bob"))
+    assert validate_screen_json(wire) == []
+    (node,) = wire["root"]["children"]
+    return node
+
+
+def test_a_scaled_slider_draws_its_scale_unless_the_file_turns_it_off():
+    shown = _node('<widget type="scaledslider"><name>S</name><pv_name>DEV:SP</pv_name></widget>')
+    assert shown["type"] == "pv-slider"
+    assert shown["props"]["showScale"] is True
+    hidden = _node(
+        '<widget type="scaledslider"><name>S</name><pv_name>DEV:SP</pv_name><show_scale>false</show_scale></widget>'
+    )
+    assert hidden["props"]["showScale"] is False
