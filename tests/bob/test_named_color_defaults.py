@@ -281,3 +281,35 @@ def test_vendored_canopy_default_label_default_pairs_with_the_display_background
     assert label["props"]["foregroundColor"] == _role("Text", "#000000")
     assert not any("'Text'" in note for note in _parity(label))
     assert any(w.startswith("pair: color 'Text'") for w in label.get("warnings", []))
+
+
+# --------------------------------------------------------------------------
+# The screen's alarm colours (root phoebusAlarms)
+# --------------------------------------------------------------------------
+def test_phoebus_alarms_are_phoebus_builtins_without_a_colour_file():
+    wire = _wire(_panel(_TEXTUPDATE))
+    assert wire["root"]["props"]["phoebusAlarms"] == {
+        "MINOR": "#ff8000",
+        "MAJOR": "#ff0000",
+        "INVALID": "#ff00ff",
+        "DISCONNECTED": "#c800c8c8",
+    }
+
+
+def test_phoebus_alarms_follow_color_def(tmp_path: Path):
+    color_def = tmp_path / "color.def"
+    color_def.write_text("MINOR = 255, 255, 0\nINVALID = 160, 0, 160\nDISCONNECTED = 255, 0, 255\n", encoding="utf-8")
+    wire = _wire(_panel(_TEXTUPDATE), color_def_path=color_def)
+    assert wire["root"]["props"]["phoebusAlarms"] == {
+        "MINOR": "#ffff00",
+        "MAJOR": "#ff0000",
+        "INVALID": "#a000a0",
+        "DISCONNECTED": "#ff00ff",
+    }
+
+
+def test_phoebus_alarms_stay_literal_under_a_scheme_and_add_no_parity_note():
+    wire = _wire(_panel(_TEXTUPDATE), _scheme())
+    assert wire["root"]["props"]["phoebusAlarms"]["DISCONNECTED"] == "#c800c8c8"
+    notes = [w for node in _children(wire) for w in _parity(node)]
+    assert not any("border_alarm_sensitive" in note for note in notes)

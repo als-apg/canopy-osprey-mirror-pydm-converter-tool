@@ -82,6 +82,7 @@ class IRBuilder:
         warnings: list[str] | None = None,
         macro_defaults: dict[str, str] | None = None,
         literal_braces: bool = True,
+        phoebus_alarms: dict[str, Any] | None = None,
     ) -> ScreenIR:
         """Assemble a screen: an ``absolute-canvas`` root wrapping the top-level nodes.
 
@@ -115,6 +116,11 @@ class IRBuilder:
         collected (``macros`` not supplied), a name it gives that nothing references is
         appended as a declaration; such a name the IR rejects is skipped with a root
         warning (no reference to rename, so no caller can pass it).
+
+        ``phoebus_alarms`` (severity name -> colour, for ``MINOR``, ``MAJOR``,
+        ``INVALID`` and ``DISCONNECTED``) becomes the root canvas's ``phoebusAlarms``:
+        the screen asks the runtime for Phoebus's alarm border and disconnected
+        readout, in these colours.
         """
         width, height = size
         # Allocate the root id before children so the canvas stays w-001.
@@ -139,6 +145,8 @@ class IRBuilder:
             # The legacy display's field color; the renderer paints the canvas
             # with it so converted screens don't sit on the app theme background.
             root_props["backgroundColor"] = background
+        if phoebus_alarms:
+            root_props["phoebusAlarms"] = dict(phoebus_alarms)
         root = WidgetNode(
             id=root_id,
             type=self.root_type,

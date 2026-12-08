@@ -92,6 +92,8 @@ __all__ = ["SOURCE_TYPE", "bob_file_to_ir"]
 logger = logging.getLogger(__name__)
 
 SOURCE_TYPE = "bob-converter"
+# The named colours of the alarm severities the screen's phoebusAlarms states.
+_ALARM_COLOR_NAMES = ("MINOR", "MAJOR", "INVALID", "DISCONNECTED")
 NON_FINITE_WARNING = "{what} {value!r} is not a finite number; using {default!r}"
 NO_READER_WARNING = "{widget}: formula {name} has no reader ({pv})"
 RULE_FORMULA_WARNING = "{widget}: rule {rule!r} needs the script runtime (tier 2): formula binding {pv}"
@@ -1453,6 +1455,13 @@ def _display_to_ir(
         color,
         lambda node, prop: state.named_props.get(id(node), {}).get(prop),
     )
+    # Phoebus draws the alarm border of a PV widget, and a disconnected widget's, in the
+    # named colours of its colour file (RegionBaseRepresentation); the screen states them.
+    # They stay literal under a scheme: a palette no widget may use adds no parity notes.
+    table = named or BUILTIN_NAMED_COLORS
+    phoebus_alarms = {
+        name: named_color(name, table[name], "border_alarm_sensitive", None) for name in _ALARM_COLOR_NAMES
+    }
     # Scheme parity notes are aggregated over the whole document and lead the file warnings.
     if color is not None:
         file_warnings[:0] = color.parity_notes()
@@ -1476,6 +1485,7 @@ def _display_to_ir(
             MacroDeclaration(name=name, default=normalize_macro_syntax(value))
             for name, value in display.display_macros.declared.items()
         ],
+        phoebus_alarms=phoebus_alarms,
     )
 
 

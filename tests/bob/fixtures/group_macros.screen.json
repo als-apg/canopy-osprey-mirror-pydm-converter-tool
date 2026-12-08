@@ -18,7 +18,13 @@
     "props": {
       "width": 436,
       "height": 486,
-      "backgroundColor": "#ffffff"
+      "backgroundColor": "#ffffff",
+      "phoebusAlarms": {
+        "MINOR": "#ff8000",
+        "MAJOR": "#ff0000",
+        "INVALID": "#ff00ff",
+        "DISCONNECTED": "#c800c8c8"
+      }
     },
     "geometry": {
       "x": 0,
