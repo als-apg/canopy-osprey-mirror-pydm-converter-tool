@@ -18,8 +18,8 @@ from collections.abc import Callable
 from typing import Any
 from xml.etree import ElementTree as ET
 
-from pydmconverter.bob.actions import macro_values
-from pydmconverter.bob.gates import screen_file
+from pydmconverter.bob.actions import display_macros
+from pydmconverter.bob.gates import FILE_REFERENCE_WARNING, screen_file
 from pydmconverter.bob.parser import BobWidget, _expand, prop_text
 from pydmconverter.ir.source import SourceNode
 
@@ -88,18 +88,25 @@ def template_nodes(widget: BobWidget, geometry: Geometry, warn: Callable[[str], 
     x = y = 0
     for i, own in enumerate(instances):
         macros = {**effective, **{k: _expand(v, effective) for k, v in own.items()}}
-        nodes.append(
-            SourceNode(
-                qt_class="PyDMEmbeddedDisplay",
-                qt_props={
-                    "filename": file,
-                    **({"macros": macro_values(macros)} if macros else {}),
-                },
-                registry_id="embedded-display",
-                geometry=(x0 + x, y0 + y, w, h),
-                raw_class="template",
+        values, formed = display_macros(macros, raw_file, widget.name, warn)
+        # A refused instance keeps its place, so the others stay where Phoebus puts them.
+        if not formed:
+            warn(
+                FILE_REFERENCE_WARNING.format(widget=widget.name, what=f"template instance {i + 1}", reference=raw_file)
             )
-        )
+        else:
+            nodes.append(
+                SourceNode(
+                    qt_class="PyDMEmbeddedDisplay",
+                    qt_props={
+                        "filename": file,
+                        **({"macros": values} if values else {}),
+                    },
+                    registry_id="embedded-display",
+                    geometry=(x0 + x, y0 + y, w, h),
+                    raw_class="template",
+                )
+            )
         if horizontal:
             x += w + gap
         else:

@@ -27,7 +27,7 @@ import xml.etree.ElementTree as ET
 from collections.abc import Callable
 from typing import Any
 
-from pydmconverter.bob.actions import macro_values
+from pydmconverter.bob.actions import display_macros
 from pydmconverter.bob.coercion import font_size
 from pydmconverter.bob.gates import FILE_REFERENCE_WARNING, screen_file
 from pydmconverter.bob.parser import BobWidget, _expand, prop_text
@@ -135,6 +135,10 @@ def navtab_pages(widget: BobWidget, geometry: Geometry, warn: Callable[[str], No
         name = (tab.findtext("name") or "").strip() or f"Tab {index + 1}"
         raw = (tab.findtext("file") or "").strip()
         file = screen_file(raw) if raw else None
+        macros = {**effective, **{k: _expand(v, effective) for k, v in _tab_macros(tab).items()}}
+        values, formed = display_macros(macros, raw, widget.name, warn) if macros else ({}, True)
+        if file is not None and not formed:
+            file = None
         if raw and file is None:
             warn(FILE_REFERENCE_WARNING.format(widget=widget.name, what=f"navigation tab {name!r}", reference=raw))
         elif not raw:
@@ -150,10 +154,9 @@ def navtab_pages(widget: BobWidget, geometry: Geometry, warn: Callable[[str], No
                 )
             )
             continue
-        macros = {**effective, **{k: _expand(v, effective) for k, v in _tab_macros(tab).items()}}
         props: dict[str, Any] = {"filename": file, "resize": "scroll"}
-        if macros:
-            props["macros"] = macro_values(macros)
+        if values:
+            props["macros"] = values
         pages.append(
             SourceNode(
                 qt_class="PyDMEmbeddedDisplay",

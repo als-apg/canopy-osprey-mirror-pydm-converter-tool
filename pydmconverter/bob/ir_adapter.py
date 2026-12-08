@@ -32,7 +32,13 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from pydmconverter.bob.actions import ActionContext, action_button_label, lower_actions, macro_values
+from pydmconverter.bob.actions import (
+    ActionContext,
+    action_button_label,
+    display_macros,
+    lower_actions,
+    macro_values,
+)
 from pydmconverter.bob.bob_qt import (
     ALARM_BORDER_TYPES,
     BOB_DEFAULTS,
@@ -1008,7 +1014,14 @@ class _WidgetLowering:
         # group scope, then the widget's own (EmbeddedDisplayRepresentationUtil).
         macros = {**self.widget.macro_scope, **self.widget.macros}
         if macros:
-            self.qt_props["macros"] = macro_values(macros)
+            raw = prop_text(props.get("file")).strip()
+            values, formed = display_macros(macros, raw, self.name, self.warn)
+            if not formed:
+                # Refused as a refused file is; the values that would have formed it go too.
+                if self.qt_props.pop("filename", None) is not None:
+                    self.warn(FILE_REFERENCE_WARNING.format(widget=self.name, what="file", reference=raw))
+            elif values:
+                self.qt_props["macros"] = values
         raw = prop_text(props.get("resize")).strip()
         resize = EMBED_RESIZE.get(raw.upper() or "0")
         if resize is None:
