@@ -3,7 +3,7 @@
   "kind": "screen",
   "id": "bool_button_modes",
   "metadata": {
-    "title": "Display",
+    "title": "bool_button_modes",
     "source": {
       "type": "bob-converter"
     },

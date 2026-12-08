@@ -3,7 +3,7 @@
   "kind": "screen",
   "id": "action_button_transparent",
   "metadata": {
-    "title": "Display",
+    "title": "action_button_transparent",
     "source": {
       "type": "bob-converter"
     },

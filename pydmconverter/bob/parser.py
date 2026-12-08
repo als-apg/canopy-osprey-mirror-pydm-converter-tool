@@ -207,10 +207,13 @@ def parse_bob(path_or_bytes: str | Path | bytes, *, confine_file_refs: bool = Fa
     # Phoebus expands a display's own macros over the ones it is handed, so they win
     # over a caller's, an embed's and an action's: they are substituted like a group's.
     scope = _group_scope({}, macros)
+    name = _child_text(root, "name")
+    # Phoebus reads $(DNAME), the display's name, before any macro (MacroOrPropertyProvider).
+    builtins = {"DNAME": name}
     return BobDisplay(
-        name=_child_text(root, "name"),
+        name=name,
         props=_props(root),
-        widgets=[_widget(w, base_dir, confine_file_refs, scope) for w in root.findall("widget")],
+        widgets=[_widget(w, base_dir, confine_file_refs, scope, builtins) for w in root.findall("widget")],
         macros=macros,
         path=path,
     )
@@ -295,8 +298,11 @@ def _script(el: ET.Element, base_dir: Path | None, confine: bool) -> BobScript:
     return BobScript(name=el.get("name", ""), file=file, text=text, pvs=_pvs(el))
 
 
-def _widget(el: ET.Element, base_dir: Path | None, confine: bool, scope: Mapping[str, str]) -> BobWidget:
-    """Parse one ``<widget>``; ``scope`` is the group macros in force around it."""
+def _widget(
+    el: ET.Element, base_dir: Path | None, confine: bool, scope: Mapping[str, str], builtins: Mapping[str, str]
+) -> BobWidget:
+    """Parse one ``<widget>``; ``scope`` is the group macros in force around it, ``builtins``
+    the names Phoebus reads before any macro (``DNAME``)."""
     type_id = el.get("typeId")
     wtype = el.get("type") or type_id or ""
     props = _props(el)
@@ -314,12 +320,12 @@ def _widget(el: ET.Element, base_dir: Path | None, confine: bool, scope: Mapping
     actions_el = el.find("actions")
     rules_el = el.find("rules")
     scripts_el = el.find("scripts")
-    tabs = _tabs(el, base_dir, confine, scope) if wtype == "tabs" else []
+    tabs = _tabs(el, base_dir, confine, scope, builtins) if wtype == "tabs" else []
     widget = BobWidget(
         type=wtype,
         name=_child_text(el, "name"),
         props=props,
-        children=[_widget(c, base_dir, confine, scope) for c in el.findall("widget")]
+        children=[_widget(c, base_dir, confine, scope, builtins) for c in el.findall("widget")]
         + [child for tab in tabs for child in tab.children],
         rules=[_rule(r) for r in rules_el.findall("rule")] if rules_el is not None else [],
         scripts=[_script(s, base_dir, confine) for s in scripts_el.findall("script")] if scripts_el is not None else [],
@@ -331,6 +337,7 @@ def _widget(el: ET.Element, base_dir: Path | None, confine: bool, scope: Mapping
         and any(actions_el.get(attr, "").strip().lower() == "true" for attr in ("execute_as_one", "hook_all")),
         tabs=tabs,
     )
+    _map_text(widget, lambda text: _expand(text, builtins), action_macros=False)
     _apply_scope(widget, effective)
     _substitute_pv_name(widget)
     _apply_properties(widget, effective)
@@ -338,7 +345,9 @@ def _widget(el: ET.Element, base_dir: Path | None, confine: bool, scope: Mapping
     return widget
 
 
-def _tabs(el: ET.Element, base_dir: Path | None, confine: bool, scope: Mapping[str, str]) -> list[BobTab]:
+def _tabs(
+    el: ET.Element, base_dir: Path | None, confine: bool, scope: Mapping[str, str], builtins: Mapping[str, str]
+) -> list[BobTab]:
     """The pages of a ``tabs`` widget: ``<tabs><tab><name/><children><widget/>...``."""
     tabs_el = el.find("tabs")
     if tabs_el is None:
@@ -350,7 +359,7 @@ def _tabs(el: ET.Element, base_dir: Path | None, confine: bool, scope: Mapping[s
         pages.append(
             BobTab(
                 name=_expand(_child_text(tab, "name"), scope),
-                children=[_widget(c, base_dir, confine, scope) for c in widgets],
+                children=[_widget(c, base_dir, confine, scope, builtins) for c in widgets],
             )
         )
     return pages

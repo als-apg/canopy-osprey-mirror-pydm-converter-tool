@@ -3,7 +3,7 @@
   "kind": "screen",
   "id": "boilerplate",
   "metadata": {
-    "title": "Display",
+    "title": "boilerplate",
     "source": {
       "type": "bob-converter"
     },

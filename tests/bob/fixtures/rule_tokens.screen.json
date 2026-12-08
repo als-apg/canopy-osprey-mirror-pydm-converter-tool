@@ -3,7 +3,7 @@
   "kind": "screen",
   "id": "rule_tokens",
   "metadata": {
-    "title": "Display",
+    "title": "rule_tokens",
     "source": {
       "type": "bob-converter"
     },

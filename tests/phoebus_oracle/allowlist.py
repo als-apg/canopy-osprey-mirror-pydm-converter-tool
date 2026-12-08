@@ -55,4 +55,8 @@ ALLOWED: dict[tuple[str, str, str], str] = {
         "that name; Phoebus expands the list in order, so Z=$(P)_z, which comes first, reads the "
         "P the display was handed"
     ),
+    ("builtins", "child/child_dname", "text"): (
+        "$(DNAME) is substituted with each file's own display name; inside an embed Phoebus shows "
+        "the top display's name, which only the runtime knows"
+    ),
 }

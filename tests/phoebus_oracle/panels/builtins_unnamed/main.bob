@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<display version="2.0.0">
+  <widget type="label" version="2.0.0"><name>dname</name><tooltip>dname</tooltip><text>[$(DNAME)]</text></widget>
+  <widget type="group" version="3.0.0"><name>G</name><y>24</y><tooltip>G</tooltip><width>300</width><height>100</height><macros><DNAME>from_group</DNAME></macros>
+    <widget type="label" version="2.0.0"><name>in_group</name><tooltip>in_group</tooltip><text>[$(DNAME)]</text></widget>
+  </widget>
+</display>

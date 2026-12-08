@@ -3,7 +3,7 @@
   "kind": "screen",
   "id": "pvstr_gateway",
   "metadata": {
-    "title": "Display",
+    "title": "pvstr_gateway",
     "source": {
       "type": "bob-converter"
     },

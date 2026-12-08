@@ -3,7 +3,7 @@
   "kind": "screen",
   "id": "xyplot",
   "metadata": {
-    "title": "Display",
+    "title": "xyplot",
     "source": {
       "type": "bob-converter"
     },

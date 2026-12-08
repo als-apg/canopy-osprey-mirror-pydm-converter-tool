@@ -3,7 +3,7 @@
   "kind": "screen",
   "id": "transparent_bg_rule",
   "metadata": {
-    "title": "Display",
+    "title": "transparent_bg_rule",
     "source": {
       "type": "bob-converter"
     },

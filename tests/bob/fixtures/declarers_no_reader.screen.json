@@ -3,7 +3,7 @@
   "kind": "screen",
   "id": "declarers_no_reader",
   "metadata": {
-    "title": "Display",
+    "title": "declarers_no_reader",
     "source": {
       "type": "bob-converter"
     },

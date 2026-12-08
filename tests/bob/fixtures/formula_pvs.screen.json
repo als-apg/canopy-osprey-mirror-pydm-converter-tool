@@ -3,7 +3,7 @@
   "kind": "screen",
   "id": "formula_pvs",
   "metadata": {
-    "title": "Display",
+    "title": "formula_pvs",
     "source": {
       "type": "bob-converter"
     },
