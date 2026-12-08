@@ -67,16 +67,21 @@ def test_a_default_in_the_file_macro_names_the_converted_screen():
     "file",
     [
         "$(F=https://evil.example/x.bob)",
-        "$(D)//evil/x.bob",
+        "$(D) //evil/x.bob",
         "$(F= //evil.example/x.bob)",
         "$(F=\\\\evil.example\\x.bob)",
         "\\\\evil.example\\x.bob",
     ],
 )
-def test_a_file_a_macro_default_or_an_empty_macro_turns_into_a_host_is_refused(file):
+def test_a_file_a_macro_default_or_a_space_turns_into_a_host_is_refused(file):
     node = _embedded_file(file)
     assert "file" not in node["props"]
     assert any("evil" in w for w in node["warnings"])
+
+
+def test_a_file_an_empty_macro_turns_into_a_host_is_left_to_the_viewer():
+    # The viewer checks the expanded name when it embeds the screen.
+    assert _embedded_file("$(D)//x.bob")["props"]["file"] == "${D}//x.screen.json"
 
 
 def test_a_group_name_warns_that_the_whole_display_is_shown():

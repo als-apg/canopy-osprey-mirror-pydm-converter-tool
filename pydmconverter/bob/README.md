@@ -29,11 +29,15 @@ warnings:
   relative (a protocol-relative `//host/...` is neither) is dropped with a warning; so
   is any file a display names (`open_file`,
   `open_display`, embedded/picture files, button images, `file` rule values) that is
-  not a path, or that starts with a macro. The exceptions are a screen an action opens
-  (`open_display`): the runtime opens it only by finding the expanded name in the
-  deployment's list of screens, so `$(dir)panel.bob` is kept; and an embedded display,
-  template or navigation tab file, which the runtime loads only when the expanded name
-  is still a plain path (no scheme, no host). The macros handed to such a screen pass
+  not a path, or that starts with a macro. The exception is a screen: one an action
+  opens (`open_display`), an embedded display, a template or a navigation tab. All four
+  go through one rule, the viewer's: the runtime opens a screen only by finding the
+  expanded name in the deployment's list of screens, and loads an embedded one only
+  when the expanded name is still a plain path. So `$(dir)panel.bob` and
+  `$(REPOS)/$(SUB)/x.bob` are kept; what a macro's value makes of the name is checked
+  when the screen is opened. Its literal text and any default it writes must be a plain
+  path (no scheme, no host, no space or control character), and a default adds no
+  `.`/`..` segment. A screen named without a macro may hold a space. The macros handed to such a screen pass
   the same check: a value that names a display (`F=panel.bob`) is dropped with a
   warning when it is not a plain path, and a file whose macros, put in place, name a
   scheme or host (`$(F)` with `F=//host/x`) is refused as a file that does. An

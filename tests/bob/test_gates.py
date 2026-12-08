@@ -196,15 +196,52 @@ def test_screen_references_still_refuse_a_scheme_or_host(text):
         "$(F=https://evil.example/x.bob)",
         "${F=//evil.example/x.bob}",
         "$(D=//evil)/x.bob",
-        "$(D)//evil/x.bob",
-        "$(D)\\\\evil\\x.bob",
-        "/$(D)/evil/x.bob",
-        "$(A)$(B)//evil/x.bob",
         "$(D=C:)/x.bob",
+        "$(D=./https:)/x.bob",
+        "./$(D=https:)/x.bob",
+        "$(D=a/../https:)/x.bob",
     ],
 )
-def test_screen_references_refuse_a_scheme_or_host_a_macro_default_or_an_empty_macro_makes(text):
+def test_screen_references_refuse_a_scheme_or_host_a_macro_default_makes(text):
     assert gates.screen_reference(text) is None
+
+
+@pytest.mark.parametrize(
+    "text, reference",
+    [
+        ("$(REPOS)/$(VAC_COMMON)/vac/x.bob", "${REPOS}/${VAC_COMMON}/vac/x.bob"),
+        ("/$(D)/x.bob", "/${D}/x.bob"),
+        ("$(D)//x.bob", "${D}//x.bob"),
+        ("$(D)\\\\x.bob", "${D}//x.bob"),
+        ("$(A)$(B)//x.bob", "${A}${B}//x.bob"),
+    ],
+)
+def test_what_a_macro_value_makes_of_a_screen_file_is_left_to_the_viewer(text, reference):
+    # Empty, these make a host (``//vac/x.bob``); the viewer checks the expanded name
+    # when it opens or embeds the screen, as it does for every name written with a macro.
+    assert gates.screen_reference(text) == reference
+
+
+@pytest.mark.parametrize("text", ["$(D=a/..)/x.bob", "$(D=..)/x.bob", "$(D=%2e%2E)/x.bob", "$(F=./x.bob)"])
+def test_a_macro_default_adds_no_dot_segment_to_a_screen_file(text):
+    # The viewer refuses an expanded name whose ``.``/``..`` segments are not the
+    # template's own, so a default cannot climb out of the screens.
+    assert gates.screen_reference(text) is None
+
+
+@pytest.mark.parametrize("text", ["./https:/x.bob", "a/../https:/x.bob", "$(D)/../../https:/x.bob"])
+def test_a_screen_file_whose_first_folded_segment_holds_a_colon_is_refused(text):
+    assert gates.screen_reference(text) is None
+
+
+@pytest.mark.parametrize("text", ["$(D)/a b.bob", "$(F=a.bob )", "$(D)/a\x01.bob", "$(D)/a\x7f.bob"])
+def test_a_screen_file_written_with_a_macro_holds_no_space_or_control_character(text):
+    assert gates.screen_reference(text) is None
+
+
+def test_a_literal_screen_file_may_hold_a_space():
+    assert gates.screen_reference("Waveforms for pulsed magnets.bob") == "Waveforms for pulsed magnets.bob"
+    assert gates.screen_reference("a\x01.bob") is None
 
 
 @pytest.mark.parametrize(
@@ -256,7 +293,6 @@ def test_a_screen_file_led_to_a_host_by_whitespace_or_backslashes_is_refused(tex
     [
         ("$(F=sub\\panel.bob)", "${F=sub/panel.screen.json}"),
         ("$(DIR)panel.bob", "${DIR}panel.screen.json"),
-        ("$(F=a.bob )", "${F=a.bob }"),
         ("panel", "panel.screen.json"),
     ],
 )

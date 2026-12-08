@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A screen file that starts with one macro, with two, and with a macro then "..",
+     embedded and opened; the caller hands A and B in (macros.json), so they stay macros. -->
+<display version="2.0.0">
+  <name>screen_file_macros</name>
+  <widget type="embedded" version="2.0.0"><name>E1</name><y>0</y><tooltip>E1</tooltip><file>$(A)/leaf.bob</file><width>400</width><height>40</height></widget>
+  <widget type="embedded" version="2.0.0"><name>E2</name><y>50</y><tooltip>E2</tooltip><file>$(A)/$(B)/leaf.bob</file><width>400</width><height>40</height></widget>
+  <widget type="embedded" version="2.0.0"><name>Eup</name><y>100</y><tooltip>Eup</tooltip><file>$(A)/../leaf.bob</file><width>400</width><height>40</height></widget>
+  <widget type="action_button" version="3.0.0"><name>O1</name><y>150</y><tooltip>O1</tooltip><text>O1</text><actions><action type="open_display"><file>$(A)/leaf.bob</file><target>tab</target><description>open</description></action></actions></widget>
+  <widget type="action_button" version="3.0.0"><name>O2</name><y>190</y><tooltip>O2</tooltip><text>O2</text><actions><action type="open_display"><file>$(A)/$(B)/leaf.bob</file><target>tab</target><description>open</description></action></actions></widget>
+  <widget type="action_button" version="3.0.0"><name>Oup</name><y>230</y><tooltip>Oup</tooltip><text>Oup</text><actions><action type="open_display"><file>$(A)/../leaf.bob</file><target>tab</target><description>open</description></action></actions></widget>
+</display>
