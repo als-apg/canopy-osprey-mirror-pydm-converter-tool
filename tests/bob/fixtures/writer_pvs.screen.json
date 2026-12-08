@@ -3,7 +3,7 @@
   "kind": "screen",
   "id": "writer_pvs",
   "metadata": {
-    "title": "writer_pvs",
+    "title": "Display",
     "source": {
       "type": "bob-converter"
     },

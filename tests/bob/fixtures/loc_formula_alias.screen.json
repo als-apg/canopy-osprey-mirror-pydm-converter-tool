@@ -3,7 +3,7 @@
   "kind": "screen",
   "id": "loc_formula_alias",
   "metadata": {
-    "title": "loc_formula_alias",
+    "title": "Display",
     "source": {
       "type": "bob-converter"
     },

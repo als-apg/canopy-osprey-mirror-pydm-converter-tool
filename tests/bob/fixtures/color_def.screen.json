@@ -3,7 +3,7 @@
   "kind": "screen",
   "id": "color_def",
   "metadata": {
-    "title": "color_def",
+    "title": "Display",
     "source": {
       "type": "bob-converter"
     },

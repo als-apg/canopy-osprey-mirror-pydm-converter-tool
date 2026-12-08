@@ -3,7 +3,7 @@
   "kind": "screen",
   "id": "groups",
   "metadata": {
-    "title": "groups",
+    "title": "Display",
     "source": {
       "type": "bob-converter"
     },

@@ -3,7 +3,7 @@
   "kind": "screen",
   "id": "meta_comment",
   "metadata": {
-    "title": "meta_comment",
+    "title": "Display",
     "source": {
       "type": "bob-converter"
     },

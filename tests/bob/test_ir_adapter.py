@@ -996,3 +996,10 @@ def test_action_button_with_one_action_runs_it():
     )
     assert "actionsAsMenu" not in button["props"]
     assert "description" not in button["props"]["actions"][0]
+
+
+def test_the_screen_title_is_the_display_name():
+    """Phoebus's ``$(DNAME)`` is the top display's ``<name>``; the runtime reads it from the title."""
+    named = convert_bytes(b'<display version="2.0.0"><name>Vacuum overview</name></display>', kind="bob")
+    unnamed = convert_bytes(b'<display version="2.0.0"></display>', kind="bob", filename="vac.bob")
+    assert (named.metadata.title, unnamed.metadata.title) == ("Vacuum overview", "vac")

@@ -3,7 +3,7 @@
   "kind": "screen",
   "id": "defaults",
   "metadata": {
-    "title": "defaults",
+    "title": "Display",
     "source": {
       "type": "bob-converter"
     },

@@ -1430,7 +1430,8 @@ def _display_to_ir(
     _finalise_warnings(nodes)
     return builder.build_screen(
         screen_id=screen_id,
-        title=screen_id,
+        # Phoebus's $(DNAME) is the display's <name>; the runtime reads it from the title.
+        title=display.name.strip() or screen_id,
         source_type=SOURCE_TYPE,
         size=size,
         top_level=declarers + nodes,

@@ -3,7 +3,7 @@
   "kind": "screen",
   "id": "macros",
   "metadata": {
-    "title": "macros",
+    "title": "Display",
     "source": {
       "type": "bob-converter"
     },

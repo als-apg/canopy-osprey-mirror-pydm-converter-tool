@@ -10,7 +10,13 @@ from __future__ import annotations
 # is shown in it where Phoebus shows the author's ``$(NAME)``.
 _SPELLING = "an unset macro shows in the IR's one spelling, ${NAME}, not $(NAME)"
 
+# Phoebus's $(DID) is an opaque per-instance id ("WD" plus a counter and a hash); the
+# runtime makes its own ("WD1"). Both are unique per open display; neither is meant to be read.
+_DID = "$(DID) is an opaque display id; the runtime makes its own"
+
 ALLOWED: dict[tuple[str, str, str], str] = {
+    ("builtins", "did", "text"): _DID,
+    ("builtins", "child/child_did", "text"): _DID,
     ("unset", "paren", "text"): _SPELLING,
     ("unset", "pv", "pvs"): _SPELLING,
     ("embed_vs_display", "E_plain/w", "text"): _SPELLING,

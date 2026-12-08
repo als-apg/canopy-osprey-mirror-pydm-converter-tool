@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<display version="2.0.0">
+  <name>builtins_child</name>
+  <widget type="label" version="2.0.0"><name>child_did</name><y>0</y><tooltip>child_did</tooltip><text>$(DID)</text></widget>
+  <widget type="label" version="2.0.0"><name>child_dname</name><y>24</y><tooltip>child_dname</tooltip><text>$(DNAME)</text></widget>
+</display>

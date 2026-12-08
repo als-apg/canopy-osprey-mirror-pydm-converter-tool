@@ -3,7 +3,7 @@
   "kind": "screen",
   "id": "local_pv_initializers",
   "metadata": {
-    "title": "local_pv_initializers",
+    "title": "Display",
     "source": {
       "type": "bob-converter"
     },
