@@ -47,10 +47,6 @@ ALLOWED: dict[tuple[str, str, str], str] = {
     ),
     ("sim_passthrough", "pva", "pvs"): "the IR's channel is the PV name; the gateway picks the protocol",
     ("sim_passthrough", "ca", "pvs"): "the IR's channel is the PV name; the gateway picks the protocol",
-    ("caller_flows", "B#open1/c", "text"): (
-        "the runtime opens a display with the action's own macros only; Phoebus hands on the "
-        "button's effective macros (those the caller opened the display with included) under them"
-    ),
     ("handed_vs_embed", "E/z", "text"): (
         "the runtime reads a reference in an embed's macro list from the list when the list sets "
         "that name; Phoebus expands the list in order, so Z=$(P)_z, which comes first, reads the "
