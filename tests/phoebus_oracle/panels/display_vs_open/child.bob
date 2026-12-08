@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<display version="2.0.0">
+  <name>child</name>
+  <macros><X>child_own</X><Z>$(Y)_z</Z></macros>
+  <widget type="label" version="2.0.0"><name>x</name><y>0</y><tooltip>x</tooltip><text>$(X)</text></widget>
+  <widget type="label" version="2.0.0"><name>y</name><y>24</y><tooltip>y</tooltip><text>$(Y)</text></widget>
+  <widget type="label" version="2.0.0"><name>z</name><y>48</y><tooltip>z</tooltip><text>$(Z)</text></widget>
+</display>

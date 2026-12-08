@@ -20,6 +20,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
+from pydmconverter.bob.bob_qt import default_font_size
 from pydmconverter.bob.coercion import font_size
 from pydmconverter.bob.parser import BobWidget, prop_text
 from pydmconverter.ir.macros import normalize_macro_syntax
@@ -66,8 +67,7 @@ def tab_props(widget: BobWidget, background: Any) -> dict[str, Any]:
         "backgroundColor": background,
     }
     size = font_size(widget.props.get("font"))
-    if size is not None:
-        props["fontSize"] = size
+    props["fontSize"] = size if size is not None else default_font_size("tabs")
     return props
 
 

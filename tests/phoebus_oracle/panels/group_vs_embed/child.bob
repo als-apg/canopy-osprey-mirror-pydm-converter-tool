@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<display version="2.0.0">
+  <name>child</name>
+  <widget type="label" version="2.0.0"><name>outside</name><y>0</y><tooltip>outside</tooltip><text>$(X)</text></widget>
+  <widget type="group" version="3.0.0"><name>G</name><y>24</y><tooltip>G</tooltip><macros><X>grp_$(X)</X></macros><width>400</width><height>300</height><widget type="label" version="2.0.0"><name>inside</name><tooltip>inside</tooltip><text>$(X)</text></widget></widget>
+</display>

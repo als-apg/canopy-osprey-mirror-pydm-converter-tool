@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<display version="2.0.0">
+  <name>child_b</name>
+  <widget type="label" version="2.0.0"><name>which</name><y>0</y><tooltip>which</tooltip><text>b:$(F)</text></widget>
+</display>

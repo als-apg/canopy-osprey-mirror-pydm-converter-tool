@@ -57,6 +57,7 @@
           "pv": "SR:CURRENT",
           "foregroundColor": "#000000",
           "backgroundColor": "#f0f0f0",
+          "fontSize": 14,
           "alarmBorder": true
         },
         "geometry": {
@@ -73,6 +74,7 @@
           "pv": "formula://f-001",
           "foregroundColor": "#000000",
           "backgroundColor": "#f0f0f0",
+          "fontSize": 14,
           "alarmBorder": true
         },
         "geometry": {

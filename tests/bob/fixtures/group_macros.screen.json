@@ -12,16 +12,6 @@
       "height": 486
     }
   },
-  "macros": [
-    {
-      "name": "D",
-      "default": ""
-    },
-    {
-      "name": "P",
-      "default": "DEV1"
-    }
-  ],
   "root": {
     "id": "w-001",
     "type": "absolute-canvas",
@@ -57,6 +47,7 @@
               "pv": "DEV2:VAL",
               "foregroundColor": "#000000",
               "backgroundColor": "#f0f0f0",
+              "fontSize": 14,
               "alarmBorder": true
             },
             "geometry": {
@@ -73,6 +64,7 @@
               "pv": "DEV2:Q",
               "foregroundColor": "#000000",
               "backgroundColor": "#f0f0f0",
+              "fontSize": 14,
               "alarmBorder": true
             },
             "geometry": {
@@ -87,7 +79,8 @@
             "type": "text-label",
             "props": {
               "text": "${D} DEV2",
-              "foregroundColor": "#000000"
+              "foregroundColor": "#000000",
+              "fontSize": 14
             },
             "geometry": {
               "x": 28,
@@ -145,6 +138,7 @@
                   "description": "Set DEV2"
                 }
               ],
+              "fontSize": 14,
               "foregroundColor": "#000000",
               "backgroundColor": "#d2d2d2"
             },
@@ -196,6 +190,7 @@
                   "pv": "DEV2:SUB:VAL",
                   "foregroundColor": "#000000",
                   "backgroundColor": "#f0f0f0",
+                  "fontSize": 14,
                   "alarmBorder": true
                 },
                 "geometry": {
@@ -213,9 +208,10 @@
         "id": "w-011",
         "type": "pv-label",
         "props": {
-          "pv": "${P}:VAL",
+          "pv": "DEV1:VAL",
           "foregroundColor": "#000000",
           "backgroundColor": "#f0f0f0",
+          "fontSize": 14,
           "alarmBorder": true
         },
         "geometry": {
@@ -226,5 +222,6 @@
         }
       }
     ]
-  }
+  },
+  "macros": []
 }

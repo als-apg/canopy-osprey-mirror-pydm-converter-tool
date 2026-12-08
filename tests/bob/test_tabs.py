@@ -119,6 +119,7 @@ def test_the_container_names_its_pages_and_the_page_shown_first():
         "tabHeight": 30,
         "tabDirection": "horizontal",
         "backgroundColor": "#ffffff",
+        "fontSize": 14,
     }
     assert [child["type"] for child in node["children"]] == ["group", "group"]
     assert not any(child.get("rules") for child in node["children"])

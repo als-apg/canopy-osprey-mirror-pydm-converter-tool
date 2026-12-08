@@ -32,7 +32,8 @@
         "type": "text-label",
         "props": {
           "text": "t",
-          "foregroundColor": "#000000"
+          "foregroundColor": "#000000",
+          "fontSize": 14
         },
         "geometry": {
           "x": 0,
@@ -49,7 +50,8 @@
         "type": "text-label",
         "props": {
           "text": "o",
-          "foregroundColor": "#000000"
+          "foregroundColor": "#000000",
+          "fontSize": 14
         },
         "geometry": {
           "x": 0,
@@ -83,7 +85,8 @@
         "type": "text-label",
         "props": {
           "text": "b",
-          "foregroundColor": "#000000"
+          "foregroundColor": "#000000",
+          "fontSize": 14
         },
         "geometry": {
           "x": 0,

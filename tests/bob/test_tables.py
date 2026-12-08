@@ -8,43 +8,115 @@ from pydmconverter.bob import bob_qt
 from pydmconverter.ir.registry import VendoredRegistry
 
 
-# --- default sizes: one row per table entry ------------------------------------
+# --- default sizes ---------------------------------------------------------------
+
+# The width and height every Phoebus 6.0 widget type has when the file leaves them
+# out (Phoebus writes no property that equals its default), read from its widget
+# descriptors.
+PHOEBUS_DEFAULT_SIZES = {
+    "3dviewer": (600, 600),
+    "action_button": (100, 30),
+    "arc": (100, 100),
+    "array": (100, 300),
+    "bool_button": (100, 30),
+    "byte_monitor": (160, 20),
+    "checkbox": (100, 20),
+    "choice": (100, 43),
+    "clock": (120, 120),
+    "combo": (100, 30),
+    "databrowser": (400, 300),
+    "digital_clock": (170, 90),
+    "ellipse": (100, 50),
+    "embedded": (400, 300),
+    "fileselector": (40, 25),
+    "group": (300, 200),
+    "image": (400, 300),
+    "label": (100, 20),
+    "led": (20, 20),
+    "linearmeter": (240, 120),
+    "meter": (240, 120),
+    "multi_state_led": (20, 20),
+    "navtabs": (500, 300),
+    "picture": (150, 100),
+    "polygon": (100, 20),
+    "polyline": (100, 20),
+    "progressbar": (100, 20),
+    "radio": (100, 60),
+    "rectangle": (100, 20),
+    "scaledslider": (400, 55),
+    "scrollbar": (100, 20),
+    "slide_button": (100, 30),
+    "spinner": (100, 20),
+    "stripchart": (400, 300),
+    "symbol": (100, 100),
+    "table": (500, 300),
+    "tabs": (400, 300),
+    "tank": (150, 200),
+    "template": (400, 300),
+    "text-symbol": (32, 32),
+    "textentry": (100, 20),
+    "textupdate": (100, 20),
+    "thermometer": (40, 160),
+    "thumbwheel": (400, 100),
+    "webbrowser": (800, 600),
+    "xyplot": (400, 300),
+}
 
 
-@pytest.mark.parametrize(
-    ("widget_type", "expected"),
-    [
-        ("label", (100, 20)),
-        ("textupdate", (100, 20)),
-        ("textentry", (100, 20)),
-        ("rectangle", (100, 20)),
-        ("ellipse", (100, 50)),
-        ("action_button", (100, 30)),
-        ("bool_button", (100, 30)),
-        ("led", (20, 20)),
-        ("group", (300, 200)),
-        ("embedded", (400, 300)),
-        ("xyplot", (400, 300)),
-        ("tabs", (400, 300)),
-        ("arc", (100, 100)),
-        ("template", (400, 300)),
-        ("choice", (100, 43)),
-        ("radio", (100, 60)),
-        ("navtabs", (500, 300)),
-        ("combo", (100, 20)),  # anything else falls back to 100x20
-    ],
-)
-def test_default_size(widget_type, expected):
+#: Phoebus 6.0's default ``font`` per type: the named font "Default", 14 px Liberation Sans
+#: regular, for every type that has one.
+PHOEBUS_DEFAULT_FONT_SIZES = {
+    "action_button": 14,
+    "bool_button": 14,
+    "byte_monitor": 14,
+    "checkbox": 14,
+    "choice": 14,
+    "combo": 14,
+    "group": 14,
+    "label": 14,
+    "led": 14,
+    "linearmeter": 14,
+    "meter": 14,
+    "multi_state_led": 14,
+    "navtabs": 14,
+    "radio": 14,
+    "scaledslider": 14,
+    "slide_button": 14,
+    "spinner": 14,
+    "table": 14,
+    "tabs": 14,
+    "tank": 14,
+    "text-symbol": 14,
+    "textentry": 14,
+    "textupdate": 14,
+    "thumbwheel": 14,
+}
+
+
+@pytest.mark.parametrize(("widget_type", "expected"), sorted(PHOEBUS_DEFAULT_SIZES.items()))
+def test_default_size_is_phoebus_default(widget_type, expected):
     assert bob_qt.default_size(widget_type) == expected
 
 
-def test_every_default_size_row_is_tested():
-    tested = {
-        "label", "textupdate", "textentry", "rectangle", "ellipse", "action_button",
-        "bool_button", "led", "group", "embedded", "xyplot", "tabs", "arc", "template", "choice", "radio",
-        "navtabs",
-    }  # fmt: skip
-    assert set(bob_qt.DEFAULT_SIZES) == tested
+def test_the_size_table_holds_every_phoebus_type():
+    assert set(bob_qt.DEFAULT_SIZES) == set(PHOEBUS_DEFAULT_SIZES)
+
+
+@pytest.mark.parametrize(("widget_type", "expected"), sorted(PHOEBUS_DEFAULT_FONT_SIZES.items()))
+def test_default_font_size_is_phoebus_default(widget_type, expected):
+    assert bob_qt.default_font_size(widget_type) == expected
+
+
+def test_the_font_table_holds_every_phoebus_type_with_a_font():
+    assert set(bob_qt.DEFAULT_FONT_SIZES) == set(PHOEBUS_DEFAULT_FONT_SIZES)
+
+
+def test_a_type_without_a_font_has_no_default_font_size():
+    assert bob_qt.default_font_size("rectangle") is None
+
+
+def test_an_unknown_type_falls_back_to_100_by_20():
+    assert bob_qt.default_size("no_such_widget") == (100, 20)
 
 
 def test_display_default_size():

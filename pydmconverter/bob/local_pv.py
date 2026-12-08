@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import re
 from typing import TYPE_CHECKING, Callable, Iterable, Iterator
-from urllib.parse import quote
 
 from pydmconverter.bob.bob_qt import qt_class_for
 from pydmconverter.bob.coercion import coerce
@@ -25,20 +24,25 @@ if TYPE_CHECKING:
 
 __all__ = [
     "NON_GATEWAY_SCHEMES",
-    "VTYPE_TO_LOCAL_TYPE",
     "is_gateway_channel",
     "local_pv_key",
     "plan_declarers",
     "rewrite_local_pv",
 ]
 
-# Phoebus VType -> Canopy local-PV ``type`` query value.
-VTYPE_TO_LOCAL_TYPE: dict[str, str] = {
-    "VLong": "int",
-    "VInt": "int",
-    "VDouble": "float",
-    "VString": "str",
-}
+# Phoebus ``ValueHelper.parseType``: the first of these names the type holds, in any
+# case (``<vdouble>``, ``<long>``); ``None`` is a type Canopy's local PVs do not have.
+_PHOEBUS_TYPES: tuple[tuple[str, str | None], ...] = (
+    ("doublearray", None),
+    ("double", "float"),
+    ("stringarray", None),
+    ("string", "str"),
+    ("enum", None),
+    ("long", "int"),
+    ("int", "int"),
+    ("boolean", None),
+    ("table", None),
+)
 
 # Schemes that never reach the gateway (evaluated or simulated client-side).
 NON_GATEWAY_SCHEMES: tuple[str, ...] = ("loc", "sim", "calc", "formula")
@@ -47,7 +51,7 @@ NON_GATEWAY_SCHEMES: tuple[str, ...] = ("loc", "sim", "calc", "formula")
 # normalisation, so the name holds no ``(``.
 _LOC_RE = re.compile(r"^loc://(?P<name>[^<(?]*)(?:<(?P<vtype>[^>]*)>)?(?:\((?P<init>.*)\))?$", re.DOTALL)
 _SCHEME_RE = re.compile(r"^([A-Za-z][A-Za-z0-9+.-]*)://")
-_INT_RE = re.compile(r"^[+-]?\d+$")
+_HEX_RE = re.compile(r"^[+-]?0[xX][0-9A-Fa-f]+$")
 
 
 def local_pv_key(url: str) -> str:
@@ -115,28 +119,40 @@ def _unquote(literal: str) -> tuple[str, bool]:
     return text, False
 
 
-def _infer_type(value: str, quoted: bool) -> str:
-    if quoted:
-        return "str"
-    if _INT_RE.match(value):
-        return "int"
+def _local_type(vtype: str) -> str | None:
+    lowered = vtype.strip().lower()
+    for name, local_type in _PHOEBUS_TYPES:
+        if name in lowered:
+            return local_type
+    return None
+
+
+def _number(value: str) -> str | None:
+    """``value`` as the runtime reads a number, ``0x`` hex as decimal; ``None`` when it is
+    not one. A macro is the runtime's to fill in and passes as written."""
+    if "${" in value:
+        return value
+    if _HEX_RE.match(value.strip()):
+        return str(int(value.strip(), 16))
     try:
         float(value)
     except ValueError:
-        return "str"
-    return "float"
+        return None
+    return value.strip()
 
 
 def rewrite_local_pv(url: str, warn: Callable[[str], None], *, widget: str | None = None) -> str:
     """Rewrite a Phoebus ``loc://name<VType>(v)`` URL into Canopy's query form.
 
     ``loc://name<VType>(v)`` -> ``loc://name?type=<t>&init=<v>``; ``loc://name<VType>``
-    -> ``loc://name?type=<t>``; a typeless ``loc://name(v)`` infers the type from the
-    literal. Quotes around the value are stripped and query-breaking characters in it
-    percent-encoded (``${VAR}`` macros kept intact). Unmapped VTypes and array
-    (comma-separated) initializers call ``warn`` and yield the bare ``loc://name``.
-    ``sim://``, plain ``loc://`` and every other URL pass through unchanged. The
-    output never contains ``<V``.
+    -> ``loc://name?type=<t>``. The type is read as Phoebus reads it: leniently
+    (``<vdouble>``, ``<long>``), and without one a quoted value is a string and anything
+    else a double (``0x10`` is 16). Quotes around the value are stripped; the value is
+    kept as written, since the runtime does not percent-decode it, except for ``&``,
+    which would end it (warned). Unmapped types, array (comma-separated) initializers and
+    a number Phoebus cannot read call ``warn`` and yield the bare ``loc://name``.
+    ``sim://``, plain ``loc://`` and every other URL pass through unchanged. No
+    ``<VType>`` survives.
 
     ``warn`` receives the message; when ``widget`` is given it is prefixed as
     ``"<widget>: "``.
@@ -154,7 +170,7 @@ def rewrite_local_pv(url: str, warn: Callable[[str], None], *, widget: str | Non
 
     local_type: str | None = None
     if vtype is not None:
-        local_type = VTYPE_TO_LOCAL_TYPE.get(vtype.strip())
+        local_type = _local_type(vtype)
         if local_type is None:
             warn(f"{prefix}local PV type {vtype.strip()} not supported")
             return bare
@@ -168,8 +184,18 @@ def rewrite_local_pv(url: str, warn: Callable[[str], None], *, widget: str | Non
 
     value, quoted = _unquote(init)
     if local_type is None:
-        local_type = _infer_type(value, quoted)
-    return f"{bare}?type={local_type}&init={quote(value, safe='${}')}"
+        # Phoebus ``ValueHelper``: a quoted value is a string, anything else a double.
+        local_type = "str" if quoted else "float"
+    if local_type != "str":
+        number = _number(value)
+        if number is None:
+            warn(f"{prefix}local PV initial value {value!r} is not a number; Phoebus does not create the PV")
+            return bare
+        value = number
+    if "&" in value:
+        warn(f"{prefix}local PV initial value {value!r} holds '&'; the runtime shows it as %26")
+        value = value.replace("&", "%26")
+    return f"{bare}?type={local_type}&init={value}"
 
 
 def _is_initializer(url: object) -> bool:

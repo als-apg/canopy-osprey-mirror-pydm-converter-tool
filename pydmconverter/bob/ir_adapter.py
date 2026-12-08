@@ -14,7 +14,9 @@
    and the ``meta.comment`` carry-over.
 4. Readers of every loc-formula target (widget channels, rule PVs, trace channels) are
    retargeted to ``formula://<name>``; a formula nobody reads warns.
-5. ``build_screen`` with the display ``<macros>`` as ``macro_defaults``.
+5. ``build_screen``, declaring no macros. The display ``<macros>`` were substituted by
+   the parser (they win over what the display is handed, as in Phoebus); a reference no
+   macro sets stays as written, as Phoebus shows it.
 
 Nothing raises on unmapped input: every problem is a warning on the node of the widget
 it concerns.
@@ -37,7 +39,6 @@ from pydmconverter.bob.actions import (
     action_button_label,
     display_macros,
     lower_actions,
-    macro_values,
 )
 from pydmconverter.bob.bob_qt import (
     ALARM_BORDER_TYPES,
@@ -49,6 +50,7 @@ from pydmconverter.bob.bob_qt import (
     READBACK_COPY,
     TRANSPARENT_BG_RULE_TYPES,
     WRITER_TYPES,
+    default_font_size,
     default_size,
     qt_class_for,
     qt_prop_for,
@@ -66,7 +68,7 @@ from pydmconverter.bob.coercion import (
 from pydmconverter.colors import ColorContext, SchemeLike, named_color
 from pydmconverter.pairing import NamedColor, pair_text_colors
 from pydmconverter.bob.formula_pv import _PV_REF_RE, lower_formula_pv
-from pydmconverter.bob.gates import FILE_REFERENCE_WARNING, file_reference, has_macro, screen_file
+from pydmconverter.bob.gates import FILE_REFERENCE_WARNING, file_reference, has_macro, replace_macros, screen_file
 from pydmconverter.bob.groups import child_geometry, group_node
 from pydmconverter.bob.local_pv import local_pv_key, plan_declarers, rewrite_local_pv
 from pydmconverter.bob.meta import build_meta
@@ -231,6 +233,11 @@ SEXAGESIMAL_WARNING = "{widget}: sexagesimal format has no equivalent; the value
 _CONFIRM_OFF = frozenset({"", "false", "0", "none"})
 _CONFIRM_ONE_EDGE = {"2": "push", "push": "push", "3": "release", "release": "release"}
 CONFIRM_EDGE_WARNING = "{widget}: the confirmation dialog opens before every write; Phoebus asks only on {edge}"
+SYSTEM_REFERENCE_WARNING = (
+    "{widget}: $({name}) is no macro the runtime can set; Phoebus reads a Java system property "
+    "or environment variable of that name"
+)
+_MACRO_WORD_RE = re.compile(r"^\w+$")
 CONFIRM_RULE_WARNING = "{widget}: a rule switches the confirmation dialog; it is always asked for"
 # Phoebus's built-in tooltip macros: the widget's PV name and value, its actions' text.
 _TOOLTIP_PV_NAME = re.compile(r"\$\(pv_name\)|\$\{pv_name\}")
@@ -544,7 +551,7 @@ class _WidgetLowering:
                 self.warn(BIT_LOCK_WARNING.format(widget=self.name, bit=prop_text(widget.props.get("bit")).strip()))
 
         if not self.unknown and widget.type not in ("navtabs", "tabs", "template"):
-            self._props()
+            self._props(registry_id)
         if bit is not None:
             self.qt_props["bit"] = bit
         self._rules(registry_id)
@@ -572,6 +579,7 @@ class _WidgetLowering:
         self._confirm()
         self._enabled()
         self._hover_label()
+        self._system_references()
 
         meta = build_meta(
             widget,
@@ -766,7 +774,7 @@ class _WidgetLowering:
         return False
 
     # -- props ----------------------------------------------------------------
-    def _props(self) -> None:
+    def _props(self, registry_id: str | None) -> None:
         widget = self.widget
         wtype = widget.type
         props = _effective_props(widget)
@@ -800,7 +808,7 @@ class _WidgetLowering:
         if wtype in ALARM_BORDER_TYPES and "channel" in self.qt_props:
             self.node_props["alarmBorder"] = is_true(props.get("border_alarm_sensitive"), self.rule_ctx, self.name)
         self._text(props)
-        self._font(props)
+        self._font(props, registry_id)
         self._alignment(props)
         self._transparent(props)
         self._format(props)
@@ -934,8 +942,12 @@ class _WidgetLowering:
         if qt_prop is not None:
             self.qt_props[qt_prop] = self.coerce("str", prop_text(props["text"]))
 
-    def _font(self, props: dict[str, Any]) -> None:
+    def _font(self, props: dict[str, Any], registry_id: str | None) -> None:
+        """The authored font size, else Phoebus's default where the IR type has a font size."""
         size = font_size(props.get("font"))
+        definition = self.state.registry.by_id(registry_id) if registry_id is not None else None
+        if size is None and definition is not None and "fontSize" in definition.qt_prop_map:
+            size = default_font_size(self.widget.type)
         if size is not None:
             self.qt_props["fontSize"] = size
 
@@ -1008,11 +1020,36 @@ class _WidgetLowering:
         else:
             self.qt_props[qt_prop] = file
 
+    def _system_references(self) -> None:
+        """Report a reference whose name no macro can have (``$(java.version)``): Phoebus
+        reads it from a Java system property or the environment, which the runtime has not."""
+        names: dict[str, None] = {}
+
+        def note(body: str) -> str:
+            name = body.split("=", 1)[0]
+            if name and not _MACRO_WORD_RE.match(name):
+                names.setdefault(name, None)
+            return ""
+
+        texts = [value for value in self.widget.props.values() if isinstance(value, str)]
+        texts += [value for action in self.widget.actions for value in action.fields.values() if isinstance(value, str)]
+        for text in texts:
+            replace_macros(text, note)
+        for name in names:
+            self.warn(SYSTEM_REFERENCE_WARNING.format(widget=self.name, name=name))
+
     def _embedded(self, props: dict[str, Any]) -> None:
         self._file_prop(props, "file", "filename", screen_file)
+        group = prop_text(props.get("group_name")).strip()
+        if group and "filename" in self.qt_props:
+            file = prop_text(props.get("file")).strip()
+            self.warn(f"{self.name}: shows all of {file}; Phoebus shows only the widgets in its group {group}")
         # Phoebus expands the embedded display with the widget's effective macros: the
         # group scope, then the widget's own (EmbeddedDisplayRepresentationUtil).
         macros = {**self.widget.macro_scope, **self.widget.macros}
+        if macros and "filename" not in self.qt_props and prop_text(props.get("file")).strip():
+            # The file its macros formed was refused; the values that formed it go too.
+            return
         if macros:
             raw = prop_text(props.get("file")).strip()
             values, formed = display_macros(macros, raw, self.name, self.warn)
@@ -1360,10 +1397,6 @@ def _screen_size(display: BobDisplay, warn: Callable[[str], None]) -> tuple[Any,
     )
 
 
-def _macro_defaults(display: BobDisplay) -> dict[str, str] | None:
-    return macro_values(display.macros) or None
-
-
 def _display_to_ir(
     display: BobDisplay,
     *,
@@ -1435,7 +1468,10 @@ def _display_to_ir(
         size=size,
         top_level=declarers + nodes,
         background=background,
-        macro_defaults=_macro_defaults(display),
+        # Phoebus shows a reference no macro sets as written: none is declared with an
+        # invented default, so the runtime leaves it as written too (and no channel or
+        # writer is formed from it).
+        macros=[],
     )
 
 

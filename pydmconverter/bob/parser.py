@@ -17,8 +17,9 @@ Three things happen here because every consumer needs them done first:
   embedded display's own macro values. The scope itself is kept on each widget
   (``BobWidget.macro_scope``): Phoebus hands a widget's effective macros on to an
   embedded display, an opened display and a navigation tab, so the adapter emits the
-  scope under those widgets' own macros. Display ``<macros>`` are *not* in scope: they
-  stay macro references for the runtime, which has the screen's macro defaults.
+  scope under those widgets' own macros. A display's own ``<macros>`` open the scope:
+  Phoebus expands them over the macros the display is handed, so they win. A reference
+  to a name outside the scope (handed in at runtime) stays for the runtime.
 * Widget-scope macro: ``$(pv_name)`` / ``${pv_name}`` inside a widget's action
   ``pv_name``/``value`` fields and its rule/script PV lists refers to the
   widget's own ``pv_name`` property, so it is substituted in place.
@@ -33,11 +34,13 @@ from __future__ import annotations
 
 import re
 import xml.etree.ElementTree as ET
-from collections.abc import Iterable, Iterator, Mapping
+from collections.abc import Callable, Iterable, Iterator, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from pydmconverter.bob.bob_qt import default_size
 from pydmconverter.edm.parser_helpers import resolve_inside
+from pydmconverter.ir.macros import LITERAL_BRACE, LITERAL_PAREN
 
 __all__ = [
     "BobAction",
@@ -78,7 +81,7 @@ def script_file_path(base_dir: Path | None, file: str, *, confine: bool) -> Path
 
 _PV_NAME_MACRO_RE = re.compile(r"\$\(pv_name\)|\$\{pv_name\}")
 # One ``$(NAME)`` or ``${NAME}`` reference (no nesting); the name is group 1 or 2.
-_MACRO_REF_RE = re.compile(r"\$\(([^()]*)\)|\$\{([^{}]*)\}")
+_CLOSERS = {"(": ")", "{": "}"}
 
 
 class BobParseError(ValueError):
@@ -200,11 +203,18 @@ def parse_bob(path_or_bytes: str | Path | bytes, *, confine_file_refs: bool = Fa
         raise BobParseError(f"expected <display> root element, got <{root.tag}>")
 
     base_dir = path.parent if path is not None else None
+    macros = _macros(root.find("macros"))
+    # Phoebus expands a display's own macros over the ones it is handed, so they win
+    # over a caller's, an embed's and an action's: they are substituted like a group's.
+    scope = _group_scope({}, macros)
+    name = _child_text(root, "name")
+    # Phoebus reads $(DNAME), the display's name, before any macro (MacroOrPropertyProvider).
+    builtins = {"DNAME": name}
     return BobDisplay(
-        name=_child_text(root, "name"),
+        name=name,
         props=_props(root),
-        widgets=[_widget(w, base_dir, confine_file_refs, {}) for w in root.findall("widget")],
-        macros=_macros(root.find("macros")),
+        widgets=[_widget(w, base_dir, confine_file_refs, scope, builtins) for w in root.findall("widget")],
+        macros=macros,
         path=path,
     )
 
@@ -288,8 +298,11 @@ def _script(el: ET.Element, base_dir: Path | None, confine: bool) -> BobScript:
     return BobScript(name=el.get("name", ""), file=file, text=text, pvs=_pvs(el))
 
 
-def _widget(el: ET.Element, base_dir: Path | None, confine: bool, scope: Mapping[str, str]) -> BobWidget:
-    """Parse one ``<widget>``; ``scope`` is the group macros in force around it."""
+def _widget(
+    el: ET.Element, base_dir: Path | None, confine: bool, scope: Mapping[str, str], builtins: Mapping[str, str]
+) -> BobWidget:
+    """Parse one ``<widget>``; ``scope`` is the group macros in force around it, ``builtins``
+    the names Phoebus reads before any macro (``DNAME``)."""
     type_id = el.get("typeId")
     wtype = el.get("type") or type_id or ""
     props = _props(el)
@@ -297,23 +310,22 @@ def _widget(el: ET.Element, base_dir: Path | None, confine: bool, scope: Mapping
     props.setdefault("y", "0")
 
     own_macros = _macros(el.find("macros"))
+    # A widget's macros are expanded in the enclosing scope and apply to the widget
+    # itself (an embedded display's file reads them); a group's also to everything under it.
+    effective = _group_scope(scope, own_macros)
+    macros = {name: effective[name] for name in own_macros}
     if wtype in _SCOPE_TYPES:
-        # The widget's macros apply to the widget itself and to everything under it.
-        scope = _group_scope(scope, own_macros)
-        macros = {name: scope[name] for name in own_macros}
-    else:
-        # Any other widget's macros (an embedded display's) are expanded in the scope.
-        macros = {name: _expand(value, scope) for name, value in own_macros.items()}
+        scope = effective
 
     actions_el = el.find("actions")
     rules_el = el.find("rules")
     scripts_el = el.find("scripts")
-    tabs = _tabs(el, base_dir, confine, scope) if wtype == "tabs" else []
+    tabs = _tabs(el, base_dir, confine, scope, builtins) if wtype == "tabs" else []
     widget = BobWidget(
         type=wtype,
         name=_child_text(el, "name"),
         props=props,
-        children=[_widget(c, base_dir, confine, scope) for c in el.findall("widget")]
+        children=[_widget(c, base_dir, confine, scope, builtins) for c in el.findall("widget")]
         + [child for tab in tabs for child in tab.children],
         rules=[_rule(r) for r in rules_el.findall("rule")] if rules_el is not None else [],
         scripts=[_script(s, base_dir, confine) for s in scripts_el.findall("script")] if scripts_el is not None else [],
@@ -325,12 +337,17 @@ def _widget(el: ET.Element, base_dir: Path | None, confine: bool, scope: Mapping
         and any(actions_el.get(attr, "").strip().lower() == "true" for attr in ("execute_as_one", "hook_all")),
         tabs=tabs,
     )
-    _apply_scope(widget, scope)
+    _map_text(widget, lambda text: _expand(text, builtins), action_macros=False)
+    _apply_scope(widget, effective)
     _substitute_pv_name(widget)
+    _apply_properties(widget, effective)
+    _map_text(widget, _unescape, action_macros=False)
     return widget
 
 
-def _tabs(el: ET.Element, base_dir: Path | None, confine: bool, scope: Mapping[str, str]) -> list[BobTab]:
+def _tabs(
+    el: ET.Element, base_dir: Path | None, confine: bool, scope: Mapping[str, str], builtins: Mapping[str, str]
+) -> list[BobTab]:
     """The pages of a ``tabs`` widget: ``<tabs><tab><name/><children><widget/>...``."""
     tabs_el = el.find("tabs")
     if tabs_el is None:
@@ -342,7 +359,7 @@ def _tabs(el: ET.Element, base_dir: Path | None, confine: bool, scope: Mapping[s
         pages.append(
             BobTab(
                 name=_expand(_child_text(tab, "name"), scope),
-                children=[_widget(c, base_dir, confine, scope) for c in widgets],
+                children=[_widget(c, base_dir, confine, scope, builtins) for c in widgets],
             )
         )
     return pages
@@ -351,25 +368,70 @@ def _tabs(el: ET.Element, base_dir: Path | None, confine: bool, scope: Mapping[s
 def _expand(text: str, scope: Mapping[str, str]) -> str:
     """``text`` with every ``$(NAME)``/``${NAME}`` whose name is in ``scope`` replaced.
 
-    ``$(NAME=default)`` counts as a reference to ``NAME``. A value is expanded again, as
-    Phoebus ``MacroHandler.replace`` does, so ``A=$(S):X`` resolves when the scope also
-    has ``S``; within its own value a name is not in scope, so the expansion ends.
-    References to names outside the scope (display macros, runtime macros) are kept.
+    Follows Phoebus ``MacroHandler.replace``: ``$(NAME=default)`` counts as a reference
+    to ``NAME``; a name may itself be built of references (``$(P$(I))`` reads ``P1`` when
+    ``I`` is ``1``); an escaped ``\\$(NAME)`` is not a reference. A value is expanded
+    again, so ``A=$(S):X`` resolves when the scope also has ``S``; within its own value a
+    name is not in scope, so the expansion ends. A reference to a name outside the scope
+    (handed in at runtime) is kept, with the references inside it expanded.
     """
     if not scope or "$" not in text:
         return text
-
-    def value(match: re.Match) -> str:
-        body = match.group(1) if match.group(1) is not None else match.group(2)
-        name = body.split("=", 1)[0]
-        replacement = scope.get(name)
+    out: list[str] = []
+    i = 0
+    while (start := _reference_start(text, i)) != -1:
+        end = _closing_brace(text, start + 1)
+        if end == -1:
+            break
+        out.append(text[i:start])
+        body = _expand(text[start + 2 : end], scope)
+        replacement = scope.get(body.split("=", 1)[0])
         if replacement is None:
-            return match.group(0)
-        if "$" not in replacement:
-            return replacement
-        return _expand(replacement, {key: val for key, val in scope.items() if key != name})
+            out.append(text[start : start + 2] + body + text[end])
+        else:
+            name = body.split("=", 1)[0]
+            out.append(_expand(replacement, {key: val for key, val in scope.items() if key != name}))
+        i = end + 1
+    out.append(text[i:])
+    return "".join(out)
 
-    return _MACRO_REF_RE.sub(value, text)
+
+def _reference_start(text: str, start: int) -> int:
+    """The index of the next ``$(`` or ``${`` from ``start`` that no backslash escapes, else -1."""
+    i = text.find("$", start)
+    while i != -1:
+        if i + 1 < len(text) and text[i + 1] in _CLOSERS and (i == 0 or text[i - 1] != "\\"):
+            return i
+        i = text.find("$", i + 1)
+    return -1
+
+
+def _closing_brace(text: str, open_at: int) -> int:
+    """The index of the brace closing the one at ``open_at``, nested braces of either
+    kind and backslash-escaped characters skipped (Phoebus ``findClosingBrace``); else -1."""
+    closer = _CLOSERS[text[open_at]]
+    i = open_at + 1
+    while i < len(text):
+        char = text[i]
+        if char == "\\":
+            i += 1
+        elif char == closer:
+            return i
+        elif char in _CLOSERS:
+            i = _closing_brace(text, i)
+            if i == -1:
+                return -1
+        i += 1
+    return -1
+
+
+def _unescape(text: str) -> str:
+    """Phoebus's last step: an escaped ``\\$`` is a plain ``$``. A ``$(NAME)``/``${NAME}``
+    made so is marked literal (:data:`LITERAL_PAREN`, :data:`LITERAL_BRACE`) so that
+    nothing downstream reads it as a reference."""
+    if "\\$" not in text:
+        return text
+    return text.replace("\\$(", "$" + LITERAL_PAREN).replace("\\${", "$" + LITERAL_BRACE).replace("\\$", "$")
 
 
 def _group_scope(scope: Mapping[str, str], own: Mapping[str, str]) -> dict[str, str]:
@@ -377,7 +439,7 @@ def _group_scope(scope: Mapping[str, str], own: Mapping[str, str]) -> dict[str, 
 
     Like Phoebus ``Macros.expandValues``, each value is expanded against the enclosing
     scope plus the group's earlier macros, so ``P=$(P):SUB`` reads the outer ``P`` and a
-    reference to an outer-only name (a display macro) stays for the runtime.
+    reference to a name outside the scope (handed in at runtime) stays for the runtime.
     """
     merged = dict(scope)
     for name, value in own.items():
@@ -393,28 +455,51 @@ def _apply_scope(widget: BobWidget, scope: Mapping[str, str]) -> None:
     fields and action macros. Script bodies are left alone: Phoebus does not expand
     macros in them either (a script reads ``widget.getEffectiveMacros()`` itself).
     """
-    if not scope:
-        return
-    widget.name = _expand(widget.name, scope)
+    if scope:
+        _map_text(widget, lambda text: _expand(text, scope), action_macros=True)
+
+
+def _apply_properties(widget: BobWidget, scope: Mapping[str, str]) -> None:
+    """Substitute a reference no macro sets that names one of the widget's own text
+    properties (``$(name)``, ``$(type)``, ``$(width)``), as Phoebus's
+    ``MacroOrPropertyProvider`` does after the macros. Position and size not written
+    take Phoebus's defaults. A macro handed in at runtime under such a name loses to the
+    property here; Phoebus would read the macro."""
+    width, height = default_size(widget.type)
+    properties = {"type": widget.type, "name": widget.name, "width": str(width), "height": str(height)}
+    properties.update((key, value) for key, value in widget.props.items() if isinstance(value, str))
+    for name in scope:
+        properties.pop(name, None)
+    # The tooltip is expanded on hover, with the live ``$(pv_value)``; the adapter reads it.
+    tooltip = widget.props.get("tooltip")
+    # Action macros are expanded with the macros alone (Phoebus ``Macros.expandValues``).
+    _map_text(widget, lambda text: _expand(text, properties), action_macros=False)
+    if tooltip is not None:
+        widget.props["tooltip"] = tooltip
+
+
+def _map_text(widget: BobWidget, fn: Callable[[str], str], *, action_macros: bool) -> None:
+    """Apply ``fn`` to every macro-expanded text of ``widget`` (see :func:`_apply_scope`)."""
+    widget.name = fn(widget.name)
     for key, value in widget.props.items():
         if isinstance(value, str):
-            widget.props[key] = _expand(value, scope)
+            widget.props[key] = fn(value)
         else:
             for element in value.iter():
                 if element.text:
-                    element.text = _expand(element.text, scope)
+                    element.text = fn(element.text)
     for rule in widget.rules:
-        rule.pvs = [(_expand(pv, scope), trig) for pv, trig in rule.pvs]
-        rule.expressions = [(_expand(cond, scope), _expand(value, scope)) for cond, value in rule.expressions]
+        rule.pvs = [(fn(pv), trig) for pv, trig in rule.pvs]
+        rule.expressions = [(fn(cond), fn(value)) for cond, value in rule.expressions]
     for script in widget.scripts:
-        script.pvs = [(_expand(pv, scope), trig) for pv, trig in script.pvs]
+        script.pvs = [(fn(pv), trig) for pv, trig in script.pvs]
     for action in widget.actions:
-        action.description = _expand(action.description, scope)
+        action.description = fn(action.description)
         for key, value in action.fields.items():
             if isinstance(value, str):
-                action.fields[key] = _expand(value, scope)
-            elif isinstance(value, dict):
-                action.fields[key] = {name: _expand(text, scope) for name, text in value.items()}
+                action.fields[key] = fn(value)
+            elif isinstance(value, dict) and action_macros:
+                action.fields[key] = {name: fn(text) for name, text in value.items()}
 
 
 def _substitute_pv_name(widget: BobWidget) -> None:

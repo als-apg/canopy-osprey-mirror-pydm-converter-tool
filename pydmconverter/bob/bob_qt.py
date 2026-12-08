@@ -14,6 +14,7 @@ Tables:
 * :data:`BOB_DEFAULTS` / :data:`DISPLAY_BACKGROUND_DEFAULT` -- values Phoebus does
   not serialise because they equal the widget constructor defaults.
 * :data:`DEFAULT_SIZES` -- width/height when ``<width>``/``<height>`` are absent.
+* :data:`DEFAULT_FONT_SIZES` -- font size when ``<font>`` is absent.
 * :data:`GROUP_INSET` -- child-origin inset per group style.
 * :data:`BOOL_BUTTON_MODE` -- ``bool_button`` ``<mode>`` -> ``pv-button`` props.
 * :data:`RULE_DIRECT_TARGETS` / :data:`RULE_TARGET_COERCION` -- rule targets.
@@ -345,32 +346,63 @@ BOB_DEFAULTS: dict[str, dict[str, Any]] = {
 DISPLAY_BACKGROUND_DEFAULT = "Background"
 
 # --------------------------------------------------------------------------
-# Default sizes (width, height) when ``<width>``/``<height>`` are absent.
-# polyline/polygon derive their box from the points' bounding box in the
-# adapter; the table entry is the fallback for an empty point list.
+# Default sizes (width, height) when ``<width>``/``<height>`` are absent: Phoebus
+# 6.0's own default for every widget type (it writes no property that equals its
+# default, so a widget left at its default size has neither). polyline/polygon
+# derive their box from the points' bounding box in the adapter; the table entry
+# is the fallback for an empty point list.
 # --------------------------------------------------------------------------
 FALLBACK_SIZE: tuple[int, int] = (100, 20)
 DISPLAY_DEFAULT_SIZE: tuple[int, int] = (800, 600)
 
 DEFAULT_SIZES: dict[str, tuple[int, int]] = {
-    "label": (100, 20),
-    "textupdate": (100, 20),
-    "textentry": (100, 20),
-    "rectangle": (100, 20),
-    "ellipse": (100, 50),
+    "3dviewer": (600, 600),
     "action_button": (100, 30),
-    "bool_button": (100, 30),
-    "led": (20, 20),
-    "group": (300, 200),
-    "embedded": (400, 300),
-    "xyplot": (400, 300),
-    "tabs": (400, 300),
-    "choice": (100, 43),
-    "radio": (100, 60),
     "arc": (100, 100),
-    "template": (400, 300),
+    "array": (100, 300),
+    "bool_button": (100, 30),
+    "byte_monitor": (160, 20),
+    "checkbox": (100, 20),
+    "choice": (100, 43),
+    "clock": (120, 120),
+    "combo": (100, 30),
+    "databrowser": (400, 300),
+    "digital_clock": (170, 90),
+    "ellipse": (100, 50),
+    "embedded": (400, 300),
+    "fileselector": (40, 25),
+    "group": (300, 200),
+    "image": (400, 300),
+    "label": (100, 20),
+    "led": (20, 20),
+    "linearmeter": (240, 120),
+    "meter": (240, 120),
+    "multi_state_led": (20, 20),
     # NavigationTabsWidget: a 100 px tab column beside a 400 x 300 embedded display.
     "navtabs": (500, 300),
+    "picture": (150, 100),
+    "polygon": (100, 20),
+    "polyline": (100, 20),
+    "progressbar": (100, 20),
+    "radio": (100, 60),
+    "rectangle": (100, 20),
+    "scaledslider": (400, 55),
+    "scrollbar": (100, 20),
+    "slide_button": (100, 30),
+    "spinner": (100, 20),
+    "stripchart": (400, 300),
+    "symbol": (100, 100),
+    "table": (500, 300),
+    "tabs": (400, 300),
+    "tank": (150, 200),
+    "template": (400, 300),
+    "text-symbol": (32, 32),
+    "textentry": (100, 20),
+    "textupdate": (100, 20),
+    "thermometer": (40, 160),
+    "thumbwheel": (400, 100),
+    "webbrowser": (800, 600),
+    "xyplot": (400, 300),
 }
 
 
@@ -379,6 +411,44 @@ def default_size(widget_type: str | None) -> tuple[int, int]:
     if widget_type is None or widget_type == "display":
         return DISPLAY_DEFAULT_SIZE
     return DEFAULT_SIZES.get(widget_type, FALLBACK_SIZE)
+
+
+# --------------------------------------------------------------------------
+# Default font size when ``<font>`` is absent: Phoebus 6.0's default ``font`` is the
+# named font "Default" (14 px Liberation Sans, regular) on every type that has one.
+# Only the size is written; the IR carries no family or style.
+# --------------------------------------------------------------------------
+DEFAULT_FONT_SIZES: dict[str, int] = {
+    "action_button": 14,
+    "bool_button": 14,
+    "byte_monitor": 14,
+    "checkbox": 14,
+    "choice": 14,
+    "combo": 14,
+    "group": 14,
+    "label": 14,
+    "led": 14,
+    "linearmeter": 14,
+    "meter": 14,
+    "multi_state_led": 14,
+    "navtabs": 14,
+    "radio": 14,
+    "scaledslider": 14,
+    "slide_button": 14,
+    "spinner": 14,
+    "table": 14,
+    "tabs": 14,
+    "tank": 14,
+    "text-symbol": 14,
+    "textentry": 14,
+    "textupdate": 14,
+    "thumbwheel": 14,
+}
+
+
+def default_font_size(widget_type: str) -> int | None:
+    """Phoebus's default font size for ``widget_type``; ``None`` for a type with no font."""
+    return DEFAULT_FONT_SIZES.get(widget_type)
 
 
 # --------------------------------------------------------------------------

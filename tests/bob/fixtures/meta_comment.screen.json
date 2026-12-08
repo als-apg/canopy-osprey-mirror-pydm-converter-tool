@@ -32,7 +32,8 @@
         "type": "text-label",
         "props": {
           "text": "m",
-          "foregroundColor": "#000000"
+          "foregroundColor": "#000000",
+          "fontSize": 14
         },
         "geometry": {
           "x": 0,

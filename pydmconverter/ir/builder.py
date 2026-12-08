@@ -25,6 +25,7 @@ from pydmconverter.ir.formula import parse_calc_url
 from pydmconverter.ir.ids import FormulaPool, IdAllocator
 from pydmconverter.ir.macros import (
     LITERAL_BRACE,
+    LITERAL_PAREN,
     LITERAL_REF_RE,
     MACRO_REF_RE,
     find_macro_references,
@@ -468,13 +469,15 @@ class IRBuilder:
         return renamed, collisions
 
     def _restore_literal_braces(self, root: WidgetNode) -> set[str]:
-        """Turn :data:`~pydmconverter.ir.macros.LITERAL_BRACE` back into ``{`` in
-        every string (props, recursively; rules; warnings; formulas). Returns the
+        """Turn :data:`~pydmconverter.ir.macros.LITERAL_BRACE` back into ``{`` (and
+        :data:`~pydmconverter.ir.macros.LITERAL_PAREN` into ``(``) in every string (props, recursively; rules; warnings; formulas). Returns the
         names of the literal ``${NAME}`` refs it restored."""
         names: set[str] = set()
 
         def fix(value: Any) -> Any:
             if isinstance(value, str):
+                if LITERAL_PAREN in value:
+                    value = value.replace(LITERAL_PAREN, "(")
                 if LITERAL_BRACE not in value:
                     return value
                 names.update(LITERAL_REF_RE.findall(value))

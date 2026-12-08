@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<display version="2.0.0">
+  <name>embed_vs_display</name>
+  <macros><X>from_display</X><Y>display_y</Y></macros>
+  <widget type="embedded" version="2.0.0"><name>E</name><y>0</y><tooltip>E</tooltip><macros><X>from_embed</X><W>$(X)_w</W></macros><file>child.bob</file><width>400</width><height>200</height></widget>
+  <widget type="embedded" version="2.0.0"><name>E_plain</name><y>24</y><tooltip>E_plain</tooltip><file>child.bob</file><width>400</width><height>200</height></widget>
+</display>

@@ -304,27 +304,68 @@ def web_url(text: str) -> str | None:
 def screen_reference(text: str) -> str | None:
     """:func:`file_reference` for a screen the display opens or embeds, which may also start with a macro.
 
-    The runtime opens a screen an action names only by finding the macro-expanded name
-    in the deployment's list of screens (the action fails with "No screen for ..."
-    otherwise), and loads an embedded display or template file only when the expanded
-    name is still a plain path (no scheme, no host), so no value can make it fetch a URL
-    or another host. ``${DIR}panel.bob`` and ``${F}`` pass; a literal scheme or host
-    (``https://...``, ``C:/x``, ``//host/x``) is still refused, and so is one that a macro
-    default or an empty macro makes: ``${F=https://h/x.bob}``, ``${D}//h/x.bob``.
+    One rule for an embedded display, a template, a navigation tab and an
+    ``open_display`` action. A name with no macro must be a plain path (no scheme, no
+    host, no control character). A name written with a macro is checked as the viewer
+    checks it (``isPlainScreenPath`` and the dot-segment rule in the runtime's
+    ``collectPVs.ts``) with each macro as some text and with each default it writes:
+    no space or control character, no scheme or host, no ``:`` in the first segment
+    once ``.``/``..`` fold away, and a default adds no ``.``/``..`` segment.
+    ``${DIR}panel.bob``, ``${F}`` and ``${A}/${B}/x.bob`` pass; a literal scheme or host
+    (``https://...``, ``C:/x``, ``//host/x``) and one a default makes
+    (``${F=https://h/x.bob}``) do not. What a macro's value makes of the name (an empty
+    one included: ``${A}/${B}/x.bob`` with both empty is ``//x.bob``) is judged by the
+    viewer at open time, which refuses an expanded name that is not a plain path or whose
+    values add a dot segment; ``tests/phoebus_oracle/test_contract.py`` checks that with
+    the viewer's own code for all four kinds.
     """
     reference = _clean(text).replace("\\", "/")
-    # The name with each macro as some text, as empty, and as its default.
-    for expanded in (
-        replace_macros(reference, "m"),
-        replace_macros(reference, ""),
-        replace_macros(reference, _macro_default),
-    ):
-        head = re.split(r"[/?#]", expanded, maxsplit=1)[0]
-        # Whitespace before ``//`` (a default ``= //h``, a macro then `` //h``) is refused
-        # too: a reader that trims the expanded name would see a host.
-        if _names_host(expanded) or _names_host(expanded.lstrip()) or ":" in head:
+    if not has_macro(reference):
+        return reference if _plain_screen_path(reference, spaces=True) else None
+    template = replace_macros(reference, "m")
+    with_defaults = replace_macros(reference, lambda body: _macro_default(body) if "=" in body else "m")
+    for expanded in (template, with_defaults):
+        if not _plain_screen_path(expanded, spaces=False):
             return None
-    return reference
+    return reference if _dot_segments(with_defaults) == _dot_segments(template) else None
+
+
+# A control character or DEL; with a space, what the viewer refuses in a name written with a macro.
+_CONTROL_RE = re.compile(r"[\x00-\x1f\x7f]")
+_CONTROL_OR_SPACE_RE = re.compile(r"[\x00-\x20\x7f]")
+
+
+def _dot_segment(segment: str) -> str | None:
+    """``.`` or ``..`` when ``segment`` is one (``%2e`` decoded), else ``None``."""
+    decoded = re.sub("%2e", ".", segment, flags=re.IGNORECASE)
+    return decoded if decoded in (".", "..") else None
+
+
+def _dot_segments(reference: str) -> list[str]:
+    """The ``.``/``..`` segments of ``reference``'s path, in order."""
+    path = re.split(r"[?#]", reference, maxsplit=1)[0]
+    return [dot for dot in map(_dot_segment, path.split("/")) if dot is not None]
+
+
+def _plain_screen_path(reference: str, *, spaces: bool) -> bool:
+    """Whether ``reference`` is a relative or root-relative path, as the viewer's
+    ``isPlainScreenPath`` reads one: no control character (nor space unless ``spaces``),
+    no host, and once dot segments fold away no ``:`` in the first segment that is not
+    ``..`` (``./https:/x``, ``a/../https:/x``)."""
+    if (_CONTROL_RE if spaces else _CONTROL_OR_SPACE_RE).search(reference) or "\\" in reference:
+        return False
+    if _names_host(reference) or _names_host(reference.lstrip()):
+        return False
+    folded: list[str] = []
+    for segment in re.split(r"[?#]", reference, maxsplit=1)[0].split("/"):
+        dot = _dot_segment(segment)
+        if segment == "" or dot == ".":
+            continue
+        if dot == ".." and folded and folded[-1] != "..":
+            folded.pop()
+        else:
+            folded.append(dot or segment)
+    return ":" not in next((segment for segment in folded if segment != ".."), "")
 
 
 def screen_file(text: str) -> str | None:

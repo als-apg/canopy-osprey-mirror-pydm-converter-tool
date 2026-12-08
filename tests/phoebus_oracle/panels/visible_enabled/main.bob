@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<display version="2.0.0">
+  <name>visible_enabled</name>
+  <macros><SHOW>false</SHOW><YES>true</YES></macros>
+  <widget type="textupdate" version="2.0.0"><name>hidden</name><y>0</y><tooltip>hidden</tooltip><pv_name>a</pv_name><visible>false</visible></widget>
+  <widget type="textupdate" version="2.0.0"><name>hidden_by_macro</name><y>24</y><tooltip>hidden_by_macro</tooltip><pv_name>b</pv_name><visible>$(SHOW)</visible></widget>
+  <widget type="textupdate" version="2.0.0"><name>shown_by_macro</name><y>48</y><tooltip>shown_by_macro</tooltip><pv_name>c</pv_name><visible>$(YES)</visible></widget>
+  <widget type="group" version="3.0.0"><name>G</name><y>72</y><tooltip>G</tooltip><width>400</width><height>300</height><visible>false</visible><widget type="textupdate" version="2.0.0"><name>in_hidden_group</name><tooltip>in_hidden_group</tooltip><pv_name>d</pv_name></widget></widget>
+  <widget type="action_button" version="3.0.0"><name>disabled</name><y>96</y><tooltip>disabled</tooltip><actions><action type="open_display"><file>other.bob</file><target>tab</target><description>open</description></action></actions><text>$(SHOW)</text><enabled>false</enabled></widget>
+</display>

@@ -16,6 +16,7 @@ from pydmconverter.bob.parser import (
     BobWidget,
     parse_bob,
 )
+from pydmconverter.ir.macros import LITERAL_BRACE, LITERAL_PAREN
 
 
 def _doc(body: str, display_extra: str = "") -> bytes:
@@ -410,16 +411,29 @@ def test_macro_scope_is_kept_on_every_widget():
     assert top.macro_scope == {}
 
 
-def test_display_macros_are_left_for_the_runtime():
+def test_display_macros_are_substituted_like_group_macros():
+    # Phoebus expands a display's own macros over what it is handed, so they win.
     display = parse_bob(
         _doc(
-            '<widget type="textupdate"><name>T</name><pv_name>$(P):VAL</pv_name></widget>'
+            '<widget type="textupdate"><name>T</name><pv_name>$(P):VAL $(Z)</pv_name></widget>'
             + _group('<widget type="textupdate"><name>U</name><pv_name>$(P):VAL</pv_name></widget>', macros="<R>x</R>"),
-            display_extra="<macros><P>DEV1</P></macros>",
+            display_extra="<macros><P>DEV1</P><Z>$(Y)_z</Z></macros>",
         )
     )
-    assert display.widgets[0].props["pv_name"] == "$(P):VAL"
-    assert display.widgets[1].children[0].props["pv_name"] == "$(P):VAL"
+    assert display.macros == {"P": "DEV1", "Z": "$(Y)_z"}
+    assert display.widgets[0].props["pv_name"] == "DEV1:VAL $(Y)_z"  # Y is handed in at runtime
+    assert display.widgets[1].children[0].props["pv_name"] == "DEV1:VAL"
+    assert display.widgets[0].macro_scope == {"P": "DEV1", "Z": "$(Y)_z"}
+
+
+def test_a_display_macro_naming_itself_reads_the_handed_value():
+    display = parse_bob(
+        _doc(
+            '<widget type="label"><name>L</name><text>$(S)</text></widget>',
+            display_extra="<macros><S>own_$(S)</S></macros>",
+        )
+    )
+    assert display.widgets[0].props["text"] == "own_$(S)"
 
 
 def test_group_macros_do_not_leak_to_siblings_or_parents():
@@ -444,3 +458,64 @@ def test_group_scope_is_applied_before_the_widget_scope_pv_name():
         )
     )
     assert display.widgets[0].children[0].actions[0].fields["pv_name"] == "DEV2:SP"
+
+
+def test_an_embedded_display_reads_its_own_macros_over_the_display_s():
+    display = parse_bob(
+        _doc(
+            '<widget type="embedded"><name>E</name><file>child_$(F).bob</file>'
+            "<macros><F>b</F><G>$(F)$(F)</G></macros></widget>",
+            display_extra="<macros><F>a</F></macros>",
+        )
+    )
+    (embedded,) = display.widgets
+    assert embedded.props["file"] == "child_b.bob"
+    assert embedded.macros == {"F": "b", "G": "bb"}
+    assert embedded.macro_scope == {"F": "a"}
+
+
+def _label_text(text: str, macros: str = "", widget: str = "label", extra: str = "") -> str:
+    display = parse_bob(
+        _doc(
+            f'<widget type="{widget}"><name>L</name>{extra}<text>{text}</text></widget>',
+            display_extra=f"<macros>{macros}</macros>" if macros else "",
+        )
+    )
+    return display.widgets[0].props["text"]
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("$(P$(I))", "one"),
+        ("${P${I}}", "one"),
+        ("X:$(P$(I)):Y", "X:one:Y"),
+        ("$(Q$(I))", "$(Q1)"),  # built, then left for the runtime
+        ("$(P$(R))", "$(P$(R))"),  # R is handed in at runtime
+    ],
+)
+def test_a_macro_name_built_of_macros_resolves(text, expected):
+    assert _label_text(text, "<I>1</I><P1>one</P1>") == expected
+
+
+def test_an_escaped_reference_is_literal_text():
+    text = _label_text(r"\$(M) \${M} $(M)", "<M>m</M>")
+    assert text == "$" + LITERAL_PAREN + "M) $" + LITERAL_BRACE + "M} m"
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("$(name)", "L"),
+        ("$(type)", "label"),
+        ("$(x),$(y)", "5,0"),
+        ("W=$(width) H=$(height)", "W=100 H=20"),  # the type's defaults
+        ("$(NOTHING)", "$(NOTHING)"),  # neither a macro nor a property: left for the runtime
+    ],
+)
+def test_a_reference_no_macro_sets_reads_the_widget_property(text, expected):
+    assert _label_text(text, extra="<x>5</x>") == expected
+
+
+def test_a_macro_wins_over_a_widget_property_of_the_same_name():
+    assert _label_text("$(name)", "<name>macro</name>") == "macro"

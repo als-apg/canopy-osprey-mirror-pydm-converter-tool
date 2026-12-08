@@ -29,6 +29,36 @@ The `--target react` path (the Canopy Screen IR pipeline) accepts Phoebus Displa
   the scheme contract; it still works here for now), count the named colors a `.bob` tree uses and what each
   becomes under a scheme, and seed a scheme from a `color.def`.
 
+## Checking `.bob` conversions against Phoebus (opt-in tests)
+
+`tests/phoebus_oracle/` converts the small panels under `panels/` (one concern each:
+macro precedence, escapes, local PVs, ...) and compares, widget by widget, what Phoebus
+6.0 resolves each `main.bob` to with what the viewer runtime resolves the conversion to:
+PV names, texts, visibility, enabled state, size (and position outside a group), and
+font size where the converted type has one.
+Known, accepted differences are listed, each with its reason, in
+`tests/phoebus_oracle/allowlist.py`. `test_contract.py` checks with the viewer's own code
+that a screen file built from macros loads or opens nothing when the caller hands values
+that would make it a host, a scheme or a climb out of the screens.
+
+The tests are deselected by default. One-time setup, with a JDK 21 or newer in `JAVA_HOME` (Phoebus 6 needs it) and
+Maven on `PATH`:
+
+```bash
+tests/phoebus_oracle/setup.sh ~/.cache/phoebus-oracle   # fetches the Phoebus jars, links the JDK
+```
+
+Then, with a checkout of `canopy-screen-runtime` and Node 22.18 or newer on `PATH`:
+
+```bash
+PHOEBUS_ORACLE_HOME=~/.cache/phoebus-oracle CANOPY_RUNTIME_DIR=../canopy-screen-runtime \
+  pytest -m phoebus_oracle --no-cov
+```
+
+A missing setup fails the run with what is missing; it is never skipped. A new panel is
+a folder with a `main.bob` (and an optional `macros.json`, the macros the display is
+opened with); every widget to compare carries a `<tooltip>` that names it.
+
 ## Contributing to PyDM Converter
 
 Thank you for your interest in contributing to **PyDM Converter**! Your contributions help make the project better for everyone. Below are the guidelines to ensure a smooth and efficient collaboration.

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<display version="2.0.0">
+  <name>local_shared</name>
+  <widget type="textupdate" version="2.0.0"><name>first</name><y>0</y><tooltip>first</tooltip><pv_name>loc://shared(5)</pv_name></widget>
+  <widget type="textupdate" version="2.0.0"><name>second</name><y>24</y><tooltip>second</tooltip><pv_name>loc://shared</pv_name></widget>
+  <widget type="textupdate" version="2.0.0"><name>third</name><y>48</y><tooltip>third</tooltip><pv_name>loc://shared(7)</pv_name></widget>
+</display>

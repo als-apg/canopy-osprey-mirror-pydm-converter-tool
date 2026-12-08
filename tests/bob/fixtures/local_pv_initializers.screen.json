@@ -34,6 +34,7 @@
           "pv": "loc://arr",
           "foregroundColor": "#000000",
           "backgroundColor": "#f0f0f0",
+          "fontSize": 14,
           "alarmBorder": true
         },
         "geometry": {
@@ -53,6 +54,7 @@
           "pv": "loc://arr2",
           "foregroundColor": "#000000",
           "backgroundColor": "#f0f0f0",
+          "fontSize": 14,
           "alarmBorder": true
         },
         "geometry": {
@@ -72,6 +74,7 @@
           "pv": "loc://tbl",
           "foregroundColor": "#000000",
           "backgroundColor": "#f0f0f0",
+          "fontSize": 14,
           "alarmBorder": true
         },
         "geometry": {
@@ -91,6 +94,7 @@
           "pv": "loc://n?type=float&init=1.5",
           "foregroundColor": "#000000",
           "backgroundColor": "#f0f0f0",
+          "fontSize": 14,
           "alarmBorder": true
         },
         "geometry": {

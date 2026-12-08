@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<display version="2.0.0">
+  <name>system</name>
+  <widget type="label" version="2.0.0"><name>env_var</name><y>0</y><tooltip>env_var</tooltip><text>[$(HOME)]</text></widget>
+  <widget type="label" version="2.0.0"><name>system_property</name><y>24</y><tooltip>system_property</tooltip><text>[$(java.version)]</text></widget>
+</display>

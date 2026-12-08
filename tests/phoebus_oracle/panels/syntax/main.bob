@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<display version="2.0.0">
+  <name>syntax</name>
+  <macros>
+    <M>A</M>
+  </macros>
+  <widget type="label" version="2.0.0">
+    <name>paren</name>
+    <tooltip>paren</tooltip>
+    <text>$(M)</text>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>brace</name>
+    <tooltip>brace</tooltip>
+    <text>${M}</text>
+    <y>20</y>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>mixed</name>
+    <tooltip>mixed</tooltip>
+    <text>x$(M)y${M}z</text>
+    <y>40</y>
+  </widget>
+  <widget type="textupdate" version="2.0.0">
+    <name>pv</name>
+    <tooltip>pv</tooltip>
+    <pv_name>pv:$(M):${M}</pv_name>
+    <y>60</y>
+  </widget>
+</display>

@@ -12,24 +12,6 @@
       "height": 600
     }
   },
-  "macros": [
-    {
-      "name": "BPM",
-      "default": ""
-    },
-    {
-      "name": "BPM_X",
-      "default": ""
-    },
-    {
-      "name": "BPM_Y",
-      "default": ""
-    },
-    {
-      "name": "UNIT",
-      "default": ""
-    }
-  ],
   "root": {
     "id": "w-001",
     "type": "absolute-canvas",
@@ -106,5 +88,6 @@
         }
       }
     ]
-  }
+  },
+  "macros": []
 }

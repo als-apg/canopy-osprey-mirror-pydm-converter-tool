@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<display version="2.0.0">
+  <name>button_pv</name>
+  <macros><M>m</M></macros>
+  <widget type="action_button" version="3.0.0"><name>with_pv</name><y>0</y><tooltip>with_pv</tooltip><actions><action type="open_display"><file>other.bob</file><target>tab</target><description>open</description></action></actions><text>go</text><pv_name>DEV:$(M)</pv_name></widget>
+</display>

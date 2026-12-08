@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The screen file starts with two macros the caller hands in; see test_contract.py. -->
+<display version="2.0.0">
+  <name>embedded</name>
+  <widget type="embedded" version="2.0.0"><name>E</name><file>$(A)/$(B)/leaf.bob</file></widget>
+</display>

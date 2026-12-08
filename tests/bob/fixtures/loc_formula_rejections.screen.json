@@ -32,7 +32,8 @@
         "type": "text-label",
         "props": {
           "text": "mixed",
-          "foregroundColor": "#000000"
+          "foregroundColor": "#000000",
+          "fontSize": 14
         },
         "geometry": {
           "x": 0,
@@ -52,7 +53,8 @@
         "type": "text-label",
         "props": {
           "text": "second",
-          "foregroundColor": "#000000"
+          "foregroundColor": "#000000",
+          "fontSize": 14
         },
         "geometry": {
           "x": 0,
@@ -80,6 +82,7 @@
               "description": "Set"
             }
           ],
+          "fontSize": 14,
           "foregroundColor": "#000000",
           "backgroundColor": "#d2d2d2"
         },
@@ -97,6 +100,7 @@
           "pv": "loc://shared",
           "foregroundColor": "#000000",
           "backgroundColor": "#f0f0f0",
+          "fontSize": 14,
           "alarmBorder": true
         },
         "geometry": {

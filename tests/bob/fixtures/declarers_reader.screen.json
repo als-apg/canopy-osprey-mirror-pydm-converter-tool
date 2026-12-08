@@ -53,6 +53,7 @@
               "description": "Set 2"
             }
           ],
+          "fontSize": 14,
           "foregroundColor": "#000000",
           "backgroundColor": "#d2d2d2"
         },
@@ -70,6 +71,7 @@
           "pv": "loc://testtriggercolorcode",
           "foregroundColor": "#000000",
           "backgroundColor": "#f0f0f0",
+          "fontSize": 14,
           "alarmBorder": true
         },
         "geometry": {

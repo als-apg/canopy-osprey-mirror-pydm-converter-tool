@@ -29,11 +29,15 @@ warnings:
   relative (a protocol-relative `//host/...` is neither) is dropped with a warning; so
   is any file a display names (`open_file`,
   `open_display`, embedded/picture files, button images, `file` rule values) that is
-  not a path, or that starts with a macro. The exceptions are a screen an action opens
-  (`open_display`): the runtime opens it only by finding the expanded name in the
-  deployment's list of screens, so `$(dir)panel.bob` is kept; and an embedded display,
-  template or navigation tab file, which the runtime loads only when the expanded name
-  is still a plain path (no scheme, no host). The macros handed to such a screen pass
+  not a path, or that starts with a macro. The exception is a screen: one an action
+  opens (`open_display`), an embedded display, a template or a navigation tab. All four
+  go through one rule, the viewer's: the runtime opens a screen only by finding the
+  expanded name in the deployment's list of screens, and loads an embedded one only
+  when the expanded name is still a plain path. So `$(dir)panel.bob` and
+  `$(REPOS)/$(SUB)/x.bob` are kept; what a macro's value makes of the name is checked
+  when the screen is opened. Its literal text and any default it writes must be a plain
+  path (no scheme, no host, no space or control character), and a default adds no
+  `.`/`..` segment. A screen named without a macro may hold a space. The macros handed to such a screen pass
   the same check: a value that names a display (`F=panel.bob`) is dropped with a
   warning when it is not a plain path, and a file whose macros, put in place, name a
   scheme or host (`$(F)` with `F=//host/x`) is refused as a file that does. An
@@ -84,9 +88,12 @@ control read-only (a `pv-led`, warned), because the runtime cannot change one bi
   into a neutral tree of `BobWidget`/`BobRule`/`BobScript`/`BobAction` dataclasses;
   leaf properties are kept as text, structured properties (fonts, colours, points,
   ...) as the raw `ET.Element` for later stages to interpret. Also does the three things
-  every consumer needs done first: applying a `group`'s own `<macros>` to the group and
-  its descendants (inner definitions win; display macros stay references for the
-  runtime), substituting widget-scope `$(pv_name)`/`${pv_name}` macros in a widget's own
+  every consumer needs done first: substituting the display's and each `group`'s own
+  `<macros>` in the widgets under them as Phoebus resolves them (a display's own macros
+  win over the ones it is handed, inner definitions win, `$(P$(I))` reads `P1`, an
+  escaped `\$(M)` stays text, and a name no macro sets reads the widget's own property,
+  as `$(name)`; a name handed in at runtime stays a reference and is not declared),
+  substituting widget-scope `$(pv_name)`/`${pv_name}` macros in a widget's own
   action/rule/script PV references, and reading `<script file=...>` script bodies from
   beside the input file.
 - **`bob_qt.py`** — data only: the seven tables described below, translating Phoebus
@@ -101,7 +108,8 @@ control read-only (a `pv-led`, warned), because the runtime cannot change one bi
   `GroupRepresentation.updateChanges`, and the style -> `group-box`/`group` target
   choice.
 - **`local_pv.py`** — Phoebus local-PV URL handling: `loc://name<VType>(v)` ->
-  `loc://name?type=<t>&init=<v>`; `local_pv_key`, the identity every writer/reader
+  `loc://name?type=<t>&init=<v>`, typed as Phoebus types it (a double unless quoted);
+  `local_pv_key`, the identity every writer/reader
   comparison uses; gateway-vs-local/simulated/computed scheme detection
   (`is_gateway_channel`, `NON_GATEWAY_SCHEMES`); and `plan_declarers`, which emits the
   hidden `<widget>.init` declarer nodes for initializers that have no channel slot of
@@ -177,9 +185,14 @@ control read-only (a `pv-led`, warned), because the runtime cannot change one bi
    buttons get their foreground and background this way, radios and sliders their
    foreground.
 4. **`DEFAULT_SIZES`** — `(width, height)` used when a widget's `<width>`/`<height>`
-   are absent (`label`/`textupdate`/`textentry`/`rectangle` 100x20, `led` 20x20,
-   `group` 300x200, ...). `polyline`/`polygon` instead derive their box from the
-   points' bounding box in the adapter.
+   are absent: Phoebus's own default for each of its 46 widget types (`label` 100x20,
+   `led` 20x20, `meter` 240x120, `group` 300x200, ...). Phoebus writes no property
+   that equals its default, so a widget left at its default size has neither element.
+   An unknown type falls back to 100x20. `polyline`/`polygon` instead derive their
+   box from the points' bounding box in the adapter.
+   **`DEFAULT_FONT_SIZES`** gives the font size when `<font>` is absent: 14, Phoebus's
+   named font "Default", on every type that has a font. It is written only where the
+   IR type has a `fontSize`; the IR carries no font family or style.
 5. **`GROUP_INSET`** — child-origin inset per Phoebus group `<style>` (0 GROUP_BOX, 1
    TITLE, 2 LINE, 3 NONE), a direct port of Phoebus's
    `GroupRepresentation.updateChanges`.

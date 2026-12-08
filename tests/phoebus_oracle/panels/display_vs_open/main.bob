@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<display version="2.0.0">
+  <name>display_vs_open</name>
+  <widget type="action_button" version="3.0.0"><name>B</name><y>0</y><tooltip>B</tooltip><actions><action type="open_display"><file>child.bob</file><macros><X>from_action</X><Y>from_action</Y></macros><target>tab</target><description>open</description></action></actions></widget>
+</display>

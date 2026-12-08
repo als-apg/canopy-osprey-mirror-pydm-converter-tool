@@ -33,6 +33,7 @@
         "props": {
           "text": "hidden",
           "foregroundColor": "#000000",
+          "fontSize": 14,
           "visible": false
         },
         "geometry": {
@@ -47,7 +48,8 @@
         "type": "text-label",
         "props": {
           "text": "shown",
-          "foregroundColor": "#000000"
+          "foregroundColor": "#000000",
+          "fontSize": 14
         },
         "geometry": {
           "x": 0,
@@ -113,6 +115,7 @@
               "pv": "SR:A",
               "foregroundColor": "#000000",
               "backgroundColor": "#f0f0f0",
+              "fontSize": 14,
               "alarmBorder": true
             },
             "geometry": {
@@ -131,6 +134,7 @@
           "activeTab": 0,
           "tabHeight": 30,
           "tabDirection": "horizontal",
+          "fontSize": 14,
           "backgroundColor": "#ffffff",
           "visible": false
         },

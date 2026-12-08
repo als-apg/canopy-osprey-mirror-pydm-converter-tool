@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<display version="2.0.0">
+  <name>child</name>
+  <widget type="label" version="2.0.0"><name>y</name><y>0</y><tooltip>y</tooltip><text>$(Y)</text></widget>
+  <widget type="textupdate" version="2.0.0"><name>pv</name><y>24</y><tooltip>pv</tooltip><pv_name>dev:$(Y)</pv_name></widget>
+</display>
