@@ -64,6 +64,13 @@ def test_a_template_file_led_by_a_macro_is_kept():
     assert [k["props"]["file"] for k in node["children"]] == ["${DIR}row.screen.json"]
 
 
+def test_a_template_file_default_names_the_converted_screen():
+    node = _node(
+        '<widget type="template"><name>T</name><file>$(F=row.bob)</file>' + _instances({"N": "1"}) + "</widget>"
+    )
+    assert [k["props"]["file"] for k in node["children"]] == ["${F=row.screen.json}"]
+
+
 def test_a_template_file_default_that_names_a_host_is_refused():
     node = _node(
         '<widget type="template"><name>T</name><file>$(F=https://evil.example/t.bob)</file>'

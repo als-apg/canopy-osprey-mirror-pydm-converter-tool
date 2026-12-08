@@ -59,6 +59,10 @@ def _embedded_file(file: str) -> dict:
     return node
 
 
+def test_a_default_in_the_file_macro_names_the_converted_screen():
+    assert _embedded_file("$(F=sub/panel.bob)")["props"]["file"] == "${F=sub/panel.screen.json}"
+
+
 @pytest.mark.parametrize("file", ["$(F=https://evil.example/x.bob)", "$(D)//evil/x.bob"])
 def test_a_file_a_macro_default_or_an_empty_macro_turns_into_a_host_is_refused(file):
     node = _embedded_file(file)
