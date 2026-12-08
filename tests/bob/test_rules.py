@@ -280,8 +280,8 @@ def test_unsupported_rule_target_warns():
 
 
 def test_prop_absent_from_qt_prop_map_is_unsupported():
-    # led (pv-led) has no foregroundColor in its qtPropMap
-    w = _widget(_rule_xml("foreground_color", ["A"], [("pv0 == 1", "#ff0000")]), wtype="led")
+    # picture (image-view) has no foregroundColor in its qtPropMap
+    w = _widget(_rule_xml("foreground_color", ["A"], [("pv0 == 1", "#ff0000")]), wtype="picture")
     spec, warnings = _lower(w)
     assert spec is None
     assert warnings == ["W: unsupported rule target foreground_color"]

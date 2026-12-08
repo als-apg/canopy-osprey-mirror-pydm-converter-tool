@@ -65,6 +65,9 @@
           "pv": "formula://f-001",
           "onColor": "#00ff00",
           "offColor": "#3c643c",
+          "square": false,
+          "foregroundColor": "#000000",
+          "fontSize": 14,
           "alarmBorder": true
         },
         "geometry": {

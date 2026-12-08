@@ -147,8 +147,18 @@ BOB_TO_QT_PROP_BY_TYPE: dict[str, dict[str, str | None]] = {
     "polygon": {"background_color": "brushColor"},
     "polyline": {},
     "arc": {"background_color": "brushColor", "start_angle": "startAngle", "total_angle": "spanAngle"},
-    # led: Phoebus draws a border in line_color; the registry has no slot for it
-    "led": {"line_color": None},
+    # led: a round or square LED outlined in line_color, its on or off label inside in
+    # the widget's foreground. The label, foreground and font keys are the led's own,
+    # so that a read-only bool_button drawn as a pv-led keeps showing no text, and an
+    # EDM or .ui PyDMSymbol keeps its output.
+    "led": {
+        "line_color": "lineColor",
+        "square": "square",
+        "on_label": "ledOnLabel",
+        "off_label": "ledOffLabel",
+        "labels_from_pv": "ledLabelsFromPV",
+        "foreground_color": "ledForegroundColor",
+    },
     "multi_state_led": {"line_color": "lineColor", "square": "square", "fallback_label": "fallbackLabel"},
     "byte_monitor": {"line_color": None, "numBits": "numBits", "startBit": "shift"},
     # Read by rules (pv-label's registry slot); the adapter writes the static value as
@@ -335,7 +345,15 @@ BOB_DEFAULTS: dict[str, dict[str, Any]] = {
         "off_color": "#3c643c",
         "border_alarm_sensitive": True,
     },
-    "led": {"on_color": "#00ff00", "off_color": "#3c643c", "border_alarm_sensitive": True},
+    # LEDWidget is round unless ``square``; ``square`` is always written, which tells
+    # the runtime to draw the LED as Phoebus does.
+    "led": {
+        "on_color": "#00ff00",
+        "off_color": "#3c643c",
+        "square": False,
+        "foreground_color": "Text",
+        "border_alarm_sensitive": True,
+    },
     "multi_state_led": {
         "foreground_color": "Text",
         "fallback_label": "Err",

@@ -181,6 +181,8 @@ _SHAPE_TYPES = frozenset({"rectangle", "ellipse", "polygon", "arc"})
 _BUTTON_TYPES = frozenset({"action_button", "bool_button"})
 _POINT_TYPES = frozenset({"polygon", "polyline"})
 _PRECISION_TYPES = frozenset({"textupdate", "textentry", "spinner"})
+# Types whose font is that of the text inside their LEDs: their own key (bob_qt's led entry).
+_LED_TEXT_TYPES = frozenset({"led"})
 # Kinds for props the rule-target table does not name.
 _EXTRA_KINDS = {
     "show_units": "bool",
@@ -197,6 +199,7 @@ _EXTRA_KINDS = {
     "show_legend": "bool",
     "show_grid": "bool",
     "items_from_pv": "bool",
+    "labels_from_pv": "bool",
 }
 # How the runtime draws a ``pv-radio-group``: a Phoebus choice is a row (or column) of
 # toggle buttons that fills the widget (``ChoiceButtonRepresentation``), a radio a list
@@ -946,12 +949,13 @@ class _WidgetLowering:
 
     def _font(self, props: dict[str, Any], registry_id: str | None) -> None:
         """The authored font size, else Phoebus's default where the IR type has a font size."""
+        key = "ledFontSize" if self.widget.type in _LED_TEXT_TYPES else "fontSize"
         size = font_size(props.get("font"))
         definition = self.state.registry.by_id(registry_id) if registry_id is not None else None
-        if size is None and definition is not None and "fontSize" in definition.qt_prop_map:
+        if size is None and definition is not None and key in definition.qt_prop_map:
             size = default_font_size(self.widget.type)
         if size is not None:
-            self.qt_props["fontSize"] = size
+            self.qt_props[key] = size
 
     def _alignment(self, props: dict[str, Any]) -> None:
         if "horizontal_alignment" not in props and "vertical_alignment" not in props:

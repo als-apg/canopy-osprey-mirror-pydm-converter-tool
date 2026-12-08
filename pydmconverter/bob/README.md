@@ -176,7 +176,7 @@ control read-only (a `pv-led`, warned), because the runtime cannot change one bi
 2. **`BOB_TO_QT_PROP`** / **`BOB_TO_QT_PROP_BY_TYPE`** — Phoebus property name -> Qt
    property name. The by-type table overrides the generic table per widget type,
    including `None` entries that mean "deliberately not mapped" (e.g.
-   `action_button.pv_name`, `led.line_color`).
+   `action_button.pv_name`, `byte_monitor.line_color`).
 3. **`BOB_DEFAULTS`** / **`DISPLAY_BACKGROUND_DEFAULT`** — per-type values Phoebus does
    not serialise because they equal its own widget constructor defaults (a bare
    `rectangle` is `transparent: false, line_width: 3, line_color: #0000ff,
@@ -195,7 +195,8 @@ control read-only (a `pv-led`, warned), because the runtime cannot change one bi
    box from the points' bounding box in the adapter.
    **`DEFAULT_FONT_SIZES`** gives the font size when `<font>` is absent: 14, Phoebus's
    named font "Default", on every type that has a font. It is written only where the
-   IR type has a `fontSize`; the IR carries no font family or style.
+   IR type has a `fontSize` (the `ledFontSize` of a type whose font is that of the
+   text inside its LEDs); the IR carries no font family or style.
 5. **`GROUP_INSET`** — child-origin inset per Phoebus group `<style>` (0 GROUP_BOX, 1
    TITLE, 2 LINE, 3 NONE), a direct port of Phoebus's
    `GroupRepresentation.updateChanges`.

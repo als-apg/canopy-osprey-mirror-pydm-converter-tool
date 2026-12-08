@@ -5,6 +5,13 @@
     "channel": { "to": "pv", "transform": "stripProtocol" },
     "bit": { "to": "bit" },
     "onColor": { "to": "onColor" },
-    "offColor": { "to": "offColor" }
+    "offColor": { "to": "offColor" },
+    "square": { "to": "square" },
+    "lineColor": { "to": "lineColor" },
+    "ledOnLabel": { "to": "onLabel" },
+    "ledOffLabel": { "to": "offLabel" },
+    "ledLabelsFromPV": { "to": "labelsFromPV" },
+    "ledForegroundColor": { "to": "foregroundColor" },
+    "ledFontSize": { "to": "fontSize" }
   }
 }
