@@ -11,6 +11,8 @@
     "fontBold": { "to": "fontBold" },
     "fontItalic": { "to": "fontItalic" },
     "wrapWords": { "to": "wrapWords" },
+    "borderWidth": { "to": "borderWidth" },
+    "borderColor": { "to": "borderColor" },
     "rotation": { "to": "rotation" }
   }
 }

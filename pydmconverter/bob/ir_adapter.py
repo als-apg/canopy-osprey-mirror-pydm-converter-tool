@@ -148,6 +148,10 @@ _BOB_CONSUMED = frozenset(
         ("label", "rotation_step"),
         ("textupdate", "wrap_words"),
         ("scaledslider", "show_scale"),
+        ("label", "border_width"),
+        ("label", "border_color"),
+        ("textupdate", "border_width"),
+        ("textupdate", "border_color"),
         ("xyplot", "x_axis"),
         ("xyplot", "show_legend"),
         ("symbol", "symbols"),
@@ -195,6 +199,8 @@ _PRECISION_TYPES = frozenset({"textupdate", "textentry", "spinner"})
 _LED_TEXT_TYPES = frozenset({"led", "byte_monitor"})
 # Types whose text takes the Phoebus font's family, bold and italic (the registry's fontFamily, fontBold and fontItalic).
 _TEXT_FONT_TYPES = frozenset({"label", "textupdate", "textentry", "bool_button", "action_button"})
+# Types that draw their own border (BorderSupport) and whose border the IR states.
+_BORDER_TYPES = frozenset({"label", "textupdate"})
 # Types whose text wraps its words (Phoebus's wrap_words, on unless false).
 _WRAP_TYPES = frozenset({"label", "textupdate"})
 # A label's rotation_step (RotationStep: 1 NINETY, 2 ONEEIGHTY, 3 MINUS_NINETY) as the IR's rotation, degrees
@@ -841,6 +847,7 @@ class _WidgetLowering:
         self._font(props, registry_id)
         self._wrap_and_rotation(props)
         self._slider_scale(props)
+        self._border(props)
         self._alignment(props)
         self._transparent(props)
         if self.widget.type == "rectangle":
@@ -1018,6 +1025,21 @@ class _WidgetLowering:
             degrees = _ROTATION_STEP_DEGREES.get(prop_text(props.get("rotation_step")).strip())
             if degrees is not None:
                 self.qt_props["rotation"] = degrees
+
+    def _border(self, props: dict[str, Any]) -> None:
+        """A label's or text update's own border (BorderSupport: border_width, 0 by default, and border_color, Text).
+
+        RegionBaseRepresentation draws it outside the widget, and an alarm border, when
+        there is one, in its place. Only a border wider than 0 is stated.
+        """
+        if self.widget.type not in _BORDER_TYPES:
+            return
+        width = self.coerce("number", props.get("border_width"))
+        if not isinstance(width, (int, float)) or width <= 0:
+            return
+        self.qt_props["borderWidth"] = width
+        colour = props.get("border_color", _default_value("border_color", "Text"))
+        self.qt_props["borderColor"] = self.coerce("color", colour)
 
     def _slider_scale(self, props: dict[str, Any]) -> None:
         """A scaled slider draws its scale unless show_scale is false (ScaledSliderWidget; omitted when default)."""
