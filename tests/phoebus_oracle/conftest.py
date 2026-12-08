@@ -27,7 +27,7 @@ HERE = Path(__file__).parent
 PANELS = HERE / "panels"
 HOME_ENV = "PHOEBUS_ORACLE_HOME"
 RUNTIME_ENV = "CANOPY_RUNTIME_DIR"
-SETUP = "see tests/phoebus_oracle/setup.sh and the Phoebus oracle section of README.md"
+SETUP = "see tests/phoebus_oracle/setup.sh and README.md, Checking .bob conversions against Phoebus"
 
 
 @dataclass

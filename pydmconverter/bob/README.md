@@ -84,9 +84,12 @@ control read-only (a `pv-led`, warned), because the runtime cannot change one bi
   into a neutral tree of `BobWidget`/`BobRule`/`BobScript`/`BobAction` dataclasses;
   leaf properties are kept as text, structured properties (fonts, colours, points,
   ...) as the raw `ET.Element` for later stages to interpret. Also does the three things
-  every consumer needs done first: applying a `group`'s own `<macros>` to the group and
-  its descendants (inner definitions win; display macros stay references for the
-  runtime), substituting widget-scope `$(pv_name)`/`${pv_name}` macros in a widget's own
+  every consumer needs done first: substituting the display's and each `group`'s own
+  `<macros>` in the widgets under them as Phoebus resolves them (a display's own macros
+  win over the ones it is handed, inner definitions win, `$(P$(I))` reads `P1`, an
+  escaped `\$(M)` stays text, and a name no macro sets reads the widget's own property,
+  as `$(name)`; a name handed in at runtime stays a reference and is not declared),
+  substituting widget-scope `$(pv_name)`/`${pv_name}` macros in a widget's own
   action/rule/script PV references, and reading `<script file=...>` script bodies from
   beside the input file.
 - **`bob_qt.py`** — data only: the seven tables described below, translating Phoebus
@@ -101,7 +104,8 @@ control read-only (a `pv-led`, warned), because the runtime cannot change one bi
   `GroupRepresentation.updateChanges`, and the style -> `group-box`/`group` target
   choice.
 - **`local_pv.py`** — Phoebus local-PV URL handling: `loc://name<VType>(v)` ->
-  `loc://name?type=<t>&init=<v>`; `local_pv_key`, the identity every writer/reader
+  `loc://name?type=<t>&init=<v>`, typed as Phoebus types it (a double unless quoted);
+  `local_pv_key`, the identity every writer/reader
   comparison uses; gateway-vs-local/simulated/computed scheme detection
   (`is_gateway_channel`, `NON_GATEWAY_SCHEMES`); and `plan_declarers`, which emits the
   hidden `<widget>.init` declarer nodes for initializers that have no channel slot of
