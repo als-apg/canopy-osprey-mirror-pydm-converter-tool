@@ -410,16 +410,29 @@ def test_macro_scope_is_kept_on_every_widget():
     assert top.macro_scope == {}
 
 
-def test_display_macros_are_left_for_the_runtime():
+def test_display_macros_are_substituted_like_group_macros():
+    # Phoebus expands a display's own macros over what it is handed, so they win.
     display = parse_bob(
         _doc(
-            '<widget type="textupdate"><name>T</name><pv_name>$(P):VAL</pv_name></widget>'
+            '<widget type="textupdate"><name>T</name><pv_name>$(P):VAL $(Z)</pv_name></widget>'
             + _group('<widget type="textupdate"><name>U</name><pv_name>$(P):VAL</pv_name></widget>', macros="<R>x</R>"),
-            display_extra="<macros><P>DEV1</P></macros>",
+            display_extra="<macros><P>DEV1</P><Z>$(Y)_z</Z></macros>",
         )
     )
-    assert display.widgets[0].props["pv_name"] == "$(P):VAL"
-    assert display.widgets[1].children[0].props["pv_name"] == "$(P):VAL"
+    assert display.macros == {"P": "DEV1", "Z": "$(Y)_z"}
+    assert display.widgets[0].props["pv_name"] == "DEV1:VAL $(Y)_z"  # Y is handed in at runtime
+    assert display.widgets[1].children[0].props["pv_name"] == "DEV1:VAL"
+    assert display.widgets[0].macro_scope == {"P": "DEV1", "Z": "$(Y)_z"}
+
+
+def test_a_display_macro_naming_itself_reads_the_handed_value():
+    display = parse_bob(
+        _doc(
+            '<widget type="label"><name>L</name><text>$(S)</text></widget>',
+            display_extra="<macros><S>own_$(S)</S></macros>",
+        )
+    )
+    assert display.widgets[0].props["text"] == "own_$(S)"
 
 
 def test_group_macros_do_not_leak_to_siblings_or_parents():
@@ -444,3 +457,17 @@ def test_group_scope_is_applied_before_the_widget_scope_pv_name():
         )
     )
     assert display.widgets[0].children[0].actions[0].fields["pv_name"] == "DEV2:SP"
+
+
+def test_an_embedded_display_reads_its_own_macros_over_the_display_s():
+    display = parse_bob(
+        _doc(
+            '<widget type="embedded"><name>E</name><file>child_$(F).bob</file>'
+            "<macros><F>b</F><G>$(F)$(F)</G></macros></widget>",
+            display_extra="<macros><F>a</F></macros>",
+        )
+    )
+    (embedded,) = display.widgets
+    assert embedded.props["file"] == "child_b.bob"
+    assert embedded.macros == {"F": "b", "G": "bb"}
+    assert embedded.macro_scope == {"F": "a"}

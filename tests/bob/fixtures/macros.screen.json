@@ -14,20 +14,8 @@
   },
   "macros": [
     {
-      "name": "EPSFile",
-      "default": "Mod1EPS.screen.json"
-    },
-    {
-      "name": "P",
-      "default": "SR:"
-    },
-    {
-      "name": "R",
-      "default": "STATION3-KNOB:"
-    },
-    {
-      "name": "HOSTP",
-      "default": "${HOST}"
+      "name": "HOST",
+      "default": ""
     }
   ],
   "root": {
@@ -49,7 +37,7 @@
         "id": "w-002",
         "type": "pv-label",
         "props": {
-          "pv": "${P}${R}VAL",
+          "pv": "SR:STATION3-KNOB:VAL",
           "foregroundColor": "#000000",
           "backgroundColor": "#f0f0f0",
           "alarmBorder": true
@@ -65,7 +53,13 @@
         "id": "w-003",
         "type": "embedded-display",
         "props": {
-          "file": "${EPSFile}",
+          "file": "Mod1EPS.screen.json",
+          "macros": {
+            "P": "SR:",
+            "R": "STATION3-KNOB:",
+            "HOSTP": "${HOST}",
+            "EPSFile": "Mod1EPS.screen.json"
+          },
           "resize": "scroll"
         },
         "geometry": {

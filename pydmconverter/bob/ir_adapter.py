@@ -14,7 +14,8 @@
    and the ``meta.comment`` carry-over.
 4. Readers of every loc-formula target (widget channels, rule PVs, trace channels) are
    retargeted to ``formula://<name>``; a formula nobody reads warns.
-5. ``build_screen`` with the display ``<macros>`` as ``macro_defaults``.
+5. ``build_screen``. The display ``<macros>`` were substituted by the parser (they win
+   over what the display is handed, as in Phoebus), so they are not screen defaults.
 
 Nothing raises on unmapped input: every problem is a warning on the node of the widget
 it concerns.
@@ -37,7 +38,6 @@ from pydmconverter.bob.actions import (
     action_button_label,
     display_macros,
     lower_actions,
-    macro_values,
 )
 from pydmconverter.bob.bob_qt import (
     ALARM_BORDER_TYPES,
@@ -1013,6 +1013,9 @@ class _WidgetLowering:
         # Phoebus expands the embedded display with the widget's effective macros: the
         # group scope, then the widget's own (EmbeddedDisplayRepresentationUtil).
         macros = {**self.widget.macro_scope, **self.widget.macros}
+        if macros and "filename" not in self.qt_props and prop_text(props.get("file")).strip():
+            # The file its macros formed was refused; the values that formed it go too.
+            return
         if macros:
             raw = prop_text(props.get("file")).strip()
             values, formed = display_macros(macros, raw, self.name, self.warn)
@@ -1360,10 +1363,6 @@ def _screen_size(display: BobDisplay, warn: Callable[[str], None]) -> tuple[Any,
     )
 
 
-def _macro_defaults(display: BobDisplay) -> dict[str, str] | None:
-    return macro_values(display.macros) or None
-
-
 def _display_to_ir(
     display: BobDisplay,
     *,
@@ -1435,7 +1434,6 @@ def _display_to_ir(
         size=size,
         top_level=declarers + nodes,
         background=background,
-        macro_defaults=_macro_defaults(display),
     )
 
 

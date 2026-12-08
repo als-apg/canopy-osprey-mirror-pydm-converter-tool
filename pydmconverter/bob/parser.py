@@ -17,8 +17,9 @@ Three things happen here because every consumer needs them done first:
   embedded display's own macro values. The scope itself is kept on each widget
   (``BobWidget.macro_scope``): Phoebus hands a widget's effective macros on to an
   embedded display, an opened display and a navigation tab, so the adapter emits the
-  scope under those widgets' own macros. Display ``<macros>`` are *not* in scope: they
-  stay macro references for the runtime, which has the screen's macro defaults.
+  scope under those widgets' own macros. A display's own ``<macros>`` open the scope:
+  Phoebus expands them over the macros the display is handed, so they win. A reference
+  to a name outside the scope (handed in at runtime) stays for the runtime.
 * Widget-scope macro: ``$(pv_name)`` / ``${pv_name}`` inside a widget's action
   ``pv_name``/``value`` fields and its rule/script PV lists refers to the
   widget's own ``pv_name`` property, so it is substituted in place.
@@ -200,11 +201,15 @@ def parse_bob(path_or_bytes: str | Path | bytes, *, confine_file_refs: bool = Fa
         raise BobParseError(f"expected <display> root element, got <{root.tag}>")
 
     base_dir = path.parent if path is not None else None
+    macros = _macros(root.find("macros"))
+    # Phoebus expands a display's own macros over the ones it is handed, so they win
+    # over a caller's, an embed's and an action's: they are substituted like a group's.
+    scope = _group_scope({}, macros)
     return BobDisplay(
         name=_child_text(root, "name"),
         props=_props(root),
-        widgets=[_widget(w, base_dir, confine_file_refs, {}) for w in root.findall("widget")],
-        macros=_macros(root.find("macros")),
+        widgets=[_widget(w, base_dir, confine_file_refs, scope) for w in root.findall("widget")],
+        macros=macros,
         path=path,
     )
 
@@ -297,13 +302,12 @@ def _widget(el: ET.Element, base_dir: Path | None, confine: bool, scope: Mapping
     props.setdefault("y", "0")
 
     own_macros = _macros(el.find("macros"))
+    # A widget's macros are expanded in the enclosing scope and apply to the widget
+    # itself (an embedded display's file reads them); a group's also to everything under it.
+    effective = _group_scope(scope, own_macros)
+    macros = {name: effective[name] for name in own_macros}
     if wtype in _SCOPE_TYPES:
-        # The widget's macros apply to the widget itself and to everything under it.
-        scope = _group_scope(scope, own_macros)
-        macros = {name: scope[name] for name in own_macros}
-    else:
-        # Any other widget's macros (an embedded display's) are expanded in the scope.
-        macros = {name: _expand(value, scope) for name, value in own_macros.items()}
+        scope = effective
 
     actions_el = el.find("actions")
     rules_el = el.find("rules")
@@ -325,7 +329,7 @@ def _widget(el: ET.Element, base_dir: Path | None, confine: bool, scope: Mapping
         and any(actions_el.get(attr, "").strip().lower() == "true" for attr in ("execute_as_one", "hook_all")),
         tabs=tabs,
     )
-    _apply_scope(widget, scope)
+    _apply_scope(widget, effective)
     _substitute_pv_name(widget)
     return widget
 
@@ -354,7 +358,7 @@ def _expand(text: str, scope: Mapping[str, str]) -> str:
     ``$(NAME=default)`` counts as a reference to ``NAME``. A value is expanded again, as
     Phoebus ``MacroHandler.replace`` does, so ``A=$(S):X`` resolves when the scope also
     has ``S``; within its own value a name is not in scope, so the expansion ends.
-    References to names outside the scope (display macros, runtime macros) are kept.
+    References to names outside the scope (handed in at runtime) are kept.
     """
     if not scope or "$" not in text:
         return text
@@ -377,7 +381,7 @@ def _group_scope(scope: Mapping[str, str], own: Mapping[str, str]) -> dict[str, 
 
     Like Phoebus ``Macros.expandValues``, each value is expanded against the enclosing
     scope plus the group's earlier macros, so ``P=$(P):SUB`` reads the outer ``P`` and a
-    reference to an outer-only name (a display macro) stays for the runtime.
+    reference to a name outside the scope (handed in at runtime) stays for the runtime.
     """
     merged = dict(scope)
     for name, value in own.items():

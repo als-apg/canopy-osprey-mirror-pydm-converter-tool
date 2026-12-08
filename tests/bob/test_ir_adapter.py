@@ -351,14 +351,14 @@ def test_color_def_alias_resolves():
 def test_group_macros_apply_to_descendants():
     """A group's own ``<macros>`` win over the display's for everything under it (fixture ``group_macros``)."""
     wire = _wire("group_macros")
-    # The display's P is the screen macro; the group's P never becomes one. D is a reference the builder collects.
-    assert wire["macros"] == [{"name": "D", "default": ""}, {"name": "P", "default": "DEV1"}]
+    # The display's P and the group's P are substituted; D, handed in at runtime, is a reference the builder collects.
+    assert wire["macros"] == [{"name": "D", "default": ""}]
     group, outside = wire["root"]["children"]
     assert group["props"]["title"] == "Pump DEV2"
     scoped, sibling, mixed, ruled, button, embedded, nested = group["children"]
     assert scoped["props"]["pv"] == "DEV2:VAL"
     assert sibling["props"]["pv"] == "DEV2:Q"  # Q=$(P):Q read the group's P
-    assert mixed["props"]["text"] == "${D} DEV2"  # D is a display/runtime macro and stays
+    assert mixed["props"]["text"] == "${D} DEV2"  # D is a runtime macro and stays
     assert ruled["rules"][0]["pvs"] == [{"name": "DEV2:STAT", "trigger": True}]
     assert ruled["rules"][0]["conditions"] == [{"expression": "{0} > 3", "value": False}]
     assert button["props"]["label"] == "Set DEV2"
@@ -368,19 +368,22 @@ def test_group_macros_apply_to_descendants():
     # The embedded display gets the group scope under its own macros, as Phoebus hands it on.
     assert embedded["props"]["macros"] == {"P": "DEV2", "Q": "DEV2:Q", "LIMIT": "3", "D": "${D}", "X": "DEV2"}
     assert nested["children"][0]["props"]["pv"] == "DEV2:SUB:VAL"
-    assert outside["props"]["pv"] == "${P}:VAL"
+    assert outside["props"]["pv"] == "DEV1:VAL"  # the display's own P
 
 
 def test_display_macros_background_and_size():
+    """A display's own macros win over what it is handed (Phoebus): substituted, not screen defaults."""
     wire = _wire("macros")
-    assert wire["macros"] == [
-        {"name": "EPSFile", "default": "Mod1EPS.screen.json"},
-        {"name": "P", "default": "SR:"},
-        {"name": "R", "default": "STATION3-KNOB:"},
-        {"name": "HOSTP", "default": "${HOST}"},
-    ]
+    assert wire["macros"] == [{"name": "HOST", "default": ""}]
     assert wire["root"]["props"]["backgroundColor"] == "#c8c8c8"
-    assert wire["root"]["children"][0]["props"]["pv"] == "${P}${R}VAL"
+    assert wire["root"]["children"][0]["props"]["pv"] == "SR:STATION3-KNOB:VAL"
+    # An embedded display is handed the display's macros, as Phoebus hands on its effective macros.
+    assert wire["root"]["children"][1]["props"]["macros"] == {
+        "P": "SR:",
+        "R": "STATION3-KNOB:",
+        "HOSTP": "${HOST}",
+        "EPSFile": "Mod1EPS.screen.json",
+    }
 
 
 def test_a_reference_with_a_default_is_carried_and_not_declared():
@@ -399,10 +402,7 @@ def test_a_reference_with_a_default_is_carried_and_not_declared():
 
 
 def test_display_macros_with_names_the_ir_rejects():
-    """A ``<macros>`` name the IR rejects never fails the conversion.
-
-    Unreferenced, it is dropped with a root warning; referenced, its default follows the rename.
-    """
+    """A ``<macros>`` name the IR rejects never fails the conversion: it is substituted in place."""
     data = (
         b'<display version="2.0.0"><name>M</name><macros><A-B>x</A-B><_6X>7</_6X><P>SR:</P></macros>'
         b'<widget type="textupdate" version="2.0.0"><name>T</name><pv_name>${P}${_6X}</pv_name></widget>'
@@ -410,8 +410,8 @@ def test_display_macros_with_names_the_ir_rejects():
     )
     wire = to_wire_dict(convert_bytes(data, kind="bob"))
     assert validate_screen_json(wire) == []
-    assert {m["name"]: m["default"] for m in wire["macros"]} == {"P": "SR:", "M__6X": "7"}
-    assert any("A-B" in w for w in wire["root"].get("warnings", []))
+    assert wire["macros"] == []
+    assert wire["root"]["children"][0]["props"]["pv"] == "SR:7"
 
 
 # --------------------------------------------------------------------------
@@ -738,10 +738,10 @@ def test_bool_button_images_led_by_a_macro_are_dropped():
     ]
 
 
-def test_embedded_file_led_by_a_macro_is_kept():
-    """The runtime expands it when the screen opens and loads it only as a plain path."""
+def test_embedded_file_named_by_a_display_macro_is_the_converted_screen():
+    """The display's own macro is substituted, so the file is checked and named as a plain path."""
     embedded = _wire("macros")["root"]["children"][1]
-    assert embedded["props"]["file"] == "${EPSFile}"
+    assert embedded["props"]["file"] == "Mod1EPS.screen.json"
     assert "warnings" not in embedded
 
 

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<display version="2.0.0">
+  <name>three</name>
+  <widget type="label" version="2.0.0"><name>three</name><y>0</y><tooltip>three</tooltip><text>$(T)/$(A)/$(B)/$(C)</text></widget>
+</display>

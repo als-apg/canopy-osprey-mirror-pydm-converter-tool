@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<display version="2.0.0">
+  <name>one</name>
+  <widget type="label" version="2.0.0"><name>one</name><y>0</y><tooltip>one</tooltip><text>$(T)/$(A)</text></widget>
+  <widget type="embedded" version="2.0.0"><name>L2</name><y>24</y><tooltip>L2</tooltip><macros><B>$(A)2</B></macros><file>two.bob</file><width>400</width><height>200</height></widget>
+</display>

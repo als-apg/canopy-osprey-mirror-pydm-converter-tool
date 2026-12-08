@@ -45,15 +45,22 @@ def test_an_embedded_display_whose_file_its_macros_turn_into_a_host_has_no_file(
 
 
 def test_a_macro_that_names_a_display_names_the_converted_screen():
+    # The widget's own macros apply to its file (Phoebus), so the file is substituted.
     node = _embedded("$(F)", {"F": "sub/panel.bob", "DEV": "SR01"})
-    assert node["props"]["file"] == "${F}"
+    assert node["props"]["file"] == "sub/panel.screen.json"
     assert node["props"]["macros"] == {"F": "sub/panel.screen.json", "DEV": "SR01"}
 
 
-def test_a_macro_the_file_uses_as_a_directory_is_kept_as_written():
+def test_a_macro_the_file_uses_as_a_directory_is_substituted():
     node = _embedded("$(D)panel.bob", {"D": "ops/"})
-    assert node["props"]["file"] == "${D}panel.screen.json"
+    assert node["props"]["file"] == "ops/panel.screen.json"
     assert node["props"]["macros"] == {"D": "ops/"}
+
+
+def test_a_runtime_macro_the_file_uses_as_a_directory_is_kept_as_written():
+    node = _embedded("$(D)panel.bob", {"P": "SR01"})
+    assert node["props"]["file"] == "${D}panel.screen.json"
+    assert node["props"]["macros"] == {"P": "SR01"}
 
 
 def test_a_display_macro_the_file_does_not_use_is_dropped_alone():
