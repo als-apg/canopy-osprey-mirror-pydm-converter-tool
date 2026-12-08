@@ -40,7 +40,8 @@
           "text": "g",
           "foregroundColor": "#000000",
           "fontSize": 14,
-          "fontFamily": "Liberation Sans"
+          "fontFamily": "Liberation Sans",
+          "wrapWords": true
         },
         "geometry": {
           "x": 0,
@@ -79,7 +80,8 @@
           "text": "l",
           "foregroundColor": "#000000",
           "fontSize": 14,
-          "fontFamily": "Liberation Sans"
+          "fontFamily": "Liberation Sans",
+          "wrapWords": true
         },
         "geometry": {
           "x": 0,

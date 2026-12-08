@@ -142,6 +142,9 @@ _STRUCTURAL_PROPS = frozenset(
 _BOB_CONSUMED = frozenset(
     {
         ("group", "style"),
+        ("label", "wrap_words"),
+        ("label", "rotation_step"),
+        ("textupdate", "wrap_words"),
         ("xyplot", "x_axis"),
         ("xyplot", "show_legend"),
         ("symbol", "symbols"),
@@ -189,6 +192,11 @@ _PRECISION_TYPES = frozenset({"textupdate", "textentry", "spinner"})
 _LED_TEXT_TYPES = frozenset({"led", "byte_monitor"})
 # Types whose text takes the Phoebus font's family, bold and italic (the registry's fontFamily, fontBold and fontItalic).
 _TEXT_FONT_TYPES = frozenset({"label", "textupdate", "textentry", "bool_button", "action_button"})
+# Types whose text wraps its words (Phoebus's wrap_words, on unless false).
+_WRAP_TYPES = frozenset({"label", "textupdate"})
+# A label's rotation_step (RotationStep: 1 NINETY, 2 ONEEIGHTY, 3 MINUS_NINETY) as the IR's rotation, degrees
+# clockwise. LabelRepresentation applies Rotate(-angle), so NINETY turns the text a quarter counter-clockwise.
+_ROTATION_STEP_DEGREES = {"1": 270, "2": 180, "3": 90}
 # Kinds for props the rule-target table does not name.
 _EXTRA_KINDS = {
     "show_units": "bool",
@@ -821,6 +829,7 @@ class _WidgetLowering:
             self.node_props["alarmBorder"] = is_true(props.get("border_alarm_sensitive"), self.rule_ctx, self.name)
         self._text(props)
         self._font(props, registry_id)
+        self._wrap_and_rotation(props)
         self._alignment(props)
         self._transparent(props)
         self._format(props)
@@ -984,6 +993,17 @@ class _WidgetLowering:
                 self.qt_props["fontBold"] = True
             if italic:
                 self.qt_props["fontItalic"] = True
+
+    def _wrap_and_rotation(self, props: dict[str, Any]) -> None:
+        """A label's or text update's wrap_words (on unless false); a label's rotation_step."""
+        if self.widget.type not in _WRAP_TYPES:
+            return
+        wrap = props.get("wrap_words")
+        self.qt_props["wrapWords"] = True if wrap is None else is_true(wrap, self.rule_ctx, self.name)
+        if self.widget.type == "label":
+            degrees = _ROTATION_STEP_DEGREES.get(prop_text(props.get("rotation_step")).strip())
+            if degrees is not None:
+                self.qt_props["rotation"] = degrees
 
     def _alignment(self, props: dict[str, Any]) -> None:
         if "horizontal_alignment" not in props and "vertical_alignment" not in props:

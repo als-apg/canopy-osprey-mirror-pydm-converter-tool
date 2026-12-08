@@ -16,6 +16,7 @@
     "fontFamily": { "to": "fontFamily" },
     "fontBold": { "to": "fontBold" },
     "fontItalic": { "to": "fontItalic" },
+    "wrapWords": { "to": "wrapWords" },
     "alignment": { "to": "align", "transform": "qtAlignment" }
   }
 }

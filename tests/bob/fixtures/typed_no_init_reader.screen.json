@@ -58,7 +58,8 @@
           "text": "w",
           "foregroundColor": "#000000",
           "fontSize": 14,
-          "fontFamily": "Liberation Sans"
+          "fontFamily": "Liberation Sans",
+          "wrapWords": true
         },
         "geometry": {
           "x": 0,
@@ -76,6 +77,7 @@
           "backgroundColor": "#f0f0f0",
           "fontSize": 14,
           "fontFamily": "Liberation Sans",
+          "wrapWords": true,
           "alarmBorder": true
         },
         "geometry": {
@@ -92,7 +94,8 @@
           "text": "n",
           "foregroundColor": "#000000",
           "fontSize": 14,
-          "fontFamily": "Liberation Sans"
+          "fontFamily": "Liberation Sans",
+          "wrapWords": true
         },
         "geometry": {
           "x": 0,

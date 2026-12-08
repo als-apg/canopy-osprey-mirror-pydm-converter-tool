@@ -65,6 +65,7 @@
           "backgroundColor": "#f0f0f0",
           "fontSize": 14,
           "fontFamily": "Liberation Sans",
+          "wrapWords": true,
           "alarmBorder": true
         },
         "geometry": {
@@ -83,6 +84,7 @@
           "backgroundColor": "#f0f0f0",
           "fontSize": 14,
           "fontFamily": "Liberation Sans",
+          "wrapWords": true,
           "alarmBorder": true
         },
         "geometry": {

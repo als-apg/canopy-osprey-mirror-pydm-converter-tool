@@ -50,7 +50,8 @@
           "text": "led",
           "foregroundColor": "#000000",
           "fontSize": 14,
-          "fontFamily": "Liberation Sans"
+          "fontFamily": "Liberation Sans",
+          "wrapWords": true
         },
         "geometry": {
           "x": 0,

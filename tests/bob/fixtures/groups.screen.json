@@ -53,7 +53,8 @@
               "text": "a",
               "foregroundColor": "#000000",
               "fontSize": 14,
-              "fontFamily": "Liberation Sans"
+              "fontFamily": "Liberation Sans",
+              "wrapWords": true
             },
             "geometry": {
               "x": 128,
@@ -84,7 +85,8 @@
               "text": "b",
               "foregroundColor": "#000000",
               "fontSize": 14,
-              "fontFamily": "Liberation Sans"
+              "fontFamily": "Liberation Sans",
+              "wrapWords": true
             },
             "geometry": {
               "x": 331,
@@ -115,7 +117,8 @@
               "text": "c",
               "foregroundColor": "#000000",
               "fontSize": 14,
-              "fontFamily": "Liberation Sans"
+              "fontFamily": "Liberation Sans",
+              "wrapWords": true
             },
             "geometry": {
               "x": 111,
@@ -144,7 +147,8 @@
                   "text": "d",
                   "foregroundColor": "#000000",
                   "fontSize": 14,
-                  "fontFamily": "Liberation Sans"
+                  "fontFamily": "Liberation Sans",
+                  "wrapWords": true
                 },
                 "geometry": {
                   "x": 126,
