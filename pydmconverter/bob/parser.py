@@ -17,7 +17,8 @@ Three things happen here because every consumer needs them done first:
   embedded display's own macro values. The scope itself is kept on each widget
   (``BobWidget.macro_scope``): Phoebus hands a widget's effective macros on to an
   embedded display, an opened display and a navigation tab, so the adapter emits the
-  scope under those widgets' own macros. A display's own ``<macros>`` open the scope:
+  scope under those widgets' own macros (:func:`handed_macros`; a display macro whose
+  value reads a name the list sets is declared on the screen instead). A display's own ``<macros>`` open the scope:
   Phoebus expands them over the macros the display is handed, so they win. A reference
   to a name outside the scope (handed in at runtime) stays for the runtime.
 * Widget-scope macro: ``$(pv_name)`` / ``${pv_name}`` inside a widget's action
@@ -40,7 +41,7 @@ from pathlib import Path
 
 from pydmconverter.bob.bob_qt import default_size
 from pydmconverter.edm.parser_helpers import resolve_inside
-from pydmconverter.ir.macros import LITERAL_BRACE, LITERAL_PAREN
+from pydmconverter.ir.macros import LITERAL_BRACE, LITERAL_PAREN, valid_macro_name
 
 __all__ = [
     "BobAction",
@@ -122,6 +123,17 @@ class BobScript:
 
 
 @dataclass
+class DisplayMacros:
+    """A display's own ``<macros>``, shared by every widget of the display."""
+
+    #: The values, expanded as Phoebus expands them (a name handed in at runtime stays).
+    scope: dict[str, str] = field(default_factory=dict)
+    #: The ones :func:`handed_macros` declares on the screen instead of writing them
+    #: into a macro list, in the order first met.
+    declared: dict[str, str] = field(default_factory=dict)
+
+
+@dataclass
 class BobTab:
     """One page of a ``tabs`` widget: its ``<name>`` and the widgets of its ``<children>``."""
 
@@ -154,6 +166,8 @@ class BobWidget:
     #: A ``tabs`` widget's pages, in document order. Their widgets are also the widget's
     #: ``children`` (every page's, in page order), so a walk over children sees them.
     tabs: list[BobTab] = field(default_factory=list)
+    #: The display's own macros (shared); ``None`` for a widget parsed on its own.
+    display: DisplayMacros | None = None
 
 
 @dataclass
@@ -165,6 +179,8 @@ class BobDisplay:
     widgets: list[BobWidget] = field(default_factory=list)
     macros: dict[str, str] = field(default_factory=dict)
     path: Path | None = None
+    #: The display's own macros as every widget shares them.
+    display_macros: DisplayMacros = field(default_factory=DisplayMacros)
 
 
 def prop_text(value: object) -> str:
@@ -179,6 +195,31 @@ def walk_widgets(widgets: Iterable[BobWidget]) -> Iterator[BobWidget]:
     for widget in widgets:
         yield widget
         yield from walk_widgets(widget.children)
+
+
+_REFERENCE_NAME_RE = re.compile(r"(?<!\\)\$[({]([A-Za-z_][A-Za-z0-9_]*)")
+
+
+def handed_macros(widget: BobWidget, own: Mapping[str, str]) -> dict[str, str]:
+    """The macro list ``widget`` hands a display: its effective macros under ``own``.
+
+    Phoebus expands a display's own macro against the macros the display was handed,
+    so in ``Z=$(P)_z`` P is the caller's even where ``own`` sets P. The runtime reads a
+    reference in a list from the list when the list sets that name, so such a macro is
+    not written into the list: it is noted in ``widget.display.declared``, for the
+    screen to declare, and the runtime hands it on from there.
+    """
+    merged = {**widget.macro_scope, **own}
+    display = widget.display
+    if display is None:
+        return merged
+    for name, value in widget.macro_scope.items():
+        if name in own or display.scope.get(name) != value or valid_macro_name(name) != name:
+            continue
+        if own.keys() & set(_REFERENCE_NAME_RE.findall(value)):
+            display.declared.setdefault(name, value)
+            del merged[name]
+    return merged
 
 
 def parse_bob(path_or_bytes: str | Path | bytes, *, confine_file_refs: bool = False) -> BobDisplay:
@@ -210,13 +251,17 @@ def parse_bob(path_or_bytes: str | Path | bytes, *, confine_file_refs: bool = Fa
     name = _child_text(root, "name")
     # Phoebus reads $(DNAME), the display's name, before any macro (MacroOrPropertyProvider).
     builtins = {"DNAME": name}
-    return BobDisplay(
+    display = BobDisplay(
         name=name,
         props=_props(root),
         widgets=[_widget(w, base_dir, confine_file_refs, scope, builtins) for w in root.findall("widget")],
         macros=macros,
         path=path,
+        display_macros=DisplayMacros(scope=dict(scope)),
     )
+    for widget in walk_widgets(display.widgets):
+        widget.display = display.display_macros
+    return display
 
 
 def _text(el: ET.Element | None) -> str:

@@ -74,7 +74,7 @@ from pydmconverter.bob.local_pv import local_pv_key, plan_declarers, rewrite_loc
 from pydmconverter.bob.meta import build_meta
 from pydmconverter.bob.multistate import led_states
 from pydmconverter.bob.navtabs import navtab_pages, navtab_props
-from pydmconverter.bob.parser import BobDisplay, BobRule, BobWidget, parse_bob, prop_text
+from pydmconverter.bob.parser import BobDisplay, BobRule, BobWidget, handed_macros, parse_bob, prop_text
 from pydmconverter.bob.rules import RuleContext, coerce_value, is_true, lower_rule
 from pydmconverter.bob.scripts import ScriptFileContext, build_writer_census, match_alarm_boilerplate, match_loc_formula
 from pydmconverter.bob.stripchart import DEFAULT_SPAN_S, STRIPCHART_HISTORY_WARNING, time_span, trace_type
@@ -83,7 +83,7 @@ from pydmconverter.bob.tabs import TABS_WARNING, tab_nodes, tab_props
 from pydmconverter.bob.template import template_nodes
 from pydmconverter.ir.builder import IRBuilder
 from pydmconverter.ir.macros import normalize_macro_syntax
-from pydmconverter.ir.model import ScreenIR
+from pydmconverter.ir.model import MacroDeclaration, ScreenIR
 from pydmconverter.ir.registry import RegistryClient, VendoredRegistry
 from pydmconverter.ir.source import RuleSpec, SourceNode, conversion_failure
 
@@ -1046,7 +1046,7 @@ class _WidgetLowering:
             self.warn(f"{self.name}: shows all of {file}; Phoebus shows only the widgets in its group {group}")
         # Phoebus expands the embedded display with the widget's effective macros: the
         # group scope, then the widget's own (EmbeddedDisplayRepresentationUtil).
-        macros = {**self.widget.macro_scope, **self.widget.macros}
+        macros = handed_macros(self.widget, self.widget.macros)
         if macros and "filename" not in self.qt_props and prop_text(props.get("file")).strip():
             # The file its macros formed was refused; the values that formed it go too.
             return
@@ -1470,8 +1470,12 @@ def _display_to_ir(
         background=background,
         # Phoebus shows a reference no macro sets as written: none is declared with an
         # invented default, so the runtime leaves it as written too (and no channel or
-        # writer is formed from it).
-        macros=[],
+        # writer is formed from it). Declared: the display macros a macro list would
+        # shadow (``handed_macros``), which the runtime expands over the handed ones.
+        macros=[
+            MacroDeclaration(name=name, default=normalize_macro_syntax(value))
+            for name, value in display.display_macros.declared.items()
+        ],
     )
 
 

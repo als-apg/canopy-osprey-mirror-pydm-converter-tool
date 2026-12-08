@@ -47,11 +47,6 @@ ALLOWED: dict[tuple[str, str, str], str] = {
     ),
     ("sim_passthrough", "pva", "pvs"): "the IR's channel is the PV name; the gateway picks the protocol",
     ("sim_passthrough", "ca", "pvs"): "the IR's channel is the PV name; the gateway picks the protocol",
-    ("handed_vs_embed", "E/z", "text"): (
-        "the runtime reads a reference in an embed's macro list from the list when the list sets "
-        "that name; Phoebus expands the list in order, so Z=$(P)_z, which comes first, reads the "
-        "P the display was handed"
-    ),
     ("group_actions", "G#open1/w", "exists"): (
         "a group's actions are dropped (warned): Phoebus offers them in the context menu of the "
         "group's own area, and the runtime has no container whose click skips its children"

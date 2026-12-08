@@ -20,7 +20,7 @@ from xml.etree import ElementTree as ET
 
 from pydmconverter.bob.actions import display_macros
 from pydmconverter.bob.gates import FILE_REFERENCE_WARNING, screen_file
-from pydmconverter.bob.parser import BobWidget, _expand, prop_text
+from pydmconverter.bob.parser import BobWidget, _expand, handed_macros, prop_text
 from pydmconverter.ir.source import SourceNode
 
 __all__ = ["TEMPLATE_FILE_WARNING", "template_nodes"]
@@ -87,7 +87,7 @@ def template_nodes(widget: BobWidget, geometry: Geometry, warn: Callable[[str], 
     nodes: list[SourceNode] = []
     x = y = 0
     for i, own in enumerate(instances):
-        macros = {**effective, **{k: _expand(v, effective) for k, v in own.items()}}
+        macros = handed_macros(widget, {**widget.macros, **{k: _expand(v, effective) for k, v in own.items()}})
         values, formed = display_macros(macros, raw_file, widget.name, warn)
         # A refused instance keeps its place, so the others stay where Phoebus puts them.
         if not formed:

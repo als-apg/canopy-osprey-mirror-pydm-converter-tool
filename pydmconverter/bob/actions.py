@@ -49,7 +49,7 @@ from pydmconverter.bob.gates import (
     web_url,
 )
 from pydmconverter.bob.local_pv import rewrite_local_pv
-from pydmconverter.bob.parser import BobAction, BobWidget, prop_text
+from pydmconverter.bob.parser import BobAction, BobWidget, handed_macros, prop_text
 from pydmconverter.ir.macros import normalize_macro_syntax
 from pydmconverter.ir.transforms import _SCREEN_SOURCE_EXTENSIONS, screen_ref
 
@@ -120,8 +120,8 @@ def _field(action: BobAction, *names: str) -> str:
     return ""
 
 
-def _open_display(action: BobAction, widget: str, ctx: Any, scope: dict[str, str] | None = None) -> dict | None:
-    """The ``open_display`` entry; ``scope`` is the source widget's group macros, sent under the action's own."""
+def _open_display(action: BobAction, widget: str, ctx: Any, source: BobWidget | None = None) -> dict | None:
+    """The ``open_display`` entry; ``source`` is the widget whose effective macros are sent under the action's own."""
     raw = _field(action, "file", "path")
     if not raw:
         _warn(ctx, f"{widget}: open_display with no file")
@@ -145,7 +145,8 @@ def _open_display(action: BobAction, widget: str, ctx: Any, scope: dict[str, str
     # Phoebus opens the display with the source widget's effective macros plus the
     # action's own (OpenDisplayActionHandler: the action macros expand over them).
     own = action.fields.get("macros")
-    macros = {**(scope or {}), **(own if isinstance(own, dict) else {})}
+    own = own if isinstance(own, dict) else {}
+    macros = handed_macros(source, own) if source is not None else dict(own)
     if macros:
         values, formed = display_macros(macros, raw, widget, lambda message: _warn(ctx, message))
         if not formed:
@@ -253,7 +254,7 @@ def lower_actions(widget: BobWidget, ctx: Any) -> list[dict]:
         kind = action.type
         mark = len(out)
         if kind in _OPEN_DISPLAY:
-            entry = _open_display(action, name, ctx, widget.macro_scope)
+            entry = _open_display(action, name, ctx, widget)
             if entry is not None:
                 out.append(entry)
         elif kind in _WRITE_PV:
