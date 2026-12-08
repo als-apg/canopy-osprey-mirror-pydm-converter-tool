@@ -261,14 +261,20 @@ _TWO = (
         ("", "", ""),
         ('<action type="open_display"><description>Open</description><file>a.bob</file></action>', "", "Open"),
         ('<action type="open_display"><file>sub/a.bob</file></action>', "", "sub/a.bob"),
-        (_TWO, "", "Details / ${P}:GO"),
-        (_TWO, "<text>$(actions)</text>", "Details / ${P}:GO"),
+        (_TWO, "", "Choose 1 of 2"),
+        (_TWO, "<text>$(actions)</text>", "Choose 1 of 2"),
         (_TWO, "<text>Go now</text>", "Go now"),
         (_TWO, "<text></text>", ""),
     ],
 )
 def test_action_button_label(actions_xml, text_xml, label):
     assert action_button_label(_widget(actions_xml, extra=text_xml)) == label
+
+
+def test_action_button_with_actions_run_as_one_is_captioned_by_their_count():
+    widget = _widget(_TWO)
+    widget.actions_as_one = True
+    assert action_button_label(widget) == "2 actions"
 
 
 def test_open_display_of_a_macro_led_file_is_kept():

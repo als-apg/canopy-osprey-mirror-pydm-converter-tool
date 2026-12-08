@@ -610,7 +610,7 @@ def test_declarer_reader_stays_short_form():
 
 def test_action_button_without_text_uses_descriptions():
     first, second = _children("action_button_no_text")
-    assert first["props"]["label"] == "Open A / b.bob"
+    assert first["props"]["label"] == "Choose 1 of 2"
     assert second["props"]["label"] == "SR:X"
 
 

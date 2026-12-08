@@ -300,15 +300,18 @@ def _caption(action: BobAction) -> str:
 
 
 def action_button_label(widget: BobWidget) -> str:
-    """The caption of an ``action_button``.
+    """The caption of an ``action_button``, as ActionButtonRepresentation.makeButtonText writes it.
 
-    ``<text>`` absent or ``$(actions)`` -> the action descriptions joined with
-    ``' / '``, an empty description falling back to the action's file or PV (Phoebus
-    shows "Choose 1 of N" for several actions; the joined list is a deliberate
-    deviation). Otherwise the authored text. Macros are normalised to ``${VAR}``.
+    The authored ``<text>`` when it is not ``$(actions)`` (macros normalised to
+    ``${VAR}``). With ``<text>`` absent or ``$(actions)``: for two or more actions
+    "Choose 1 of N", or "N actions" when they run as one (``execute_as_one``); for one
+    action its description, an empty description falling back to the action's file or PV.
     """
     text = widget.props.get("text")
     if isinstance(text, str) and text.strip() not in _ACTIONS_MACRO:
         return normalize_macro_syntax(text)
+    count = len(widget.actions)
+    if count >= 2:
+        return f"{count} actions" if widget.actions_as_one else f"Choose 1 of {count}"
     captions = [_caption(action) for action in widget.actions]
     return normalize_macro_syntax(" / ".join(c for c in captions if c))
