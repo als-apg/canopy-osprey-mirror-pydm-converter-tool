@@ -181,9 +181,11 @@ control read-only (a `pv-led`, warned), because the runtime cannot change one bi
    buttons get their foreground and background this way, radios and sliders their
    foreground.
 4. **`DEFAULT_SIZES`** — `(width, height)` used when a widget's `<width>`/`<height>`
-   are absent (`label`/`textupdate`/`textentry`/`rectangle` 100x20, `led` 20x20,
-   `group` 300x200, ...). `polyline`/`polygon` instead derive their box from the
-   points' bounding box in the adapter.
+   are absent: Phoebus's own default for each of its 46 widget types (`label` 100x20,
+   `led` 20x20, `meter` 240x120, `group` 300x200, ...). Phoebus writes no property
+   that equals its default, so a widget left at its default size has neither element.
+   An unknown type falls back to 100x20. `polyline`/`polygon` instead derive their
+   box from the points' bounding box in the adapter.
 5. **`GROUP_INSET`** — child-origin inset per Phoebus group `<style>` (0 GROUP_BOX, 1
    TITLE, 2 LINE, 3 NONE), a direct port of Phoebus's
    `GroupRepresentation.updateChanges`.

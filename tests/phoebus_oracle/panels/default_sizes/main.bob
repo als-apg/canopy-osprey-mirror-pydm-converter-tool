@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- One widget of each Phoebus type with no <x>, <width> or <height>: each takes the type's default.
+     linearmeter and thumbwheel are left out: the Phoebus 6.0 model jars do not register them. -->
+<display version="2.0.0">
+  <name>default_sizes</name>
+  <widget type="3dviewer" version="2.0.0"><name>3dviewer</name><y>0</y><tooltip>3dviewer</tooltip></widget>
+  <widget type="action_button" version="2.0.0"><name>action_button</name><y>10</y><tooltip>action_button</tooltip><text>b</text></widget>
+  <widget type="arc" version="2.0.0"><name>arc</name><y>20</y><tooltip>arc</tooltip></widget>
+  <widget type="array" version="2.0.0"><name>array</name><y>30</y><tooltip>array</tooltip></widget>
+  <widget type="bool_button" version="2.0.0"><name>bool_button</name><y>40</y><tooltip>bool_button</tooltip></widget>
+  <widget type="byte_monitor" version="2.0.0"><name>byte_monitor</name><y>50</y><tooltip>byte_monitor</tooltip></widget>
+  <widget type="checkbox" version="2.0.0"><name>checkbox</name><y>60</y><tooltip>checkbox</tooltip></widget>
+  <widget type="choice" version="2.0.0"><name>choice</name><y>70</y><tooltip>choice</tooltip></widget>
+  <widget type="clock" version="2.0.0"><name>clock</name><y>80</y><tooltip>clock</tooltip></widget>
+  <widget type="combo" version="2.0.0"><name>combo</name><y>90</y><tooltip>combo</tooltip></widget>
+  <widget type="databrowser" version="2.0.0"><name>databrowser</name><y>100</y><tooltip>databrowser</tooltip></widget>
+  <widget type="digital_clock" version="2.0.0"><name>digital_clock</name><y>110</y><tooltip>digital_clock</tooltip></widget>
+  <widget type="ellipse" version="2.0.0"><name>ellipse</name><y>120</y><tooltip>ellipse</tooltip></widget>
+  <widget type="embedded" version="2.0.0"><name>embedded</name><y>130</y><tooltip>embedded</tooltip></widget>
+  <widget type="fileselector" version="2.0.0"><name>fileselector</name><y>140</y><tooltip>fileselector</tooltip></widget>
+  <widget type="group" version="2.0.0"><name>group</name><y>150</y><tooltip>group</tooltip></widget>
+  <widget type="image" version="2.0.0"><name>image</name><y>160</y><tooltip>image</tooltip></widget>
+  <widget type="label" version="2.0.0"><name>label</name><y>170</y><tooltip>label</tooltip></widget>
+  <widget type="led" version="2.0.0"><name>led</name><y>180</y><tooltip>led</tooltip></widget>
+  <widget type="meter" version="2.0.0"><name>meter</name><y>200</y><tooltip>meter</tooltip></widget>
+  <widget type="multi_state_led" version="2.0.0"><name>multi_state_led</name><y>210</y><tooltip>multi_state_led</tooltip></widget>
+  <widget type="navtabs" version="2.0.0"><name>navtabs</name><y>220</y><tooltip>navtabs</tooltip></widget>
+  <widget type="picture" version="2.0.0"><name>picture</name><y>230</y><tooltip>picture</tooltip></widget>
+  <widget type="polygon" version="2.0.0"><name>polygon</name><y>240</y><tooltip>polygon</tooltip></widget>
+  <widget type="polyline" version="2.0.0"><name>polyline</name><y>250</y><tooltip>polyline</tooltip></widget>
+  <widget type="progressbar" version="2.0.0"><name>progressbar</name><y>260</y><tooltip>progressbar</tooltip></widget>
+  <widget type="radio" version="2.0.0"><name>radio</name><y>270</y><tooltip>radio</tooltip></widget>
+  <widget type="rectangle" version="2.0.0"><name>rectangle</name><y>280</y><tooltip>rectangle</tooltip></widget>
+  <widget type="scaledslider" version="2.0.0"><name>scaledslider</name><y>290</y><tooltip>scaledslider</tooltip></widget>
+  <widget type="scrollbar" version="2.0.0"><name>scrollbar</name><y>300</y><tooltip>scrollbar</tooltip></widget>
+  <widget type="slide_button" version="2.0.0"><name>slide_button</name><y>310</y><tooltip>slide_button</tooltip></widget>
+  <widget type="spinner" version="2.0.0"><name>spinner</name><y>320</y><tooltip>spinner</tooltip></widget>
+  <widget type="stripchart" version="2.0.0"><name>stripchart</name><y>330</y><tooltip>stripchart</tooltip></widget>
+  <widget type="symbol" version="2.0.0"><name>symbol</name><y>340</y><tooltip>symbol</tooltip></widget>
+  <widget type="table" version="2.0.0"><name>table</name><y>350</y><tooltip>table</tooltip></widget>
+  <widget type="tabs" version="2.0.0"><name>tabs</name><y>360</y><tooltip>tabs</tooltip></widget>
+  <widget type="tank" version="2.0.0"><name>tank</name><y>370</y><tooltip>tank</tooltip></widget>
+  <widget type="template" version="2.0.0"><name>template</name><y>380</y><tooltip>template</tooltip></widget>
+  <widget type="text-symbol" version="2.0.0"><name>text-symbol</name><y>390</y><tooltip>text-symbol</tooltip></widget>
+  <widget type="textentry" version="2.0.0"><name>textentry</name><y>400</y><tooltip>textentry</tooltip></widget>
+  <widget type="textupdate" version="2.0.0"><name>textupdate</name><y>410</y><tooltip>textupdate</tooltip></widget>
+  <widget type="thermometer" version="2.0.0"><name>thermometer</name><y>420</y><tooltip>thermometer</tooltip></widget>
+  <widget type="webbrowser" version="2.0.0"><name>webbrowser</name><y>440</y><tooltip>webbrowser</tooltip></widget>
+  <widget type="xyplot" version="2.0.0"><name>xyplot</name><y>450</y><tooltip>xyplot</tooltip></widget>
+</display>

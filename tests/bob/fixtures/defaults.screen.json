@@ -9,7 +9,7 @@
     },
     "size": {
       "width": 800,
-      "height": 958
+      "height": 1038
     }
   },
   "root": {
@@ -17,14 +17,14 @@
     "type": "absolute-canvas",
     "props": {
       "width": 800,
-      "height": 958,
+      "height": 1038,
       "backgroundColor": "#ffffff"
     },
     "geometry": {
       "x": 0,
       "y": 0,
       "width": 800,
-      "height": 958
+      "height": 1038
     },
     "children": [
       {
@@ -260,8 +260,8 @@
         "geometry": {
           "x": 0,
           "y": 930,
-          "width": 100,
-          "height": 20
+          "width": 150,
+          "height": 100
         }
       }
     ]
