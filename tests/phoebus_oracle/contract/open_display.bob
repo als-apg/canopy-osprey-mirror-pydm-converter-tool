@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The screen file starts with two macros the caller hands in; see test_contract.py. -->
+<display version="2.0.0">
+  <name>open_display</name>
+  <widget type="action_button" version="3.0.0"><name>O</name><text>O</text><actions><action type="open_display"><file>$(A)/$(B)/leaf.bob</file><target>tab</target><description>o</description></action></actions></widget>
+</display>

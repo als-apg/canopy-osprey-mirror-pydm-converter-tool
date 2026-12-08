@@ -313,9 +313,11 @@ def screen_reference(text: str) -> str | None:
     once ``.``/``..`` fold away, and a default adds no ``.``/``..`` segment.
     ``${DIR}panel.bob``, ``${F}`` and ``${A}/${B}/x.bob`` pass; a literal scheme or host
     (``https://...``, ``C:/x``, ``//host/x``) and one a default makes
-    (``${F=https://h/x.bob}``) do not. What a macro's value makes of the name is the
-    viewer's decision when it opens or embeds the screen: it refuses an expanded name
-    that is not a plain path, or whose values add a dot segment.
+    (``${F=https://h/x.bob}``) do not. What a macro's value makes of the name (an empty
+    one included: ``${A}/${B}/x.bob`` with both empty is ``//x.bob``) is judged by the
+    viewer at open time, which refuses an expanded name that is not a plain path or whose
+    values add a dot segment; ``tests/phoebus_oracle/test_contract.py`` checks that with
+    the viewer's own code for all four kinds.
     """
     reference = _clean(text).replace("\\", "/")
     if not has_macro(reference):

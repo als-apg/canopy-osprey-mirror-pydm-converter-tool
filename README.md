@@ -36,7 +36,9 @@ macro precedence, escapes, local PVs, ...) and compares, widget by widget, what 
 6.0 resolves each `main.bob` to with what the viewer runtime resolves the conversion to:
 PV names, texts, visibility, enabled state, and size (and position outside a group).
 Known, accepted differences are listed, each with its reason, in
-`tests/phoebus_oracle/allowlist.py`.
+`tests/phoebus_oracle/allowlist.py`. `test_contract.py` checks with the viewer's own code
+that a screen file built from macros loads or opens nothing when the caller hands values
+that would make it a host, a scheme or a climb out of the screens.
 
 The tests are deselected by default. One-time setup, with a JDK 21 or newer in `JAVA_HOME` (Phoebus 6 needs it) and
 Maven on `PATH`:
