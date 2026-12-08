@@ -3,6 +3,7 @@
   "qtMapping": { "class": "PyDMSymbol", "extends": "QWidget", "header": "pydm.widgets.symbol" },
   "qtPropMap": {
     "channel": { "to": "pv", "transform": "stripProtocol" },
+    "bit": { "to": "bit" },
     "onColor": { "to": "onColor" },
     "offColor": { "to": "offColor" }
   }

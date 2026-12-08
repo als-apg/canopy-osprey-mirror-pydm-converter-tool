@@ -144,7 +144,9 @@
                   "value": "1",
                   "description": "Set DEV2"
                 }
-              ]
+              ],
+              "foregroundColor": "#000000",
+              "backgroundColor": "#d2d2d2"
             },
             "geometry": {
               "x": 28,
@@ -164,7 +166,8 @@
                 "LIMIT": "3",
                 "D": "${D}",
                 "X": "DEV2"
-              }
+              },
+              "resize": "scroll"
             },
             "geometry": {
               "x": 28,

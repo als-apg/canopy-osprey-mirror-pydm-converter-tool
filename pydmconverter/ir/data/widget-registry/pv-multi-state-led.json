@@ -1,0 +1,14 @@
+{
+  "id": "pv-multi-state-led",
+  "qtPropMap": {
+    "channel": { "to": "pv", "transform": "stripProtocol" },
+    "severityChannels": { "to": "severity_channels" },
+    "states": { "to": "states" },
+    "fallbackLabel": { "to": "fallbackLabel" },
+    "fallbackColor": { "to": "fallbackColor" },
+    "square": { "to": "square" },
+    "lineColor": { "to": "lineColor" },
+    "foregroundColor": { "to": "foregroundColor" },
+    "fontSize": { "to": "fontSize" }
+  }
+}

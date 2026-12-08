@@ -76,6 +76,35 @@ def test_malformed_input_raises_parse_error():
         convert_bytes(b"<display><widget></display>", kind="bob")
 
 
+def test_undeclared_display_background_is_the_colour_files_background(tmp_path):
+    color_def = tmp_path / "color.def"
+    color_def.write_text("Background = 188, 188, 188\n", encoding="utf-8")
+    data = (
+        b'<display version="2.0.0"><name>D</name><widget type="label" version="2.0.0"><name>L</name></widget></display>'
+    )
+    path = tmp_path / "panel.bob"
+    path.write_bytes(data)
+    wire = to_wire_dict(bob_file_to_ir(path, color_def_path=color_def))
+    assert wire["root"]["props"]["backgroundColor"] == "#bcbcbc"
+
+
+def test_polyline_box_is_its_points_extent():
+    """Phoebus draws the points offset by x/y, whatever the authored width and height."""
+    body = "".join(
+        f'<widget type="polyline" version="2.0.0"><name>L{i}</name><x>752</x><y>{y}</y>'
+        f"<width>{width}</width><height>1</height>"
+        '<points><point x="0" y="0"/><point x="740" y="0"/></points></widget>'
+        for i, (y, width) in enumerate([(10, 1492), (20, 0)])
+    )
+    data = f'<display version="2.0.0"><name>D</name><width>1502</width><height>40</height>{body}</display>'
+    wire = to_wire_dict(convert_bytes(data.encode(), kind="bob"))
+    assert [c["geometry"] for c in wire["root"]["children"]] == [
+        {"x": 752, "y": 10, "width": 740, "height": 1},
+        {"x": 752, "y": 20, "width": 740, "height": 1},
+    ]
+    assert wire["root"]["geometry"]["width"] == 1502
+
+
 def test_screen_metadata_and_source_type():
     ir = _convert("defaults")
     assert ir.id == "defaults"
@@ -107,7 +136,11 @@ def test_defaults_fixture_acceptance():
     assert nodes["pv-text-input"]["props"]["fontSize"] == 16
     assert nodes["line"]["props"]["arrowEnd"] is True
     assert nodes["line"]["props"]["arrowStart"] is False
-    assert nodes["embedded-display"]["props"] == {"file": "embedded/_host.screen.json", "macros": {"HOST": "${P}HOST"}}
+    assert nodes["embedded-display"]["props"] == {
+        "file": "embedded/_host.screen.json",
+        "macros": {"HOST": "${P}HOST"},
+        "resize": "scroll",
+    }
     assert nodes["image-view"].get("warnings", []) == []
     assert nodes["image-view"]["props"]["src"] == "logo.png"
 
@@ -115,7 +148,7 @@ def test_defaults_fixture_acceptance():
 def test_tabs_become_a_tabs_node_with_a_warning():
     (tabs,) = [n for n in _children("defaults") if n["type"] == "tabs"]
     assert tabs["geometry"] == {"x": 0, "y": 620, "width": 400, "height": 300}
-    assert tabs["warnings"][0].startswith("Tabs: tabs converted to one group per tab")
+    assert tabs["warnings"][0].startswith("Tabs: tabs converted to a tab container")
 
 
 def test_bool_button_modes_and_images():
@@ -341,13 +374,28 @@ def test_group_macros_apply_to_descendants():
 def test_display_macros_background_and_size():
     wire = _wire("macros")
     assert wire["macros"] == [
+        {"name": "EPSFile", "default": "Mod1EPS.screen.json"},
         {"name": "P", "default": "SR:"},
         {"name": "R", "default": "STATION3-KNOB:"},
         {"name": "HOSTP", "default": "${HOST}"},
-        {"name": "EPSFile", "default": "Mod1EPS.screen.json"},
     ]
     assert wire["root"]["props"]["backgroundColor"] == "#c8c8c8"
     assert wire["root"]["children"][0]["props"]["pv"] == "${P}${R}VAL"
+
+
+def test_a_reference_with_a_default_is_carried_and_not_declared():
+    """Phoebus applies ``$(NAME=default)`` when NAME has no value; a declared macro always has one."""
+    data = (
+        b'<display version="2.0.0"><name>M</name>'
+        b'<widget type="textupdate" version="2.0.0"><name>T</name><pv_name>$(P=DEV:1):VAL $(Q)</pv_name>'
+        b"<tooltip>$(TIP=no tip)</tooltip></widget></display>"
+    )
+    wire = to_wire_dict(convert_bytes(data, kind="bob"))
+    assert validate_screen_json(wire) == []
+    (node,) = wire["root"]["children"]
+    assert node["props"]["pv"] == "${P=DEV:1}:VAL ${Q}"
+    assert node["props"]["hoverLabel"] == "${TIP=no tip}"
+    assert wire["macros"] == [{"name": "Q", "default": ""}]
 
 
 def test_display_macros_with_names_the_ir_rejects():
@@ -373,7 +421,7 @@ def test_rule_token_forms():
     (node,) = _children("rule_tokens")
     value, severity = node["rules"]
     assert value["conditions"][1]["expression"].startswith("floor({1}) == 2")
-    assert [p["name"] for p in severity["pvs"]] == ["SR:A", "SR:A.SEVR"]
+    assert [p["name"] for p in severity["pvs"]] == ["SR:A"]
     assert severity["default"] == "#010203"  # trailing literal-true arm
     assert node["warnings"] == [
         "Tokens: rule 'macro' condition not lowered: !(pv0 == ${COLOR_CODE})",
@@ -413,7 +461,8 @@ def test_pvstr_compare_on_gateway_pv_warns():
 def test_alarm_boilerplate_and_guard():
     real, loc, sim, calc = _children("boilerplate")
     rule = real["rules"][0]
-    assert rule["pvs"] == [{"name": "SR:BEAM.SEVR", "trigger": True}]
+    assert rule["pvs"] == [{"name": "SR:BEAM", "trigger": True}]
+    assert rule["conditions"][0]["expression"] == "severity({0})==1"
     assert [c["value"] for c in rule["conditions"]] == ["#ff8000", "#ff0000", "#ff00ff"]
     assert rule["default"] == "#00ff00"
     assert "meta" not in real or real["meta"] is None
@@ -689,10 +738,25 @@ def test_bool_button_images_led_by_a_macro_are_dropped():
     ]
 
 
-def test_embedded_file_led_by_a_macro_is_dropped():
+def test_embedded_file_led_by_a_macro_is_kept():
+    """The runtime expands it when the screen opens and loads it only as a plain path."""
     embedded = _wire("macros")["root"]["children"][1]
-    assert "file" not in embedded["props"]
-    assert embedded["warnings"] == ["Child: file '$(EPSFile)' is not a file path; dropped"]
+    assert embedded["props"]["file"] == "${EPSFile}"
+    assert "warnings" not in embedded
+
+
+def test_embedded_file_after_a_directory_macro_is_the_converted_screen():
+    node = _one_widget('<widget type="embedded" version="2.0.0"><name>W</name><file>$(DIR)panel.bob</file></widget>')
+    assert node["props"]["file"] == "${DIR}panel.screen.json"
+    assert "warnings" not in node
+
+
+def test_an_embedded_macro_value_naming_a_display_names_the_converted_screen():
+    node = _one_widget(
+        '<widget type="embedded" version="2.0.0"><name>W</name><file>$(F)</file>'
+        "<macros><F>part.bob</F><P>DEV:1</P></macros></widget>"
+    )
+    assert node["props"]["macros"] == {"F": "part.screen.json", "P": "DEV:1"}
 
 
 # --------------------------------------------------------------------------
@@ -842,9 +906,17 @@ def _one_widget(body: str) -> dict:
 )
 @pytest.mark.parametrize(
     ("widget", "prop"),
-    [("picture", "file"), ("embedded", "file"), ("bool_button", "on_image"), ("bool_button", "off_image")],
+    [("picture", "file"), ("bool_button", "on_image"), ("bool_button", "off_image")],
 )
 def test_file_props_that_are_not_paths_are_dropped(widget, prop, ref):
+    node = _one_widget(f'<widget type="{widget}" version="2.0.0"><name>W</name><{prop}>{ref}</{prop}></widget>')
+    assert ref not in str(node["props"])
+    assert f"W: {prop} {ref!r} is not a file path; dropped" in node["warnings"]
+
+
+@pytest.mark.parametrize("ref", ["javascript:alert(1)", "https://evil.example/x.bob", "//evil.example/x.bob"])
+def test_embedded_files_that_are_not_paths_are_dropped(ref):
+    widget, prop = "embedded", "file"
     node = _one_widget(f'<widget type="{widget}" version="2.0.0"><name>W</name><{prop}>{ref}</{prop}></widget>')
     assert ref not in str(node["props"])
     assert f"W: {prop} {ref!r} is not a file path; dropped" in node["warnings"]

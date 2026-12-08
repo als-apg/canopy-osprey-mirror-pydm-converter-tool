@@ -18,7 +18,8 @@ Phoebus. The adapter sorts what it converts into three tiers, used in its docstr
 warnings:
 
 - **Tier 0**: scripts lowered declaratively. The EDM-to-Phoebus alarm-colour boilerplate
-  becomes a severity rule on `<pv>.SEVR`; a script that reads PVs, does arithmetic and
+  becomes a severity rule on `severity({0})` of the PV itself (its own alarm state, no
+  `.SEVR` record field); a script that reads PVs, does arithmetic and
   is the sole writer of one `loc://` PV becomes a formula (at most 500 expression nodes
   once inlined), with every reader of that PV retargeted to `formula://<name>`.
 - **Tier 1**: actions. A widget's `<actions>` (`open_display`, `write_pv`, `command`,
@@ -28,10 +29,15 @@ warnings:
   relative (a protocol-relative `//host/...` is neither) is dropped with a warning; so
   is any file a display names (`open_file`,
   `open_display`, embedded/picture files, button images, `file` rule values) that is
-  not a path, or that starts with a macro. The one exception is a screen an action or a
-  navigation tab opens (`open_display`): the runtime opens it only by finding the
-  expanded name in the deployment's list of screens, so `$(dir)panel.bob` is kept. An `action_button` with two or more
-  actions and no `execute_as_one` (BOY: `hook_all`) is a menu in Phoebus, so it gets
+  not a path, or that starts with a macro. The exceptions are a screen an action opens
+  (`open_display`): the runtime opens it only by finding the expanded name in the
+  deployment's list of screens, so `$(dir)panel.bob` is kept; and an embedded display,
+  template or navigation tab file, which the runtime loads only when the expanded name
+  is still a plain path (no scheme, no host). The macros handed to such a screen pass
+  the same check: a value that names a display (`F=panel.bob`) is dropped with a
+  warning when it is not a plain path, and a file whose macros, put in place, name a
+  scheme or host (`$(F)` with `F=//host/x`) is refused as a file that does. An
+  `action_button` with two or more actions and no `execute_as_one` (BOY: `hook_all`) is a menu in Phoebus, so it gets
   `actionsAsMenu: true`; each action keeps its `<description>` as the menu item's
   name. Phoebus offers the actions of other widgets in their context menu; on a label,
   readout, shape, picture, LED, byte monitor, progress bar or meter they become the
@@ -49,15 +55,28 @@ then asks before every write of the node (its click actions and its own widget's
 cannot ask on one edge only, so a `bool_button` confirmed on push or release is
 confirmed on both, and a rule that switches the dialog leaves it always on; both warn.
 
-The runtime has no password and cannot disable a control, so a writing widget with a
-`password`, `<enabled>false</enabled>` or a rule on `enabled` becomes a read-only widget
-on the same channel (a `pv-label` readout; a `pv-led` for `bool_button` and `checkbox`),
-with a warning. On an `action_button` such a guard drops the `write_pv` actions and keeps
-the others; a button that is only statically disabled runs nothing, as in Phoebus. A
-`bit` of 0 or more on an `led` makes it a 1-bit `pv-byte-led` on that bit; a `bit` of 1
-or more on a `bool_button` or `checkbox` does the same and the widget no longer writes
-(the runtime would write the whole channel), with a warning. Bit 0 is their default,
-which Phoebus does not write out, and converts as a plain on/off control.
+The runtime has no password, so a writing widget with a `password` becomes a read-only
+widget on the same channel (a `pv-label` readout; a `pv-led` for `bool_button` and
+`checkbox`), with a warning, and on an `action_button` the password drops the
+`write_pv` actions and keeps the others. `<enabled>false</enabled>` becomes the node's
+`enabled: false`, and a rule on `enabled` lowers to an `enabled` rule (its default the
+static value); the runtime then disables the node: no write, no action, drawn faded.
+The runtime disables a node only on a literal `false`, so an `enabled` written with a
+macro (`$(EN)`) or as text that is not true or false, a rule on `enabled` that does not
+lower, a rule whose value or default is not true or false, and a script that is not
+converted but sets `enabled` (`setPropertyValue("enabled", …)`, `propEnabled().setValue`)
+all make the node `enabled: false`, with a warning.
+
+A `bit` of 0 or more on an `led` is the node's `bit` (a macro is carried as its text):
+the runtime shows that bit. On a `bool_button`, `checkbox` or `slide_button`, a bit from
+0 to 31 is the node's `bit`, and so is the default bit 0 that Phoebus does not write
+out: the runtime shows that bit and writes the channel's current word with only that
+bit changed, as Phoebus does, and writes nothing while it does not know the current
+word as a whole number. A bit written with a macro is carried as its text (`${BIT}`);
+the runtime substitutes it and writes nothing unless it reads 0 to 31. A bit of -1
+carries no `bit`: the control shows the whole value (on when it is not 0) and writes 1
+or 0. A bit above 31, negative other than -1, or text that is not a number makes the
+control read-only (a `pv-led`, warned), because the runtime cannot change one bit for it.
 
 ## Module layout
 
@@ -106,8 +125,16 @@ which Phoebus does not write out, and converts as a plain on/off control.
 - **`actions.py`** — lowers a widget's `<actions>` list into the Screen Builder's
   `props.actions` shape (`open_display`, `write_pv`, `command`/`execute`,
   `open_webpage`, `open_file`, `close_display`).
-- **`tabs.py`** — `tabs` widgets: page groups, header buttons and the local channel
-  that switches them (see table 1 below).
+- **`tabs.py`** — `tabs` widgets: the tab container's props and one group per page
+  (see table 1 below).
+- **`multistate.py`** — `multi_state_led` widgets: the `states` list (value, label,
+  colour per state, with Phoebus's defaults for fields the file leaves out).
+- **`stripchart.py`** — `stripchart` widgets: the time span a `start` (or `time_range`)
+  names, in seconds, and the trace type; the adapter builds the traces and value axes.
+- **`symbols.py`** — `symbol` and `text-symbol` widgets: an `image-view` or a
+  `text-label` whose `src` or `text` a rule picks from the symbols by the PV's value.
+- **`template.py`** — `template` widgets: one `embedded-display` per instance (see
+  table 1 below).
 - **`meta.py`** — `build_meta`: assembles the `meta.comment` carry-over for whatever a
   widget could not lower (an unmatched script, a Jython `execute` action, a declined
   formula PV), one block per item in document order, each headed by a one-line
@@ -122,13 +149,19 @@ which Phoebus does not write out, and converts as a plain on/off control.
 
 1. **`BOB_TO_QT_CLASS`** — Phoebus widget `type` -> `(Qt class, registry id)`, e.g.
    `action_button` -> `("QPushButton", "regular-button")`, `led` -> `("PyDMSymbol",
-   "pv-led")`. `tabs` is absent: `tabs.py` lowers it to a `tabs` node (drawn as a group)
-   holding one `group` per page, each shown by a `visible` rule while the screen-local
-   channel `loc://__tabs_<n>` holds its index, and one header `regular-button` per page
-   that writes that index; the page shown at load is `active_tab`. Page widgets convert as
+   "pv-led")`. `tabs` is absent: `tabs.py` lowers it to a `tabs` node that names its
+   pages (`tabs`, with `activeTab`, `tabHeight`, `tabDirection`, the body's
+   `backgroundColor`), which the runtime draws as a tab container, one `group` child per
+   page; which page shows is held per rendered instance. Page widgets convert as
    anywhere else, placed relative to the page body below (or, vertical, beside) the
-   `tab_height` header band. `navtabs` is absent too: `navtabs.py` lowers it to a frameless group of
-   open-display buttons, one per tab with that tab's own file and macros (the tab body is not embedded).
+   `tab_height` header band. `navtabs` is absent too: `navtabs.py` lowers it to a `tabs` node
+   (with `tabWidth`, `tabSpacing`, `selectedColor` and `deselectedColor`, so the runtime draws
+   Phoebus's fixed-size tab buttons) whose pages are `embedded-display` nodes, one per tab with
+   that tab's file and macros, scrolled (`resize: scroll`) in the body beside the buttons.
+   `template` is absent: `template.py` lowers it to a frameless group of `embedded-display`
+   nodes, one per instance with the widget's macros and then the instance's, laid out as
+   Phoebus does (a column, or a row with `horizontal`; `gap` apart; a new row or column
+   after `wrap_count`). Each copy's size is the widget's saved size shared out among them.
 2. **`BOB_TO_QT_PROP`** / **`BOB_TO_QT_PROP_BY_TYPE`** — Phoebus property name -> Qt
    property name. The by-type table overrides the generic table per widget type,
    including `None` entries that mean "deliberately not mapped" (e.g.
@@ -138,7 +171,11 @@ which Phoebus does not write out, and converts as a plain on/off control.
    `rectangle` is `transparent: false, line_width: 3, line_color: #0000ff,
    background_color: #1e90ff`; a bare `bool_button` carries On/Off labels and colours;
    and so on). The adapter fills these in whenever the corresponding element is
-   absent, before the prop table runs.
+   absent, before the prop table runs. A colour Phoebus takes from a named widget
+   colour is written as that name (`Text`, `Button_Background`, `Write_Background`,
+   ...), so it follows `color.def`: action buttons, text entries, combos and choice
+   buttons get their foreground and background this way, radios and sliders their
+   foreground.
 4. **`DEFAULT_SIZES`** — `(width, height)` used when a widget's `<width>`/`<height>`
    are absent (`label`/`textupdate`/`textentry`/`rectangle` 100x20, `led` 20x20,
    `group` 300x200, ...). `polyline`/`polygon` instead derive their box from the

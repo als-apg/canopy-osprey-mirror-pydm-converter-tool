@@ -4,6 +4,8 @@
   "qtPropMap": {
     "channel": { "to": "pv", "transform": "stripProtocol" },
     "alarmSensitiveContent": { "to": "alarmSensitive" },
+    "foregroundColor": { "to": "foregroundColor" },
+    "backgroundColor": { "to": "backgroundColor" },
     "fontSize": { "to": "fontSize" }
   }
 }

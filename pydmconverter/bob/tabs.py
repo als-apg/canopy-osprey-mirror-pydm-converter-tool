@@ -1,53 +1,34 @@
-"""Phoebus ``tabs`` -> header buttons and one group per tab, switched by a local PV.
+"""Phoebus ``tabs`` -> a ``tabs`` node that names its pages, one ``group`` child per page.
 
 A Phoebus tabs widget holds pages (``<tabs><tab><name/><children>``) and shows one at a
 time; a click on a tab header selects that tab (``TabsWidget``, drawn by a JavaFX
-``TabPane`` in ``TabsRepresentation``). The IR has no tab container that switches pages,
-so the widget becomes a ``tabs`` node (drawn as a plain group) holding:
+``TabPane`` in ``TabsRepresentation``). The runtime draws a ``tabs`` node that carries
+``tabs`` (the page titles, in child order) as such a container: the headers, one page at
+a time, and which page shows held per rendered instance. So the widget becomes:
 
-* a 0x0 ``pv-label`` declarer for the screen-local channel ``loc://__tabs_<n>`` (an
-  ``int``), initialised to ``active_tab``;
-* one ``rectangle`` for the page body, in the widget's ``background_color`` (Phoebus
-  ``BACKGROUND`` when none is set) with the white border Phoebus draws;
-* per page, a ``group`` whose ``visible`` rule shows it while the channel holds the
-  page's index, with the page's widgets lowered as anywhere else, their ``x``/``y``
-  relative to the page body;
-* per page, a ``regular-button`` header that writes the page's index to the channel,
-  and a thin bar under it shown while the page is selected.
-
-Geometry follows ``TabsWidget``: ``direction`` 0 HORIZONTAL (the default) puts the
-headers in a row above the body, 1 VERTICAL in a column left of it; the header band is
-``tab_height`` (default 30) thick and the body takes the rest of the widget. A header's
-length along the band is estimated from its text and the widget's font size (JavaFX
-sizes a tab to its label).
+* a ``tabs`` node with ``tabs`` (titles), ``activeTab`` (``active_tab``, clamped),
+  ``tabHeight`` (``tab_height``, default 30), ``tabDirection`` (``direction`` 1 is
+  ``vertical``, else ``horizontal``), ``fontSize`` and ``backgroundColor`` (the page body:
+  the widget's ``background_color``, Phoebus ``BACKGROUND`` when none is set);
+* per page, a ``group`` at the page body, with the page's widgets lowered as anywhere
+  else, their ``x``/``y`` relative to the page body: under the ``tab_height`` header band,
+  or beside it for a vertical widget.
 """
 
 from __future__ import annotations
 
-import math
 from collections.abc import Callable
 from typing import Any
 
 from pydmconverter.bob.coercion import font_size
 from pydmconverter.bob.parser import BobWidget, prop_text
 from pydmconverter.ir.macros import normalize_macro_syntax
-from pydmconverter.ir.source import RuleSpec, SourceNode
+from pydmconverter.ir.source import SourceNode
 
-__all__ = ["TABS_WARNING", "active_tab", "tab_channel", "tab_nodes"]
+__all__ = ["TABS_WARNING", "active_tab", "tab_nodes", "tab_props"]
 
-TABS_WARNING = (
-    "{widget}: tabs converted to one group per tab, shown by header buttons that write {channel}; "
-    "the header layout is estimated"
-)
+TABS_WARNING = "{widget}: tabs converted to a tab container, one group per page; the header layout differs"
 _DEFAULT_TAB_HEIGHT = 30
-_DEFAULT_FONT_SIZE = 14
-_HEADER_GAP = 2
-# Header length: per character of text, as a fraction of the font size, plus padding.
-_CHAR_WIDTH = 0.6
-_HEADER_PADDING = 20
-_SELECTED_BAR = 3
-_SELECTED_COLOR = "#000000"
-_BODY_BORDER = "#ffffff"
 _VERTICAL = {"1", "VERTICAL"}
 
 Geometry = tuple[Any, Any, Any, Any]
@@ -67,97 +48,46 @@ def active_tab(widget: BobWidget) -> int:
     return max(0, min(index, len(widget.tabs) - 1))
 
 
-def tab_channel(number: int) -> str:
-    """The screen-local channel holding the selected page of the ``number``-th tabs widget."""
-    return f"loc://__tabs_{number}"
+def _band(widget: BobWidget) -> int:
+    return max(0, _int(widget.props.get("tab_height"), _DEFAULT_TAB_HEIGHT))
 
 
-def _header_length(text: str, size: float) -> int:
-    return math.ceil(len(text) * size * _CHAR_WIDTH) + _HEADER_PADDING
+def _vertical(widget: BobWidget) -> bool:
+    return prop_text(widget.props.get("direction")).strip().upper() in _VERTICAL
 
 
-def tab_nodes(
-    widget: BobWidget,
-    geometry: Geometry,
-    number: int,
-    lower_children: LowerChildren,
-    background: Any,
-) -> list[SourceNode]:
-    """The children of a lowered ``tabs`` node, at absolute ``geometry`` (the widget's box).
+def tab_props(widget: BobWidget, background: Any) -> dict[str, Any]:
+    """The Qt props of the ``tabs`` node (see the ``tabs`` registry ``qtPropMap``)."""
+    props: dict[str, Any] = {
+        "tabNames": [normalize_macro_syntax(tab.name) or f"Tab {i + 1}" for i, tab in enumerate(widget.tabs)],
+        "activeTab": active_tab(widget),
+        "tabHeight": _band(widget),
+        "tabDirection": "vertical" if _vertical(widget) else "horizontal",
+        "backgroundColor": background,
+    }
+    size = font_size(widget.props.get("font"))
+    if size is not None:
+        props["fontSize"] = size
+    return props
 
-    ``number`` makes the channel unique in the screen; ``lower_children(widgets, origin)``
-    lowers a page's widgets with ``origin`` as the absolute corner of the page body;
-    ``background`` is the body colour as the adapter coerced it.
+
+def tab_nodes(widget: BobWidget, geometry: Geometry, lower_children: LowerChildren) -> list[SourceNode]:
+    """One ``group`` per page of ``widget``, at the page body of absolute ``geometry``.
+
+    ``lower_children(widgets, origin)`` lowers a page's widgets with ``origin`` as the
+    absolute corner of the page body.
     """
     x, y, width, height = geometry
-    channel = tab_channel(number)
-    band = max(0, _int(widget.props.get("tab_height"), _DEFAULT_TAB_HEIGHT))
-    vertical = prop_text(widget.props.get("direction")).strip().upper() in _VERTICAL
-    size = font_size(widget.props.get("font")) or _DEFAULT_FONT_SIZE
-    body: Geometry = (x + band, y, width - band, height) if vertical else (x, y + band, width, height - band)
-
-    nodes: list[SourceNode] = [
+    band = _band(widget)
+    body: Geometry = (x + band, y, width - band, height) if _vertical(widget) else (x, y + band, width, height - band)
+    return [
         SourceNode(
-            qt_class="PyDMLabel",
-            qt_props={"channel": f"{channel}?type=int&init={active_tab(widget)}"},
-            registry_id="pv-label",
-            geometry=(0, 0, 0, 0),
-            raw_class="PyDMLabel",
-            raw_props={"name": f"{widget.name}.tab"},
-        ),
-        SourceNode(
-            qt_class="PyDMDrawingRectangle",
-            qt_props={"brushFill": True, "brushColor": background, "penColor": _BODY_BORDER, "penWidth": 1},
-            registry_id="rectangle",
+            qt_class=None,
+            qt_props={"layoutMode": "absolute"},
+            registry_id="group",
             geometry=body,
             raw_class="tabs",
-        ),
+            children=lower_children(tab.children, (body[0], body[1])),
+        )
+        for tab in widget.tabs
     ]
-    headers: list[SourceNode] = []
-    offset = 0
-    for index, tab in enumerate(widget.tabs):
-        name = normalize_macro_syntax(tab.name) or f"Tab {index + 1}"
-        shown = (f"{{0}} == {index}", True)
-        nodes.append(
-            SourceNode(
-                qt_class=None,
-                qt_props={"layoutMode": "absolute"},
-                registry_id="group",
-                geometry=body,
-                rules=[RuleSpec("visible", f"tab {name}", [(channel, True)], [shown], False)],
-                raw_class="tabs",
-                children=lower_children(tab.children, (body[0], body[1])),
-            )
-        )
-        length = _header_length(name, size)
-        if vertical:
-            header: Geometry = (x, y + offset, band, length)
-            bar: Geometry = (x, y + offset, _SELECTED_BAR, length)
-        else:
-            header = (x + offset, y, length, band)
-            bar = (x + offset, y + band - _SELECTED_BAR, length, _SELECTED_BAR)
-        offset += length + _HEADER_GAP
-        headers.append(
-            SourceNode(
-                qt_class="QPushButton",
-                qt_props={
-                    "text": name,
-                    "fontSize": size,
-                    "actions": [{"type": "write_pv", "pvName": channel, "value": index}],
-                },
-                registry_id="regular-button",
-                geometry=header,
-                raw_class="tabs",
-            )
-        )
-        headers.append(
-            SourceNode(
-                qt_class="PyDMDrawingRectangle",
-                qt_props={"brushFill": True, "brushColor": _SELECTED_COLOR, "penWidth": 0},
-                registry_id="rectangle",
-                geometry=bar,
-                rules=[RuleSpec("visible", f"tab {name} selected", [(channel, True)], [shown], False)],
-                raw_class="tabs",
-            )
-        )
-    return nodes + headers

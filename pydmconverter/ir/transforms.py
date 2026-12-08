@@ -136,6 +136,8 @@ def first_of(value: Any) -> Any:
 
 # Display-file suffixes of every front-end (PyDM, EDM, MEDM, Phoebus bob, BOY opi).
 _SCREEN_SOURCE_EXTENSIONS = (".ui", ".edl", ".adl", ".bob", ".opi")
+# A macro reference with a default, ``${F=panel.bob}``: the default is a name too.
+_MACRO_DEFAULT_RE = re.compile(r"\$\{(\w+)=([^{}$]*)\}")
 
 
 def screen_ref(value: Any) -> Any:
@@ -147,12 +149,13 @@ def screen_ref(value: Any) -> Any:
     ref would collide. Suffixes match case-insensitively (``Panel.EDL``) and
     the rest of the ref keeps its case. Takes the first of a ``filenames``
     stringlist; leaves already-``.screen.json`` and macro-only/empty refs alone.
+    A macro default that names a display (``${F=panel.bob}``) is rewritten the same way.
     """
     if isinstance(value, (list, tuple)):
         value = value[0] if value else DROP
     if value is DROP or not isinstance(value, str) or not value.strip():
         return DROP if value is DROP else value
-    ref = value.strip().replace("\\", "/")
+    ref = _MACRO_DEFAULT_RE.sub(_default_screen_ref, value.strip().replace("\\", "/"))
     lowered = ref.lower()
     if lowered.endswith(".screen.json"):
         return ref
@@ -165,6 +168,19 @@ def screen_ref(value: Any) -> Any:
     if "${" in ref or "$(" in ref:
         return ref
     return ref + ".screen.json"
+
+
+def _default_screen_ref(match: re.Match[str]) -> str:
+    """``${NAME=default}`` with a default that names a display file as its converted screen.
+
+    Only the source suffix changes; the rest of the default stays as it was checked.
+    """
+    name, default = match.group(1), match.group(2)
+    lowered = default.lower()
+    for ext in _SCREEN_SOURCE_EXTENSIONS:
+        if lowered.endswith(ext):
+            return f"${{{name}={default[: -len(ext)]}.screen.json}}"
+    return match.group(0)
 
 
 def edm_line_style(value: Any) -> Any:

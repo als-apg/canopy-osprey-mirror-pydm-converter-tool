@@ -6,8 +6,13 @@
     "writeOnPress": { "to": "writeOnEnter" },
     "precision": { "to": "precision" },
     "precisionFromPV": { "to": "precisionFromPV", "transform": "falseOnly" },
+    "displayFormat": { "to": "format" },
+    "entryShowUnits": { "to": "showUnits" },
+    "revertOnBlur": { "to": "revertOnBlur" },
     "placeholderText": { "to": "placeholder" },
     "alarmSensitiveContent": { "to": "alarmSensitive" },
+    "foregroundColor": { "to": "foregroundColor" },
+    "backgroundColor": { "to": "backgroundColor" },
     "fontSize": { "to": "fontSize" }
   }
 }

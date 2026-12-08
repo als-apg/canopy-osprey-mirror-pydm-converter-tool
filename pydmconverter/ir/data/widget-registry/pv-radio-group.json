@@ -4,6 +4,12 @@
   "qtPropMap": {
     "channel": { "to": "pv", "transform": "stripProtocol" },
     "orientation": { "to": "orientation", "transform": "qtOrientation" },
+    "variant": { "to": "variant" },
+    "items": { "to": "items" },
+    "itemsFromPV": { "to": "itemsFromPV" },
+    "selectedColor": { "to": "selectedColor" },
+    "foregroundColor": { "to": "foregroundColor" },
+    "backgroundColor": { "to": "backgroundColor" },
     "fontSize": { "to": "fontSize" }
   }
 }

@@ -27,6 +27,10 @@ from pydmconverter.ir.registry import VendoredRegistry
         ("xyplot", (400, 300)),
         ("tabs", (400, 300)),
         ("arc", (100, 100)),
+        ("template", (400, 300)),
+        ("choice", (100, 43)),
+        ("radio", (100, 60)),
+        ("navtabs", (500, 300)),
         ("combo", (100, 20)),  # anything else falls back to 100x20
     ],
 )
@@ -37,7 +41,8 @@ def test_default_size(widget_type, expected):
 def test_every_default_size_row_is_tested():
     tested = {
         "label", "textupdate", "textentry", "rectangle", "ellipse", "action_button",
-        "bool_button", "led", "group", "embedded", "xyplot", "tabs", "arc",
+        "bool_button", "led", "group", "embedded", "xyplot", "tabs", "arc", "template", "choice", "radio",
+        "navtabs",
     }  # fmt: skip
     assert set(bob_qt.DEFAULT_SIZES) == tested
 
@@ -160,15 +165,33 @@ def test_defaults_match_proposal():
         "background_color": "Read_Background",
         "border_alarm_sensitive": True,
     }
-    assert bob_qt.BOB_DEFAULTS["textentry"] == bob_qt.BOB_DEFAULTS["meter"] == {"border_alarm_sensitive": True}
+    assert bob_qt.BOB_DEFAULTS["meter"] == {"border_alarm_sensitive": True}
+    assert bob_qt.BOB_DEFAULTS["textentry"] == {
+        "border_alarm_sensitive": True,
+        "foreground_color": "Text",
+        "background_color": "Write_Background",
+        "show_units": True,
+    }
+    button_colors = {"foreground_color": "Text", "background_color": "Button_Background"}
+    assert bob_qt.BOB_DEFAULTS["action_button"] == button_colors
+    assert bob_qt.BOB_DEFAULTS["combo"] == {**button_colors, "border_alarm_sensitive": True}
+    assert bob_qt.BOB_DEFAULTS["choice"] == {
+        **button_colors,
+        "selected_color": "#c8c8c8",
+        "horizontal": True,
+        "items_from_pv": True,
+    }
+    assert bob_qt.BOB_DEFAULTS["radio"] == {"foreground_color": "Text", "horizontal": True, "items_from_pv": True}
+    assert bob_qt.BOB_DEFAULTS["scaledslider"] == {"foreground_color": "Text"}
     assert bob_qt.BOB_DEFAULTS["bool_button"] == {
         "on_label": "On",
         "off_label": "Off",
         "on_color": "#3cff3c",
         "off_color": "#3c643c",
+        "border_alarm_sensitive": True,
     }
-    assert bob_qt.BOB_DEFAULTS["led"] == {"on_color": "#00ff00", "off_color": "#3c643c"}
-    assert bob_qt.DISPLAY_BACKGROUND_DEFAULT == "#ffffff"
+    assert bob_qt.BOB_DEFAULTS["led"] == {"on_color": "#00ff00", "off_color": "#3c643c", "border_alarm_sensitive": True}
+    assert bob_qt.DISPLAY_BACKGROUND_DEFAULT == "Background"
 
 
 # --- bool_button mode ------------------------------------------------------------
@@ -190,7 +213,7 @@ def test_bool_button_mode_props_exist_on_pv_button():
 
 
 def test_rule_direct_targets():
-    assert set(bob_qt.RULE_DIRECT_TARGETS) == {"visible", "x", "y", "width", "height"}
+    assert set(bob_qt.RULE_DIRECT_TARGETS) == {"visible", "x", "y", "width", "height", "enabled"}
 
 
 @pytest.mark.parametrize(

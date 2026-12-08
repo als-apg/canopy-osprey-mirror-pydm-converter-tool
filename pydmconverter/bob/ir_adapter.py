@@ -32,13 +32,20 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from pydmconverter.bob.actions import ActionContext, action_button_label, lower_actions
+from pydmconverter.bob.actions import (
+    ActionContext,
+    action_button_label,
+    display_macros,
+    lower_actions,
+    macro_values,
+)
 from pydmconverter.bob.bob_qt import (
     ALARM_BORDER_TYPES,
     BOB_DEFAULTS,
     BOOL_BUTTON_MODE,
     DISPLAY_BACKGROUND_DEFAULT,
     DISPLAY_DEFAULT_SIZE,
+    EMBED_RESIZE,
     READBACK_COPY,
     TRANSPARENT_BG_RULE_TYPES,
     WRITER_TYPES,
@@ -58,22 +65,25 @@ from pydmconverter.bob.coercion import (
 )
 from pydmconverter.colors import ColorContext, SchemeLike, named_color
 from pydmconverter.pairing import NamedColor, pair_text_colors
-from pydmconverter.bob.formula_pv import lower_formula_pv
-from pydmconverter.bob.gates import FILE_REFERENCE_WARNING, file_reference
+from pydmconverter.bob.formula_pv import _PV_REF_RE, lower_formula_pv
+from pydmconverter.bob.gates import FILE_REFERENCE_WARNING, file_reference, has_macro, screen_file
 from pydmconverter.bob.groups import child_geometry, group_node
 from pydmconverter.bob.local_pv import local_pv_key, plan_declarers, rewrite_local_pv
 from pydmconverter.bob.meta import build_meta
-from pydmconverter.bob.navtabs import NAVTABS_WARNING, navtab_buttons
+from pydmconverter.bob.multistate import led_states
+from pydmconverter.bob.navtabs import navtab_pages, navtab_props
 from pydmconverter.bob.parser import BobDisplay, BobRule, BobWidget, parse_bob, prop_text
 from pydmconverter.bob.rules import RuleContext, coerce_value, is_true, lower_rule
 from pydmconverter.bob.scripts import ScriptFileContext, build_writer_census, match_alarm_boilerplate, match_loc_formula
-from pydmconverter.bob.tabs import TABS_WARNING, tab_channel, tab_nodes
+from pydmconverter.bob.stripchart import DEFAULT_SPAN_S, STRIPCHART_HISTORY_WARNING, time_span, trace_type
+from pydmconverter.bob.symbols import image_symbol, symbol_list, text_symbol
+from pydmconverter.bob.tabs import TABS_WARNING, tab_nodes, tab_props
+from pydmconverter.bob.template import template_nodes
 from pydmconverter.ir.builder import IRBuilder
 from pydmconverter.ir.macros import normalize_macro_syntax
 from pydmconverter.ir.model import ScreenIR
 from pydmconverter.ir.registry import RegistryClient, VendoredRegistry
 from pydmconverter.ir.source import RuleSpec, SourceNode, conversion_failure
-from pydmconverter.ir.transforms import screen_ref
 
 __all__ = ["SOURCE_TYPE", "bob_file_to_ir"]
 
@@ -113,6 +123,7 @@ _STRUCTURAL_PROPS = frozenset(
         "arrows",
         "visible",
         "show_confirm_dialog",
+        "confirm_dialog",
         "confirm_message",
         "password",
         "enabled",
@@ -122,7 +133,40 @@ _STRUCTURAL_PROPS = frozenset(
 # (widget type, prop) pairs the prop table leaves unmapped because another module reads
 # them: ``groups.group_style`` consumes a group's ``style``; ``_xyplot`` consumes an
 # xyplot's ``x_axis`` and ``show_legend``. Not recorded as dropped.
-_BOB_CONSUMED = frozenset({("group", "style"), ("xyplot", "x_axis"), ("xyplot", "show_legend")})
+_BOB_CONSUMED = frozenset(
+    {
+        ("group", "style"),
+        ("xyplot", "x_axis"),
+        ("xyplot", "show_legend"),
+        ("symbol", "symbols"),
+        ("symbol", "initial_index"),
+        ("symbol", "array_index"),
+        ("symbol", "preserve_ratio"),
+        ("text-symbol", "symbols"),
+        ("text-symbol", "array_index"),
+        ("multi_state_led", "states"),
+        ("stripchart", "start"),
+        ("stripchart", "end"),
+        ("stripchart", "time_range"),
+        ("choice", "items"),
+        ("radio", "items"),
+        ("embedded", "resize"),
+        ("textentry", "multi_line"),
+    }
+)
+_SYMBOL_TYPES = frozenset({"symbol", "text-symbol"})
+# A formula PV that is one bit of a word: ``=bitAND(bitRightShift('W', 3), 1)``; the shift
+# may be a macro, which the runtime substitutes.
+_BIT_FORMULA_RE = re.compile(
+    r"=\s*bitAND\(\s*bitRightShift\(\s*"
+    r"""(?:pv\(\s*"(?P<dq>[^"]*)"\s*\)|pv\(\s*'(?P<sq>[^']*)'\s*\)|`(?P<bt>[^`]*)`|'(?P<q>[^']*)')"""
+    r"\s*,\s*(?P<bit>\d{1,2}|\$\([A-Za-z_]\w*\)|\$\{[A-Za-z_]\w*\})\s*\)\s*,\s*1\s*\)\s*"
+)
+# A formula PV that is the highest alarm severity of PVs: ``=highestSeverity(`A`, `B`)``.
+_HIGHEST_SEVERITY_RE = re.compile(r"=\s*highestSeverity\s*\((.*)\)\s*", re.DOTALL)
+# A formula PV that is one number: ``=1.01``.
+_CONSTANT_FORMULA_RE = re.compile(r"=\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)\s*")
+SYMBOL_ARRAY_INDEX_WARNING = "{widget}: array_index {index} not applied; the symbol follows the PV's whole value"
 # Phoebus trace ``point_type`` -> xy-plot curve ``symbol``.
 _XY_SYMBOL = {0: "none", 1: "square", 2: "circle", 3: "diamond", 4: "x", 5: "triangle"}
 # Phoebus trace ``line_style`` -> Qt::PenStyle (1 solid, 2 dash, 3 dot, 4 dashdot, 5 dashdotdot).
@@ -132,33 +176,53 @@ _XY_TRACE_REF = re.compile(r"\$\(traces\[(\d+)\]\.(x_pv|y_pv|name)\)")
 _SHAPE_TYPES = frozenset({"rectangle", "ellipse", "polygon", "arc"})
 _BUTTON_TYPES = frozenset({"action_button", "bool_button"})
 _POINT_TYPES = frozenset({"polygon", "polyline"})
-_PRECISION_TYPES = frozenset({"textupdate", "textentry"})
+_PRECISION_TYPES = frozenset({"textupdate", "textentry", "spinner"})
 # Kinds for props the rule-target table does not name.
-_EXTRA_KINDS = {"show_units": "bool", "numBits": "number", "startBit": "number"}
+_EXTRA_KINDS = {
+    "show_units": "bool",
+    "numBits": "number",
+    "startBit": "number",
+    "increment": "number",
+    "limits_from_pv": "bool",
+    "buttons_on_left": "bool",
+    "square": "bool",
+    "bar_length": "number",
+    "scale_visible": "bool",
+    "opposite_scale_visible": "bool",
+    "log_scale": "bool",
+    "show_legend": "bool",
+    "show_grid": "bool",
+    "items_from_pv": "bool",
+}
+# How the runtime draws a ``pv-radio-group``: a Phoebus choice is a row (or column) of
+# toggle buttons that fills the widget (``ChoiceButtonRepresentation``), a radio a list
+# of radio buttons at the widget's font (``RadioRepresentation``).
+_CHOICE_VARIANT = {"choice": "buttons", "radio": "radio"}
+# The items a new ChoiceButtonWidget or RadioWidget has: ``Messages.ComboWidget_Item`` + N.
+_DEFAULT_CHOICE_ITEMS = ["Item 1", "Item 2"]
 # Phoebus FormatOption ordinal (or name) -> the IR ``format`` vocabulary (default, decimal,
-# exponential, engineering, hex, binary, string). COMPACT (decimal or exponential by
-# magnitude) and SIGNIFICANT (%g) have none and keep ``default``, the PV's own format;
-# the sexagesimal formats have none either and warn.
+# exponential, engineering, compact, significant, hex, binary, string); the runtime's text
+# widgets write each as Phoebus does. The sexagesimal formats have none and warn.
 _FORMAT = {
     "0": "default",
     "1": "decimal",
     "2": "exponential",
     "3": "engineering",
     "4": "hex",
-    "5": "default",
+    "5": "compact",
     "6": "string",
     "10": "binary",
-    "11": "default",
+    "11": "significant",
     "DEFAULT": "default",
     "DECIMAL": "decimal",
     "EXPONENTIAL": "exponential",
     "ENGINEERING": "engineering",
     "HEX": "hex",
     "HEXADECIMAL": "hex",
-    "COMPACT": "default",
+    "COMPACT": "compact",
     "STRING": "string",
     "BINARY": "binary",
-    "SIGNIFICANT": "default",
+    "SIGNIFICANT": "significant",
 }
 _SEXAGESIMAL = frozenset({"7", "8", "9", "SEXAGESIMAL", "SEXAGESIMAL_HMS", "SEXAGESIMAL_DMS"})
 SEXAGESIMAL_WARNING = "{widget}: sexagesimal format has no equivalent; the value shows in the PV's own format"
@@ -188,23 +252,52 @@ ACTIONS_NOT_CARRIED_WARNING = "{widget}: actions dropped: a click on this {type}
 # A writing widget the runtime cannot guard as the source does becomes this read-only
 # widget on the same channel: a value readout, or an LED for an on/off control.
 _READ_ONLY = ("PyDMLabel", "pv-label")
-_READ_ONLY_BY_TYPE = {"bool_button": ("PyDMSymbol", "pv-led"), "checkbox": ("PyDMSymbol", "pv-led")}
-# One bit of a channel shown as an LED: a 1-bit byte indicator.
-_BIT_LED = ("PyDMByteIndicator", "pv-byte-led")
-# Types whose ``bit`` selects the bit they show; on a writer, the bit it sets. An led's
-# bit defaults to -1 (the whole value); a bool_button's and a checkbox's to 0, which
-# Phoebus's writer leaves out, so there bit 0 is the default case and only a higher bit
-# selects one bit of a word.
-_BIT_TYPES = frozenset({"led", "bool_button", "checkbox"})
+_READ_ONLY_BY_TYPE = {
+    "bool_button": ("PyDMSymbol", "pv-led"),
+    "checkbox": ("PyDMSymbol", "pv-led"),
+    "slide_button": ("PyDMSymbol", "pv-led"),
+}
+# Types whose ``bit`` selects the bit they show; on a writer, the bit it changes (the
+# runtime writes the current word with only that bit changed). An led's bit defaults to
+# -1 (the whole value); a bool_button's, checkbox's and slide_button's to 0, which
+# Phoebus's writer leaves out and which reads and changes bit 0 alone, so such a writer
+# carries bit 0 when the file sets none.
+_BIT_TYPES = frozenset({"led", "bool_button", "checkbox", "slide_button"})
 WRITE_LOCK_WARNING = "{widget}: shown read-only: the source guards its writes with {guard}, which the runtime cannot"
+# The runtime changes one bit only for a ``bit`` it reads as 0 to 31, and writes nothing
+# for another (a macro that substitutes to something else); a literal bit it cannot
+# address has no Phoebus meaning it could keep, so that writer is shown read-only.
+BIT_LOCK_WARNING = (
+    "{widget}: shown read-only: its bit {bit!r} is not a number from 0 to 31 here, "
+    "and the runtime would write the whole value"
+)
+_MAX_BIT = 31
+# A rule on ``enabled`` that does not lower would leave the widget live where the source
+# turns it off, so the widget is disabled outright.
+ENABLED_RULE_DISABLED_WARNING = (
+    "{widget}: disabled: its rule on enabled is not carried, and without it the widget would always be enabled"
+)
+ENABLED_SCRIPT_WARNING = (
+    "{widget}: disabled: a script sets its enabled, which is not carried, and without it "
+    "the widget would always be enabled"
+)
+# A script that sets a widget's ``enabled``: ``setPropertyValue("enabled", ...)`` or
+# ``propEnabled().setValue(...)``, in Python or JavaScript.
+_SETS_ENABLED_RE = re.compile(
+    r"""setPropertyValue\s*\(\s*(["'])enabled\1|\bpropEnabled\s*\(\s*\)\s*\.\s*setValue\s*\("""
+)
+ENABLED_VALUE_WARNING = (
+    "{widget}: disabled: its enabled {value!r} is not true or false here, and the runtime would leave it enabled"
+)
+# Phoebus ``BooleanWidgetProperty`` text, case-insensitive; empty is the default (true).
+_TRUE_TEXT = frozenset({"true", "yes", "1"})
+_FALSE_TEXT = frozenset({"false", "no", "0"})
+ENABLED_RULE_VALUE_WARNING = "{widget}: rule {rule!r} not carried: its enabled value {value!r} is not true or false"
 WRITE_ACTIONS_DROPPED_WARNING = (
     "{widget}: write actions dropped: the source guards them with {guard}, which the runtime cannot"
 )
-DISABLED_ACTIONS_WARNING = "{widget}: actions dropped: the widget is disabled in the source"
 # Named colour Phoebus paints a colour prop with when the widget has no value of its own.
 _RULE_COLOR_FALLBACK = {"background_color": "Background", "foreground_color": "Text"}
-# RGBA of :data:`DISPLAY_BACKGROUND_DEFAULT`, the display background Phoebus paints when none is set.
-_DISPLAY_BACKGROUND_RGB: RGBA = (255, 255, 255, 255)
 # Phoebus polyline ``<arrows>``: 0 NONE, 1 FROM, 2 TO, 3 BOTH.
 _ARROW_START = frozenset({1, 3})
 _ARROW_END = frozenset({2, 3})
@@ -253,8 +346,6 @@ class _File:
     color: ColorContext | None = None
     # id(node) -> {qt prop: (source colour name, RGBA, Phoebus prop)} for the pairing pass.
     named_props: dict[int, dict[str, NamedColor]] = field(default_factory=dict)
-    # How many ``tabs`` widgets have been lowered; numbers each one's page channel.
-    tabs: int = 0
 
 
 # --------------------------------------------------------------------------
@@ -297,13 +388,18 @@ def _raw_props(widget: BobWidget) -> dict[str, Any]:
 
 
 def _size(widget: BobWidget, warn: Callable[[str], None] | None = None) -> tuple[Any, Any]:
-    """(width, height): authored, else the points' bounding box (shapes), else the table."""
-    default_w, default_h = default_size(widget.type)
+    """(width, height): a polyline's or polygon's points, else authored, else the table.
+
+    Phoebus draws a polyline or polygon from its points, offset by x/y and not scaled to
+    the authored size (``PolyBaseRepresentation.scalePoints`` starts at scale 1), so the
+    box is the points' extent whatever ``<width>``/``<height>`` say. A side of 0 (a
+    straight line) becomes 1: a box with no width or height draws nothing.
+    """
     if widget.type in _POINT_TYPES:
         pts = points(widget.props.get("points"))
         if pts:
-            default_w = max(x for x, _y in pts)
-            default_h = max(y for _x, y in pts)
+            return max(1, max(x for x, _y in pts)), max(1, max(y for _x, y in pts))
+    default_w, default_h = default_size(widget.type)
     props = widget.props
     return _number(props.get("width"), default_w, warn, "width"), _number(
         props.get("height"), default_h, warn, "height"
@@ -370,13 +466,14 @@ class _WidgetLowering:
         self.qt_props: dict[str, Any] = {}
         self.dropped_props: list[str] = []
         self.rules: list[RuleSpec] = []
+        # A rule on ``enabled`` was dropped: the widget is disabled (``_enabled``).
+        self.enabled_rule_dropped = False
+        # A script that is not carried sets ``enabled``: the widget is disabled (``_enabled``).
+        self.enabled_script = False
         self.targets: list[tuple[str, str, str]] = []  # (key, formula name, target pv)
         self.unknown = False
         self._script_actions: list[dict] = []
         self.named_props: dict[str, NamedColor] = {}
-        # A ``tabs`` widget: its page channel number and its page-body colour.
-        self.tab_number = 0
-        self.tab_background: Any = None
         # IR props the runtime reads on any node (ir.source.NODE_PROPS).
         self.node_props: dict[str, Any] = {}
 
@@ -415,18 +512,19 @@ class _WidgetLowering:
             if registry_id == "group":
                 self.qt_props["layoutMode"] = "absolute"
         elif widget.type == "navtabs":
-            # A frameless group holding one open-display button per tab (navtabs.py).
+            # A tab container whose pages embed the tab displays (navtabs.py).
+            qt_class, registry_id = None, "tabs"
+            self.qt_props.update(navtab_props(widget, lambda value: self.coerce("color", value), self.warn))
+        elif widget.type == "template":
+            # A frameless group of embedded displays, one per instance (template.py).
             qt_class, registry_id = None, "group"
             self.qt_props["layoutMode"] = "absolute"
-            self.warn(NAVTABS_WARNING.format(widget=self.name))
         elif widget.type == "tabs":
-            # Pages, headers and their channel are built by tabs.py.
+            # A tab container naming its pages; tabs.py builds the props and the pages.
             qt_class, registry_id = None, "tabs"
-            self.state.tabs += 1
-            self.tab_number = self.state.tabs
             background = widget.props.get("background_color", _default_value("background_color", "Background"))
-            self.tab_background = self.coerce("color", background)
-            self.warn(TABS_WARNING.format(widget=self.name, channel=tab_channel(self.tab_number)))
+            self.qt_props.update(tab_props(widget, self.coerce("color", background)))
+            self.warn(TABS_WARNING.format(widget=self.name))
         elif mapped is not None:
             qt_class, registry_id = mapped
         else:
@@ -437,25 +535,21 @@ class _WidgetLowering:
             self.warn(message)
 
         guards = self._write_guards()
-        bit = _int(widget.props.get("bit"), -1) if widget.type in _BIT_TYPES else -1
-        if widget.type != "led" and bit == 0:
-            bit = -1
-        if not self.unknown and bit >= 0:
-            # The runtime's LED shows a whole value; a 1-bit indicator shows the one bit.
-            qt_class, registry_id = _BIT_LED
-            if widget.type != "led":
-                guards.append(f"bit {bit}")
-        if not self.unknown and guards and widget.type in WRITER_TYPES:
-            if bit < 0:
-                qt_class, registry_id = _READ_ONLY_BY_TYPE.get(widget.type, _READ_ONLY)
-            self.warn(WRITE_LOCK_WARNING.format(widget=self.name, guard=" and ".join(guards)))
+        bit, bad_bit = self._bit()
+        if not self.unknown and (guards or bad_bit) and widget.type in WRITER_TYPES:
+            qt_class, registry_id = _READ_ONLY_BY_TYPE.get(widget.type, _READ_ONLY)
+            if guards:
+                self.warn(WRITE_LOCK_WARNING.format(widget=self.name, guard=" and ".join(guards)))
+            if bad_bit:
+                self.warn(BIT_LOCK_WARNING.format(widget=self.name, bit=prop_text(widget.props.get("bit")).strip()))
 
-        if not self.unknown and widget.type not in ("navtabs", "tabs"):
+        if not self.unknown and widget.type not in ("navtabs", "tabs", "template"):
             self._props()
-        if registry_id == _BIT_LED[1]:
-            self.qt_props.update({"numBits": 1, "shift": bit})
+        if bit is not None:
+            self.qt_props["bit"] = bit
         self._rules(registry_id)
         unlowered_scripts = self._scripts(registry_id)
+        self.enabled_script = any(_SETS_ENABLED_RE.search(script.text or "") for script in unlowered_scripts)
         own_actions = self._guard_actions(lower_actions(widget, self.action_ctx), guards)
         actions = own_actions + self._script_actions
         if widget.type == "action_button":
@@ -476,6 +570,7 @@ class _WidgetLowering:
                 self.warn(ACTIONS_NOT_CARRIED_WARNING.format(widget=self.name, type=widget.type))
 
         self._confirm()
+        self._enabled()
         self._hover_label()
 
         meta = build_meta(
@@ -505,20 +600,18 @@ class _WidgetLowering:
         )
 
     def _hover_label(self) -> None:
-        """An authored ``tooltip`` -> ``hoverLabel`` with ``hoverLabelAlways``, on a node that has actions.
+        """An authored ``tooltip`` -> ``hoverLabel`` with ``hoverLabelAlways``.
 
         Phoebus shows a tooltip on every hover, so the label is marked to show in a viewer
         whose hover labels are switched off too.
 
-        The runtime shows a hover label only on a node with actions. Phoebus's default
-        tooltips (``$(actions)`` on a button, ``$(pv_name)`` and ``$(pv_value)`` on a PV
-        widget) say nothing the node does not already show, so a tooltip made only of
-        those is left out; ``$(pv_name)`` in other text becomes the widget's PV. A tooltip
+        Phoebus's default tooltips (``$(actions)`` on a button, ``$(pv_name)`` and
+        ``$(pv_value)`` on a PV widget) say nothing the node does not already show, so a
+        tooltip made only of those is left out; ``$(pv_name)`` in other text becomes the widget's PV. A tooltip
         that shows ``$(pv_value)`` has no static equivalent and is left out too.
         """
         text = prop_text(self.widget.props.get("tooltip")).strip()
-        actions = self.qt_props.get("actions") or self.node_props.get("actions")
-        if not text or not actions or _TOOLTIP_VALUE.search(text):
+        if not text or _TOOLTIP_VALUE.search(text):
             return
         if not _TOOLTIP_BUILTIN.sub("", text).strip():
             return
@@ -547,35 +640,85 @@ class _WidgetLowering:
     def _write_guards(self) -> list[str]:
         """The guards the source puts on this widget's writes that the runtime cannot keep.
 
-        A ``password``, a static ``<enabled>false</enabled>`` and a rule on ``enabled``
-        (it may disable the widget at run time). Each is described for the warning.
+        A ``password``: the runtime has no password prompt. Described for the warning.
         """
-        props = self.widget.props
-        guards: list[str] = []
-        if prop_text(props.get("password")).strip():
-            guards.append("a password")
-        if "enabled" in props and not is_true(props["enabled"], self.rule_ctx, self.name):
-            guards.append("enabled=false")
-        if any(rule.prop_id == "enabled" for rule in self.widget.rules):
-            guards.append("a rule on enabled")
-        return guards
+        if prop_text(self.widget.props.get("password")).strip():
+            return ["a password"]
+        return []
+
+    def _bit(self) -> tuple[int | str | None, bool]:
+        """The ``bit`` to carry (``None``: the whole value) and whether a writer cannot keep it.
+
+        A macro is carried as its text for the runtime to substitute; a writer whose bit
+        does not substitute to 0..31 is inert there. On a writer, no bit is bit 0 (Phoebus's default) and
+        -1 (Phoebus's whole value) carries no bit; a bit above 31, another negative bit or
+        text is refused.
+        """
+        if self.widget.type not in _BIT_TYPES:
+            return None, False
+        writer = self.widget.type != "led"
+        text = prop_text(self.widget.props.get("bit")).strip()
+        if not text:
+            return (0 if writer else None), False
+        if has_macro(text):
+            return normalize_macro_syntax(text), False
+        bit = _number(text, None)
+        if not isinstance(bit, (int, float)):
+            return None, writer
+        bit = int(bit)  # Phoebus truncates a fractional integer property
+        if not writer:
+            return (bit if bit >= 0 else None), False
+        if bit == -1:
+            return None, False
+        if 0 <= bit <= _MAX_BIT:
+            return bit, False
+        return None, True
 
     def _guard_actions(self, actions: list[dict], guards: list[str]) -> list[dict]:
-        """``actions`` with nothing the source guards in a way the runtime cannot.
+        """``actions`` without the ``write_pv`` actions a guard the runtime cannot keep covers.
 
-        A widget disabled in the source with no rule that could enable it runs nothing,
-        as in Phoebus. Under any other guard its ``write_pv`` actions are dropped and the
-        rest (opening a display, a web page) stay.
+        The rest (opening a display, a web page) stay.
         """
         if not guards or not actions:
             return actions
-        if guards == ["enabled=false"]:
-            self.warn(DISABLED_ACTIONS_WARNING.format(widget=self.name))
-            return []
         kept = [action for action in actions if action.get("type") != "write_pv"]
         if len(kept) < len(actions):
             self.warn(WRITE_ACTIONS_DROPPED_WARNING.format(widget=self.name, guard=" and ".join(guards)))
         return kept
+
+    def _enabled(self) -> None:
+        """A static ``<enabled>false</enabled>`` -> the node's ``enabled: false``.
+
+        The runtime disables such a node: its widget writes nothing, its actions do not
+        run, and it is drawn faded. A rule on ``enabled`` carries the static value as its
+        default and alone decides (as ``visible`` does), so the node prop is left out then.
+
+        An ``enabled`` that is not a literal true or false (a macro such as ``$(EN)``, or
+        other text) is disabled (warned): the runtime would read it as enabled.
+
+        A rule on ``enabled`` that is not carried, or a script that is not carried and sets
+        ``enabled``, would leave the widget enabled where the source disables it, so the
+        widget is disabled outright (warned). Its rules on ``enabled`` go too: the runtime
+        lets a rule's output replace the node prop.
+        """
+        if self.enabled_rule_dropped or self.enabled_script:
+            self.rules = [rule for rule in self.rules if rule.target_property != "enabled"]
+            self.node_props["enabled"] = False
+            if self.enabled_rule_dropped:
+                self.warn(ENABLED_RULE_DISABLED_WARNING.format(widget=self.name))
+            if self.enabled_script:
+                self.warn(ENABLED_SCRIPT_WARNING.format(widget=self.name))
+            return
+        if any(rule.target_property == "enabled" for rule in self.rules):
+            return
+        text = prop_text(self.widget.props.get("enabled")).strip()
+        if not text or text.lower() in _TRUE_TEXT:
+            return
+        if text.lower() not in _FALSE_TEXT:
+            # A macro, or text Phoebus would refuse: the runtime disables a node only on
+            # ``false``, so anything but a literal is disabled here.
+            self.warn(ENABLED_VALUE_WARNING.format(widget=self.name, value=text))
+        self.node_props["enabled"] = False
 
     def _confirm(self) -> None:
         """``show_confirm_dialog`` -> ``confirmWrites`` (and ``confirm_message`` -> ``confirmText``).
@@ -586,8 +729,10 @@ class _WidgetLowering:
         switches the dialog leaves it always on (warned).
         """
         props = self.widget.props
-        raw = prop_text(props.get("show_confirm_dialog")).strip().lower()
-        ruled = any(rule.prop_id == "show_confirm_dialog" for rule in self.widget.rules)
+        # A slide_button names the same ConfirmDialog property confirm_dialog.
+        key = "confirm_dialog" if self.widget.type == "slide_button" else "show_confirm_dialog"
+        raw = prop_text(props.get(key)).strip().lower()
+        ruled = any(rule.prop_id == key for rule in self.widget.rules)
         if raw in _CONFIRM_OFF and not ruled:
             return
         self.node_props["confirmWrites"] = True
@@ -599,17 +744,24 @@ class _WidgetLowering:
         elif raw in _CONFIRM_ONE_EDGE:
             self.warn(CONFIRM_EDGE_WARNING.format(widget=self.name, edge=_CONFIRM_ONE_EDGE[raw]))
 
-    def _visible(self) -> bool | None:
+    def _visible(self) -> bool | str | None:
         """``False`` when ``<visible>false</visible>`` is the widget's static visibility.
+
+        A visibility written with a macro (``$(SHOW=false)``) is carried as its text
+        (``${SHOW=false}``): the runtime hides the widget when the substituted text is
+        ``false``, ``no`` or ``0``, as Phoebus's ``BooleanWidgetProperty`` reads it.
 
         A lowered ``visible`` rule already carries that value as its default, and the
         runtime ANDs the base with every rule, so the carrier is left out then: the
         rule alone decides, as in Phoebus.
         """
         value = self.widget.props.get("visible")
-        if value is None or is_true(value, self.rule_ctx, self.name):
+        if value is None or any(rule.target_property == "visible" for rule in self.rules):
             return None
-        if any(rule.target_property == "visible" for rule in self.rules):
+        text = prop_text(value).strip()
+        if has_macro(text):
+            return normalize_macro_syntax(text)
+        if is_true(value, self.rule_ctx, self.name):
             return None
         return False
 
@@ -637,6 +789,14 @@ class _WidgetLowering:
                         self.named_props[qt_prop] = (*named, prop)
 
         self._pv(props)
+        if wtype in _SYMBOL_TYPES:
+            self._symbol(props)
+        elif wtype == "multi_state_led":
+            self.qt_props["states"] = led_states(
+                props.get("states"),
+                lambda element: self._nested_color(element, "state color"),
+                lambda name, rgba: named_color(name, rgba, "state color", self.state.color),
+            )
         if wtype in ALARM_BORDER_TYPES and "channel" in self.qt_props:
             self.node_props["alarmBorder"] = is_true(props.get("border_alarm_sensitive"), self.rule_ctx, self.name)
         self._text(props)
@@ -651,12 +811,35 @@ class _WidgetLowering:
             self.qt_props["orientation"] = "horizontal" if self.coerce("bool", props["horizontal"]) else "vertical"
         if wtype == "bool_button":
             self._bool_button(props)
+        elif wtype == "slide_button":
+            # The switch shows no on/off text (Phoebus draws a plain slide switch).
+            self.qt_props.update({"onLabel": "", "offLabel": ""})
+        elif wtype == "textentry":
+            # TextEntryRepresentation: a single-line field that loses the focus with an
+            # edit not yet sent puts the channel's value back and writes nothing; a
+            # multi-line field sends the edit.
+            if not is_true(props.get("multi_line"), self.rule_ctx, self.name):
+                self.qt_props["revertOnBlur"] = True
         elif wtype == "embedded":
             self._embedded(props)
         elif wtype == "picture":
             self._file_prop(props, "file", "filename")
         elif wtype == "xyplot":
             self._xyplot(props)
+        elif wtype == "stripchart":
+            self._stripchart(props)
+        elif wtype in _CHOICE_VARIANT:
+            self._choices(props)
+
+    def _choices(self, props: dict[str, Any]) -> None:
+        """A choice's or radio's drawing and its ``items`` (shown when the channel gives no enum labels)."""
+        self.qt_props["variant"] = _CHOICE_VARIANT[self.widget.type]
+        element = props.get("items")
+        if isinstance(element, ET.Element):
+            items = [normalize_macro_syntax(item.text or "") for item in element.findall("item")]
+        else:
+            items = list(_DEFAULT_CHOICE_ITEMS)
+        self.qt_props["items"] = items
 
     def _pv(self, props: dict[str, Any]) -> None:
         qt_prop = qt_prop_for(self.widget.type, "pv_name")
@@ -670,6 +853,36 @@ class _WidgetLowering:
             self.declined.append(text)
             self.unknown = True
             return
+        severity_of = _HIGHEST_SEVERITY_RE.fullmatch(text.strip())
+        if severity_of is not None and self.widget.type == "multi_state_led":
+            refs = list(_PV_REF_RE.finditer(severity_of.group(1)))
+            if refs and not _PV_REF_RE.sub("", severity_of.group(1)).replace(",", "").strip():
+                # The highest alarm severity of PVs, which the runtime LED reads itself.
+                self.qt_props["severityChannels"] = [
+                    normalize_macro_syntax(
+                        rewrite_local_pv(
+                            next(g for g in ref.groups() if g is not None).strip(), self.warn, widget=self.name
+                        )
+                    )
+                    for ref in refs
+                ]
+                return
+        bit_of = _BIT_FORMULA_RE.fullmatch(text.strip())
+        if bit_of is not None and self.widget.type == "led":
+            # An LED on one bit of a word, written as a formula: the word and the bit.
+            pv = next(g for g in bit_of.group("dq", "sq", "bt", "q") if g is not None)
+            self.qt_props[qt_prop] = normalize_macro_syntax(rewrite_local_pv(pv.strip(), self.warn, widget=self.name))
+            shift = bit_of.group("bit")
+            self.qt_props["bit"] = int(shift) if shift.isdigit() else normalize_macro_syntax(shift)
+            return
+        constant = _CONSTANT_FORMULA_RE.fullmatch(text.strip())
+        if constant is not None and self.widget.type == "textupdate":
+            # A formula of one number never changes: the text it shows, at the
+            # widget's own precision when it sets one.
+            number = float(constant.group(1))
+            precision = _int(props.get("precision"), -1)
+            self.qt_props["text"] = f"{number:.{precision}f}" if 0 <= precision <= 15 else constant.group(1)
+            return
         channel = self.channel(text)
         if channel is None:
             # A declined formula PV: the registry schemas require a pv, so the node
@@ -681,6 +894,38 @@ class _WidgetLowering:
         copy = READBACK_COPY.get(self.widget.type)
         if copy is not None and copy[0] == qt_prop:
             self.qt_props[copy[1]] = channel
+
+    def _nested_color(self, element: ET.Element, slot: str) -> Any:
+        """A colour inside a structured prop: a scheme role for a named colour, as for a prop."""
+        named = color_name_of(element, self.state.named, self.state.color)
+        if named is not None:
+            return named_color(*named, slot, self.state.color)
+        return self.coerce("color", element)
+
+    def _symbol(self, props: dict[str, Any]) -> None:
+        """A symbol's content and the rule that picks it by the PV's value (symbols.py)."""
+        channel = self.qt_props.pop("channel", None)
+        texts = symbol_list(props.get("symbols"))
+        index = _int(props.get("array_index"), 0)
+        if index > 0:
+            self.warn(SYMBOL_ARRAY_INDEX_WARNING.format(widget=self.name, index=index))
+        if self.widget.type == "text-symbol":
+            text, spec = text_symbol(texts, channel, "text")
+            self.qt_props["text"] = text
+        else:
+            files: list[str | None] = []
+            for raw in texts:
+                file = file_reference(raw) if raw else None
+                if raw and file is None:
+                    self.warn(FILE_REFERENCE_WARNING.format(widget=self.name, what="symbol", reference=raw))
+                files.append(file)
+            start, spec = image_symbol(files, _int(props.get("initial_index"), 0), channel, "src")
+            if start is not None:
+                self.qt_props["filename"] = start
+            if not is_true(props.get("preserve_ratio", "true"), self.rule_ctx, self.name):
+                self.qt_props["stretchMode"] = "stretch"
+        if spec is not None:
+            self.rules.append(spec)
 
     def _text(self, props: dict[str, Any]) -> None:
         if self.widget.type == "action_button" or "text" not in props:
@@ -750,24 +995,38 @@ class _WidgetLowering:
         for prop, qt_prop in (("on_image", "onImage"), ("off_image", "offImage")):
             self._file_prop(props, prop, qt_prop)
 
-    def _file_prop(self, props: dict[str, Any], prop: str, qt_prop: str) -> None:
-        """Set ``qt_prop`` from the file named by ``prop`` when it is a file path; else warn."""
+    def _file_prop(
+        self, props: dict[str, Any], prop: str, qt_prop: str, gate: Callable[[str], str | None] = file_reference
+    ) -> None:
+        """Set ``qt_prop`` from the file named by ``prop`` when ``gate`` passes it; else warn."""
         raw = prop_text(props.get(prop)).strip()
         if not raw:
             return
-        file = file_reference(raw)
+        file = gate(raw)
         if file is None:
             self.warn(FILE_REFERENCE_WARNING.format(widget=self.name, what=prop, reference=raw))
         else:
             self.qt_props[qt_prop] = file
 
     def _embedded(self, props: dict[str, Any]) -> None:
-        self._file_prop(props, "file", "filename")
+        self._file_prop(props, "file", "filename", screen_file)
         # Phoebus expands the embedded display with the widget's effective macros: the
         # group scope, then the widget's own (EmbeddedDisplayRepresentationUtil).
         macros = {**self.widget.macro_scope, **self.widget.macros}
         if macros:
-            self.qt_props["macros"] = {k: normalize_macro_syntax(v) for k, v in macros.items()}
+            raw = prop_text(props.get("file")).strip()
+            values, formed = display_macros(macros, raw, self.name, self.warn)
+            if not formed:
+                # Refused as a refused file is; the values that would have formed it go too.
+                if self.qt_props.pop("filename", None) is not None:
+                    self.warn(FILE_REFERENCE_WARNING.format(widget=self.name, what="file", reference=raw))
+            elif values:
+                self.qt_props["macros"] = values
+        raw = prop_text(props.get("resize")).strip()
+        resize = EMBED_RESIZE.get(raw.upper() or "0")
+        if resize is None:
+            self.warn(f"{self.name}: resize {raw!r} not understood; no resize, with scroll bars")
+        self.qt_props["resize"] = resize or EMBED_RESIZE["0"]
 
     def _xyplot(self, props: dict[str, Any]) -> None:
         traces = props.get("traces")
@@ -788,6 +1047,72 @@ class _WidgetLowering:
         legend = props.get("show_legend")
         # Phoebus shows the legend by default and its writer omits the default value.
         self.qt_props["showLegend"] = is_true(legend, self.rule_ctx, self.name) if legend is not None else True
+
+    def _stripchart(self, props: dict[str, Any]) -> None:
+        """A strip chart's time span, traces and value axes (stripchart.py)."""
+        raw = prop_text(props.get("start", props.get("time_range"))).strip() or "1 minute"
+        span = time_span(raw)
+        if span is None:
+            self.warn(f"{self.name}: strip chart time span {raw!r} not understood; 60 seconds shown")
+        self.qt_props["timeRange"] = span or DEFAULT_SPAN_S
+        end = prop_text(props.get("end")).strip()
+        if end and end.lower() != "now":
+            self.warn(f"{self.name}: strip chart end {end!r} not applied; the chart ends now")
+        traces = props.get("traces")
+        trace_list = traces.findall("trace") if isinstance(traces, ET.Element) else []
+        out: list[dict[str, Any]] = []
+        for trace in trace_list:
+            text = (trace.findtext("y_pv") or "").strip()
+            if not text:
+                continue
+            name = self._trace_name(trace, trace_list)
+            channel = self.channel(text)
+            if channel is None:
+                self.declined.append(text)
+                self.warn(TRACE_FORMULA_WARNING.format(widget=self.name, trace=name or text, pv=text))
+                continue
+            item: dict[str, Any] = {
+                "pv": channel,
+                "name": name,
+                "axis": _int(trace.findtext("axis"), 0),
+                "traceType": trace_type(_int(trace.findtext("trace_type"), 2)),
+                "lineWidth": _number(trace.findtext("line_width"), 2, self.warn_number, "line_width"),
+            }
+            color = trace.find("color")
+            if color is not None and color.find("color") is not None:
+                item["color"] = self._nested_color(color.find("color"), "trace color")
+            visible = trace.find("visible")
+            if visible is not None and not is_true(visible, self.rule_ctx, self.name):
+                item["visible"] = False
+            out.append(item)
+        self.qt_props["traces"] = out
+        axes = props.get("y_axes")
+        axis_list = axes.findall("y_axis") if isinstance(axes, ET.Element) else []
+        self.qt_props["yAxes"] = [self._strip_axis(axis) for axis in axis_list] or [self._strip_axis(None)]
+        self.warn(STRIPCHART_HISTORY_WARNING.format(widget=self.name))
+
+    def _strip_axis(self, axis: ET.Element | None) -> dict[str, Any]:
+        """One strip-chart value axis; absent fields take Phoebus's defaults."""
+
+        def flag(tag: str, default: bool) -> bool:
+            element = axis.find(tag) if axis is not None else None
+            return is_true(element, self.rule_ctx, self.name) if element is not None else default
+
+        out: dict[str, Any] = {
+            "title": normalize_macro_syntax((axis.findtext("title") or "").strip()) if axis is not None else "",
+            "autoscale": flag("autoscale", False),
+            "logScale": flag("log_scale", False),
+            "minimum": _number(axis.findtext("minimum") if axis is not None else None, 0, self.warn_number, "minimum"),
+            "maximum": _number(
+                axis.findtext("maximum") if axis is not None else None, 100, self.warn_number, "maximum"
+            ),
+            "grid": flag("show_grid", False),
+            "visible": flag("visible", True),
+        }
+        color = axis.find("color") if axis is not None else None
+        if color is not None and color.find("color") is not None:
+            out["color"] = self._nested_color(color.find("color"), "axis color")
+        return out
 
     def _axis(self, axis: ET.Element | None, name: str, default_label: str) -> dict[str, Any]:
         """One Phoebus axis -> an xy-plot axis; absent fields take Phoebus's defaults."""
@@ -891,22 +1216,38 @@ class _WidgetLowering:
 
     def _rules(self, registry_id: str | None) -> None:
         for rule in self.widget.rules:
-            pvs = self._rule_pvs(rule)
-            if pvs is None:
-                continue
-            spec = self._lower_rule(dataclasses.replace(rule, pvs=pvs), registry_id)
-            if spec is None:
-                continue
-            if spec.default is None:
-                # The IR requires a rule default; a colour with no static value and no
-                # table default is Phoebus's named widget colour for that prop.
-                fallback = _RULE_COLOR_FALLBACK.get(rule.prop_id)
-                if fallback is None:
-                    self.warn(NO_DEFAULT_WARNING.format(widget=self.name, rule=rule.name))
-                    continue
-                table = self.state.named or BUILTIN_NAMED_COLORS
-                spec.default = named_color(fallback, table[fallback], rule.prop_id, self.state.color)
-            self.rules.append(spec)
+            spec = self._rule(rule, registry_id)
+            if spec is not None:
+                self.rules.append(spec)
+            elif rule.prop_id == "enabled":
+                self.enabled_rule_dropped = True
+
+    def _rule(self, rule: BobRule, registry_id: str | None) -> RuleSpec | None:
+        """``rule`` lowered, or ``None`` (warned) when it is not carried."""
+        pvs = self._rule_pvs(rule)
+        if pvs is None:
+            return None
+        spec = self._lower_rule(dataclasses.replace(rule, pvs=pvs), registry_id)
+        if spec is None:
+            return None
+        if spec.default is None:
+            # The IR requires a rule default; a colour with no static value and no
+            # table default is Phoebus's named widget colour for that prop.
+            fallback = _RULE_COLOR_FALLBACK.get(rule.prop_id)
+            if fallback is None:
+                self.warn(NO_DEFAULT_WARNING.format(widget=self.name, rule=rule.name))
+                return None
+            table = self.state.named or BUILTIN_NAMED_COLORS
+            spec.default = named_color(fallback, table[fallback], rule.prop_id, self.state.color)
+        if rule.prop_id == "enabled":
+            # The runtime disables a node only on ``false``: a macro or other text there
+            # would leave the widget enabled.
+            values = [value for _expression, value in spec.conditions] + [spec.default]
+            odd = next((value for value in values if not isinstance(value, bool)), None)
+            if odd is not None:
+                self.warn(ENABLED_RULE_VALUE_WARNING.format(widget=self.name, rule=rule.name, value=odd))
+                return None
+        return spec
 
     # -- scripts --------------------------------------------------------------
     def _scripts(self, registry_id: str | None) -> list:
@@ -973,14 +1314,12 @@ def _lower_tree(
             for key, name, pv in lowering.targets:
                 state.targets.setdefault(key, _Target(name=name, pv=pv, widget=widget.name, node=node))
         if widget.type == "navtabs" and node.placeholder_reason is None:
-            node.children = navtab_buttons(widget, (geometry[0], geometry[1]), node.warnings.append)
+            node.children = navtab_pages(widget, geometry, node.warnings.append)
+        elif widget.type == "template" and node.placeholder_reason is None:
+            node.children = template_nodes(widget, geometry, node.warnings.append)
         elif widget.type == "tabs" and node.placeholder_reason is None:
             node.children = tab_nodes(
-                widget,
-                geometry,
-                lowering.tab_number,
-                lambda children, corner: _lower_tree(children, state, widget, corner),
-                lowering.tab_background,
+                widget, geometry, lambda children, corner: _lower_tree(children, state, widget, corner)
             )
         else:
             node.children = _lower_tree(widget.children, state, widget, (geometry[0], geometry[1]))
@@ -1022,13 +1361,7 @@ def _screen_size(display: BobDisplay, warn: Callable[[str], None]) -> tuple[Any,
 
 
 def _macro_defaults(display: BobDisplay) -> dict[str, str] | None:
-    defaults: dict[str, str] = {}
-    for name, value in display.macros.items():
-        text = normalize_macro_syntax(value)
-        if text.strip().lower().endswith((".bob", ".opi")):
-            text = screen_ref(text)
-        defaults[name] = text
-    return defaults or None
+    return macro_values(display.macros) or None
 
 
 def _display_to_ir(
@@ -1073,14 +1406,17 @@ def _display_to_ir(
         background = coerce_value(
             "color", bg, RuleContext(named_colors=named, warnings=file_warnings, color=color), "display"
         )
-    elif color is not None:
-        # An undeclared display background is the scheme's Display_Background when its
-        # light value is Phoebus's white; otherwise the literal white, with a parity note.
-        background = named_color("Display_Background", _DISPLAY_BACKGROUND_RGB, "background_color", color)
+    if background is None:
+        # Phoebus paints an undeclared display background with the named colour
+        # Background: the colour file's, else the built-in. With a scheme it is the
+        # scheme's Display_Background when that equals it; otherwise the literal, with a
+        # parity note.
+        rgb = (named or BUILTIN_NAMED_COLORS)[DISPLAY_BACKGROUND_DEFAULT]
+        background = named_color("Display_Background", rgb, "background_color", color)
     # Text and the ground under it become roles together or stay literal together.
     background = pair_text_colors(
         nodes,
-        background or DISPLAY_BACKGROUND_DEFAULT,
+        background,
         color,
         lambda node, prop: state.named_props.get(id(node), {}).get(prop),
     )
@@ -1098,7 +1434,7 @@ def _display_to_ir(
         source_type=SOURCE_TYPE,
         size=size,
         top_level=declarers + nodes,
-        background=background or DISPLAY_BACKGROUND_DEFAULT,
+        background=background,
         macro_defaults=_macro_defaults(display),
     )
 

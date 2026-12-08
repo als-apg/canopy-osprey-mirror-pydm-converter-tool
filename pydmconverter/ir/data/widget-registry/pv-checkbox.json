@@ -3,6 +3,7 @@
   "qtMapping": { "class": "PyDMCheckbox", "extends": "QCheckBox", "header": "pydm.widgets.checkbox" },
   "qtPropMap": {
     "channel": { "to": "pv", "transform": "stripProtocol" },
+    "bit": { "to": "bit" },
     "text": { "to": "label" },
     "alarmSensitiveContent": { "to": "alarmSensitive" }
   }

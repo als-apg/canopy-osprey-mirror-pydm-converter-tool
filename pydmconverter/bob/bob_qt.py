@@ -59,6 +59,15 @@ BOB_TO_QT_CLASS: dict[str, tuple[str | None, str]] = {
     "meter": ("PyDMAnalogIndicator", "pv-meter"),
     "scaledslider": ("PyDMSlider", "pv-slider"),
     "arc": ("PyDMDrawingArc", "arc"),
+    "multi_state_led": (None, "pv-multi-state-led"),
+    "scrollbar": (None, "pv-scrollbar"),
+    "slide_button": (None, "pv-toggle"),
+    "tank": (None, "pv-tank"),
+    "thermometer": (None, "pv-thermometer"),
+    "stripchart": (None, "strip-chart"),
+    # symbols.py: the content a rule picks by the PV's value
+    "symbol": ("PyDMDrawingImage", "image-view"),
+    "text-symbol": ("QLabel", "text-label"),
 }
 
 # The Phoebus types the milestone set exercises (pinned; see PROPOSAL.md).
@@ -101,6 +110,7 @@ BOB_TO_QT_PROP: dict[str, str] = {
     "pv_name": "channel",
     "text": "text",
     "foreground_color": "foregroundColor",
+    "fallback_color": "fallbackColor",
     "background_color": "backgroundColor",
     "line_color": "penColor",
     "line_width": "penWidth",
@@ -138,11 +148,31 @@ BOB_TO_QT_PROP_BY_TYPE: dict[str, dict[str, str | None]] = {
     "arc": {"background_color": "brushColor", "start_angle": "startAngle", "total_angle": "spanAngle"},
     # led: Phoebus draws a border in line_color; the registry has no slot for it
     "led": {"line_color": None},
+    "multi_state_led": {"line_color": "lineColor", "square": "square", "fallback_label": "fallbackLabel"},
     "byte_monitor": {"line_color": None, "numBits": "numBits", "startBit": "shift"},
     # Read by rules (pv-label's registry slot); the adapter writes the static value as
     # the node's alarmBorder (see ALARM_BORDER_TYPES).
     "textupdate": {"border_alarm_sensitive": "alarmSensitiveBorder"},
     "picture": {"file": "filename"},
+    # ChoiceButtonWidget / RadioWidget; their ``items`` list is read by the adapter.
+    "choice": {"selected_color": "selectedColor", "items_from_pv": "itemsFromPV"},
+    "radio": {"items_from_pv": "itemsFromPV"},
+    # Its own Qt key, so that the ``showUnits`` the EDM front-end puts on every line
+    # edit stays unmapped there, as before.
+    "textentry": {"show_units": "entryShowUnits"},
+    "spinner": {"increment": "increment", "limits_from_pv": "limitsFromPV", "buttons_on_left": "buttonsOnLeft"},
+    "scrollbar": {"increment": "increment", "limits_from_pv": "limitsFromPV", "bar_length": "barLength"},
+    "slide_button": {"label": "label"},
+    "stripchart": {"show_legend": "showLegend", "show_grid": "showGrid"},
+    "thermometer": {"fill_color": "fillColor", "limits_from_pv": "limitsFromPV"},
+    "tank": {
+        "fill_color": "fillColor",
+        "empty_color": "emptyColor",
+        "scale_visible": "scaleVisible",
+        "opposite_scale_visible": "oppositeScaleVisible",
+        "log_scale": "logScale",
+        "limits_from_pv": "limitsFromPV",
+    },
 }
 
 # Qt prop that stands for the widget's primary PV readback when one exists.
@@ -153,7 +183,22 @@ READBACK_COPY: dict[str, tuple[str, str]] = {
 # Phoebus types that draw an alarm-coloured border while their PV is in alarm
 # (``border_alarm_sensitive``, on unless set false) and whose runtime widget draws one
 # too: the adapter writes the flag as the node's ``alarmBorder``.
-ALARM_BORDER_TYPES: frozenset[str] = frozenset({"textupdate", "textentry", "meter"})
+ALARM_BORDER_TYPES: frozenset[str] = frozenset(
+    {
+        "textupdate",
+        "textentry",
+        "meter",
+        "led",
+        "multi_state_led",
+        "combo",
+        "bool_button",
+        "slide_button",
+        "spinner",
+        "scrollbar",
+        "tank",
+        "thermometer",
+    }
+)
 
 # Phoebus types whose widget writes the operator's input to its own ``pv_name``
 # (Phoebus ``WritePVActionInfo`` aside, which the adapter reads from ``<actions>``).
@@ -163,6 +208,7 @@ WRITER_TYPES: frozenset[str] = frozenset(
     {
         "textentry",
         "bool_button",
+        "slide_button",
         "combo",
         "choice",
         "radio",
@@ -223,19 +269,80 @@ BOB_DEFAULTS: dict[str, dict[str, Any]] = {
         "background_color": "Read_Background",
         "border_alarm_sensitive": True,
     },
-    "textentry": {"border_alarm_sensitive": True},
+    # TextEntryWidget shows the channel's units unless ``show_units`` is false.
+    "textentry": {
+        "border_alarm_sensitive": True,
+        "foreground_color": "Text",
+        "background_color": "Write_Background",
+        "show_units": True,
+    },
+    # The named colours Phoebus paints these writers with when the file sets none
+    # (ActionButtonWidget, ComboWidget, ChoiceButtonWidget, RadioWidget,
+    # ScaledSliderWidget). A bool_button's face shows its on/off colours here, so its
+    # Button_Background default would not show and is left out.
+    "action_button": {"foreground_color": "Text", "background_color": "Button_Background"},
+    "combo": {"foreground_color": "Text", "background_color": "Button_Background", "border_alarm_sensitive": True},
+    # ChoiceButtonWidget and RadioWidget are horizontal and take their items from an
+    # enum channel unless set otherwise; a choice paints its selected button grey 200.
+    "choice": {
+        "foreground_color": "Text",
+        "background_color": "Button_Background",
+        "selected_color": "#c8c8c8",
+        "horizontal": True,
+        "items_from_pv": True,
+    },
+    "radio": {"foreground_color": "Text", "horizontal": True, "items_from_pv": True},
+    "scaledslider": {"foreground_color": "Text"},
+    "spinner": {"foreground_color": "Text", "background_color": "Write_Background", "border_alarm_sensitive": True},
     "meter": {"border_alarm_sensitive": True},
+    # SlideButtonWidget (its label default is Messages.SlideButton_Label).
+    "slide_button": {
+        "label": "Label",
+        "foreground_color": "Text",
+        "off_color": "Button_Background",
+        "on_color": "OK",
+        "border_alarm_sensitive": True,
+    },
+    "stripchart": {"foreground_color": "Text", "background_color": "Background"},
+    "thermometer": {"fill_color": "#3cff3c", "border_alarm_sensitive": True},
+    # TankWidget: blue on silver, vertical.
+    "tank": {
+        "foreground_color": "Text",
+        "background_color": "Read_Background",
+        "fill_color": "#0000ff",
+        "empty_color": "#c0c0c0",
+        "horizontal": False,
+        "border_alarm_sensitive": True,
+    },
+    # ScrollBarWidget: horizontal unless set false.
+    "scrollbar": {"horizontal": True, "border_alarm_sensitive": True},
     "bool_button": {
         "on_label": "On",
         "off_label": "Off",
         "on_color": "#3cff3c",
         "off_color": "#3c643c",
+        "border_alarm_sensitive": True,
     },
-    "led": {"on_color": "#00ff00", "off_color": "#3c643c"},
+    "led": {"on_color": "#00ff00", "off_color": "#3c643c", "border_alarm_sensitive": True},
+    "multi_state_led": {
+        "foreground_color": "Text",
+        "fallback_label": "Err",
+        "fallback_color": "INVALID",
+        "border_alarm_sensitive": True,
+    },
+    "text-symbol": {
+        "transparent": True,
+        "foreground_color": "Text",
+        "background_color": "Background",
+        "horizontal_alignment": "1",
+        "vertical_alignment": "1",
+    },
 }
 
-# The display ``<background_color>`` default, passed to build_screen(background=).
-DISPLAY_BACKGROUND_DEFAULT = "#ffffff"
+# The named colour Phoebus paints a display with no ``<background_color>``
+# (``DisplayModel``: ``NamedWidgetColors.BACKGROUND``), resolved like the named
+# defaults above.
+DISPLAY_BACKGROUND_DEFAULT = "Background"
 
 # --------------------------------------------------------------------------
 # Default sizes (width, height) when ``<width>``/``<height>`` are absent.
@@ -258,7 +365,12 @@ DEFAULT_SIZES: dict[str, tuple[int, int]] = {
     "embedded": (400, 300),
     "xyplot": (400, 300),
     "tabs": (400, 300),
+    "choice": (100, 43),
+    "radio": (100, 60),
     "arc": (100, 100),
+    "template": (400, 300),
+    # NavigationTabsWidget: a 100 px tab column beside a 400 x 300 embedded display.
+    "navtabs": (500, 300),
 }
 
 
@@ -293,6 +405,26 @@ def inset(style: int, font_size: float | None = GROUP_DEFAULT_FONT_SIZE) -> tupl
 
 
 # --------------------------------------------------------------------------
+# embedded <resize> (EmbeddedDisplayWidget.Resize, by ordinal or name) -> the
+# embedded-display ``resize`` the runtime draws: 0 None (content at its own size,
+# scroll bars when it is larger; the Phoebus default), 1 ResizeContent (scaled to
+# fit, aspect kept), 2 SizeToContent (the widget takes the content's size),
+# 3 StretchContent (scaled to fill), 4 Crop (own size, cut at the widget).
+# --------------------------------------------------------------------------
+EMBED_RESIZE: dict[str, str] = {
+    "0": "scroll",
+    "1": "fit",
+    "2": "size-to-content",
+    "3": "stretch",
+    "4": "crop",
+    "NONE": "scroll",
+    "RESIZECONTENT": "fit",
+    "SIZETOCONTENT": "size-to-content",
+    "STRETCHCONTENT": "stretch",
+    "CROP": "crop",
+}
+
+# --------------------------------------------------------------------------
 # bool_button <mode> -> pv-button props (absent == 0).
 # --------------------------------------------------------------------------
 BOOL_BUTTON_MODE: dict[int, dict[str, Any]] = {
@@ -313,6 +445,8 @@ RULE_DIRECT_TARGETS: dict[str, str] = {
     "y": "y",
     "width": "width",
     "height": "height",
+    # The node prop the runtime reads on every node (ir.source.NODE_PROPS).
+    "enabled": "enabled",
 }
 
 RULE_TARGET_COERCION: dict[str, str] = {
@@ -335,6 +469,10 @@ RULE_TARGET_COERCION: dict[str, str] = {
     "line_color": "color",
     "on_color": "color",
     "off_color": "color",
+    "fallback_color": "color",
+    "fill_color": "color",
+    "empty_color": "color",
+    "selected_color": "color",
     "text": "str",
     "on_label": "str",
     "off_label": "str",
@@ -343,7 +481,7 @@ RULE_TARGET_COERCION: dict[str, str] = {
 }
 
 RULE_TARGET_UNSUPPORTED_WARNING = "{widget}: unsupported rule target {target}"
-TRANSPARENT_BG_RULE_TYPES: frozenset[str] = frozenset({"label", "textupdate"})
+TRANSPARENT_BG_RULE_TYPES: frozenset[str] = frozenset({"label", "textupdate", "text-symbol"})
 TRANSPARENT_BG_RULE_WARNING = "{widget}: background_color rule ignored on a transparent widget (Phoebus semantics)"
 
 

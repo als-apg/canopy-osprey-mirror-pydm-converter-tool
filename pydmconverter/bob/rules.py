@@ -117,9 +117,14 @@ def js_to_python(expr: str) -> str:
 
 # --------------------------------------------------------------------------
 # Token table. Phoebus exposes each rule PV to the condition under five names;
-# pvSev/pvLegacySev read the alarm severity, bound here to ``<pv>.SEVR``.
+# pvSev/pvLegacySev read the alarm severity: ``severity({N})`` of the PV itself (the
+# runtime takes it from the channel's own alarm state, so no ``.SEVR`` record field is
+# needed), or for a computed PV (a formula or calc reference, which has no alarm state
+# of its own) ``<pv>.SEVR`` bound as an extra PV.
 # --------------------------------------------------------------------------
 _TOKEN_RE = re.compile(r"\bpv(Str|Int|Sev|LegacySev)?(\d+)\b")
+# Rule PVs the runtime computes: their severity is not a channel's own alarm state.
+_COMPUTED_SCHEMES = ("formula://", "calc://")
 _LEGACY_SEV_LADDER = "(2 if {k}==1 else (1 if {k}==2 else (-1 if {k}>=3 else 0)))"
 _QUOTES = frozenset("\"'")
 
@@ -145,9 +150,10 @@ def syntax_check(condition: str, binding_count: int | None = None) -> bool:
     """Whether a lowered condition passes :func:`~pydmconverter.bob.gates.expression_allowed`.
 
     The gate formula PVs and lowered formula scripts pass too: the Formula Engine's
-    expression subset over ``{N}`` bindings, with no macro anywhere.
+    expression subset over ``{N}`` bindings, with no macro anywhere, plus the rule
+    language's ``severity({N})`` and ``connected({N})``.
     """
-    return expression_allowed(condition, binding_count)
+    return expression_allowed(condition, binding_count, status_calls=True)
 
 
 @dataclass
@@ -232,10 +238,13 @@ def _rewrite_condition(
             return f"{{{n}}}"
         if kind == "Int":
             return f"floor({{{n}}})"
-        if n not in sev_slots:
-            sev_slots[n] = len(pvs)
-            pvs.append((_severity_channel(pvs[n][0]), True))
-        k = f"{{{sev_slots[n]}}}"
+        if not pvs[n][0].startswith(_COMPUTED_SCHEMES):
+            k = f"severity({{{n}}})"
+        else:
+            if n not in sev_slots:
+                sev_slots[n] = len(pvs)
+                pvs.append((_severity_channel(pvs[n][0]), True))
+            k = f"{{{sev_slots[n]}}}"
         return k if kind == "Sev" else _LEGACY_SEV_LADDER.format(k=k)
 
     text = _outside_literals(condition, lambda part: _TOKEN_RE.sub(token, part))
@@ -320,7 +329,7 @@ def _static_value(widget: BobWidget, prop: str) -> Any:
     defaults = BOB_DEFAULTS.get(widget.type, {})
     if prop in defaults:
         return defaults[prop]
-    if prop == "visible":
+    if prop in ("visible", "enabled"):
         return True
     if prop in ("width", "height"):
         return default_size(widget.type)[0 if prop == "width" else 1]

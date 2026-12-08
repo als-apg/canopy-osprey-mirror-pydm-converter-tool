@@ -52,7 +52,9 @@
               "value": "2",
               "description": "Set 2"
             }
-          ]
+          ],
+          "foregroundColor": "#000000",
+          "backgroundColor": "#d2d2d2"
         },
         "geometry": {
           "x": 0,

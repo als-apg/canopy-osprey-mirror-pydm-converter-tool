@@ -2,6 +2,7 @@
   "id": "image-view",
   "qtMapping": { "class": "PyDMDrawingImage", "extends": "QWidget", "header": "pydm.widgets.drawing" },
   "qtPropMap": {
-    "filename": { "to": "src" }
+    "filename": { "to": "src" },
+    "stretchMode": { "to": "stretchMode" }
   }
 }

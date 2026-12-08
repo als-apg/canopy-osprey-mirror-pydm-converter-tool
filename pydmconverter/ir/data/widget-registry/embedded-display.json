@@ -3,6 +3,7 @@
   "qtMapping": { "class": "PyDMEmbeddedDisplay", "extends": "QFrame", "header": "pydm.widgets.embedded_display" },
   "qtPropMap": {
     "filename": { "to": "file", "transform": "screenRef" },
-    "macros": { "to": "macros" }
+    "macros": { "to": "macros" },
+    "resize": { "to": "resize" }
   }
 }

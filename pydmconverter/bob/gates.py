@@ -8,9 +8,11 @@ runtime. Each kind has one gate here, and every sink calls it:
   scripts: the Formula Engine's expression subset over ``{N}`` bindings, no macros.
 * :func:`web_url` -- ``open_webpage``: ``http``, ``https`` or relative, never
   protocol-relative (``//host/...``).
-* :func:`file_reference` -- every file a display names (``open_file``,
-  ``open_display``, navigation tabs, embedded and picture files, button images,
-  ``file`` rule values): a relative or absolute path, nothing else.
+* :func:`file_reference` -- every file a display names (``open_file``, picture files,
+  button images, ``file`` rule values): a relative or absolute path, nothing else.
+  :func:`screen_reference` -- a screen it opens or embeds (``open_display``, navigation
+  tabs, embedded display and template files): the same, or a path that starts with a
+  macro.
 
 All scans are linear in the input, no expression over :data:`MAX_EXPRESSION_CHARS` or
 script over :data:`MAX_SCRIPT_CHARS` is parsed, and every parse goes through
@@ -22,8 +24,10 @@ from __future__ import annotations
 import ast
 import re
 import threading
+from collections.abc import Callable
 
 from pydmconverter.ir.macros import normalize_macro_syntax
+from pydmconverter.ir.transforms import screen_ref
 
 __all__ = [
     "FILE_REFERENCE_WARNING",
@@ -35,6 +39,7 @@ __all__ = [
     "file_reference",
     "has_macro",
     "parse_python",
+    "screen_reference",
     "web_url",
 ]
 
@@ -149,12 +154,17 @@ _ALLOWED_NODES: tuple[type, ...] = (
     ast.GtE,
 )
 _ALLOWED_FUNCTIONS = frozenset({"abs", "floor"})
+# Calls a rule condition may apply to one ``{N}`` binding that is a plain channel: the
+# channel's alarm severity (0 to 3) and whether it is connected (the runtime's rule
+# language; a formula expression has neither).
+STATUS_FUNCTIONS = frozenset({"severity", "connected"})
 _ALLOWED_CONSTANTS = (bool, int, float, str)
 
 
-def replace_macros(text: str, replacement: str) -> str:
+def replace_macros(text: str, replacement: str | Callable[[str], str]) -> str:
     """Replace every ``${...}``/``$(...)`` (no nesting, leftmost first) in one linear pass.
 
+    ``replacement`` is the text, or a function of the reference's body (``NAME=default``).
     An opener with no closer after it can never close later, so its kind is not searched again.
     """
     out: list[str] = []
@@ -170,7 +180,7 @@ def replace_macros(text: str, replacement: str) -> str:
             i = j + 1
             continue
         out.append(text[i:j])
-        out.append(replacement)
+        out.append(replacement if isinstance(replacement, str) else replacement(text[j + 2 : k]))
         i = k + 1
     out.append(text[i:])
     return "".join(out)
@@ -181,7 +191,8 @@ def has_macro(text: str) -> bool:
     return replace_macros(text, "") != text
 
 
-def _allowed_tree(tree: ast.AST, names: set[str]) -> bool:
+def _allowed_tree(tree: ast.AST, names: set[str], status_calls: bool = False) -> bool:
+    functions = _ALLOWED_FUNCTIONS | STATUS_FUNCTIONS if status_calls else _ALLOWED_FUNCTIONS
     callees: set[int] = set()
     for node in ast.walk(tree):
         if not isinstance(node, _ALLOWED_NODES):
@@ -189,23 +200,28 @@ def _allowed_tree(tree: ast.AST, names: set[str]) -> bool:
         if isinstance(node, ast.Constant) and type(node.value) not in _ALLOWED_CONSTANTS:
             return False
         if isinstance(node, ast.Call):
-            if not (isinstance(node.func, ast.Name) and node.func.id in _ALLOWED_FUNCTIONS) or node.keywords:
+            if not (isinstance(node.func, ast.Name) and node.func.id in functions) or node.keywords:
                 return False
+            if node.func.id in STATUS_FUNCTIONS and not (
+                len(node.args) == 1 and isinstance(node.args[0], ast.Name) and node.args[0].id in names
+            ):
+                return False  # a status call takes exactly one binding
             callees.add(id(node.func))
     # Function names may only appear as the callee; other names must be bindings.
     return all(
-        node.id in names or (node.id in _ALLOWED_FUNCTIONS and id(node) in callees)
+        node.id in names or (node.id in functions and id(node) in callees)
         for node in ast.walk(tree)
         if isinstance(node, ast.Name)
     )
 
 
-def expression_allowed(expression: str, binding_count: int | None = None) -> bool:
+def expression_allowed(expression: str, binding_count: int | None = None, *, status_calls: bool = False) -> bool:
     """Whether ``expression`` stays inside the subset the Formula Engine evaluates.
 
     Arithmetic, comparisons, ``and``/``or``/``not``, conditional expressions, number,
     string and bool constants, ``abs``/``floor`` calls (positional arguments) and
-    ``{N}`` bindings; no attributes, subscripts, other names or calls. A macro anywhere
+    ``{N}`` bindings; no attributes, subscripts, other names or calls. With
+    ``status_calls`` (a rule condition) also ``severity({N})`` and ``connected({N})``. A macro anywhere
     fails: the check would see its name, while a consumer that substitutes it could
     run its value as code (in code position, or after closing a string literal).
     ``binding_count`` limits the bindings to ``{0}``..``{binding_count - 1}``; ``None``
@@ -221,7 +237,7 @@ def expression_allowed(expression: str, binding_count: int | None = None) -> boo
         tree = parse_python(text.strip(), mode="eval")
     except PARSE_ERRORS:
         return False
-    return _allowed_tree(tree, {f"_pv{n}" for n in indices})
+    return _allowed_tree(tree, {f"_pv{n}" for n in indices}, status_calls)
 
 
 # --- references --------------------------------------------------------------------------
@@ -260,34 +276,74 @@ def _names_host(reference: str) -> bool:
     return len(reference) >= 2 and reference[0] in "/\\" and reference[1] in "/\\"
 
 
+# A URL that is one macro reference, with an optional default: ``${URL}``, ``${URL=text}``.
+_WHOLE_MACRO_RE = re.compile(r"\$\{(\w+)(?:=([^{}$]*))?\}")
+
+
 def web_url(text: str) -> str | None:
     """``text`` cleaned when it is an ``http``/``https`` or relative URL, else ``None``.
 
     ``https://${HOST}/x``, ``docs/${X}.html`` and ``/abs/path.html`` pass;
     ``javascript:``, ``data:``, ``file:``, ``${BASE}/x`` and a protocol-relative
     ``//host/x`` (in any mix of ``/`` and ``\\``, after the browser's cleaning) do not.
+    A URL that is one macro and nothing else (``$(URL)``, ``$(URL=)``) passes.
     """
     url = _clean(text)
+    whole = _WHOLE_MACRO_RE.fullmatch(url)
+    if whole is not None:
+        # The whole URL is one macro (``${URL}``, ``${URL=default}``): carried, since the
+        # runtime checks the substituted URL when the action runs; a default must pass
+        # on its own.
+        default = whole.group(2)
+        return url if not default or web_url(default) is not None else None
     if _names_host(url) or not _relative_or_scheme(url, _WEB_SCHEMES):
         return None
     return url
 
 
 def screen_reference(text: str) -> str | None:
-    """:func:`file_reference` for a screen an action opens, which may also start with a macro.
+    """:func:`file_reference` for a screen the display opens or embeds, which may also start with a macro.
 
-    The runtime opens such a screen only by finding the macro-expanded name in the
-    deployment's list of screens (the action fails with "No screen for ..." otherwise),
-    so no value can make it fetch another file or a URL. ``${DIR}panel.bob`` and ``${F}``
-    pass; a literal scheme or host (``https://...``, ``C:/x``, ``//host/x``) is still
-    refused. An embedded display's file is fetched as written, so it goes through
-    :func:`file_reference`.
+    The runtime opens a screen an action names only by finding the macro-expanded name
+    in the deployment's list of screens (the action fails with "No screen for ..."
+    otherwise), and loads an embedded display or template file only when the expanded
+    name is still a plain path (no scheme, no host), so no value can make it fetch a URL
+    or another host. ``${DIR}panel.bob`` and ``${F}`` pass; a literal scheme or host
+    (``https://...``, ``C:/x``, ``//host/x``) is still refused, and so is one that a macro
+    default or an empty macro makes: ``${F=https://h/x.bob}``, ``${D}//h/x.bob``.
     """
     reference = _clean(text).replace("\\", "/")
-    if _names_host(reference):
+    # The name with each macro as some text, as empty, and as its default.
+    for expanded in (
+        replace_macros(reference, "m"),
+        replace_macros(reference, ""),
+        replace_macros(reference, _macro_default),
+    ):
+        head = re.split(r"[/?#]", expanded, maxsplit=1)[0]
+        # Whitespace before ``//`` (a default ``= //h``, a macro then `` //h``) is refused
+        # too: a reader that trims the expanded name would see a host.
+        if _names_host(expanded) or _names_host(expanded.lstrip()) or ":" in head:
+            return None
+    return reference
+
+
+def screen_file(text: str) -> str | None:
+    """The converted screen a display opens or embeds (:func:`screen_reference`, then
+    ``.bob`` -> ``.screen.json``), or ``None`` when the gate refuses it.
+
+    The gate runs again on the rewritten name, the one emitted, and refuses it unless
+    it passes unchanged.
+    """
+    checked = screen_reference(text)
+    if checked is None:
         return None
-    head = re.split(r"[/?#]", replace_macros(reference, "m"), maxsplit=1)[0]
-    return None if ":" in head else reference
+    emitted = screen_ref(checked)
+    return emitted if isinstance(emitted, str) and screen_reference(emitted) == emitted else None
+
+
+def _macro_default(body: str) -> str:
+    """The default of a macro reference's body (``NAME=default``), else empty."""
+    return body.split("=", 1)[1].replace("\\", "/") if "=" in body else ""
 
 
 def file_reference(text: str) -> str | None:

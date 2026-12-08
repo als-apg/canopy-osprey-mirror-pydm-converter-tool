@@ -79,7 +79,9 @@
               "value": "1",
               "description": "Set"
             }
-          ]
+          ],
+          "foregroundColor": "#000000",
+          "backgroundColor": "#d2d2d2"
         },
         "geometry": {
           "x": 0,

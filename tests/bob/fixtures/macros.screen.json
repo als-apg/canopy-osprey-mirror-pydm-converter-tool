@@ -14,6 +14,10 @@
   },
   "macros": [
     {
+      "name": "EPSFile",
+      "default": "Mod1EPS.screen.json"
+    },
+    {
       "name": "P",
       "default": "SR:"
     },
@@ -24,10 +28,6 @@
     {
       "name": "HOSTP",
       "default": "${HOST}"
-    },
-    {
-      "name": "EPSFile",
-      "default": "Mod1EPS.screen.json"
     }
   ],
   "root": {
@@ -64,16 +64,16 @@
       {
         "id": "w-003",
         "type": "embedded-display",
-        "props": {},
+        "props": {
+          "file": "${EPSFile}",
+          "resize": "scroll"
+        },
         "geometry": {
           "x": 0,
           "y": 30,
           "width": 400,
           "height": 300
-        },
-        "warnings": [
-          "Child: file '$(EPSFile)' is not a file path; dropped"
-        ]
+        }
       }
     ]
   }

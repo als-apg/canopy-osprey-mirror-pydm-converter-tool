@@ -27,10 +27,12 @@ from pydmconverter.ir.model import NodeMeta, Number
 #: * ``confirmWrites`` / ``confirmText``: the node asks for the write-confirmation dialog
 #:   before its writes (its click actions' and its own widget's), and what the dialog says;
 #: * ``hoverLabel`` / ``hoverLabelAlways``: the label the renderer shows while the pointer
-#:   is on a node with actions (props the screen schema lists for every widget), and that
-#:   it shows in a viewer whose hover labels are switched off too;
+#:   is on a node (props the screen schema lists for every widget), and that it shows in a
+#:   viewer whose hover labels are switched off too;
 #: * ``alarmBorder``: the IR alarm-border flag, translated for every widget type by the
 #:   renderer's widget mapping.
+#: * ``enabled``: ``false`` disables the node: its widget writes nothing, its actions do
+#:   not run, and it is drawn faded.
 #:
 #: A registry slot that later covers one of these replaces its entry here: a prop the
 #: registry mapping already wrote is never overwritten by the carrier.
@@ -43,6 +45,7 @@ NODE_PROPS: frozenset[str] = frozenset(
         "hoverLabel",
         "hoverLabelAlways",
         "alarmBorder",
+        "enabled",
     }
 )
 
@@ -110,8 +113,9 @@ class SourceNode:
     visible:
         ``False`` for a widget the source hides statically. The builder writes it as
         the ``props.visible`` carrier the runtime reads as the base visibility (absent
-        means visible), on the mapped and the ``unknown-widget`` path alike. ``None``
-        leaves the prop out.
+        means visible), on the mapped and the ``unknown-widget`` path alike. A string is a
+        visibility written with a macro (``${SHOW=false}``), which the runtime reads once
+        the macro is substituted. ``None`` leaves the prop out.
     """
 
     qt_class: str | None
@@ -126,7 +130,7 @@ class SourceNode:
     meta: NodeMeta | None = None
     dropped_props: list[str] = field(default_factory=list)
     placeholder_reason: str | None = None
-    visible: bool | None = None
+    visible: bool | str | None = None
     node_props: dict[str, Any] = field(default_factory=dict)
 
     @property

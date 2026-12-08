@@ -176,6 +176,10 @@
         "type": "pv-text-input",
         "props": {
           "pv": "SR:E",
+          "showUnits": true,
+          "revertOnBlur": true,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#80ffff",
           "fontSize": 16,
           "alarmBorder": true
         },
@@ -207,7 +211,8 @@
         "props": {
           "pv": "SR:L",
           "onColor": "#00ff00",
-          "offColor": "#3c643c"
+          "offColor": "#3c643c",
+          "alarmBorder": true
         },
         "geometry": {
           "x": 0,
@@ -223,7 +228,8 @@
           "file": "embedded/_host.screen.json",
           "macros": {
             "HOST": "${P}HOST"
-          }
+          },
+          "resize": "scroll"
         },
         "geometry": {
           "x": 0,
@@ -235,51 +241,24 @@
       {
         "id": "w-012",
         "type": "tabs",
-        "props": {},
+        "props": {
+          "activeTab": 0,
+          "tabHeight": 30,
+          "tabDirection": "horizontal",
+          "backgroundColor": "#ffffff"
+        },
         "geometry": {
           "x": 0,
           "y": 620,
           "width": 400,
           "height": 300
         },
-        "children": [
-          {
-            "id": "w-013",
-            "type": "pv-label",
-            "props": {
-              "pv": "loc://__tabs_1?type=int&init=0",
-              "backgroundColor": "#00000000"
-            },
-            "geometry": {
-              "x": 0,
-              "y": 0,
-              "width": 0,
-              "height": 0
-            }
-          },
-          {
-            "id": "w-014",
-            "type": "rectangle",
-            "props": {
-              "lineColor": "#ffffff",
-              "lineWidth": 1,
-              "fill": true,
-              "fillColor": "#ffffff"
-            },
-            "geometry": {
-              "x": 0,
-              "y": 650,
-              "width": 400,
-              "height": 270
-            }
-          }
-        ],
         "warnings": [
-          "Tabs: tabs converted to one group per tab, shown by header buttons that write loc://__tabs_1; the header layout is estimated"
+          "Tabs: tabs converted to a tab container, one group per page; the header layout differs"
         ]
       },
       {
-        "id": "w-015",
+        "id": "w-013",
         "type": "image-view",
         "props": {
           "src": "logo.png"

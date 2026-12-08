@@ -155,6 +155,10 @@ def test_screen_ref_rewrites_to_screen_json():
     assert screen_ref("x.SCREEN.JSON") == "x.SCREEN.JSON"
     assert screen_ref("${SCREEN}") == "${SCREEN}"
     assert screen_ref("$(SCREEN)") == "$(SCREEN)"
+    # a macro default that names a display is a name too; other defaults stay
+    assert screen_ref("${F=sub/panel.bob}") == "${F=sub/panel.screen.json}"
+    assert screen_ref("${DIR=ops/}panel.bob") == "${DIR=ops/}panel.screen.json"
+    assert screen_ref("${F=}") == "${F=}"
     # empty list drops
     assert screen_ref([]) is DROP
 

@@ -33,11 +33,13 @@
         "props": {
           "pv": "SR:B0",
           "readbackPV": "SR:B0",
+          "bit": 0,
           "onLabel": "On",
           "offLabel": "Off",
           "buttonType": "toggle",
           "onColor": "#3cff3c",
-          "offColor": "#3c643c"
+          "offColor": "#3c643c",
+          "alarmBorder": true
         },
         "geometry": {
           "x": 0,
@@ -52,13 +54,15 @@
         "props": {
           "pv": "SR:B1",
           "readbackPV": "SR:B1",
+          "bit": 0,
           "pressValue": 1,
           "releaseValue": 0,
           "onLabel": "On",
           "offLabel": "Off",
           "buttonType": "push",
           "onColor": "#3cff3c",
-          "offColor": "#3c643c"
+          "offColor": "#3c643c",
+          "alarmBorder": true
         },
         "geometry": {
           "x": 0,
@@ -73,13 +77,15 @@
         "props": {
           "pv": "SR:B2",
           "readbackPV": "SR:B2",
+          "bit": 0,
           "pressValue": 0,
           "releaseValue": 1,
           "onLabel": "Open",
           "offLabel": "Off",
           "buttonType": "push",
           "onColor": "#3cff3c",
-          "offColor": "#ff0000"
+          "offColor": "#ff0000",
+          "alarmBorder": true
         },
         "geometry": {
           "x": 0,
@@ -94,13 +100,15 @@
         "props": {
           "pv": "SR:B3",
           "readbackPV": "SR:B3",
+          "bit": 0,
           "onLabel": "On",
           "offLabel": "Off",
           "buttonType": "toggle",
           "onColor": "#3cff3c",
           "offColor": "#3c643c",
           "onImage": "on.png",
-          "offImage": "off.png"
+          "offImage": "off.png",
+          "alarmBorder": true
         },
         "geometry": {
           "x": 0,

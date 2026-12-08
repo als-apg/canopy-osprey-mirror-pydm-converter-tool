@@ -295,16 +295,20 @@ def test_null_color_is_not_drawn_with_the_alarm_border(tmp_path):
     assert _object_to_source(obj, _palette(tmp_path)).rules == []
 
 
-def test_editable_text_control_drops_its_null_colour_loudly(tmp_path):
-    """pv-text-input has no foreground colour to switch."""
+def test_editable_text_control_switches_its_text_to_the_null_colour(tmp_path):
+    """pv-text-input carries a foreground colour, so the null colour switches it as on a readout."""
     obj = _obj(
         "activeXTextDspClass",
-        {"controlPv": "X:VAL", "editable": True, "nullPv": "X:NULL", "nullColor": "index 14"},
+        {"controlPv": "X:VAL", "editable": True, "fgColor": "index 84", "nullPv": "X:NULL", "nullColor": "index 14"},
     )
     source = _object_to_source(obj, _palette(tmp_path))
     assert source.qt_props["channel"] == "X:VAL"
-    assert source.rules == []
-    assert source.warnings == ["EDM nullPv null colour dropped (no foreground colour to switch)"]
+    (rule,) = source.rules
+    assert rule.target_property == "foregroundColor"
+    assert rule.pvs == [("X:VAL", True), ("X:NULL", True)]
+    assert rule.conditions[0][1] == "#ffff00"
+    assert rule.default == source.qt_props["foregroundColor"]
+    assert source.warnings == []
 
 
 @pytest.mark.parametrize(

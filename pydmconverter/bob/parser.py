@@ -349,17 +349,25 @@ def _tabs(el: ET.Element, base_dir: Path | None, confine: bool, scope: Mapping[s
 
 
 def _expand(text: str, scope: Mapping[str, str]) -> str:
-    """``text`` with every ``$(NAME)``/``${NAME}`` whose name is in ``scope`` replaced, in one pass.
+    """``text`` with every ``$(NAME)``/``${NAME}`` whose name is in ``scope`` replaced.
 
+    ``$(NAME=default)`` counts as a reference to ``NAME``. A value is expanded again, as
+    Phoebus ``MacroHandler.replace`` does, so ``A=$(S):X`` resolves when the scope also
+    has ``S``; within its own value a name is not in scope, so the expansion ends.
     References to names outside the scope (display macros, runtime macros) are kept.
     """
     if not scope or "$" not in text:
         return text
 
     def value(match: re.Match) -> str:
-        name = match.group(1) if match.group(1) is not None else match.group(2)
+        body = match.group(1) if match.group(1) is not None else match.group(2)
+        name = body.split("=", 1)[0]
         replacement = scope.get(name)
-        return match.group(0) if replacement is None else replacement
+        if replacement is None:
+            return match.group(0)
+        if "$" not in replacement:
+            return replacement
+        return _expand(replacement, {key: val for key, val in scope.items() if key != name})
 
     return _MACRO_REF_RE.sub(value, text)
 

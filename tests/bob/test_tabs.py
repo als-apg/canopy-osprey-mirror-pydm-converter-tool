@@ -1,4 +1,4 @@
-"""Phoebus ``tabs`` -> one group per page, switched by header buttons through a local channel."""
+"""Phoebus ``tabs`` -> a tab container naming its pages, one group per page."""
 
 from __future__ import annotations
 
@@ -83,10 +83,6 @@ def _pages(node: dict) -> list[dict]:
     return [child for child in node["children"] if child["type"] == "group"]
 
 
-def _headers(node: dict) -> list[dict]:
-    return [child for child in node["children"] if child["type"] == "regular-button"]
-
-
 def test_tabs_output_validates():
     assert validate_screen_json(_wire(_TABS)) == []
 
@@ -115,51 +111,32 @@ def test_actions_and_rules_inside_a_page_convert():
     assert rule["pvs"] == [{"name": "Dev1:Ready", "trigger": True}]
 
 
-def test_a_page_shows_while_the_channel_holds_its_index():
+def test_the_container_names_its_pages_and_the_page_shown_first():
     node = _tabs_node(_wire(_TABS))
-    declarer = node["children"][0]
-    assert declarer["type"] == "pv-label"
-    assert declarer["props"]["pv"] == "loc://__tabs_1?type=int&init=1"
-    assert declarer["geometry"] == {"x": 0, "y": 0, "width": 0, "height": 0}
-    for index, page in enumerate(_pages(node)):
-        (rule,) = page["rules"]
-        assert rule["targetProperty"] == "visible"
-        assert rule["pvs"] == [{"name": "loc://__tabs_1", "trigger": True}]
-        assert rule["conditions"] == [{"expression": f"{{0}} == {index}", "value": True}]
-        assert rule["default"] is False
+    assert node["props"] == {
+        "tabs": ["Status", "Control"],
+        "activeTab": 1,
+        "tabHeight": 30,
+        "tabDirection": "horizontal",
+        "backgroundColor": "#ffffff",
+    }
+    assert [child["type"] for child in node["children"]] == ["group", "group"]
+    assert not any(child.get("rules") for child in node["children"])
 
 
-def test_each_header_writes_its_page_index():
-    headers = _headers(_tabs_node(_wire(_TABS)))
-    assert [h["props"]["label"] for h in headers] == ["Status", "Control"]
-    assert [h["props"]["actions"] for h in headers] == [
-        [{"type": "write_pv", "pvName": "loc://__tabs_1", "value": 0}],
-        [{"type": "write_pv", "pvName": "loc://__tabs_1", "value": 1}],
-    ]
-    first, second = (h["geometry"] for h in headers)
-    assert (first["x"], first["y"], first["height"]) == (10, 20, 30)
-    assert second["x"] == first["x"] + first["width"] + 2
-
-
-def test_vertical_tabs_put_the_headers_left_of_the_body():
+def test_vertical_tabs_put_the_page_body_beside_the_header_band():
     data = _TABS.replace(b"<active_tab>1</active_tab>", b"<direction>1</direction><tab_height>40</tab_height>")
     node = _tabs_node(_wire(data))
     assert _pages(node)[0]["geometry"] == {"x": 50, "y": 20, "width": 360, "height": 300}
-    first, second = (h["geometry"] for h in _headers(node))
-    assert (first["x"], first["y"], first["width"]) == (10, 20, 40)
-    assert second["y"] == first["y"] + first["height"] + 2
-    assert node["children"][0]["props"]["pv"] == "loc://__tabs_1?type=int&init=0"
+    assert (node["props"]["tabDirection"], node["props"]["tabHeight"], node["props"]["activeTab"]) == (
+        "vertical",
+        40,
+        0,
+    )
 
 
-def test_two_tabs_widgets_use_two_channels():
-    widget = _TABS[_TABS.index(b"  <widget") : _TABS.index(b"</display>")]
-    data = _TABS.replace(b"</display>", widget + b"</display>")
-    channels = [_tabs_node_channel(node) for node in _wire(data)["root"]["children"] if node["type"] == "tabs"]
-    assert channels == ["loc://__tabs_1", "loc://__tabs_2"]
-
-
-def _tabs_node_channel(node: dict) -> str:
-    return node["children"][0]["props"]["pv"].split("?", 1)[0]
+def test_no_local_channel_is_made():
+    assert "loc://" not in str(_wire(_TABS))
 
 
 def test_a_local_initializer_on_a_hidden_page_gets_a_declarer():

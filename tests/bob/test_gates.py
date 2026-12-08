@@ -188,3 +188,78 @@ def test_screen_references_may_start_with_a_macro(text, reference):
 )
 def test_screen_references_still_refuse_a_scheme_or_host(text):
     assert gates.screen_reference(text) is None
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "$(F=https://evil.example/x.bob)",
+        "${F=//evil.example/x.bob}",
+        "$(D=//evil)/x.bob",
+        "$(D)//evil/x.bob",
+        "$(D)\\\\evil\\x.bob",
+        "/$(D)/evil/x.bob",
+        "$(A)$(B)//evil/x.bob",
+        "$(D=C:)/x.bob",
+    ],
+)
+def test_screen_references_refuse_a_scheme_or_host_a_macro_default_or_an_empty_macro_makes(text):
+    assert gates.screen_reference(text) is None
+
+
+@pytest.mark.parametrize(
+    "text, reference",
+    [
+        ("$(F=panel.bob)", "${F=panel.bob}"),
+        ("$(DIR=ops/)panel.bob", "${DIR=ops/}panel.bob"),
+        ("$(DIR)/x//y.bob", "${DIR}/x//y.bob"),
+        ("$(F=)", "${F=}"),
+    ],
+)
+def test_screen_references_keep_a_plain_macro_default(text, reference):
+    assert gates.screen_reference(text) == reference
+
+
+@pytest.mark.parametrize(
+    "condition, allowed",
+    [
+        ("severity({0}) >= 2", True),
+        ("not connected({1})", True),
+        ("severity({0} + 1) > 1", False),  # a status call takes one binding
+        ("severity(2) > 1", False),
+        ("severity({0}, {1}) > 1", False),
+    ],
+)
+def test_status_calls_pass_only_in_rule_conditions(condition, allowed):
+    assert gates.expression_allowed(condition, status_calls=True) is allowed
+    assert gates.expression_allowed(condition) is False
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "$(F=\\\\evil.example\\x.bob)",
+        "$(F= //evil.example/x.bob)",
+        "$(F=\t//evil.example/x.bob)",
+        "$(F= \\\\evil.example\\x.bob)",
+        "$(D) //evil/x.bob",
+        "\\\\host\\x.bob",
+    ],
+)
+def test_a_screen_file_led_to_a_host_by_whitespace_or_backslashes_is_refused(text):
+    assert gates.screen_reference(text) is None
+    assert gates.screen_file(text) is None
+
+
+@pytest.mark.parametrize(
+    "text, file",
+    [
+        ("$(F=sub\\panel.bob)", "${F=sub/panel.screen.json}"),
+        ("$(DIR)panel.bob", "${DIR}panel.screen.json"),
+        ("$(F=a.bob )", "${F=a.bob }"),
+        ("panel", "panel.screen.json"),
+    ],
+)
+def test_a_screen_file_is_emitted_as_the_gate_checked_it(text, file):
+    assert gates.screen_file(text) == file
+    assert gates.screen_reference(file) == file

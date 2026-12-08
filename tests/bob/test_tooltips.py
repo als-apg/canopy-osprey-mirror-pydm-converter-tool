@@ -1,4 +1,4 @@
-"""An authored ``tooltip`` -> the node's ``hoverLabel``, shown on every hover, where the runtime shows one."""
+"""An authored ``tooltip`` -> the node's ``hoverLabel``, shown on every hover."""
 
 from __future__ import annotations
 
@@ -42,8 +42,12 @@ def test_default_and_live_value_tooltips_are_left_out(tooltip):
     assert "hoverLabelAlways" not in props
 
 
-def test_a_node_without_actions_gets_no_hover_label():
-    assert "hoverLabel" not in _button("Open it", actions="")["props"]
+def test_a_node_without_actions_gets_its_hover_label_too():
+    assert _button("Open it", actions="")["props"]["hoverLabel"] == "Open it"
+    readout = _node(
+        '<widget type="textupdate"><name>T</name><pv_name>Dev:V</pv_name><tooltip>Beam current</tooltip></widget>'
+    )
+    assert readout["props"]["hoverLabel"] == "Beam current"
 
 
 def test_a_shape_with_actions_shows_its_tooltip():

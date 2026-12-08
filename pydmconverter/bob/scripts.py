@@ -10,7 +10,7 @@ Alarm-boilerplate matcher (:func:`match_alarm_boilerplate`): the EDM-to-Phoebus
 converter stamps one fixed Jython script on every alarm-sensitive widget (read
 ``PVUtil.getSeverity(pvs[0])``, index the palette tuple, set a colour prop). The
 matcher compares the script's normalised token stream against that form and lowers a
-match to a severity rule on ``<pv>.SEVR``.
+match to a severity rule on ``severity(<pv>)``.
 
 Loc-formula matcher (:func:`match_loc_formula`): a script that reads some PVs, does
 arithmetic, and writes the result to one ``loc://`` PV is exactly a formula. The
@@ -39,7 +39,6 @@ from pydmconverter.bob.parser import BobScript, BobWidget, walk_widgets
 from pydmconverter.bob.gates import MAX_EXPRESSION_CHARS, PARSE_ERRORS, expression_allowed, has_macro, parse_python
 from pydmconverter.bob.rules import RuleContext, resolve_target
 from pydmconverter.colors import named_color
-from pydmconverter.edm.ir_adapter import _severity_channel
 from pydmconverter.ir.macros import normalize_macro_syntax
 from pydmconverter.ir.source import RuleSpec
 
@@ -514,8 +513,9 @@ _ALARM_PALETTE_RE = re.compile(
 _ALARM_SET_RE = re.compile(
     r"widget\.setPropertyValue\('(?P<prop>[A-Za-z_]\w*)',WidgetColorService\.getColor\((?P<cn>[A-Za-z_]\w*)\)\)"
 )
-# Phoebus alarm palette: severity code -> named colour; OK is the default.
-_ALARM_PALETTE = (("{0}==1", "MINOR"), ("{0}==2", "MAJOR"), ("{0}>=3", "INVALID"))
+# Phoebus alarm palette: the severity code of the channel's own alarm state -> named
+# colour; OK is the default.
+_ALARM_PALETTE = (("severity({0})==1", "MINOR"), ("severity({0})==2", "MAJOR"), ("severity({0})>=3", "INVALID"))
 
 
 def _normalised_statements(text: str) -> list[str] | None:
@@ -598,7 +598,7 @@ def match_alarm_boilerplate(
     if target is None:
         ctx.warn(ALARM_BOILERPLATE_TARGET_WARNING.format(widget=widget.name, target=prop))
         return None
-    pv = _severity_channel(normalize_macro_syntax(raw_pv))
+    pv = normalize_macro_syntax(raw_pv)
     return RuleSpec(
         target_property=target,
         name=script.name or "alarm color",

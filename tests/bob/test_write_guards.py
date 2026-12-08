@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import pytest
+
+from pydmconverter.bob.bob_qt import WRITER_TYPES
 from pydmconverter.ir.emit import to_wire_dict
 from pydmconverter.ir.schema import validate_screen_json
 from pydmconverter.react import convert_bytes
@@ -76,41 +79,6 @@ def test_a_password_drops_the_write_actions_and_keeps_the_rest():
     assert "1234" not in str(button)
 
 
-def test_a_disabled_action_button_runs_nothing():
-    (button,) = _nodes(_button("<enabled>false</enabled>", actions=f"<actions>{_WRITE[9:-10]}{_OPEN}</actions>"))
-    assert button["props"].get("actions", []) == []
-    assert any("disabled in the source" in w for w in button["warnings"])
-
-
-def test_an_enabled_rule_drops_the_writes_of_an_action_button():
-    rule = (
-        '<rules><rule name="r" prop_id="enabled" out_exp="false"><exp bool_exp="pv0 == 1"><value>false</value>'
-        "</exp><pv_name>Dev:Busy</pv_name></rule></rules>"
-    )
-    (button,) = _nodes(_button(rule, actions=f"<actions>{_WRITE[9:-10]}{_OPEN}</actions>"))
-    assert [a["type"] for a in button["props"]["actions"]] == ["open_display"]
-
-
-def test_a_disabled_text_entry_becomes_a_readout_of_its_channel():
-    (entry,) = _nodes(
-        '<widget type="textentry"><name>E</name><pv_name>Dev:Set</pv_name><enabled>false</enabled>'
-        "<precision>2</precision></widget>"
-    )
-    assert entry["type"] == "pv-label"
-    assert entry["props"]["pv"] == "Dev:Set"
-    assert entry["props"]["precision"] == 2
-    assert any("shown read-only" in w and "enabled=false" in w for w in entry["warnings"])
-
-
-def test_an_enabled_rule_makes_a_writer_read_only():
-    (choice,) = _nodes(
-        '<widget type="choice"><name>C</name><pv_name>Dev:Mode</pv_name>'
-        '<rules><rule name="r" prop_id="enabled" out_exp="false"><exp bool_exp="pv0 == 1"><value>false</value>'
-        "</exp><pv_name>Dev:Busy</pv_name></rule></rules></widget>"
-    )
-    assert choice["type"] == "pv-label"
-
-
 def test_a_password_on_a_bool_button_makes_it_a_read_only_led():
     (led,) = _nodes(
         '<widget type="bool_button"><name>B</name><pv_name>Dev:On</pv_name><password>x</password>'
@@ -121,23 +89,35 @@ def test_a_password_on_a_bool_button_makes_it_a_read_only_led():
     assert led["props"]["onColor"] == "#00ff00"
 
 
-def test_a_bool_button_on_one_bit_shows_that_bit_and_cannot_write():
-    (bit,) = _nodes('<widget type="bool_button"><name>B</name><pv_name>Dev:Word</pv_name><bit>5</bit></widget>')
-    assert bit["type"] == "pv-byte-led"
-    assert (bit["props"]["pv"], bit["props"]["numBits"], bit["props"]["shift"]) == ("Dev:Word", 1, 5)
-    assert any("shown read-only" in w and "bit 5" in w for w in bit["warnings"])
+def test_a_bool_button_on_one_bit_keeps_writing_that_bit():
+    (button,) = _nodes('<widget type="bool_button"><name>B</name><pv_name>Dev:Word</pv_name><bit>5</bit></widget>')
+    assert button["type"] == "pv-button"
+    assert (button["props"]["pv"], button["props"]["readbackPV"], button["props"]["bit"]) == ("Dev:Word", "Dev:Word", 5)
+    assert not any("read-only" in w for w in button.get("warnings", []))
 
 
-def test_an_led_on_one_bit_shows_that_bit():
+def test_a_checkbox_on_one_bit_keeps_writing_that_bit():
+    (box,) = _nodes('<widget type="checkbox"><name>C</name><pv_name>Dev:Word</pv_name><bit>2</bit></widget>')
+    assert (box["type"], box["props"]["bit"]) == ("pv-checkbox", 2)
+
+
+def test_an_led_on_one_bit_keeps_its_led_look():
     whole, one = _nodes(
         '<widget type="led"><name>L</name><pv_name>Dev:Word</pv_name><bit>-1</bit></widget>',
         '<widget type="led"><name>M</name><pv_name>Dev:Word</pv_name><bit>3</bit></widget>',
     )
-    assert whole["type"] == "pv-led"
-    assert one["type"] == "pv-byte-led"
-    assert (one["props"]["numBits"], one["props"]["shift"]) == (1, 3)
+    assert whole["type"] == one["type"] == "pv-led"
+    assert "bit" not in whole["props"]
+    assert one["props"]["bit"] == 3
     assert (one["props"]["onColor"], one["props"]["offColor"]) == ("#00ff00", "#3c643c")
     assert not one.get("warnings")
+
+
+def test_a_password_on_a_bool_button_on_one_bit_shows_that_bit_read_only():
+    (led,) = _nodes(
+        '<widget type="bool_button"><name>B</name><pv_name>Dev:Word</pv_name><bit>4</bit><password>x</password></widget>'
+    )
+    assert (led["type"], led["props"]["bit"]) == ("pv-led", 4)
 
 
 def test_an_enabled_writer_is_unchanged():
@@ -147,13 +127,155 @@ def test_an_enabled_writer_is_unchanged():
     assert entry["type"] == "pv-text-input"
 
 
-def test_bit_0_on_a_bool_button_is_the_phoebus_default_and_still_writes():
-    (button,) = _nodes('<widget type="bool_button"><name>B</name><pv_name>Dev:On</pv_name><bit>0</bit></widget>')
-    assert button["type"] == "pv-button"
-    assert button["props"]["pv"] == "Dev:On"
+@pytest.mark.parametrize("kind", ["bool_button", "checkbox", "slide_button"])
+@pytest.mark.parametrize("bit", ["<bit>0</bit>", ""])
+def test_bit_0_the_phoebus_default_writes_only_bit_0(kind, bit):
+    (control,) = _nodes(f'<widget type="{kind}"><name>B</name><pv_name>Dev:On</pv_name>{bit}</widget>')
+    assert control["type"] != "pv-led"
+    assert control["props"]["bit"] == 0
 
 
 def test_bit_0_on_an_led_selects_bit_0():
     (led,) = _nodes('<widget type="led"><name>L</name><pv_name>Dev:Word</pv_name><bit>0</bit></widget>')
-    assert led["type"] == "pv-byte-led"
-    assert led["props"]["shift"] == 0
+    assert (led["type"], led["props"]["bit"]) == ("pv-led", 0)
+
+
+def _entry(body: str) -> str:
+    return f'<widget type="textentry"><name>E</name><pv_name>Dev:Set</pv_name>{body}</widget>'
+
+
+def _enabled_rule(exp: str, value: str = "<value>false</value>", pv: str = "Dev:Lock", out_exp: str = "false") -> str:
+    return (
+        f'<rules><rule name="lock" prop_id="enabled" out_exp="{out_exp}">'
+        f'<exp bool_exp="{exp}">{value}</exp><pv_name>{pv}</pv_name></rule></rules>'
+    )
+
+
+def test_an_enabled_rule_that_is_not_lowered_disables_the_writer():
+    unsupported, computed, formula = _nodes(
+        _entry(_enabled_rule("pvStr0.startsWith(&quot;A&quot;)")),
+        _entry(_enabled_rule("pv0 == 1", "<expression>pv0 == 0</expression>", out_exp="true")),
+        _entry(_enabled_rule("pv0 == 1", pv="=pv('A')+foo('B')")),
+    )
+    for entry in (unsupported, computed, formula):
+        assert entry["type"] == "pv-text-input"
+        assert entry["props"]["enabled"] is False
+        assert "rules" not in entry
+        assert any("disabled: its rule on enabled" in w for w in entry["warnings"])
+
+
+def test_an_enabled_rule_that_is_not_lowered_also_drops_the_lowered_ones():
+    two = _enabled_rule("pv0 == 1").replace(
+        "</rules>",
+        '<rule name="odd" prop_id="enabled" out_exp="false"><exp bool_exp="pvStr0.startsWith(&quot;A&quot;)">'
+        "<value>false</value></exp><pv_name>Dev:Mode</pv_name></rule></rules>",
+    )
+    (entry,) = _nodes(_entry(two))
+    assert entry["props"]["enabled"] is False
+    assert "rules" not in entry
+
+
+def test_a_lowered_enabled_rule_alone_decides():
+    (entry,) = _nodes(_entry(_enabled_rule("pv0 == 1")))
+    assert "enabled" not in entry["props"]
+    assert [rule["targetProperty"] for rule in entry["rules"]] == ["enabled"]
+
+
+def test_an_enabled_rule_whose_value_is_not_a_bool_is_not_carried():
+    arm, default, word = _nodes(
+        _entry(_enabled_rule("pv0 == 1", "<value>$(LOCKVAL)</value>")),
+        _entry("<enabled>$(EN)</enabled>" + _enabled_rule("pv0 == 1")),
+        _entry(_enabled_rule("pv0 == 1", "<value>maybe</value>")),
+    )
+    for entry in (arm, default, word):
+        assert entry["props"]["enabled"] is False
+        assert "rules" not in entry
+        assert any("is not true or false" in w for w in entry["warnings"])
+
+
+@pytest.mark.parametrize("value", ["$(EN)", "$(EN=false)", "${EN=true}", "nope", ""])
+@pytest.mark.parametrize("kind", sorted(WRITER_TYPES))
+def test_an_enabled_that_is_not_true_or_false_disables_every_writer(kind, value):
+    (node,) = _nodes(
+        f'<widget type="{kind}"><name>W</name><pv_name>Dev:Set</pv_name><enabled>{value}</enabled></widget>'
+    )
+    if node["type"] == "unknown-widget":
+        return  # a placeholder, which writes nothing
+    if value == "":
+        assert "enabled" not in node["props"]  # an empty prop is Phoebus's default: enabled
+        return
+    assert node["props"]["enabled"] is False
+    assert any("disabled: its enabled" in w for w in node["warnings"])
+
+
+def test_an_action_button_whose_enabled_is_a_macro_is_disabled():
+    (button,) = _nodes(_button("<enabled>$(EN)</enabled>"))
+    assert button["props"]["enabled"] is False
+    assert [a["type"] for a in button["props"]["actions"]] == ["write_pv"]
+
+
+@pytest.mark.parametrize(("value", "enabled"), [("false", False), (" FALSE ", False), ("0", False), ("true", None)])
+def test_a_literal_enabled_is_read_as_phoebus_does(value, enabled):
+    (entry,) = _nodes(_entry(f"<enabled>{value}</enabled>"))
+    assert entry["props"].get("enabled") is enabled
+    assert not any("disabled" in w for w in entry.get("warnings", []))
+
+
+@pytest.mark.parametrize("kind", ["bool_button", "checkbox", "slide_button"])
+@pytest.mark.parametrize("bit", ["40", "32", "-2", "two"])
+def test_a_writer_on_a_bit_the_runtime_cannot_address_is_read_only(kind, bit):
+    (led,) = _nodes(f'<widget type="{kind}"><name>B</name><pv_name>Dev:Word</pv_name><bit>{bit}</bit></widget>')
+    assert led["type"] == "pv-led"
+    assert any("shown read-only: its bit" in w for w in led["warnings"])
+    assert "bit" not in led["props"]
+
+
+@pytest.mark.parametrize("kind", ["bool_button", "checkbox", "slide_button"])
+@pytest.mark.parametrize(("bit", "carried"), [("$(BIT)", "${BIT}"), ("${BIT=3}", "${BIT=3}"), (" $(BIT) ", "${BIT}")])
+def test_a_writer_on_a_macro_bit_carries_it_for_the_runtime(kind, bit, carried):
+    (control,) = _nodes(f'<widget type="{kind}"><name>B</name><pv_name>Dev:Word</pv_name><bit>{bit}</bit></widget>')
+    assert control["type"] != "pv-led"
+    assert control["props"]["bit"] == carried
+    assert not any("read-only" in w for w in control.get("warnings", []))
+
+
+@pytest.mark.parametrize("kind", ["bool_button", "checkbox", "slide_button"])
+def test_a_writer_on_the_whole_value_or_bit_31_stays_a_writer(kind):
+    whole, top = _nodes(
+        f'<widget type="{kind}"><name>A</name><pv_name>Dev:Word</pv_name><bit>-1</bit></widget>',
+        f'<widget type="{kind}"><name>B</name><pv_name>Dev:Word</pv_name><bit>31</bit></widget>',
+    )
+    assert whole["type"] == top["type"] != "pv-led"
+    assert "bit" not in whole["props"] and top["props"]["bit"] == 31
+
+
+def test_an_led_on_a_macro_bit_carries_it():
+    (led,) = _nodes('<widget type="led"><name>L</name><pv_name>Dev:Word</pv_name><bit>$(N)</bit></widget>')
+    assert (led["type"], led["props"]["bit"]) == ("pv-led", "${N}")
+
+
+def _script(text: str, pv: str = "Dev:Lock") -> str:
+    return (
+        f'<scripts><script file="EmbeddedPy"><text><![CDATA[{text}]]></text><pv_name>{pv}</pv_name></script></scripts>'
+    )
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        'widget.setPropertyValue("enabled", PVUtil.getInt(pvs[0]) == 1)',
+        "widget.setPropertyValue( 'enabled' , False)",
+        "w = ScriptUtil.findWidgetByName(widget, 'E')\nw.setPropertyValue('enabled', True)",
+        "widget.propEnabled().setValue(PVUtil.getInt(pvs[0]) == 1)",
+    ],
+)
+def test_a_script_that_sets_enabled_disables_the_widget(text):
+    entry, button = _nodes(_entry(_script(text)), _button(_script(text)))
+    for node in (entry, button):
+        assert node["props"]["enabled"] is False
+        assert any("disabled: a script sets its enabled" in w for w in node["warnings"])
+
+
+def test_a_script_that_sets_another_property_leaves_enabled_alone():
+    (entry,) = _nodes(_entry(_script('widget.setPropertyValue("visible", PVUtil.getInt(pvs[0]) == 1)')))
+    assert "enabled" not in entry["props"]

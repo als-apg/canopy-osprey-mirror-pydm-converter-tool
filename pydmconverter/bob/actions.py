@@ -18,7 +18,7 @@ entry per action in document order, in the builder ``Action`` shape:
   relative URL; any other scheme (``javascript:``, ``data:``, ``file:``, ...) or a macro
   that could supply one is dropped with a warning. ``open_file`` ->
   ``{"type": "open_file", "file"}`` for a file path (:func:`file_reference`; an
-  ``open_display`` file goes through :func:`screen_reference`, which also accepts a name
+  ``open_display`` file goes through :func:`screen_file`, which also accepts a name
   that starts with a macro); ``close_display`` -> ``{"type": "close_display"}``,
   emitted unconditionally as the EDM adapter does.
 * ``execute`` (a Jython/JavaScript script) has no web equivalent: a tier-2 warning and
@@ -37,13 +37,21 @@ defaults to ``$(actions)``, which shows the action descriptions.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from collections.abc import Callable
 from typing import Any
 
-from pydmconverter.bob.gates import FILE_REFERENCE_WARNING, WEB_URL_WARNING, file_reference, screen_reference, web_url
+from pydmconverter.bob.gates import (
+    FILE_REFERENCE_WARNING,
+    WEB_URL_WARNING,
+    file_reference,
+    replace_macros,
+    screen_file,
+    web_url,
+)
 from pydmconverter.bob.local_pv import rewrite_local_pv
 from pydmconverter.bob.parser import BobAction, BobWidget, prop_text
 from pydmconverter.ir.macros import normalize_macro_syntax
-from pydmconverter.ir.transforms import screen_ref
+from pydmconverter.ir.transforms import _SCREEN_SOURCE_EXTENSIONS, screen_ref
 
 __all__ = [
     "COMMAND_TYPES",
@@ -51,6 +59,8 @@ __all__ = [
     "ActionContext",
     "action_button_label",
     "lower_actions",
+    "display_macros",
+    "macro_values",
 ]
 
 # Phoebus <target> values -> builder targets (absent -> replace).
@@ -117,13 +127,13 @@ def _open_display(action: BobAction, widget: str, ctx: Any, scope: dict[str, str
         _warn(ctx, f"{widget}: open_display with no file")
         file = ""
     else:
-        checked = screen_reference(raw)
+        checked = screen_file(raw)
         if checked is None:
             _warn(ctx, FILE_REFERENCE_WARNING.format(widget=widget, what="open_display", reference=raw))
             return None
         if raw.lower().endswith(".opi"):
             _warn(ctx, f"{widget}: open_display target {raw} is a legacy .opi that no converter produces")
-        file = screen_ref(checked)
+        file = checked
 
     target_text = _field(action, "target")
     target = _TARGETS.get(target_text.lower(), None) if target_text else "replace"
@@ -137,8 +147,68 @@ def _open_display(action: BobAction, widget: str, ctx: Any, scope: dict[str, str
     own = action.fields.get("macros")
     macros = {**(scope or {}), **(own if isinstance(own, dict) else {})}
     if macros:
-        entry["macros"] = {name: normalize_macro_syntax(value) for name, value in macros.items()}
+        values, formed = display_macros(macros, raw, widget, lambda message: _warn(ctx, message))
+        if not formed:
+            _warn(ctx, FILE_REFERENCE_WARNING.format(widget=widget, what="open_display", reference=raw))
+            return None
+        if values:
+            entry["macros"] = values
     return entry
+
+
+def macro_values(macros: dict[str, str]) -> dict[str, str]:
+    """A macro list as the screen it is handed to reads it: ``$(VAR)`` normalised, and a
+    value that names a ``.bob``/``.opi`` display the converted ``.screen.json`` (a value
+    may name the file an embedded display or a template loads: ``<file>$(F)</file>``)."""
+    out: dict[str, str] = {}
+    for name, value in macros.items():
+        text = normalize_macro_syntax(value)
+        out[name] = screen_ref(text) if text.strip().lower().endswith((".bob", ".opi")) else text
+    return out
+
+
+MACRO_VALUE_WARNING = "{widget}: macro {name} {value!r} is not a file path; dropped"
+
+
+def _macro_name(body: str) -> str:
+    return body.split("=", 1)[0].strip()
+
+
+def display_macros(
+    macros: dict[str, str], file: str, widget: str, warn: Callable[[str], None]
+) -> tuple[dict[str, str], bool]:
+    """The macros handed to the display ``file`` names, and whether that file is still formed.
+
+    A value that names a display (ends in a source suffix) passes the scheme/host gate a
+    screen file passes (:func:`screen_file`, which also names the converted screen); a
+    value it refuses is dropped (warned). A value ``file`` uses is checked where it
+    lands: the file is formed when no value it uses was dropped and ``file`` with the
+    given values in place passes the same gate (a value such as ``$(P):X`` is a fine
+    directory, but not a file on its own).
+    """
+    used: set[str] = set()
+    replace_macros(file, lambda body: used.add(_macro_name(body)) or "")
+    out: dict[str, str] = {}
+    formed = True
+    for name, value in macros.items():
+        text = normalize_macro_syntax(value)
+        if not text.strip().lower().endswith(_SCREEN_SOURCE_EXTENSIONS):
+            out[name] = text
+            continue
+        checked = screen_file(text)
+        if checked is None:
+            warn(MACRO_VALUE_WARNING.format(widget=widget, name=name, value=value))
+            formed = formed and name not in used
+            continue
+        out[name] = checked
+    if formed and used & macros.keys():
+
+        def given(body: str) -> str:
+            name = _macro_name(body)
+            return normalize_macro_syntax(macros[name]) if name in macros else "${" + body + "}"
+
+        formed = screen_file(replace_macros(file, given)) is not None
+    return out, formed
 
 
 def _open_webpage(action: BobAction, widget: str, ctx: Any) -> dict | None:
