@@ -637,7 +637,7 @@ def test_input_widgets_keep_their_pv():
     """
     wire = _wire("writer_pvs")
     declarer, calc, typed, readback, entry, button, formula_readback = wire["root"]["children"]
-    assert declarer["props"]["pv"] == "loc://typed?type=int&init=0"  # the script's initializer, declared once
+    assert declarer["props"]["pv"] == "loc://typed?type=float&init=0"  # the script's initializer, declared once
     assert typed["type"] == "pv-text-input" and typed["props"]["pv"] == "loc://typed"
     assert readback["props"]["pv"] == "loc://typed"
     assert any("has another writer: textentry Typed" in w for w in calc["warnings"])

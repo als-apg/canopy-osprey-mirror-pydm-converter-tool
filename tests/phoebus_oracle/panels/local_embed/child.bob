@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<display version="2.0.0">
+  <name>child</name>
+  <widget type="textupdate" version="2.0.0"><name>local</name><y>0</y><tooltip>local</tooltip><pv_name>loc://$(P)_v(1)</pv_name></widget>
+  <widget type="label" version="2.0.0"><name>p</name><y>24</y><tooltip>p</tooltip><text>$(P)</text></widget>
+</display>

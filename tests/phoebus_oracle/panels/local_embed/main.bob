@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<display version="2.0.0">
+  <name>local_embed</name>
+  <widget type="embedded" version="2.0.0"><name>E1</name><y>0</y><tooltip>E1</tooltip><macros><P>one</P></macros><file>child.bob</file><width>400</width><height>200</height></widget>
+  <widget type="embedded" version="2.0.0"><name>E2</name><y>24</y><tooltip>E2</tooltip><macros><P>two</P></macros><file>child.bob</file><width>400</width><height>200</height></widget>
+</display>

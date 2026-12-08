@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<display version="2.0.0">
+  <name>local_forms</name>
+  <widget type="textupdate" version="2.0.0"><name>bare</name><y>0</y><tooltip>bare</tooltip><pv_name>loc://bare</pv_name></widget>
+  <widget type="textupdate" version="2.0.0"><name>number</name><y>24</y><tooltip>number</tooltip><pv_name>loc://number(1)</pv_name></widget>
+  <widget type="textupdate" version="2.0.0"><name>fraction</name><y>48</y><tooltip>fraction</tooltip><pv_name>loc://fraction(1.5)</pv_name></widget>
+  <widget type="textupdate" version="2.0.0"><name>negative</name><y>72</y><tooltip>negative</tooltip><pv_name>loc://negative(-2)</pv_name></widget>
+  <widget type="textupdate" version="2.0.0"><name>exponent</name><y>96</y><tooltip>exponent</tooltip><pv_name>loc://exponent(1e3)</pv_name></widget>
+  <widget type="textupdate" version="2.0.0"><name>hex</name><y>120</y><tooltip>hex</tooltip><pv_name>loc://hex(0x10)</pv_name></widget>
+  <widget type="textupdate" version="2.0.0"><name>quoted</name><y>144</y><tooltip>quoted</tooltip><pv_name>loc://quoted("text")</pv_name></widget>
+  <widget type="textupdate" version="2.0.0"><name>quoted_space</name><y>168</y><tooltip>quoted_space</tooltip><pv_name>loc://quoted_space("a b")</pv_name></widget>
+  <widget type="textupdate" version="2.0.0"><name>vstring</name><y>192</y><tooltip>vstring</tooltip><pv_name>loc://vstring&lt;VString&gt;("a")</pv_name></widget>
+  <widget type="textupdate" version="2.0.0"><name>vlong</name><y>216</y><tooltip>vlong</tooltip><pv_name>loc://vlong&lt;VLong&gt;(1)</pv_name></widget>
+  <widget type="textupdate" version="2.0.0"><name>vint</name><y>240</y><tooltip>vint</tooltip><pv_name>loc://vint&lt;VInt&gt;(3)</pv_name></widget>
+  <widget type="textupdate" version="2.0.0"><name>vdouble</name><y>264</y><tooltip>vdouble</tooltip><pv_name>loc://vdouble&lt;VDouble&gt;(2)</pv_name></widget>
+  <widget type="textupdate" version="2.0.0"><name>lower_type</name><y>288</y><tooltip>lower_type</tooltip><pv_name>loc://lower_type&lt;vdouble&gt;(2)</pv_name></widget>
+  <widget type="textupdate" version="2.0.0"><name>short_type</name><y>312</y><tooltip>short_type</tooltip><pv_name>loc://short_type&lt;long&gt;(4)</pv_name></widget>
+  <widget type="textupdate" version="2.0.0"><name>typed_no_init</name><y>336</y><tooltip>typed_no_init</tooltip><pv_name>loc://typed_no_init&lt;VDouble&gt;</pv_name></widget>
+  <widget type="textupdate" version="2.0.0"><name>vstring_unquoted</name><y>360</y><tooltip>vstring_unquoted</tooltip><pv_name>loc://vstring_unquoted&lt;VString&gt;(abc)</pv_name></widget>
+  <widget type="textupdate" version="2.0.0"><name>word</name><y>384</y><tooltip>word</tooltip><pv_name>loc://word(abc)</pv_name></widget>
+  <widget type="textupdate" version="2.0.0"><name>ampersand</name><y>408</y><tooltip>ampersand</tooltip><pv_name>loc://ampersand("a&amp;b")</pv_name></widget>
+  <widget type="textupdate" version="2.0.0"><name>long_hex</name><y>432</y><tooltip>long_hex</tooltip><pv_name>loc://long_hex&lt;VLong&gt;(0x10)</pv_name></widget>
+</display>

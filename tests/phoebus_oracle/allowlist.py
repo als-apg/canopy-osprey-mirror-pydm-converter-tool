@@ -14,4 +14,10 @@ ALLOWED: dict[tuple[str, str, str], str] = {
     ("unset", "paren", "text"): _SPELLING,
     ("unset", "pv", "pvs"): _SPELLING,
     ("embed_vs_display", "E_plain/w", "text"): _SPELLING,
+    ("local_forms", "word", "pvs"): (
+        "Phoebus refuses loc://word(abc) (not a number); the conversion warns and keeps the plain local PV"
+    ),
+    ("local_forms", "ampersand", "pvs"): (
+        "the runtime reads loc://name?init= without percent-decoding, so '&' can only be carried as %26 (warned)"
+    ),
 }
