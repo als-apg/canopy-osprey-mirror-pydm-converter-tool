@@ -23,3 +23,14 @@ def test_a_scaled_slider_draws_its_scale_unless_the_file_turns_it_off():
         '<widget type="scaledslider"><name>S</name><pv_name>DEV:SP</pv_name><show_scale>false</show_scale></widget>'
     )
     assert hidden["props"]["showScale"] is False
+
+
+def test_a_scaled_slider_carries_its_font_size_for_its_scale():
+    sized = _node(
+        '<widget type="scaledslider"><name>S</name><pv_name>DEV:SP</pv_name>'
+        '<font><font family="Liberation Sans" style="REGULAR" size="8.0"></font></font></widget>'
+    )
+    assert sized["props"]["fontSize"] == 8
+    # No font: Phoebus's default font size, as on every type with a font.
+    plain = _node('<widget type="scaledslider"><name>S</name><pv_name>DEV:SP</pv_name></widget>')
+    assert plain["props"]["fontSize"] == 14

@@ -9,6 +9,7 @@
     "orientation": { "to": "orientation", "transform": "qtOrientation" },
     "foregroundColor": { "to": "foregroundColor" },
     "backgroundColor": { "to": "backgroundColor" },
-    "showScale": { "to": "showScale" }
+    "showScale": { "to": "showScale" },
+    "fontSize": { "to": "fontSize" }
   }
 }
