@@ -1082,3 +1082,11 @@ def test_rectangle_is_stroked_inside_with_its_corner_sizes():
     assert (rect["props"]["cornerWidth"], rect["props"]["cornerHeight"]) == (4, 6)
     (square,) = _wire_children('<widget type="rectangle" version="2.0.0"><name>S</name></widget>')
     assert "cornerWidth" not in square["props"]
+
+
+def test_display_background_is_opaque_whatever_its_alpha():
+    xml = (
+        '<display version="2.0.0"><name>D</name><width>100</width><height>100</height>'
+        '<background_color><color red="18" green="19" blue="42" alpha="0"></color></background_color></display>'
+    )
+    assert to_wire_dict(convert_bytes(xml.encode(), kind="bob"))["root"]["props"]["backgroundColor"] == "#12132a"

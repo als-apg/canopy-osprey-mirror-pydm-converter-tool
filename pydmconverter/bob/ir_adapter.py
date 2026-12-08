@@ -1530,6 +1530,10 @@ def _display_to_ir(
         background = coerce_value(
             "color", bg, RuleContext(named_colors=named, warnings=file_warnings, color=color), "display"
         )
+        if isinstance(background, str) and background.startswith("#") and len(background) == 9:
+            # JFXRepresentation.updateBackground paints the display from the colour's red,
+            # green and blue alone: its alpha is not used.
+            background = background[:7]
     if background is None:
         # Phoebus paints an undeclared display background with the named colour
         # Background: the colour file's, else the built-in. With a scheme it is the
