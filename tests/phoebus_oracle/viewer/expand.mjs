@@ -81,6 +81,7 @@ async function expand(job, top, screenPath, macros, displayId, chain0, out) {
       pvs: [...new Set(nodeChannels(node.type, node.props))],
       text: typeof text === 'string' ? text : null,
       enabled: node.props.enabled !== false,
+      font_size: typeof node.props.fontSize === 'number' ? node.props.fontSize : null,
       geometry: findNode(docs.get(node.screenRef)?.root ?? {}, node.nodeId)?.geometry ?? null,
     });
   }

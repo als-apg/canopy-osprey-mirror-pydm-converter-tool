@@ -45,7 +45,8 @@
             "type": "text-label",
             "props": {
               "text": "a",
-              "foregroundColor": "#000000"
+              "foregroundColor": "#000000",
+              "fontSize": 14
             },
             "geometry": {
               "x": 128,
@@ -74,7 +75,8 @@
             "type": "text-label",
             "props": {
               "text": "b",
-              "foregroundColor": "#000000"
+              "foregroundColor": "#000000",
+              "fontSize": 14
             },
             "geometry": {
               "x": 331,
@@ -103,7 +105,8 @@
             "type": "text-label",
             "props": {
               "text": "c",
-              "foregroundColor": "#000000"
+              "foregroundColor": "#000000",
+              "fontSize": 14
             },
             "geometry": {
               "x": 111,
@@ -130,7 +133,8 @@
                 "type": "text-label",
                 "props": {
                   "text": "d",
-                  "foregroundColor": "#000000"
+                  "foregroundColor": "#000000",
+                  "fontSize": 14
                 },
                 "geometry": {
                   "x": 126,

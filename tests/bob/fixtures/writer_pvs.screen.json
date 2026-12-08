@@ -57,6 +57,7 @@
           "pv": "SR:A",
           "foregroundColor": "#000000",
           "backgroundColor": "#f0f0f0",
+          "fontSize": 14,
           "alarmBorder": true
         },
         "geometry": {
@@ -81,6 +82,7 @@
           "revertOnBlur": true,
           "foregroundColor": "#000000",
           "backgroundColor": "#80ffff",
+          "fontSize": 14,
           "alarmBorder": true
         },
         "geometry": {
@@ -97,6 +99,7 @@
           "pv": "loc://typed",
           "foregroundColor": "#000000",
           "backgroundColor": "#f0f0f0",
+          "fontSize": 14,
           "alarmBorder": true
         },
         "geometry": {
@@ -165,6 +168,7 @@
           "pv": "formula://f-001",
           "foregroundColor": "#000000",
           "backgroundColor": "#f0f0f0",
+          "fontSize": 14,
           "alarmBorder": true
         },
         "geometry": {

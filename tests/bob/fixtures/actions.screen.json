@@ -124,6 +124,7 @@
             }
           ],
           "actionsAsMenu": true,
+          "fontSize": 14,
           "foregroundColor": "#000000",
           "backgroundColor": "#d2d2d2"
         },

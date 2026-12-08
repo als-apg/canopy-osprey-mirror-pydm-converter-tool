@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- One widget of each Phoebus type with no <x>, <width> or <height>: each takes the type's default.
+<!-- One widget of each Phoebus type with no <x>, <width>, <height> or <font>: each takes the type's default.
      linearmeter and thumbwheel are left out: the Phoebus 6.0 model jars do not register them. -->
 <display version="2.0.0">
   <name>default_sizes</name>

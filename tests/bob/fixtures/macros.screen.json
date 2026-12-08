@@ -34,6 +34,7 @@
           "pv": "SR:STATION3-KNOB:VAL",
           "foregroundColor": "#000000",
           "backgroundColor": "#f0f0f0",
+          "fontSize": 14,
           "alarmBorder": true
         },
         "geometry": {

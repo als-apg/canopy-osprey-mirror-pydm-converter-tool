@@ -46,6 +46,7 @@
             }
           ],
           "actionsAsMenu": true,
+          "fontSize": 14,
           "foregroundColor": "#000000",
           "backgroundColor": "#d2d2d2"
         },
@@ -68,6 +69,7 @@
               "value": "1"
             }
           ],
+          "fontSize": 14,
           "foregroundColor": "#000000",
           "backgroundColor": "#d2d2d2"
         },

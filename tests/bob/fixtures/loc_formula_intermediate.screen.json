@@ -43,7 +43,8 @@
         "type": "text-label",
         "props": {
           "text": "calc",
-          "foregroundColor": "#000000"
+          "foregroundColor": "#000000",
+          "fontSize": 14
         },
         "geometry": {
           "x": 0,
@@ -59,6 +60,7 @@
           "pv": "formula://f-001",
           "foregroundColor": "#000000",
           "backgroundColor": "#f0f0f0",
+          "fontSize": 14,
           "alarmBorder": true
         },
         "geometry": {

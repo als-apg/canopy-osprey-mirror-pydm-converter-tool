@@ -190,6 +190,9 @@ control read-only (a `pv-led`, warned), because the runtime cannot change one bi
    that equals its default, so a widget left at its default size has neither element.
    An unknown type falls back to 100x20. `polyline`/`polygon` instead derive their
    box from the points' bounding box in the adapter.
+   **`DEFAULT_FONT_SIZES`** gives the font size when `<font>` is absent: 14, Phoebus's
+   named font "Default", on every type that has a font. It is written only where the
+   IR type has a `fontSize`; the IR carries no font family or style.
 5. **`GROUP_INSET`** — child-origin inset per Phoebus group `<style>` (0 GROUP_BOX, 1
    TITLE, 2 LINE, 3 NONE), a direct port of Phoebus's
    `GroupRepresentation.updateChanges`.

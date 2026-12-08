@@ -124,7 +124,8 @@
         "type": "text-label",
         "props": {
           "text": "hi",
-          "foregroundColor": "#000000"
+          "foregroundColor": "#000000",
+          "fontSize": 14
         },
         "geometry": {
           "x": 0,
@@ -156,6 +157,7 @@
           "pv": "SR:T",
           "foregroundColor": "#000000",
           "backgroundColor": "#f0f0f0",
+          "fontSize": 14,
           "alarmBorder": true
         },
         "geometry": {
@@ -190,7 +192,8 @@
         "props": {
           "text": "c",
           "align": "center",
-          "foregroundColor": "#000000"
+          "foregroundColor": "#000000",
+          "fontSize": 14
         },
         "geometry": {
           "x": 0,
@@ -239,6 +242,7 @@
           "activeTab": 0,
           "tabHeight": 30,
           "tabDirection": "horizontal",
+          "fontSize": 14,
           "backgroundColor": "#ffffff"
         },
         "geometry": {

@@ -16,6 +16,7 @@ import org.csstudio.display.builder.model.Widget;
 import org.csstudio.display.builder.model.WidgetProperty;
 import org.csstudio.display.builder.model.persist.ModelLoader;
 import org.csstudio.display.builder.model.properties.ActionInfos;
+import org.csstudio.display.builder.model.properties.WidgetFont;
 import org.csstudio.display.builder.model.spi.ActionInfo;
 import org.csstudio.display.builder.model.widgets.EmbeddedDisplayWidget;
 import org.csstudio.display.builder.model.widgets.GroupWidget;
@@ -166,6 +167,8 @@ public class PhoebusOracle {
         for (String name : List.of("pv_name", "text", "enabled"))
             if (widget.checkProperty(name).isPresent())
                 b.append(", ").append(q(name)).append(": ").append(q(value(widget, name)));
+        if (value(widget, "font") instanceof WidgetFont font)
+            b.append(", \"font_size\": ").append(q(font.getSize()));
         Object pv = value(widget, "pv_name");
         if (pv instanceof String name && name.startsWith("loc://"))
             b.append(", \"local\": ").append(local(name.substring("loc://".length())));

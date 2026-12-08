@@ -47,6 +47,7 @@
               "pv": "DEV2:VAL",
               "foregroundColor": "#000000",
               "backgroundColor": "#f0f0f0",
+              "fontSize": 14,
               "alarmBorder": true
             },
             "geometry": {
@@ -63,6 +64,7 @@
               "pv": "DEV2:Q",
               "foregroundColor": "#000000",
               "backgroundColor": "#f0f0f0",
+              "fontSize": 14,
               "alarmBorder": true
             },
             "geometry": {
@@ -77,7 +79,8 @@
             "type": "text-label",
             "props": {
               "text": "${D} DEV2",
-              "foregroundColor": "#000000"
+              "foregroundColor": "#000000",
+              "fontSize": 14
             },
             "geometry": {
               "x": 28,
@@ -135,6 +138,7 @@
                   "description": "Set DEV2"
                 }
               ],
+              "fontSize": 14,
               "foregroundColor": "#000000",
               "backgroundColor": "#d2d2d2"
             },
@@ -186,6 +190,7 @@
                   "pv": "DEV2:SUB:VAL",
                   "foregroundColor": "#000000",
                   "backgroundColor": "#f0f0f0",
+                  "fontSize": 14,
                   "alarmBorder": true
                 },
                 "geometry": {
@@ -206,6 +211,7 @@
           "pv": "DEV1:VAL",
           "foregroundColor": "#000000",
           "backgroundColor": "#f0f0f0",
+          "fontSize": 14,
           "alarmBorder": true
         },
         "geometry": {

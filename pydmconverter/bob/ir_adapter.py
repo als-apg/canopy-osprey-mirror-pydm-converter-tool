@@ -50,6 +50,7 @@ from pydmconverter.bob.bob_qt import (
     READBACK_COPY,
     TRANSPARENT_BG_RULE_TYPES,
     WRITER_TYPES,
+    default_font_size,
     default_size,
     qt_class_for,
     qt_prop_for,
@@ -550,7 +551,7 @@ class _WidgetLowering:
                 self.warn(BIT_LOCK_WARNING.format(widget=self.name, bit=prop_text(widget.props.get("bit")).strip()))
 
         if not self.unknown and widget.type not in ("navtabs", "tabs", "template"):
-            self._props()
+            self._props(registry_id)
         if bit is not None:
             self.qt_props["bit"] = bit
         self._rules(registry_id)
@@ -773,7 +774,7 @@ class _WidgetLowering:
         return False
 
     # -- props ----------------------------------------------------------------
-    def _props(self) -> None:
+    def _props(self, registry_id: str | None) -> None:
         widget = self.widget
         wtype = widget.type
         props = _effective_props(widget)
@@ -807,7 +808,7 @@ class _WidgetLowering:
         if wtype in ALARM_BORDER_TYPES and "channel" in self.qt_props:
             self.node_props["alarmBorder"] = is_true(props.get("border_alarm_sensitive"), self.rule_ctx, self.name)
         self._text(props)
-        self._font(props)
+        self._font(props, registry_id)
         self._alignment(props)
         self._transparent(props)
         self._format(props)
@@ -941,8 +942,12 @@ class _WidgetLowering:
         if qt_prop is not None:
             self.qt_props[qt_prop] = self.coerce("str", prop_text(props["text"]))
 
-    def _font(self, props: dict[str, Any]) -> None:
+    def _font(self, props: dict[str, Any], registry_id: str | None) -> None:
+        """The authored font size, else Phoebus's default where the IR type has a font size."""
         size = font_size(props.get("font"))
+        definition = self.state.registry.by_id(registry_id) if registry_id is not None else None
+        if size is None and definition is not None and "fontSize" in definition.qt_prop_map:
+            size = default_font_size(self.widget.type)
         if size is not None:
             self.qt_props["fontSize"] = size
 

@@ -37,6 +37,7 @@
           "onLabel": "On",
           "offLabel": "Off",
           "buttonType": "toggle",
+          "fontSize": 14,
           "onColor": "#3cff3c",
           "offColor": "#3c643c",
           "alarmBorder": true
@@ -60,6 +61,7 @@
           "onLabel": "On",
           "offLabel": "Off",
           "buttonType": "push",
+          "fontSize": 14,
           "onColor": "#3cff3c",
           "offColor": "#3c643c",
           "alarmBorder": true
@@ -83,6 +85,7 @@
           "onLabel": "Open",
           "offLabel": "Off",
           "buttonType": "push",
+          "fontSize": 14,
           "onColor": "#3cff3c",
           "offColor": "#ff0000",
           "alarmBorder": true
@@ -104,6 +107,7 @@
           "onLabel": "On",
           "offLabel": "Off",
           "buttonType": "toggle",
+          "fontSize": 14,
           "onColor": "#3cff3c",
           "offColor": "#3c643c",
           "onImage": "on.png",

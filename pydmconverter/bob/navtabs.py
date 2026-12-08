@@ -28,6 +28,7 @@ from collections.abc import Callable
 from typing import Any
 
 from pydmconverter.bob.actions import display_macros
+from pydmconverter.bob.bob_qt import default_font_size
 from pydmconverter.bob.coercion import font_size
 from pydmconverter.bob.gates import FILE_REFERENCE_WARNING, screen_file
 from pydmconverter.bob.parser import BobWidget, _expand, prop_text
@@ -104,8 +105,7 @@ def navtab_props(widget: BobWidget, color: Callable[[Any], Any], warn: Callable[
         value = widget.props.get(prop)
         props[key] = (color(value) if value is not None else None) or default
     size = font_size(widget.props.get("font"))
-    if size is not None:
-        props["fontSize"] = size
+    props["fontSize"] = size if size is not None else default_font_size("navtabs")
     if prop_text(widget.props.get("enable_per_tab_colors")).strip().lower() == "true":
         warn(NAVTABS_COLORS_WARNING.format(widget=widget.name))
     return props

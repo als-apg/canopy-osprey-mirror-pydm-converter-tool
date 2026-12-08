@@ -3,7 +3,8 @@
 Both sides report the widgets that carry an authored tooltip (``hoverLabel`` once
 converted), keyed by that tooltip and by the chain of embedded or opened displays
 they sit in. Compared per widget: whether it exists, whether it is shown, its PV
-names, its text, its position and size, and whether it is enabled.
+names, its text, its position and size, whether it is enabled, and its font size where
+the converted type carries one.
 """
 
 from __future__ import annotations
@@ -13,11 +14,20 @@ import math
 from dataclasses import dataclass
 from typing import Any
 
+from pydmconverter.ir.registry import VendoredRegistry
+
 #: Phoebus local-PV VType -> the viewer's ``loc://name?type=`` value.
 LOCAL_TYPES = {"VDouble": "float", "VLong": "int", "VInt": "int", "VString": "str"}
 
 #: The position and size compared, in the display's pixels relative to the parent.
 GEOMETRY = ("x", "y", "width", "height")
+
+_REGISTRY = VendoredRegistry()
+
+
+def _carries_font_size(ir_type: str) -> bool:
+    definition = _REGISTRY.by_id(ir_type)
+    return definition is not None and "fontSize" in definition.qt_prop_map
 
 
 @dataclass(frozen=True)
@@ -117,6 +127,9 @@ def compare(phoebus: dict[str, Any], viewer: dict[str, Any]) -> list[Difference]
         placed = {name: (mounted.get("geometry") or {}).get(name) for name in geometry}
         if geometry != placed:
             out.append(Difference(chain, key, "geometry", geometry, placed))
+        if "font_size" in record and _carries_font_size(mounted["type"]):
+            if mounted.get("font_size") is None or float(record["font_size"]) != float(mounted["font_size"]):
+                out.append(Difference(chain, key, "font_size", record["font_size"], mounted.get("font_size")))
         if "enabled" in record and record["enabled"] is not mounted["enabled"]:
             out.append(Difference(chain, key, "enabled", record["enabled"], mounted["enabled"]))
     for chain, key in theirs.keys() - ours.keys():

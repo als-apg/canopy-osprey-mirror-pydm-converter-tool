@@ -63,6 +63,36 @@ PHOEBUS_DEFAULT_SIZES = {
 }
 
 
+#: Phoebus 6.0's default ``font`` per type: the named font "Default", 14 px Liberation Sans
+#: regular, for every type that has one.
+PHOEBUS_DEFAULT_FONT_SIZES = {
+    "action_button": 14,
+    "bool_button": 14,
+    "byte_monitor": 14,
+    "checkbox": 14,
+    "choice": 14,
+    "combo": 14,
+    "group": 14,
+    "label": 14,
+    "led": 14,
+    "linearmeter": 14,
+    "meter": 14,
+    "multi_state_led": 14,
+    "navtabs": 14,
+    "radio": 14,
+    "scaledslider": 14,
+    "slide_button": 14,
+    "spinner": 14,
+    "table": 14,
+    "tabs": 14,
+    "tank": 14,
+    "text-symbol": 14,
+    "textentry": 14,
+    "textupdate": 14,
+    "thumbwheel": 14,
+}
+
+
 @pytest.mark.parametrize(("widget_type", "expected"), sorted(PHOEBUS_DEFAULT_SIZES.items()))
 def test_default_size_is_phoebus_default(widget_type, expected):
     assert bob_qt.default_size(widget_type) == expected
@@ -70,6 +100,19 @@ def test_default_size_is_phoebus_default(widget_type, expected):
 
 def test_the_size_table_holds_every_phoebus_type():
     assert set(bob_qt.DEFAULT_SIZES) == set(PHOEBUS_DEFAULT_SIZES)
+
+
+@pytest.mark.parametrize(("widget_type", "expected"), sorted(PHOEBUS_DEFAULT_FONT_SIZES.items()))
+def test_default_font_size_is_phoebus_default(widget_type, expected):
+    assert bob_qt.default_font_size(widget_type) == expected
+
+
+def test_the_font_table_holds_every_phoebus_type_with_a_font():
+    assert set(bob_qt.DEFAULT_FONT_SIZES) == set(PHOEBUS_DEFAULT_FONT_SIZES)
+
+
+def test_a_type_without_a_font_has_no_default_font_size():
+    assert bob_qt.default_font_size("rectangle") is None
 
 
 def test_an_unknown_type_falls_back_to_100_by_20():
