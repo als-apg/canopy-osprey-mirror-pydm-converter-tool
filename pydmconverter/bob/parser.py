@@ -34,11 +34,12 @@ from __future__ import annotations
 
 import re
 import xml.etree.ElementTree as ET
-from collections.abc import Iterable, Iterator, Mapping
+from collections.abc import Callable, Iterable, Iterator, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from pydmconverter.edm.parser_helpers import resolve_inside
+from pydmconverter.ir.macros import LITERAL_BRACE, LITERAL_PAREN
 
 __all__ = [
     "BobAction",
@@ -79,7 +80,7 @@ def script_file_path(base_dir: Path | None, file: str, *, confine: bool) -> Path
 
 _PV_NAME_MACRO_RE = re.compile(r"\$\(pv_name\)|\$\{pv_name\}")
 # One ``$(NAME)`` or ``${NAME}`` reference (no nesting); the name is group 1 or 2.
-_MACRO_REF_RE = re.compile(r"\$\(([^()]*)\)|\$\{([^{}]*)\}")
+_CLOSERS = {"(": ")", "{": "}"}
 
 
 class BobParseError(ValueError):
@@ -331,6 +332,7 @@ def _widget(el: ET.Element, base_dir: Path | None, confine: bool, scope: Mapping
     )
     _apply_scope(widget, effective)
     _substitute_pv_name(widget)
+    _map_text(widget, _unescape, action_macros=False)
     return widget
 
 
@@ -355,25 +357,70 @@ def _tabs(el: ET.Element, base_dir: Path | None, confine: bool, scope: Mapping[s
 def _expand(text: str, scope: Mapping[str, str]) -> str:
     """``text`` with every ``$(NAME)``/``${NAME}`` whose name is in ``scope`` replaced.
 
-    ``$(NAME=default)`` counts as a reference to ``NAME``. A value is expanded again, as
-    Phoebus ``MacroHandler.replace`` does, so ``A=$(S):X`` resolves when the scope also
-    has ``S``; within its own value a name is not in scope, so the expansion ends.
-    References to names outside the scope (handed in at runtime) are kept.
+    Follows Phoebus ``MacroHandler.replace``: ``$(NAME=default)`` counts as a reference
+    to ``NAME``; a name may itself be built of references (``$(P$(I))`` reads ``P1`` when
+    ``I`` is ``1``); an escaped ``\\$(NAME)`` is not a reference. A value is expanded
+    again, so ``A=$(S):X`` resolves when the scope also has ``S``; within its own value a
+    name is not in scope, so the expansion ends. A reference to a name outside the scope
+    (handed in at runtime) is kept, with the references inside it expanded.
     """
     if not scope or "$" not in text:
         return text
-
-    def value(match: re.Match) -> str:
-        body = match.group(1) if match.group(1) is not None else match.group(2)
-        name = body.split("=", 1)[0]
-        replacement = scope.get(name)
+    out: list[str] = []
+    i = 0
+    while (start := _reference_start(text, i)) != -1:
+        end = _closing_brace(text, start + 1)
+        if end == -1:
+            break
+        out.append(text[i:start])
+        body = _expand(text[start + 2 : end], scope)
+        replacement = scope.get(body.split("=", 1)[0])
         if replacement is None:
-            return match.group(0)
-        if "$" not in replacement:
-            return replacement
-        return _expand(replacement, {key: val for key, val in scope.items() if key != name})
+            out.append(text[start : start + 2] + body + text[end])
+        else:
+            name = body.split("=", 1)[0]
+            out.append(_expand(replacement, {key: val for key, val in scope.items() if key != name}))
+        i = end + 1
+    out.append(text[i:])
+    return "".join(out)
 
-    return _MACRO_REF_RE.sub(value, text)
+
+def _reference_start(text: str, start: int) -> int:
+    """The index of the next ``$(`` or ``${`` from ``start`` that no backslash escapes, else -1."""
+    i = text.find("$", start)
+    while i != -1:
+        if i + 1 < len(text) and text[i + 1] in _CLOSERS and (i == 0 or text[i - 1] != "\\"):
+            return i
+        i = text.find("$", i + 1)
+    return -1
+
+
+def _closing_brace(text: str, open_at: int) -> int:
+    """The index of the brace closing the one at ``open_at``, nested braces of either
+    kind and backslash-escaped characters skipped (Phoebus ``findClosingBrace``); else -1."""
+    closer = _CLOSERS[text[open_at]]
+    i = open_at + 1
+    while i < len(text):
+        char = text[i]
+        if char == "\\":
+            i += 1
+        elif char == closer:
+            return i
+        elif char in _CLOSERS:
+            i = _closing_brace(text, i)
+            if i == -1:
+                return -1
+        i += 1
+    return -1
+
+
+def _unescape(text: str) -> str:
+    """Phoebus's last step: an escaped ``\\$`` is a plain ``$``. A ``$(NAME)``/``${NAME}``
+    made so is marked literal (:data:`LITERAL_PAREN`, :data:`LITERAL_BRACE`) so that
+    nothing downstream reads it as a reference."""
+    if "\\$" not in text:
+        return text
+    return text.replace("\\$(", "$" + LITERAL_PAREN).replace("\\${", "$" + LITERAL_BRACE).replace("\\$", "$")
 
 
 def _group_scope(scope: Mapping[str, str], own: Mapping[str, str]) -> dict[str, str]:
@@ -397,28 +444,32 @@ def _apply_scope(widget: BobWidget, scope: Mapping[str, str]) -> None:
     fields and action macros. Script bodies are left alone: Phoebus does not expand
     macros in them either (a script reads ``widget.getEffectiveMacros()`` itself).
     """
-    if not scope:
-        return
-    widget.name = _expand(widget.name, scope)
+    if scope:
+        _map_text(widget, lambda text: _expand(text, scope), action_macros=True)
+
+
+def _map_text(widget: BobWidget, fn: Callable[[str], str], *, action_macros: bool) -> None:
+    """Apply ``fn`` to every macro-expanded text of ``widget`` (see :func:`_apply_scope`)."""
+    widget.name = fn(widget.name)
     for key, value in widget.props.items():
         if isinstance(value, str):
-            widget.props[key] = _expand(value, scope)
+            widget.props[key] = fn(value)
         else:
             for element in value.iter():
                 if element.text:
-                    element.text = _expand(element.text, scope)
+                    element.text = fn(element.text)
     for rule in widget.rules:
-        rule.pvs = [(_expand(pv, scope), trig) for pv, trig in rule.pvs]
-        rule.expressions = [(_expand(cond, scope), _expand(value, scope)) for cond, value in rule.expressions]
+        rule.pvs = [(fn(pv), trig) for pv, trig in rule.pvs]
+        rule.expressions = [(fn(cond), fn(value)) for cond, value in rule.expressions]
     for script in widget.scripts:
-        script.pvs = [(_expand(pv, scope), trig) for pv, trig in script.pvs]
+        script.pvs = [(fn(pv), trig) for pv, trig in script.pvs]
     for action in widget.actions:
-        action.description = _expand(action.description, scope)
+        action.description = fn(action.description)
         for key, value in action.fields.items():
             if isinstance(value, str):
-                action.fields[key] = _expand(value, scope)
-            elif isinstance(value, dict):
-                action.fields[key] = {name: _expand(text, scope) for name, text in value.items()}
+                action.fields[key] = fn(value)
+            elif isinstance(value, dict) and action_macros:
+                action.fields[key] = {name: fn(text) for name, text in value.items()}
 
 
 def _substitute_pv_name(widget: BobWidget) -> None:

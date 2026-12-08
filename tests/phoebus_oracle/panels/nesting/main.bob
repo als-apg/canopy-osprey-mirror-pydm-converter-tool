@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<display version="2.0.0">
+  <name>nesting</name>
+  <macros><A>a</A><B>$(A)b</B><C>${B}c</C><I>1</I><P1>one</P1><V>$(W)</V><W>w</W></macros>
+  <widget type="label" version="2.0.0"><name>chain</name><y>0</y><tooltip>chain</tooltip><text>$(C)</text></widget>
+  <widget type="label" version="2.0.0"><name>indirect</name><y>24</y><tooltip>indirect</tooltip><text>$(P$(I))</text></widget>
+  <widget type="label" version="2.0.0"><name>indirect_brace</name><y>48</y><tooltip>indirect_brace</tooltip><text>${P${I}}</text></widget>
+  <widget type="label" version="2.0.0"><name>two_level</name><y>72</y><tooltip>two_level</tooltip><text>$(B)-$(A)</text></widget>
+  <widget type="label" version="2.0.0"><name>later_value</name><y>96</y><tooltip>later_value</tooltip><text>$(V)</text></widget>
+  <widget type="textupdate" version="2.0.0"><name>pv</name><y>120</y><tooltip>pv</tooltip><pv_name>X:$(C)</pv_name></widget>
+  <widget type="textupdate" version="2.0.0"><name>pv_indirect</name><y>144</y><tooltip>pv_indirect</tooltip><pv_name>X:$(P$(I))</pv_name></widget>
+</display>

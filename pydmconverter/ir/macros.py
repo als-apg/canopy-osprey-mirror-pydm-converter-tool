@@ -36,6 +36,9 @@ _EDM_MACRO_RE = re.compile(r"\$\(([A-Za-z_][A-Za-z0-9_]*)(=[^(){}$]*)?\)")
 # for a literal ``${``: a macro of the same name still replaces it.
 LITERAL_BRACE = "\ue000"
 LITERAL_REF_RE = re.compile(r"\$" + LITERAL_BRACE + r"(\w+)\}")
+# The same for the ``(`` of a literal ``$(VAR)`` (a Phoebus ``\$(VAR)``), which is not
+# normalized to ``${VAR}`` either; the builder turns it back into ``(``.
+LITERAL_PAREN = "\ue001"
 
 
 def normalize_macro_syntax(value: Any) -> Any:

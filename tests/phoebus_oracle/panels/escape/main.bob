@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<display version="2.0.0">
+  <name>escape</name>
+  <macros><M>m</M></macros>
+  <widget type="label" version="2.0.0"><name>paren</name><y>0</y><tooltip>paren</tooltip><text>\$(M)</text></widget>
+  <widget type="label" version="2.0.0"><name>brace</name><y>24</y><tooltip>brace</tooltip><text>\${M}</text></widget>
+  <widget type="label" version="2.0.0"><name>mixed</name><y>48</y><tooltip>mixed</tooltip><text>$(M) \$(M)</text></widget>
+  <widget type="textupdate" version="2.0.0"><name>pv</name><y>72</y><tooltip>pv</tooltip><pv_name>pv:\$(M)</pv_name></widget>
+</display>

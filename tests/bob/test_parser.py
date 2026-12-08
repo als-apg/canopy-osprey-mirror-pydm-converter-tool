@@ -16,6 +16,7 @@ from pydmconverter.bob.parser import (
     BobWidget,
     parse_bob,
 )
+from pydmconverter.ir.macros import LITERAL_BRACE, LITERAL_PAREN
 
 
 def _doc(body: str, display_extra: str = "") -> bytes:
@@ -471,3 +472,32 @@ def test_an_embedded_display_reads_its_own_macros_over_the_display_s():
     assert embedded.props["file"] == "child_b.bob"
     assert embedded.macros == {"F": "b", "G": "bb"}
     assert embedded.macro_scope == {"F": "a"}
+
+
+def _label_text(text: str, macros: str = "", widget: str = "label", extra: str = "") -> str:
+    display = parse_bob(
+        _doc(
+            f'<widget type="{widget}"><name>L</name>{extra}<text>{text}</text></widget>',
+            display_extra=f"<macros>{macros}</macros>" if macros else "",
+        )
+    )
+    return display.widgets[0].props["text"]
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("$(P$(I))", "one"),
+        ("${P${I}}", "one"),
+        ("X:$(P$(I)):Y", "X:one:Y"),
+        ("$(Q$(I))", "$(Q1)"),  # built, then left for the runtime
+        ("$(P$(R))", "$(P$(R))"),  # R is handed in at runtime
+    ],
+)
+def test_a_macro_name_built_of_macros_resolves(text, expected):
+    assert _label_text(text, "<I>1</I><P1>one</P1>") == expected
+
+
+def test_an_escaped_reference_is_literal_text():
+    text = _label_text(r"\$(M) \${M} $(M)", "<M>m</M>")
+    assert text == "$" + LITERAL_PAREN + "M) $" + LITERAL_BRACE + "M} m"
