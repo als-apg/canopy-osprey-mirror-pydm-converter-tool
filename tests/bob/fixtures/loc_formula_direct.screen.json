@@ -66,6 +66,7 @@
           "fontSize": 14,
           "fontFamily": "Liberation Sans",
           "wrapWords": true,
+          "valign": "top",
           "alarmBorder": true
         },
         "geometry": {
@@ -85,6 +86,7 @@
           "fontSize": 14,
           "fontFamily": "Liberation Sans",
           "wrapWords": true,
+          "valign": "top",
           "alarmBorder": true
         },
         "geometry": {

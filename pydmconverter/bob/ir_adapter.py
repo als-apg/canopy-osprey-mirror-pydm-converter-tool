@@ -199,6 +199,8 @@ _PRECISION_TYPES = frozenset({"textupdate", "textentry", "spinner"})
 _LED_TEXT_TYPES = frozenset({"led", "byte_monitor"})
 # Types whose text takes the Phoebus font's family, bold and italic (the registry's fontFamily, fontBold and fontItalic).
 _TEXT_FONT_TYPES = frozenset({"label", "textupdate", "textentry", "bool_button", "action_button"})
+# Phoebus's vertical_alignment (ordinal or name) -> the IR's valign.
+_VERTICAL_ALIGN = {"0": "top", "1": "middle", "2": "bottom", "TOP": "top", "MIDDLE": "middle", "BOTTOM": "bottom"}
 # Types that draw their own border (BorderSupport) and whose border the IR states.
 _BORDER_TYPES = frozenset({"label", "textupdate"})
 # Types whose text wraps its words (Phoebus's wrap_words, on unless false).
@@ -1049,6 +1051,11 @@ class _WidgetLowering:
         self.qt_props["showScale"] = True if shown is None else is_true(shown, self.rule_ctx, self.name)
 
     def _alignment(self, props: dict[str, Any]) -> None:
+        if self.widget.type in _WRAP_TYPES:
+            # A label's and a text update's lines sit at the top unless vertical_alignment
+            # says otherwise (LabelWidget, TextUpdateWidget: TOP by default).
+            vertical = prop_text(props.get("vertical_alignment")).strip().upper()
+            self.qt_props["verticalAlign"] = _VERTICAL_ALIGN.get(vertical, "top")
         if "horizontal_alignment" not in props and "vertical_alignment" not in props:
             return
         horizontal = prop_text(props.get("horizontal_alignment")) or "0"

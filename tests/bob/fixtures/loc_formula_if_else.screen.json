@@ -51,7 +51,8 @@
           "foregroundColor": "#000000",
           "fontSize": 14,
           "fontFamily": "Liberation Sans",
-          "wrapWords": true
+          "wrapWords": true,
+          "valign": "top"
         },
         "geometry": {
           "x": 0,
