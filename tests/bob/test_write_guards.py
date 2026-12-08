@@ -133,3 +133,44 @@ def test_bit_0_on_a_bool_button_is_the_phoebus_default_and_writes_the_whole_valu
 def test_bit_0_on_an_led_selects_bit_0():
     (led,) = _nodes('<widget type="led"><name>L</name><pv_name>Dev:Word</pv_name><bit>0</bit></widget>')
     assert (led["type"], led["props"]["bit"]) == ("pv-led", 0)
+
+
+def _entry(body: str) -> str:
+    return f'<widget type="textentry"><name>E</name><pv_name>Dev:Set</pv_name>{body}</widget>'
+
+
+def _enabled_rule(exp: str, value: str = "<value>false</value>", pv: str = "Dev:Lock", out_exp: str = "false") -> str:
+    return (
+        f'<rules><rule name="lock" prop_id="enabled" out_exp="{out_exp}">'
+        f'<exp bool_exp="{exp}">{value}</exp><pv_name>{pv}</pv_name></rule></rules>'
+    )
+
+
+def test_an_enabled_rule_that_is_not_lowered_disables_the_writer():
+    unsupported, computed, formula = _nodes(
+        _entry(_enabled_rule("pvStr0.startsWith(&quot;A&quot;)")),
+        _entry(_enabled_rule("pv0 == 1", "<expression>pv0 == 0</expression>", out_exp="true")),
+        _entry(_enabled_rule("pv0 == 1", pv="=pv('A')+foo('B')")),
+    )
+    for entry in (unsupported, computed, formula):
+        assert entry["type"] == "pv-text-input"
+        assert entry["props"]["enabled"] is False
+        assert "rules" not in entry
+        assert any("disabled: its rule on enabled" in w for w in entry["warnings"])
+
+
+def test_an_enabled_rule_that_is_not_lowered_also_drops_the_lowered_ones():
+    two = _enabled_rule("pv0 == 1").replace(
+        "</rules>",
+        '<rule name="odd" prop_id="enabled" out_exp="false"><exp bool_exp="pvStr0.startsWith(&quot;A&quot;)">'
+        "<value>false</value></exp><pv_name>Dev:Mode</pv_name></rule></rules>",
+    )
+    (entry,) = _nodes(_entry(two))
+    assert entry["props"]["enabled"] is False
+    assert "rules" not in entry
+
+
+def test_a_lowered_enabled_rule_alone_decides():
+    (entry,) = _nodes(_entry(_enabled_rule("pv0 == 1")))
+    assert "enabled" not in entry["props"]
+    assert [rule["targetProperty"] for rule in entry["rules"]] == ["enabled"]

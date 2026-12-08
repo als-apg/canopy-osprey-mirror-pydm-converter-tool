@@ -258,6 +258,11 @@ _READ_ONLY_BY_TYPE = {
 # higher bit selects one bit of a word.
 _BIT_TYPES = frozenset({"led", "bool_button", "checkbox", "slide_button"})
 WRITE_LOCK_WARNING = "{widget}: shown read-only: the source guards its writes with {guard}, which the runtime cannot"
+# A rule on ``enabled`` that does not lower would leave the widget live where the source
+# turns it off, so the widget is disabled outright.
+ENABLED_RULE_DISABLED_WARNING = (
+    "{widget}: disabled: its rule on enabled is not carried, and without it the widget would always be enabled"
+)
 WRITE_ACTIONS_DROPPED_WARNING = (
     "{widget}: write actions dropped: the source guards them with {guard}, which the runtime cannot"
 )
@@ -431,6 +436,8 @@ class _WidgetLowering:
         self.qt_props: dict[str, Any] = {}
         self.dropped_props: list[str] = []
         self.rules: list[RuleSpec] = []
+        # A rule on ``enabled`` was dropped: the widget is disabled (``_enabled``).
+        self.enabled_rule_dropped = False
         self.targets: list[tuple[str, str, str]] = []  # (key, formula name, target pv)
         self.unknown = False
         self._script_actions: list[dict] = []
@@ -621,7 +628,16 @@ class _WidgetLowering:
         The runtime disables such a node: its widget writes nothing, its actions do not
         run, and it is drawn faded. A rule on ``enabled`` carries the static value as its
         default and alone decides (as ``visible`` does), so the node prop is left out then.
+
+        A rule on ``enabled`` that is not carried would leave the widget enabled where the
+        source disables it, so the widget is disabled outright (warned). Its other rules on
+        ``enabled`` go too: the runtime lets a rule's output replace the node prop.
         """
+        if self.enabled_rule_dropped:
+            self.rules = [rule for rule in self.rules if rule.target_property != "enabled"]
+            self.node_props["enabled"] = False
+            self.warn(ENABLED_RULE_DISABLED_WARNING.format(widget=self.name))
+            return
         value = self.widget.props.get("enabled")
         if value is None or is_true(value, self.rule_ctx, self.name):
             return
@@ -1118,22 +1134,30 @@ class _WidgetLowering:
 
     def _rules(self, registry_id: str | None) -> None:
         for rule in self.widget.rules:
-            pvs = self._rule_pvs(rule)
-            if pvs is None:
-                continue
-            spec = self._lower_rule(dataclasses.replace(rule, pvs=pvs), registry_id)
-            if spec is None:
-                continue
-            if spec.default is None:
-                # The IR requires a rule default; a colour with no static value and no
-                # table default is Phoebus's named widget colour for that prop.
-                fallback = _RULE_COLOR_FALLBACK.get(rule.prop_id)
-                if fallback is None:
-                    self.warn(NO_DEFAULT_WARNING.format(widget=self.name, rule=rule.name))
-                    continue
-                table = self.state.named or BUILTIN_NAMED_COLORS
-                spec.default = named_color(fallback, table[fallback], rule.prop_id, self.state.color)
-            self.rules.append(spec)
+            spec = self._rule(rule, registry_id)
+            if spec is not None:
+                self.rules.append(spec)
+            elif rule.prop_id == "enabled":
+                self.enabled_rule_dropped = True
+
+    def _rule(self, rule: BobRule, registry_id: str | None) -> RuleSpec | None:
+        """``rule`` lowered, or ``None`` (warned) when it is not carried."""
+        pvs = self._rule_pvs(rule)
+        if pvs is None:
+            return None
+        spec = self._lower_rule(dataclasses.replace(rule, pvs=pvs), registry_id)
+        if spec is None:
+            return None
+        if spec.default is None:
+            # The IR requires a rule default; a colour with no static value and no
+            # table default is Phoebus's named widget colour for that prop.
+            fallback = _RULE_COLOR_FALLBACK.get(rule.prop_id)
+            if fallback is None:
+                self.warn(NO_DEFAULT_WARNING.format(widget=self.name, rule=rule.name))
+                return None
+            table = self.state.named or BUILTIN_NAMED_COLORS
+            spec.default = named_color(fallback, table[fallback], rule.prop_id, self.state.color)
+        return spec
 
     # -- scripts --------------------------------------------------------------
     def _scripts(self, registry_id: str | None) -> list:
