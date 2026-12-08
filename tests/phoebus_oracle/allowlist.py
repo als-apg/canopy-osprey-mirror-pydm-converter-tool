@@ -38,6 +38,7 @@ ALLOWED: dict[tuple[str, str, str], str] = {
     ("embed_group_name", "E/G2", "exists"): _GROUP_NAME,
     ("embed_group_name", "E/in_g2", "exists"): _GROUP_NAME,
     ("embed_group_name", "E/outside", "exists"): _GROUP_NAME,
+    ("embed_group_name", "E/in_g1", "geometry"): _GROUP_NAME,
     ("system", "env_var", "text"): _SYSTEM,
     ("system", "system_property", "text"): _SYSTEM,
     ("button_pv", "with_pv", "pvs"): (

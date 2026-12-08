@@ -34,8 +34,9 @@ The `--target react` path (the Canopy Screen IR pipeline) accepts Phoebus Displa
 `tests/phoebus_oracle/` converts the small panels under `panels/` (one concern each:
 macro precedence, escapes, local PVs, ...) and compares, widget by widget, what Phoebus
 6.0 resolves each `main.bob` to with what the viewer runtime resolves the conversion to:
-PV names, texts, visibility and enabled state. Known, accepted differences are listed,
-each with its reason, in `tests/phoebus_oracle/allowlist.py`.
+PV names, texts, visibility, enabled state, and size (and position outside a group).
+Known, accepted differences are listed, each with its reason, in
+`tests/phoebus_oracle/allowlist.py`.
 
 The tests are deselected by default. One-time setup, with a JDK 21 or newer in `JAVA_HOME` (Phoebus 6 needs it) and
 Maven on `PATH`:

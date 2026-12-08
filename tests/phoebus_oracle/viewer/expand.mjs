@@ -5,7 +5,7 @@
 //
 // <jobs.json> is a list of {out, dir, screen, macros}: `screen` is the top screen's
 // path under `dir`, `macros` what the viewer is opened with. A node is reported when
-// it has a `hoverLabel` (a converted tooltip): that is the key the comparison matches
+// it has a `hoverLabel` (a converted tooltip), or is a placeholder that kept a tooltip: that is the key the comparison matches
 // on. `chain` names the embedded screens (by their embed node's hoverLabel) and the
 // screens opened by an action (`<hoverLabel>#open<n>`) a node sits in. `present`
 // lists, per chain, every hoverLabel the screen holds, mounted or not.
@@ -20,9 +20,19 @@ const { expandScreen, nodeChannels } = await load('render/collectPVs.ts');
 const { topScreenMacros } = await load('macros.ts');
 const { openDisplayTarget } = await load('actions/dispatch.ts');
 
+// A placeholder (`unknown-widget`) keeps the source's tooltip among its original props.
 function keyOf(props) {
-  const label = props?.hoverLabel;
+  const label = props?.hoverLabel ?? props?.originalProps?.tooltip;
   return typeof label === 'string' && label !== '' ? label : null;
+}
+
+function findNode(node, id) {
+  if (node.id === id) return node;
+  for (const child of node.children ?? []) {
+    const found = findNode(child, id);
+    if (found) return found;
+  }
+  return null;
 }
 
 function allKeys(node, out) {
@@ -71,6 +81,7 @@ async function expand(job, top, screenPath, macros, displayId, chain0, out) {
       pvs: [...new Set(nodeChannels(node.type, node.props))],
       text: typeof text === 'string' ? text : null,
       enabled: node.props.enabled !== false,
+      geometry: findNode(docs.get(node.screenRef)?.root ?? {}, node.nodeId)?.geometry ?? null,
     });
   }
   return nodes;

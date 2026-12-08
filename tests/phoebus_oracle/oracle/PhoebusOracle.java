@@ -18,6 +18,7 @@ import org.csstudio.display.builder.model.persist.ModelLoader;
 import org.csstudio.display.builder.model.properties.ActionInfos;
 import org.csstudio.display.builder.model.spi.ActionInfo;
 import org.csstudio.display.builder.model.widgets.EmbeddedDisplayWidget;
+import org.csstudio.display.builder.model.widgets.GroupWidget;
 import org.csstudio.display.builder.representation.EmbeddedDisplayRepresentationUtil;
 import org.csstudio.display.builder.representation.EmbeddedDisplayRepresentationUtil.DisplayAndGroup;
 import org.epics.vtype.VNumber;
@@ -157,6 +158,11 @@ public class PhoebusOracle {
                 .append(", \"name\": ").append(q(widget.getName()))
                 .append(", \"visible\": ").append(q(visible))
                 .append(", \"shown\": ").append(shown);
+        // A group draws its children inset by its border and title (GroupRepresentation), which
+        // the model does not hold: a position is compared only outside a group.
+        boolean inGroup = widget.getParent().orElse(null) instanceof GroupWidget;
+        for (String name : inGroup ? List.of("width", "height") : List.of("x", "y", "width", "height"))
+            b.append(", ").append(q(name)).append(": ").append(q(value(widget, name)));
         for (String name : List.of("pv_name", "text", "enabled"))
             if (widget.checkProperty(name).isPresent())
                 b.append(", ").append(q(name)).append(": ").append(q(value(widget, name)));

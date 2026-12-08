@@ -3,7 +3,7 @@
 Both sides report the widgets that carry an authored tooltip (``hoverLabel`` once
 converted), keyed by that tooltip and by the chain of embedded or opened displays
 they sit in. Compared per widget: whether it exists, whether it is shown, its PV
-names, its text and whether it is enabled.
+names, its text, its position and size, and whether it is enabled.
 """
 
 from __future__ import annotations
@@ -15,6 +15,9 @@ from typing import Any
 
 #: Phoebus local-PV VType -> the viewer's ``loc://name?type=`` value.
 LOCAL_TYPES = {"VDouble": "float", "VLong": "int", "VInt": "int", "VString": "str"}
+
+#: The position and size compared, in the display's pixels relative to the parent.
+GEOMETRY = ("x", "y", "width", "height")
 
 
 @dataclass(frozen=True)
@@ -110,6 +113,10 @@ def compare(phoebus: dict[str, Any], viewer: dict[str, Any]) -> list[Difference]
             out.append(Difference(chain, key, "pvs", sorted(map(str, pvs)), sorted(map(str, theirs_pvs))))
         if "text" in record and record["text"] != mounted["text"]:
             out.append(Difference(chain, key, "text", record["text"], mounted["text"]))
+        geometry = {name: record[name] for name in GEOMETRY if name in record}
+        placed = {name: (mounted.get("geometry") or {}).get(name) for name in geometry}
+        if geometry != placed:
+            out.append(Difference(chain, key, "geometry", geometry, placed))
         if "enabled" in record and record["enabled"] is not mounted["enabled"]:
             out.append(Difference(chain, key, "enabled", record["enabled"], mounted["enabled"]))
     for chain, key in theirs.keys() - ours.keys():
