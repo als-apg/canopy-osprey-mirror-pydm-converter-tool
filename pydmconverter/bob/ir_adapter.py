@@ -156,6 +156,8 @@ _BOB_CONSUMED = frozenset(
         ("radio", "items"),
         ("embedded", "resize"),
         ("textentry", "multi_line"),
+        ("byte_monitor", "bitReverse"),
+        ("byte_monitor", "labels"),
     }
 )
 _SYMBOL_TYPES = frozenset({"symbol", "text-symbol"})
@@ -182,7 +184,7 @@ _BUTTON_TYPES = frozenset({"action_button", "bool_button"})
 _POINT_TYPES = frozenset({"polygon", "polyline"})
 _PRECISION_TYPES = frozenset({"textupdate", "textentry", "spinner"})
 # Types whose font is that of the text inside their LEDs: their own key (bob_qt's led entry).
-_LED_TEXT_TYPES = frozenset({"led"})
+_LED_TEXT_TYPES = frozenset({"led", "byte_monitor"})
 # Kinds for props the rule-target table does not name.
 _EXTRA_KINDS = {
     "show_units": "bool",
@@ -843,6 +845,19 @@ class _WidgetLowering:
             self._stripchart(props)
         elif wtype in _CHOICE_VARIANT:
             self._choices(props)
+        elif wtype == "byte_monitor":
+            self._byte_monitor(props)
+
+    def _byte_monitor(self, props: dict[str, Any]) -> None:
+        """A byte monitor's bit order and its bit labels.
+
+        Phoebus draws the highest bit first (left or top) unless ``bitReverse``; the
+        runtime's ``bigEndian`` is that order. Label k names bit ``startBit + k``.
+        """
+        self.qt_props["byteBigEndian"] = not is_true(props.get("bitReverse"), self.rule_ctx, self.name)
+        element = props.get("labels")
+        if isinstance(element, ET.Element) and len(element):
+            self.qt_props["byteLabels"] = [normalize_macro_syntax(text.text or "") for text in element]
 
     def _choices(self, props: dict[str, Any]) -> None:
         """A choice's or radio's drawing and its ``items`` (shown when the channel gives no enum labels)."""

@@ -215,6 +215,7 @@ def test_prop_lookup_overrides():
     assert bob_qt.qt_prop_for("rectangle", "background_color") == "brushColor"
     assert bob_qt.qt_prop_for("label", "background_color") == "backgroundColor"
     assert bob_qt.qt_prop_for("led", "line_color") == "lineColor"
+    assert bob_qt.qt_prop_for("byte_monitor", "line_color") is None
     assert bob_qt.qt_prop_for("rectangle", "line_color") == "penColor"
     assert bob_qt.qt_prop_for("label", "no_such_prop") is None
 
@@ -267,6 +268,15 @@ def test_defaults_match_proposal():
         "on_color": "#00ff00",
         "off_color": "#3c643c",
         "square": False,
+        "foreground_color": "Text",
+        "border_alarm_sensitive": True,
+    }
+    assert bob_qt.BOB_DEFAULTS["byte_monitor"] == {
+        "on_color": "#3cff3c",
+        "off_color": "#3c643c",
+        "square": False,
+        "horizontal": True,
+        "bitReverse": False,
         "foreground_color": "Text",
         "border_alarm_sensitive": True,
     }

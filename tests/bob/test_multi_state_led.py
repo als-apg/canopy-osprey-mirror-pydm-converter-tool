@@ -52,6 +52,11 @@ def test_unwritten_fields_take_the_phoebus_defaults():
     assert [s["value"] for s in bare["props"]["states"]] == [0, 1]
 
 
+def test_a_bare_multi_state_led_is_round():
+    node = _node('<widget type="multi_state_led"><name>M</name><pv_name>Dev:Mode</pv_name></widget>')
+    assert node["props"]["square"] is False
+
+
 def test_named_state_colours_become_roles_under_a_scheme():
     from pydmconverter.scheme import SchemeResult
 

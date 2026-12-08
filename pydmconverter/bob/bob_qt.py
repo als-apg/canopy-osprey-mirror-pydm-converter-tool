@@ -160,7 +160,14 @@ BOB_TO_QT_PROP_BY_TYPE: dict[str, dict[str, str | None]] = {
         "foreground_color": "ledForegroundColor",
     },
     "multi_state_led": {"line_color": "lineColor", "square": "square", "fallback_label": "fallbackLabel"},
-    "byte_monitor": {"line_color": None, "numBits": "numBits", "startBit": "shift"},
+    # byte_monitor: ``bitReverse`` and ``labels`` are read by the adapter.
+    "byte_monitor": {
+        "line_color": None,
+        "numBits": "numBits",
+        "startBit": "shift",
+        "square": "square",
+        "foreground_color": "ledForegroundColor",
+    },
     # Read by rules (pv-label's registry slot); the adapter writes the static value as
     # the node's alarmBorder (see ALARM_BORDER_TYPES).
     "textupdate": {"border_alarm_sensitive": "alarmSensitiveBorder"},
@@ -314,7 +321,6 @@ BOB_DEFAULTS: dict[str, dict[str, Any]] = {
     # PVWidget's alarm border is on unless the file sets it off.
     "checkbox": {"border_alarm_sensitive": True},
     "progressbar": {"border_alarm_sensitive": True},
-    "byte_monitor": {"border_alarm_sensitive": True},
     "spinner": {"foreground_color": "Text", "background_color": "Write_Background", "border_alarm_sensitive": True},
     "meter": {"border_alarm_sensitive": True},
     # SlideButtonWidget (its label default is Messages.SlideButton_Label).
@@ -345,8 +351,8 @@ BOB_DEFAULTS: dict[str, dict[str, Any]] = {
         "off_color": "#3c643c",
         "border_alarm_sensitive": True,
     },
-    # LEDWidget is round unless ``square``; ``square`` is always written, which tells
-    # the runtime to draw the LED as Phoebus does.
+    # LEDWidget, MultiStateLEDWidget and ByteMonitorWidget are round unless ``square``;
+    # ``square`` is always written, which tells the runtime to draw the LED as Phoebus does.
     "led": {
         "on_color": "#00ff00",
         "off_color": "#3c643c",
@@ -354,7 +360,17 @@ BOB_DEFAULTS: dict[str, dict[str, Any]] = {
         "foreground_color": "Text",
         "border_alarm_sensitive": True,
     },
+    "byte_monitor": {
+        "on_color": "#3cff3c",
+        "off_color": "#3c643c",
+        "square": False,
+        "horizontal": True,
+        "bitReverse": False,
+        "foreground_color": "Text",
+        "border_alarm_sensitive": True,
+    },
     "multi_state_led": {
+        "square": False,
         "foreground_color": "Text",
         "fallback_label": "Err",
         "fallback_color": "INVALID",
