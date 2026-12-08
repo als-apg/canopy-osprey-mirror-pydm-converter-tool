@@ -67,7 +67,7 @@ from pydmconverter.bob.coercion import (
 from pydmconverter.colors import ColorContext, SchemeLike, named_color
 from pydmconverter.pairing import NamedColor, pair_text_colors
 from pydmconverter.bob.formula_pv import _PV_REF_RE, lower_formula_pv
-from pydmconverter.bob.gates import FILE_REFERENCE_WARNING, file_reference, has_macro, screen_file
+from pydmconverter.bob.gates import FILE_REFERENCE_WARNING, file_reference, has_macro, replace_macros, screen_file
 from pydmconverter.bob.groups import child_geometry, group_node
 from pydmconverter.bob.local_pv import local_pv_key, plan_declarers, rewrite_local_pv
 from pydmconverter.bob.meta import build_meta
@@ -232,6 +232,11 @@ SEXAGESIMAL_WARNING = "{widget}: sexagesimal format has no equivalent; the value
 _CONFIRM_OFF = frozenset({"", "false", "0", "none"})
 _CONFIRM_ONE_EDGE = {"2": "push", "push": "push", "3": "release", "release": "release"}
 CONFIRM_EDGE_WARNING = "{widget}: the confirmation dialog opens before every write; Phoebus asks only on {edge}"
+SYSTEM_REFERENCE_WARNING = (
+    "{widget}: $({name}) is no macro the runtime can set; Phoebus reads a Java system property "
+    "or environment variable of that name"
+)
+_MACRO_WORD_RE = re.compile(r"^\w+$")
 CONFIRM_RULE_WARNING = "{widget}: a rule switches the confirmation dialog; it is always asked for"
 # Phoebus's built-in tooltip macros: the widget's PV name and value, its actions' text.
 _TOOLTIP_PV_NAME = re.compile(r"\$\(pv_name\)|\$\{pv_name\}")
@@ -573,6 +578,7 @@ class _WidgetLowering:
         self._confirm()
         self._enabled()
         self._hover_label()
+        self._system_references()
 
         meta = build_meta(
             widget,
@@ -1008,6 +1014,24 @@ class _WidgetLowering:
             self.warn(FILE_REFERENCE_WARNING.format(widget=self.name, what=prop, reference=raw))
         else:
             self.qt_props[qt_prop] = file
+
+    def _system_references(self) -> None:
+        """Report a reference whose name no macro can have (``$(java.version)``): Phoebus
+        reads it from a Java system property or the environment, which the runtime has not."""
+        names: dict[str, None] = {}
+
+        def note(body: str) -> str:
+            name = body.split("=", 1)[0]
+            if name and not _MACRO_WORD_RE.match(name):
+                names.setdefault(name, None)
+            return ""
+
+        texts = [value for value in self.widget.props.values() if isinstance(value, str)]
+        texts += [value for action in self.widget.actions for value in action.fields.values() if isinstance(value, str)]
+        for text in texts:
+            replace_macros(text, note)
+        for name in names:
+            self.warn(SYSTEM_REFERENCE_WARNING.format(widget=self.name, name=name))
 
     def _embedded(self, props: dict[str, Any]) -> None:
         self._file_prop(props, "file", "filename", screen_file)

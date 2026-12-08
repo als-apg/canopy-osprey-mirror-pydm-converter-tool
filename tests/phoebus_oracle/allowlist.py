@@ -18,6 +18,10 @@ _DID = "$(DID) is an opaque display id; the runtime makes its own"
 # (the conversion warns), where Phoebus shows only the named group's widgets.
 _GROUP_NAME = "an embedded display's group_name is not carried; the whole file is shown (warned)"
 
+# Phoebus reads a name no macro sets from Java system properties, then the environment
+# of the process. The runtime has neither; a dotted name is reported by the conversion.
+_SYSTEM = "Java system properties and environment variables are Phoebus's process, not the runtime's"
+
 ALLOWED: dict[tuple[str, str, str], str] = {
     ("builtins", "did", "text"): _DID,
     ("builtins", "child/child_did", "text"): _DID,
@@ -34,4 +38,6 @@ ALLOWED: dict[tuple[str, str, str], str] = {
     ("embed_group_name", "E/G2", "exists"): _GROUP_NAME,
     ("embed_group_name", "E/in_g2", "exists"): _GROUP_NAME,
     ("embed_group_name", "E/outside", "exists"): _GROUP_NAME,
+    ("system", "env_var", "text"): _SYSTEM,
+    ("system", "system_property", "text"): _SYSTEM,
 }

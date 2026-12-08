@@ -1003,3 +1003,20 @@ def test_the_screen_title_is_the_display_name():
     named = convert_bytes(b'<display version="2.0.0"><name>Vacuum overview</name></display>', kind="bob")
     unnamed = convert_bytes(b'<display version="2.0.0"></display>', kind="bob", filename="vac.bob")
     assert (named.metadata.title, unnamed.metadata.title) == ("Vacuum overview", "vac")
+
+
+def test_a_reference_to_a_java_system_property_is_reported():
+    """Phoebus reads a name no macro sets from Java system properties, then the environment;
+    the runtime has neither, and a dotted name is no macro a caller can set."""
+    data = (
+        b'<display version="2.0.0"><name>M</name><widget type="label" version="2.0.0"><name>L</name>'
+        b"<text>$(java.version) $(user.home) $(java.version) $(P)</text></widget></display>"
+    )
+    (node,) = to_wire_dict(convert_bytes(data, kind="bob"))["root"]["children"]
+    assert node["props"]["text"] == "$(java.version) $(user.home) $(java.version) ${P}"
+    assert [w for w in node["warnings"] if "system property" in w] == [
+        "L: $(java.version) is no macro the runtime can set; Phoebus reads a Java system property "
+        "or environment variable of that name",
+        "L: $(user.home) is no macro the runtime can set; Phoebus reads a Java system property "
+        "or environment variable of that name",
+    ]
