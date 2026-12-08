@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import pytest
+
+from pydmconverter.bob.bob_qt import WRITER_TYPES
 from pydmconverter.ir.emit import to_wire_dict
 from pydmconverter.ir.schema import validate_screen_json
 from pydmconverter.react import convert_bytes
@@ -186,3 +189,31 @@ def test_an_enabled_rule_whose_value_is_not_a_bool_is_not_carried():
         assert entry["props"]["enabled"] is False
         assert "rules" not in entry
         assert any("is not true or false" in w for w in entry["warnings"])
+
+
+@pytest.mark.parametrize("value", ["$(EN)", "$(EN=false)", "${EN=true}", "nope", ""])
+@pytest.mark.parametrize("kind", sorted(WRITER_TYPES))
+def test_an_enabled_that_is_not_true_or_false_disables_every_writer(kind, value):
+    (node,) = _nodes(
+        f'<widget type="{kind}"><name>W</name><pv_name>Dev:Set</pv_name><enabled>{value}</enabled></widget>'
+    )
+    if node["type"] == "unknown-widget":
+        return  # a placeholder, which writes nothing
+    if value == "":
+        assert "enabled" not in node["props"]  # an empty prop is Phoebus's default: enabled
+        return
+    assert node["props"]["enabled"] is False
+    assert any("disabled: its enabled" in w for w in node["warnings"])
+
+
+def test_an_action_button_whose_enabled_is_a_macro_is_disabled():
+    (button,) = _nodes(_button("<enabled>$(EN)</enabled>"))
+    assert button["props"]["enabled"] is False
+    assert [a["type"] for a in button["props"]["actions"]] == ["write_pv"]
+
+
+@pytest.mark.parametrize(("value", "enabled"), [("false", False), (" FALSE ", False), ("0", False), ("true", None)])
+def test_a_literal_enabled_is_read_as_phoebus_does(value, enabled):
+    (entry,) = _nodes(_entry(f"<enabled>{value}</enabled>"))
+    assert entry["props"].get("enabled") is enabled
+    assert not any("disabled" in w for w in entry.get("warnings", []))

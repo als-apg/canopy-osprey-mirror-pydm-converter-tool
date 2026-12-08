@@ -263,6 +263,12 @@ WRITE_LOCK_WARNING = "{widget}: shown read-only: the source guards its writes wi
 ENABLED_RULE_DISABLED_WARNING = (
     "{widget}: disabled: its rule on enabled is not carried, and without it the widget would always be enabled"
 )
+ENABLED_VALUE_WARNING = (
+    "{widget}: disabled: its enabled {value!r} is not true or false here, and the runtime would leave it enabled"
+)
+# Phoebus ``BooleanWidgetProperty`` text, case-insensitive; empty is the default (true).
+_TRUE_TEXT = frozenset({"true", "yes", "1"})
+_FALSE_TEXT = frozenset({"false", "no", "0"})
 ENABLED_RULE_VALUE_WARNING = "{widget}: rule {rule!r} not carried: its enabled value {value!r} is not true or false"
 WRITE_ACTIONS_DROPPED_WARNING = (
     "{widget}: write actions dropped: the source guards them with {guard}, which the runtime cannot"
@@ -630,6 +636,9 @@ class _WidgetLowering:
         run, and it is drawn faded. A rule on ``enabled`` carries the static value as its
         default and alone decides (as ``visible`` does), so the node prop is left out then.
 
+        An ``enabled`` that is not a literal true or false (a macro such as ``$(EN)``, or
+        other text) is disabled (warned): the runtime would read it as enabled.
+
         A rule on ``enabled`` that is not carried would leave the widget enabled where the
         source disables it, so the widget is disabled outright (warned). Its other rules on
         ``enabled`` go too: the runtime lets a rule's output replace the node prop.
@@ -639,11 +648,15 @@ class _WidgetLowering:
             self.node_props["enabled"] = False
             self.warn(ENABLED_RULE_DISABLED_WARNING.format(widget=self.name))
             return
-        value = self.widget.props.get("enabled")
-        if value is None or is_true(value, self.rule_ctx, self.name):
-            return
         if any(rule.target_property == "enabled" for rule in self.rules):
             return
+        text = prop_text(self.widget.props.get("enabled")).strip()
+        if not text or text.lower() in _TRUE_TEXT:
+            return
+        if text.lower() not in _FALSE_TEXT:
+            # A macro, or text Phoebus would refuse: the runtime disables a node only on
+            # ``false``, so anything but a literal is disabled here.
+            self.warn(ENABLED_VALUE_WARNING.format(widget=self.name, value=text))
         self.node_props["enabled"] = False
 
     def _confirm(self) -> None:
