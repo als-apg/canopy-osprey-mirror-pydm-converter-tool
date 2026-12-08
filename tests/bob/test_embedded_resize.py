@@ -46,3 +46,21 @@ def test_an_unknown_resize_warns_and_scrolls():
     node = _embed("9")
     assert node["props"]["resize"] == "scroll"
     assert any("resize '9' not understood" in w for w in node["warnings"])
+
+
+def _embedded_file(file: str) -> dict:
+    data = (
+        '<display version="2.0.0"><name>D</name><widget type="embedded" version="2.0.0"><name>E</name>'
+        f"<file>{file}</file></widget></display>"
+    ).encode()
+    wire = to_wire_dict(convert_bytes(data, kind="bob"))
+    assert validate_screen_json(wire) == []
+    (node,) = wire["root"]["children"]
+    return node
+
+
+@pytest.mark.parametrize("file", ["$(F=https://evil.example/x.bob)", "$(D)//evil/x.bob"])
+def test_a_file_a_macro_default_or_an_empty_macro_turns_into_a_host_is_refused(file):
+    node = _embedded_file(file)
+    assert "file" not in node["props"]
+    assert any("evil" in w for w in node["warnings"])

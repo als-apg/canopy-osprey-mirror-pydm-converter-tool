@@ -24,6 +24,7 @@ from __future__ import annotations
 import ast
 import re
 import threading
+from collections.abc import Callable
 
 from pydmconverter.ir.macros import normalize_macro_syntax
 
@@ -159,9 +160,10 @@ STATUS_FUNCTIONS = frozenset({"severity", "connected"})
 _ALLOWED_CONSTANTS = (bool, int, float, str)
 
 
-def replace_macros(text: str, replacement: str) -> str:
+def replace_macros(text: str, replacement: str | Callable[[str], str]) -> str:
     """Replace every ``${...}``/``$(...)`` (no nesting, leftmost first) in one linear pass.
 
+    ``replacement`` is the text, or a function of the reference's body (``NAME=default``).
     An opener with no closer after it can never close later, so its kind is not searched again.
     """
     out: list[str] = []
@@ -177,7 +179,7 @@ def replace_macros(text: str, replacement: str) -> str:
             i = j + 1
             continue
         out.append(text[i:j])
-        out.append(replacement)
+        out.append(replacement if isinstance(replacement, str) else replacement(text[j + 2 : k]))
         i = k + 1
     out.append(text[i:])
     return "".join(out)
@@ -306,13 +308,25 @@ def screen_reference(text: str) -> str | None:
     otherwise), and loads an embedded display or template file only when the expanded
     name is still a plain path (no scheme, no host), so no value can make it fetch a URL
     or another host. ``${DIR}panel.bob`` and ``${F}`` pass; a literal scheme or host
-    (``https://...``, ``C:/x``, ``//host/x``) is still refused.
+    (``https://...``, ``C:/x``, ``//host/x``) is still refused, and so is one that a macro
+    default or an empty macro makes: ``${F=https://h/x.bob}``, ``${D}//h/x.bob``.
     """
     reference = _clean(text).replace("\\", "/")
-    if _names_host(reference):
-        return None
-    head = re.split(r"[/?#]", replace_macros(reference, "m"), maxsplit=1)[0]
-    return None if ":" in head else reference
+    # The name with each macro as some text, as empty, and as its default.
+    for expanded in (
+        replace_macros(reference, "m"),
+        replace_macros(reference, ""),
+        replace_macros(reference, _macro_default),
+    ):
+        head = re.split(r"[/?#]", expanded, maxsplit=1)[0]
+        if _names_host(expanded) or ":" in head:
+            return None
+    return reference
+
+
+def _macro_default(body: str) -> str:
+    """The default of a macro reference's body (``NAME=default``), else empty."""
+    return body.split("=", 1)[1].replace("\\", "/") if "=" in body else ""
 
 
 def file_reference(text: str) -> str | None:

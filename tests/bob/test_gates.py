@@ -191,6 +191,36 @@ def test_screen_references_still_refuse_a_scheme_or_host(text):
 
 
 @pytest.mark.parametrize(
+    "text",
+    [
+        "$(F=https://evil.example/x.bob)",
+        "${F=//evil.example/x.bob}",
+        "$(D=//evil)/x.bob",
+        "$(D)//evil/x.bob",
+        "$(D)\\\\evil\\x.bob",
+        "/$(D)/evil/x.bob",
+        "$(A)$(B)//evil/x.bob",
+        "$(D=C:)/x.bob",
+    ],
+)
+def test_screen_references_refuse_a_scheme_or_host_a_macro_default_or_an_empty_macro_makes(text):
+    assert gates.screen_reference(text) is None
+
+
+@pytest.mark.parametrize(
+    "text, reference",
+    [
+        ("$(F=panel.bob)", "${F=panel.bob}"),
+        ("$(DIR=ops/)panel.bob", "${DIR=ops/}panel.bob"),
+        ("$(DIR)/x//y.bob", "${DIR}/x//y.bob"),
+        ("$(F=)", "${F=}"),
+    ],
+)
+def test_screen_references_keep_a_plain_macro_default(text, reference):
+    assert gates.screen_reference(text) == reference
+
+
+@pytest.mark.parametrize(
     "condition, allowed",
     [
         ("severity({0}) >= 2", True),

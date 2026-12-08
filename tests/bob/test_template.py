@@ -64,6 +64,15 @@ def test_a_template_file_led_by_a_macro_is_kept():
     assert [k["props"]["file"] for k in node["children"]] == ["${DIR}row.screen.json"]
 
 
+def test_a_template_file_default_that_names_a_host_is_refused():
+    node = _node(
+        '<widget type="template"><name>T</name><file>$(F=https://evil.example/t.bob)</file>'
+        + _instances({"N": "1"})
+        + "</widget>"
+    )
+    assert not node.get("children")
+
+
 def test_a_template_without_a_file_path_shows_nothing_and_says_so():
     node = _node('<widget type="template"><name>T</name><file>https://evil.example/row.bob</file></widget>')
     assert node["type"] == "group" and "children" not in node
