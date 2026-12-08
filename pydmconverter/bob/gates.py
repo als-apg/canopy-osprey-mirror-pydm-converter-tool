@@ -26,7 +26,7 @@ import re
 import threading
 from collections.abc import Callable
 
-from pydmconverter.ir.macros import normalize_macro_syntax
+from pydmconverter.ir.macros import LITERAL_BRACE, LITERAL_PAREN, normalize_macro_syntax
 from pydmconverter.ir.transforms import screen_ref
 
 __all__ = [
@@ -301,6 +301,10 @@ def web_url(text: str) -> str | None:
     return url
 
 
+#: An escaped reference, as written (``\\$(``, ``\\${``) or as the parser marks it.
+_ESCAPED_REFERENCE_RE = re.compile(r"\\\$[({]|\$[" + LITERAL_PAREN + LITERAL_BRACE + "]")
+
+
 def screen_reference(text: str) -> str | None:
     """:func:`file_reference` for a screen the display opens or embeds, which may also start with a macro.
 
@@ -317,8 +321,11 @@ def screen_reference(text: str) -> str | None:
     one included: ``${A}/${B}/x.bob`` with both empty is ``//x.bob``) is judged by the
     viewer at open time, which refuses an expanded name that is not a plain path or whose
     values add a dot segment; ``tests/phoebus_oracle/test_contract.py`` checks that with
-    the viewer's own code for all four kinds.
+    the viewer's own code for all four kinds. An escaped reference (``\\$(M)``, text in
+    Phoebus) is refused: the runtime refuses a backslash in an embedded screen's file.
     """
+    if _ESCAPED_REFERENCE_RE.search(text):
+        return None
     reference = _clean(text).replace("\\", "/")
     if not has_macro(reference):
         return reference if _plain_screen_path(reference, spaces=True) else None

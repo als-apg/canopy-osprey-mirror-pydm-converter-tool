@@ -26,7 +26,6 @@ from pydmconverter.ir.ids import FormulaPool, IdAllocator
 from pydmconverter.ir.macros import (
     LITERAL_BRACE,
     LITERAL_PAREN,
-    LITERAL_REF_RE,
     MACRO_REF_RE,
     find_macro_references,
     valid_macro_name,
@@ -104,7 +103,8 @@ class IRBuilder:
 
         A literal ``${VAR}`` that a front-end marked with
         :data:`~pydmconverter.ir.macros.LITERAL_BRACE` is neither declared nor
-        renamed, and is written back as ``${VAR}``. A front-end that wrote no
+        renamed, and is written as the escaped ``\\${VAR}``, which the runtime shows as
+        ``${VAR}``. A front-end that wrote no
         marker passes ``literal_braces=False`` to skip that pass.
 
         ``macro_defaults`` (e.g. a display's ``<macros>`` block) gives some declared
@@ -166,13 +166,8 @@ class IRBuilder:
             ]
             if macros is None:
                 declared.extend(self._unreferenced_macro_defaults(root, declared, macro_defaults, renamed))
-        literal = self._restore_literal_braces(root) if literal_braces else set()
-        shared = sorted(literal & {macro.name for macro in declared})
-        if shared:
-            root.warnings.append(
-                "Literal ${NAME} text (not a macro in the source, e.g. a shell variable) shares its name "
-                f"with a macro, so the runtime substitutes the macro's value into it: {', '.join(shared)}"
-            )
+        if literal_braces:
+            self._restore_literal_references(root)
         return ScreenIR(
             id=screen_id,
             kind="screen",
@@ -468,20 +463,20 @@ class IRBuilder:
         collisions = {new: sorted(olds) for new, olds in sharing.items() if len(olds) > 1}
         return renamed, collisions
 
-    def _restore_literal_braces(self, root: WidgetNode) -> set[str]:
-        """Turn :data:`~pydmconverter.ir.macros.LITERAL_BRACE` back into ``{`` (and
-        :data:`~pydmconverter.ir.macros.LITERAL_PAREN` into ``(``) in every string (props, recursively; rules; warnings; formulas). Returns the
-        names of the literal ``${NAME}`` refs it restored."""
-        names: set[str] = set()
+    def _restore_literal_references(self, root: WidgetNode) -> None:
+        """Write each literal reference a front-end marked
+        (:data:`~pydmconverter.ir.macros.LITERAL_BRACE`,
+        :data:`~pydmconverter.ir.macros.LITERAL_PAREN`) as the escaped ``\\${NAME}`` /
+        ``\\$(NAME)``, in every string (props, recursively; rules; warnings; formulas).
+        The runtime shows it as ``${NAME}`` / ``$(NAME)`` and reads no macro from it."""
 
         def fix(value: Any) -> Any:
             if isinstance(value, str):
                 if LITERAL_PAREN in value:
-                    value = value.replace(LITERAL_PAREN, "(")
-                if LITERAL_BRACE not in value:
-                    return value
-                names.update(LITERAL_REF_RE.findall(value))
-                return value.replace(LITERAL_BRACE, "{")
+                    value = value.replace("$" + LITERAL_PAREN, "\\$(").replace(LITERAL_PAREN, "(")
+                if LITERAL_BRACE in value:
+                    value = value.replace("$" + LITERAL_BRACE, "\\${").replace(LITERAL_BRACE, "{")
+                return value
             if isinstance(value, list):
                 return [fix(item) for item in value]
             if isinstance(value, tuple):
@@ -508,7 +503,6 @@ class IRBuilder:
         for formula in self.formulas.declarations:
             formula.expression = fix(formula.expression)
             formula.bindings = fix(formula.bindings)
-        return names
 
     def _collect_macros(self, root: WidgetNode) -> list[MacroDeclaration]:
         """Declare every ``${VAR}`` referenced in any string prop, default ``""``.

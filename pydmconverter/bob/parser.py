@@ -426,9 +426,10 @@ def _closing_brace(text: str, open_at: int) -> int:
 
 
 def _unescape(text: str) -> str:
-    """Phoebus's last step: an escaped ``\\$`` is a plain ``$``. A ``$(NAME)``/``${NAME}``
-    made so is marked literal (:data:`LITERAL_PAREN`, :data:`LITERAL_BRACE`) so that
-    nothing downstream reads it as a reference."""
+    """Phoebus's last step: an escaped ``\\$`` is a plain ``$``. An escaped
+    ``\\$(NAME)``/``\\${NAME}`` is marked literal (:data:`LITERAL_PAREN`,
+    :data:`LITERAL_BRACE`) so that nothing downstream reads it as a reference; the IR
+    builder writes it escaped again, which the runtime shows as ``$(NAME)``."""
     if "\\$" not in text:
         return text
     return text.replace("\\$(", "$" + LITERAL_PAREN).replace("\\${", "$" + LITERAL_BRACE).replace("\\$", "$")
