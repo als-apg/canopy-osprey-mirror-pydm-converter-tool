@@ -10,7 +10,11 @@ Alarm-boilerplate matcher (:func:`match_alarm_boilerplate`): the EDM-to-Phoebus
 converter stamps one fixed Jython script on every alarm-sensitive widget (read
 ``PVUtil.getSeverity(pvs[0])``, index the palette tuple, set a colour prop). The
 matcher compares the script's normalised token stream against that form and lowers a
-match to a severity rule on ``severity(<pv>)``.
+match to a severity rule on ``severity(<pv>)``. A hand-edited variant of it that
+first picks the colour from a value (an ``if/elif/else`` of constant colours over
+``PVUtil.getDouble`` reads) and then lets a severity other than ``OK`` override it is
+matched on its ``ast`` and lowered to one rule: the severity arms first, then the
+value arms, the ``else`` colour as the default.
 
 Loc-formula matcher (:func:`match_loc_formula`): a script that reads some PVs, does
 arithmetic, and writes the result to one ``loc://`` PV is exactly a formula. The
@@ -37,7 +41,7 @@ from pydmconverter.bob.coercion import BUILTIN_NAMED_COLORS
 from pydmconverter.bob.local_pv import is_gateway_channel, local_pv_key
 from pydmconverter.bob.parser import BobScript, BobWidget, walk_widgets
 from pydmconverter.bob.gates import MAX_EXPRESSION_CHARS, PARSE_ERRORS, expression_allowed, has_macro, parse_python
-from pydmconverter.bob.rules import RuleContext, resolve_target
+from pydmconverter.bob.rules import RuleContext, resolve_target, syntax_check
 from pydmconverter.colors import named_color
 from pydmconverter.ir.macros import normalize_macro_syntax
 from pydmconverter.ir.source import RuleSpec
@@ -580,6 +584,8 @@ def match_alarm_boilerplate(
 ) -> RuleSpec | None:
     """Lower the EDM alarm-colour boilerplate script to a severity rule, else ``None``.
 
+    The boilerplate's variant with a value colour ladder lowers too (see
+    :func:`_value_alarm`); every bound PV must then be a gateway channel.
     A non-matching script returns ``None`` silently. A matching script whose PV is not
     a gateway channel (``loc://``, ``sim://``, ``calc://``, formulas) or whose target
     prop does not map warns on ``ctx`` and returns ``None``. ``registry_id`` overrides
@@ -589,7 +595,7 @@ def match_alarm_boilerplate(
         return None
     prop = _boilerplate_target(script.text)
     if prop is None:
-        return None
+        return _match_value_alarm(script, widget, ctx, registry_id)
     raw_pv = script.pvs[0][0].strip()
     if not is_gateway_channel(raw_pv):
         ctx.warn(ALARM_BOILERPLATE_SKIP_WARNING.format(widget=widget.name, pv=raw_pv))
@@ -605,4 +611,247 @@ def match_alarm_boilerplate(
         pvs=[(pv, True)],
         conditions=[(condition, _alarm_colour(ctx, colour, prop)) for condition, colour in _ALARM_PALETTE],
         default=_alarm_colour(ctx, "OK", prop),
+    )
+
+
+# --- value colour with a severity override ------------------------------------------
+
+_ALARM_NAMES = ("OK", "MINOR", "MAJOR", "INVALID", "DISCONNECTED")
+
+
+def _is_pvutil_call(node: ast.AST, method: str) -> bool:
+    return (
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr == method
+        and isinstance(node.func.value, ast.Name)
+        and node.func.value.id == "PVUtil"
+        and len(node.args) == 1
+        and not node.keywords
+    )
+
+
+def _colour_set(stmt: ast.stmt) -> tuple[str, ast.expr] | None:
+    """``widget.setPropertyValue('<prop>', <colour>)`` -> ``(prop, colour expression)``."""
+    if not (isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Call)):
+        return None
+    call = stmt.value
+    if not (
+        isinstance(call.func, ast.Attribute)
+        and call.func.attr == "setPropertyValue"
+        and isinstance(call.func.value, ast.Name)
+        and call.func.value.id == "widget"
+        and len(call.args) == 2
+        and not call.keywords
+        and isinstance(call.args[0], ast.Constant)
+        and isinstance(call.args[0].value, str)
+    ):
+        return None
+    return call.args[0].value, call.args[1]
+
+
+def _colour_service_arg(node: ast.AST) -> ast.expr | None:
+    """The argument of ``WidgetColorService.getColor(<arg>)``, else ``None``."""
+    if (
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr == "getColor"
+        and isinstance(node.func.value, ast.Name)
+        and node.func.value.id == "WidgetColorService"
+        and len(node.args) == 1
+        and not node.keywords
+    ):
+        return node.args[0]
+    return None
+
+
+def _constant_colour(node: ast.expr, ctx: RuleContext, prop: str) -> str | dict:
+    """``WidgetColor(r, g, b[, a])`` or ``WidgetColorService.getColor('<name>')`` -> IR colour."""
+    name = _colour_service_arg(node)
+    if name is not None:
+        table = ctx.named_colors or BUILTIN_NAMED_COLORS
+        if not (isinstance(name, ast.Constant) and isinstance(name.value, str)):
+            raise _NoMatch()
+        rgba = table.get(name.value, BUILTIN_NAMED_COLORS.get(name.value))
+        if rgba is None:
+            raise _NoMatch()
+        return named_color(name.value, rgba, prop, ctx.color)
+    if not (
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "WidgetColor"
+        and len(node.args) in (3, 4)
+        and not node.keywords
+        and all(isinstance(a, ast.Constant) and type(a.value) is int and 0 <= a.value <= 255 for a in node.args)
+    ):
+        raise _NoMatch()
+    rgba = tuple(a.value for a in node.args)  # type: ignore[union-attr]
+    return named_color(None, (*rgba, 255)[:4], prop, ctx.color)
+
+
+def _is_ok_test(test: ast.expr, palette_names: dict[str, int]) -> str | None:
+    """``<cn> != 'OK'`` (either order) -> ``cn``, the palette name it tests."""
+    if not (isinstance(test, ast.Compare) and len(test.ops) == 1 and isinstance(test.ops[0], ast.NotEq)):
+        return None
+    sides = (test.left, test.comparators[0])
+    for name, other in (sides, sides[::-1]):
+        if (
+            isinstance(name, ast.Name)
+            and name.id in palette_names
+            and isinstance(other, ast.Constant)
+            and other.value == "OK"
+        ):
+            return name.id
+    return None
+
+
+@dataclass
+class _ValueAlarm:
+    """A value colour ladder whose colour a severity other than ``OK`` overrides."""
+
+    prop: str
+    severity_index: int  # pvs[] index whose severity overrides
+    arms: list[tuple[ast.expr, ast.expr]]  # (test over __pvN__ placeholders, colour node)
+    fallback: ast.expr  # the ``else`` colour node
+
+
+def _value_alarm(text: str) -> _ValueAlarm | None:
+    """The parts of a value-colour script with a severity override, or ``None``.
+
+    Grammar (imports dropped): assignments of ``PVUtil.getSeverity(pvs[k])``, of the
+    palette tuple indexed by such a severity, of ``pvs[i]`` aliases and of value reads
+    (:func:`_resolve`); one ``if/elif/else`` with exactly one constant colour write
+    per branch; last, ``if <cn> != 'OK':`` writing ``WidgetColorService.getColor(cn)``
+    to the same prop. Phoebus runs the script only once its PVs are connected, so the
+    override's palette name is that of a connected channel's severity.
+    """
+    try:
+        module = parse_python(text)
+    except PARSE_ERRORS:
+        return None
+    body = [s for s in module.body if not isinstance(s, (ast.Import, ast.ImportFrom))]
+    aliases: dict[str, int] = {}
+    values: dict[str, ast.expr] = {}
+    severities: dict[str, int] = {}
+    palette_names: dict[str, int] = {}
+    ladder: tuple[str, list[tuple[ast.expr, ast.expr]], ast.expr] | None = None
+    try:
+        for position, stmt in enumerate(body):
+            if isinstance(stmt, ast.Assign):
+                if not (len(stmt.targets) == 1 and isinstance(stmt.targets[0], ast.Name)):
+                    raise _NoMatch()
+                name = stmt.targets[0].id
+                if name in ("pvs", "widget", "PVUtil", "ScriptUtil", "WidgetColor", "WidgetColorService"):
+                    raise _NoMatch()
+                for table in (aliases, values, severities, palette_names):
+                    table.pop(name, None)
+                value = stmt.value
+                if _is_pvutil_call(value, "getSeverity"):
+                    index = _pv_ref(value.args[0], aliases)  # type: ignore[attr-defined]
+                    if index is None:
+                        raise _NoMatch()
+                    severities[name] = index
+                elif (
+                    isinstance(value, ast.Subscript)
+                    and isinstance(value.value, ast.Tuple)
+                    and [getattr(e, "value", None) for e in value.value.elts] == list(_ALARM_NAMES)
+                    and isinstance(value.slice, ast.Name)
+                    and value.slice.id in severities
+                ):
+                    palette_names[name] = severities[value.slice.id]
+                elif _pv_index(value) is not None:
+                    aliases[name] = _pv_index(value)  # type: ignore[assignment]
+                else:
+                    values[name] = _bounded(_resolve(value, aliases, values, logic=False))
+                continue
+            if not isinstance(stmt, ast.If):
+                raise _NoMatch()
+            override = _is_ok_test(stmt.test, palette_names)
+            if override is not None:
+                if ladder is None or position != len(body) - 1 or len(stmt.body) != 1 or stmt.orelse:
+                    raise _NoMatch()
+                write = _colour_set(stmt.body[0])
+                arg = None if write is None else _colour_service_arg(write[1])
+                if write is None or write[0] != ladder[0] or not (isinstance(arg, ast.Name) and arg.id == override):
+                    raise _NoMatch()
+                return _ValueAlarm(ladder[0], palette_names[override], ladder[1], ladder[2])
+            if ladder is not None:
+                raise _NoMatch()
+            ladder = _colour_ladder(stmt, aliases, values)
+    except _NoMatch:
+        return None
+    return None
+
+
+def _colour_ladder(
+    stmt: ast.If, aliases: dict[str, int], values: dict[str, ast.expr]
+) -> tuple[str, list[tuple[ast.expr, ast.expr]], ast.expr]:
+    """``if/elif/else`` with one colour write per branch -> ``(prop, arms, else colour)``."""
+    prop: str | None = None
+
+    def branch(body: list[ast.stmt]) -> ast.expr:
+        nonlocal prop
+        write = _colour_set(body[0]) if len(body) == 1 else None
+        if write is None or (prop is not None and write[0] != prop):
+            raise _NoMatch()
+        prop = write[0]
+        return write[1]
+
+    arms: list[tuple[ast.expr, ast.expr]] = []
+    current = stmt
+    while True:
+        arms.append((_bounded(_resolve(current.test, aliases, values, logic=True)), branch(current.body)))
+        if len(current.orelse) == 1 and isinstance(current.orelse[0], ast.If):
+            current = current.orelse[0]
+            continue
+        if not current.orelse:
+            raise _NoMatch()  # no else: the widget would keep a stale colour
+        fallback = branch(current.orelse)
+        break
+    assert prop is not None
+    return prop, arms, fallback
+
+
+def _match_value_alarm(
+    script: BobScript, widget: BobWidget, ctx: RuleContext, registry_id: str | None
+) -> RuleSpec | None:
+    """Lower a value colour with a severity override (see :func:`_value_alarm`), else ``None``."""
+    parts = _value_alarm(script.text or "")
+    if parts is None:
+        return None
+    declared = [(pv.strip(), trigger) for pv, trigger in script.pvs]
+    order = [parts.severity_index]
+    for test, _colour in parts.arms:
+        for match in _PLACEHOLDER_RE.finditer(ast.unparse(ast.fix_missing_locations(test))):
+            if int(match.group(1)) not in order:
+                order.append(int(match.group(1)))
+    if any(index >= len(declared) for index in order):
+        return None
+    for index in order:
+        if not is_gateway_channel(declared[index][0]):
+            ctx.warn(ALARM_BOILERPLATE_SKIP_WARNING.format(widget=widget.name, pv=declared[index][0]))
+            return None
+    target = resolve_target(parts.prop, widget, ctx, registry_id)
+    if target is None:
+        ctx.warn(ALARM_BOILERPLATE_TARGET_WARNING.format(widget=widget.name, target=parts.prop))
+        return None
+    slot = {index: n for n, index in enumerate(order)}
+    try:
+        arms = []
+        for test, colour in parts.arms:
+            rendered = ast.unparse(ast.fix_missing_locations(test))
+            condition = _PLACEHOLDER_RE.sub(lambda m: "{" + str(slot[int(m.group(1))]) + "}", rendered)
+            if not (syntax_check(condition, len(order)) and ctx.syntax_check(condition)):
+                return None
+            arms.append((condition, _constant_colour(colour, ctx, parts.prop)))
+        default = _constant_colour(parts.fallback, ctx, parts.prop)
+    except _NoMatch:
+        return None
+    severity_arms = [(condition, _alarm_colour(ctx, colour, parts.prop)) for condition, colour in _ALARM_PALETTE]
+    return RuleSpec(
+        target_property=target,
+        name=script.name or "alarm color",
+        pvs=[(normalize_macro_syntax(declared[index][0]), declared[index][1]) for index in order],
+        conditions=severity_arms + arms,
+        default=default,
     )
