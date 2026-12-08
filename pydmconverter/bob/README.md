@@ -57,11 +57,22 @@ widget on the same channel (a `pv-label` readout; a `pv-led` for `bool_button` a
 `checkbox`), with a warning, and on an `action_button` the password drops the
 `write_pv` actions and keeps the others. `<enabled>false</enabled>` becomes the node's
 `enabled: false`, and a rule on `enabled` lowers to an `enabled` rule (its default the
-static value); the runtime then disables the node: no write, no action, drawn faded. A
-`bit` of 0 or more on an `led`, and of 1 or more on a `bool_button` or `checkbox`, is
-the node's `bit`: the runtime shows that bit, and a button or checkbox writes the
-channel's current word with only that bit changed. Bit 0 is the button's default,
-which Phoebus does not write out, and converts as a plain on/off control.
+static value); the runtime then disables the node: no write, no action, drawn faded.
+The runtime disables a node only on a literal `false`, so an `enabled` written with a
+macro (`$(EN)`) or as text that is not true or false, a rule on `enabled` that does not
+lower, and a rule whose value or default is not true or false all make the node
+`enabled: false`, with a warning.
+
+A `bit` of 0 or more on an `led` is the node's `bit` (a macro is carried as its text):
+the runtime shows that bit. On a `bool_button`, `checkbox` or `slide_button`, a bit from
+1 to 31 is the node's `bit`: the runtime shows that bit and writes the channel's
+current word with only that bit changed. A bit written with a macro, above 31, or
+negative other than -1 makes the control read-only (a `pv-led`, warned), because the
+runtime writes the whole value for a bit it cannot read as 0 to 31. Bit 0 (the
+default, which Phoebus does not write out) and -1 carry no `bit`: the control shows
+the whole value (on when it is not 0) and writes 1 or 0 to the whole channel. With bit
+0 Phoebus reads and changes only bit 0, keeping the other bits of the word; on a channel
+that holds only 0 or 1 the two are the same.
 
 ## Module layout
 
