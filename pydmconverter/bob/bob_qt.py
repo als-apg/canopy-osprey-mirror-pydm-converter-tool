@@ -140,7 +140,7 @@ BOB_TO_QT_PROP_BY_TYPE: dict[str, dict[str, str | None]] = {
     "action_button": {"pv_name": None},
     # bool_button: the runtime derives on/off from the readback alone, so the
     # adapter also copies `channel` to `readbackChannel`.
-    "bool_button": {},
+    "bool_button": {"show_led": "showLed", "labels_from_pv": "labelsFromPV"},
     # shapes: background is the brush, not a widget background
     "rectangle": {"background_color": "brushColor"},
     "ellipse": {"background_color": "brushColor"},
@@ -302,8 +302,7 @@ BOB_DEFAULTS: dict[str, dict[str, Any]] = {
     },
     # The named colours Phoebus paints these writers with when the file sets none
     # (ActionButtonWidget, ComboWidget, ChoiceButtonWidget, RadioWidget,
-    # ScaledSliderWidget). A bool_button's face shows its on/off colours here, so its
-    # Button_Background default would not show and is left out.
+    # ScaledSliderWidget).
     "action_button": {"foreground_color": "Text", "background_color": "Button_Background"},
     "combo": {"foreground_color": "Text", "background_color": "Button_Background", "border_alarm_sensitive": True},
     # ChoiceButtonWidget and RadioWidget are horizontal and take their items from an
@@ -344,11 +343,16 @@ BOB_DEFAULTS: dict[str, dict[str, Any]] = {
     },
     # ScrollBarWidget: horizontal unless set false.
     "scrollbar": {"horizontal": True, "border_alarm_sensitive": True},
+    # BoolButtonWidget: a small LED beside the label shows the on or off colour on a
+    # Button_Background face; with show_led false the face takes that colour.
     "bool_button": {
         "on_label": "On",
         "off_label": "Off",
         "on_color": "#3cff3c",
         "off_color": "#3c643c",
+        "show_led": True,
+        "foreground_color": "Text",
+        "background_color": "Button_Background",
         "border_alarm_sensitive": True,
     },
     # LEDWidget, MultiStateLEDWidget and ByteMonitorWidget are round unless ``square``;

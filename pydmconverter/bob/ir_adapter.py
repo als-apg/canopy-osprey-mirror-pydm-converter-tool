@@ -201,6 +201,7 @@ _EXTRA_KINDS = {
     "show_legend": "bool",
     "show_grid": "bool",
     "items_from_pv": "bool",
+    "show_led": "bool",
     "labels_from_pv": "bool",
 }
 # How the runtime draws a ``pv-radio-group``: a Phoebus choice is a row (or column) of

@@ -87,7 +87,10 @@
           "fontSize": 14,
           "onColor": "#3cff3c",
           "offColor": "#3c643c",
+          "foregroundColor": "#000000",
+          "backgroundColor": "#d2d2d2",
           "transparent": true,
+          "showLed": true,
           "alarmBorder": true
         },
         "geometry": {

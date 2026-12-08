@@ -262,6 +262,9 @@ def test_defaults_match_proposal():
         "off_label": "Off",
         "on_color": "#3cff3c",
         "off_color": "#3c643c",
+        "show_led": True,
+        "foreground_color": "Text",
+        "background_color": "Button_Background",
         "border_alarm_sensitive": True,
     }
     assert bob_qt.BOB_DEFAULTS["led"] == {
