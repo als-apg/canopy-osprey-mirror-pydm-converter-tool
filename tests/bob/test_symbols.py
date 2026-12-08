@@ -65,3 +65,29 @@ def test_a_text_symbol_clamps_its_index_and_shows_a_smiley_before_a_value():
     assert rule["targetProperty"] == "text"
     assert [(c["expression"], c["value"]) for c in rule["conditions"]] == [("{0} < 1", "A"), ("{0} < 2", "B")]
     assert rule["default"] == "C"
+
+
+def test_a_symbol_and_a_picture_keep_their_rotation_clockwise_about_their_centre():
+    node = _node(
+        '<widget type="symbol"><name>S</name><pv_name>Dev:Step</pv_name>'
+        + _symbols("img/left.png", "img/right.png")
+        + "<rotation>30.0</rotation></widget>"
+    )
+    assert node["props"] == {"src": "img/left.png", "rotation": 30.0}
+    picture = _node('<widget type="picture"><name>P</name><file>logo.png</file><rotation>90.0</rotation></widget>')
+    assert picture["props"] == {"src": "logo.png", "rotation": 90.0}
+
+
+def test_a_qt_drawing_image_keeps_its_rotation_unmapped():
+    ui = (
+        '<?xml version="1.0"?><ui version="4.0"><class>S</class><widget class="QWidget" name="S">'
+        '<property name="geometry"><rect><x>0</x><y>0</y><width>100</width><height>100</height></rect></property>'
+        '<widget class="PyDMDrawingImage" name="img">'
+        '<property name="geometry"><rect><x>0</x><y>0</y><width>30</width><height>30</height></rect></property>'
+        '<property name="filename"><string>a.png</string></property>'
+        '<property name="rotation"><double>30.0</double></property>'
+        "</widget></widget></ui>"
+    )
+    wire = to_wire_dict(convert_bytes(ui.encode(), kind="ui"))
+    (image,) = wire["root"]["children"]
+    assert image["type"] == "image-view" and "rotation" not in image["props"]

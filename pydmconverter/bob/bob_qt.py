@@ -171,7 +171,11 @@ BOB_TO_QT_PROP_BY_TYPE: dict[str, dict[str, str | None]] = {
     # Read by rules (pv-label's registry slot); the adapter writes the static value as
     # the node's alarmBorder (see ALARM_BORDER_TYPES).
     "textupdate": {"border_alarm_sensitive": "alarmSensitiveBorder"},
-    "picture": {"file": "filename"},
+    # A picture and a symbol turn about their centre, clockwise (PictureRepresentation,
+    # SymbolRepresentation). Its own Qt key, so that the rotation of a .ui PyDMDrawingImage
+    # (counter-clockwise in PyDM) stays unmapped there.
+    "picture": {"file": "filename", "rotation": "pictureRotation"},
+    "symbol": {"rotation": "pictureRotation"},
     # ChoiceButtonWidget / RadioWidget; their ``items`` list is read by the adapter.
     "choice": {"selected_color": "selectedColor", "items_from_pv": "itemsFromPV"},
     "radio": {"items_from_pv": "itemsFromPV"},
