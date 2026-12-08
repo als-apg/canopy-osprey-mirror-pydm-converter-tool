@@ -270,6 +270,15 @@ _MAX_BIT = 31
 ENABLED_RULE_DISABLED_WARNING = (
     "{widget}: disabled: its rule on enabled is not carried, and without it the widget would always be enabled"
 )
+ENABLED_SCRIPT_WARNING = (
+    "{widget}: disabled: a script sets its enabled, which is not carried, and without it "
+    "the widget would always be enabled"
+)
+# A script that sets a widget's ``enabled``: ``setPropertyValue("enabled", ...)`` or
+# ``propEnabled().setValue(...)``, in Python or JavaScript.
+_SETS_ENABLED_RE = re.compile(
+    r"""setPropertyValue\s*\(\s*(["'])enabled\1|\bpropEnabled\s*\(\s*\)\s*\.\s*setValue\s*\("""
+)
 ENABLED_VALUE_WARNING = (
     "{widget}: disabled: its enabled {value!r} is not true or false here, and the runtime would leave it enabled"
 )
@@ -452,6 +461,8 @@ class _WidgetLowering:
         self.rules: list[RuleSpec] = []
         # A rule on ``enabled`` was dropped: the widget is disabled (``_enabled``).
         self.enabled_rule_dropped = False
+        # A script that is not carried sets ``enabled``: the widget is disabled (``_enabled``).
+        self.enabled_script = False
         self.targets: list[tuple[str, str, str]] = []  # (key, formula name, target pv)
         self.unknown = False
         self._script_actions: list[dict] = []
@@ -531,6 +542,7 @@ class _WidgetLowering:
             self.qt_props["bit"] = bit
         self._rules(registry_id)
         unlowered_scripts = self._scripts(registry_id)
+        self.enabled_script = any(_SETS_ENABLED_RE.search(script.text or "") for script in unlowered_scripts)
         own_actions = self._guard_actions(lower_actions(widget, self.action_ctx), guards)
         actions = own_actions + self._script_actions
         if widget.type == "action_button":
@@ -678,14 +690,18 @@ class _WidgetLowering:
         An ``enabled`` that is not a literal true or false (a macro such as ``$(EN)``, or
         other text) is disabled (warned): the runtime would read it as enabled.
 
-        A rule on ``enabled`` that is not carried would leave the widget enabled where the
-        source disables it, so the widget is disabled outright (warned). Its other rules on
-        ``enabled`` go too: the runtime lets a rule's output replace the node prop.
+        A rule on ``enabled`` that is not carried, or a script that is not carried and sets
+        ``enabled``, would leave the widget enabled where the source disables it, so the
+        widget is disabled outright (warned). Its rules on ``enabled`` go too: the runtime
+        lets a rule's output replace the node prop.
         """
-        if self.enabled_rule_dropped:
+        if self.enabled_rule_dropped or self.enabled_script:
             self.rules = [rule for rule in self.rules if rule.target_property != "enabled"]
             self.node_props["enabled"] = False
-            self.warn(ENABLED_RULE_DISABLED_WARNING.format(widget=self.name))
+            if self.enabled_rule_dropped:
+                self.warn(ENABLED_RULE_DISABLED_WARNING.format(widget=self.name))
+            if self.enabled_script:
+                self.warn(ENABLED_SCRIPT_WARNING.format(widget=self.name))
             return
         if any(rule.target_property == "enabled" for rule in self.rules):
             return

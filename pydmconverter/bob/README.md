@@ -60,8 +60,9 @@ widget on the same channel (a `pv-label` readout; a `pv-led` for `bool_button` a
 static value); the runtime then disables the node: no write, no action, drawn faded.
 The runtime disables a node only on a literal `false`, so an `enabled` written with a
 macro (`$(EN)`) or as text that is not true or false, a rule on `enabled` that does not
-lower, and a rule whose value or default is not true or false all make the node
-`enabled: false`, with a warning.
+lower, a rule whose value or default is not true or false, and a script that is not
+converted but sets `enabled` (`setPropertyValue("enabled", …)`, `propEnabled().setValue`)
+all make the node `enabled: false`, with a warning.
 
 A `bit` of 0 or more on an `led` is the node's `bit` (a macro is carried as its text):
 the runtime shows that bit. On a `bool_button`, `checkbox` or `slide_button`, a bit from

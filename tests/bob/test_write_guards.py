@@ -246,3 +246,30 @@ def test_a_writer_on_the_whole_value_or_bit_31_stays_a_writer(kind):
 def test_an_led_on_a_macro_bit_carries_it():
     (led,) = _nodes('<widget type="led"><name>L</name><pv_name>Dev:Word</pv_name><bit>$(N)</bit></widget>')
     assert (led["type"], led["props"]["bit"]) == ("pv-led", "${N}")
+
+
+def _script(text: str, pv: str = "Dev:Lock") -> str:
+    return (
+        f'<scripts><script file="EmbeddedPy"><text><![CDATA[{text}]]></text><pv_name>{pv}</pv_name></script></scripts>'
+    )
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        'widget.setPropertyValue("enabled", PVUtil.getInt(pvs[0]) == 1)',
+        "widget.setPropertyValue( 'enabled' , False)",
+        "w = ScriptUtil.findWidgetByName(widget, 'E')\nw.setPropertyValue('enabled', True)",
+        "widget.propEnabled().setValue(PVUtil.getInt(pvs[0]) == 1)",
+    ],
+)
+def test_a_script_that_sets_enabled_disables_the_widget(text):
+    entry, button = _nodes(_entry(_script(text)), _button(_script(text)))
+    for node in (entry, button):
+        assert node["props"]["enabled"] is False
+        assert any("disabled: a script sets its enabled" in w for w in node["warnings"])
+
+
+def test_a_script_that_sets_another_property_leaves_enabled_alone():
+    (entry,) = _nodes(_entry(_script('widget.setPropertyValue("visible", PVUtil.getInt(pvs[0]) == 1)')))
+    assert "enabled" not in entry["props"]
