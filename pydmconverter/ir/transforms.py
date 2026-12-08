@@ -171,11 +171,16 @@ def screen_ref(value: Any) -> Any:
 
 
 def _default_screen_ref(match: re.Match[str]) -> str:
-    """``${NAME=default}`` with a default that names a display file as its converted screen."""
+    """``${NAME=default}`` with a default that names a display file as its converted screen.
+
+    Only the source suffix changes; the rest of the default stays as it was checked.
+    """
     name, default = match.group(1), match.group(2)
-    if default.strip().lower().endswith(_SCREEN_SOURCE_EXTENSIONS):
-        default = screen_ref(default)
-    return f"${{{name}={default}}}"
+    lowered = default.lower()
+    for ext in _SCREEN_SOURCE_EXTENSIONS:
+        if lowered.endswith(ext):
+            return f"${{{name}={default[: -len(ext)]}.screen.json}}"
+    return match.group(0)
 
 
 def edm_line_style(value: Any) -> Any:

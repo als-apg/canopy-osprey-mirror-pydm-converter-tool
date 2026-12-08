@@ -29,7 +29,7 @@ from typing import Any
 
 from pydmconverter.bob.actions import macro_values
 from pydmconverter.bob.coercion import font_size
-from pydmconverter.bob.gates import FILE_REFERENCE_WARNING, screen_reference
+from pydmconverter.bob.gates import FILE_REFERENCE_WARNING, screen_file
 from pydmconverter.bob.parser import BobWidget, _expand, prop_text
 from pydmconverter.ir.macros import normalize_macro_syntax
 from pydmconverter.ir.source import SourceNode
@@ -134,7 +134,7 @@ def navtab_pages(widget: BobWidget, geometry: Geometry, warn: Callable[[str], No
     for index, tab in enumerate(_tabs(widget)):
         name = (tab.findtext("name") or "").strip() or f"Tab {index + 1}"
         raw = (tab.findtext("file") or "").strip()
-        file = screen_reference(raw) if raw else None
+        file = screen_file(raw) if raw else None
         if raw and file is None:
             warn(FILE_REFERENCE_WARNING.format(widget=widget.name, what=f"navigation tab {name!r}", reference=raw))
         elif not raw:

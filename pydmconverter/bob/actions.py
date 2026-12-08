@@ -18,7 +18,7 @@ entry per action in document order, in the builder ``Action`` shape:
   relative URL; any other scheme (``javascript:``, ``data:``, ``file:``, ...) or a macro
   that could supply one is dropped with a warning. ``open_file`` ->
   ``{"type": "open_file", "file"}`` for a file path (:func:`file_reference`; an
-  ``open_display`` file goes through :func:`screen_reference`, which also accepts a name
+  ``open_display`` file goes through :func:`screen_file`, which also accepts a name
   that starts with a macro); ``close_display`` -> ``{"type": "close_display"}``,
   emitted unconditionally as the EDM adapter does.
 * ``execute`` (a Jython/JavaScript script) has no web equivalent: a tier-2 warning and
@@ -39,7 +39,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-from pydmconverter.bob.gates import FILE_REFERENCE_WARNING, WEB_URL_WARNING, file_reference, screen_reference, web_url
+from pydmconverter.bob.gates import FILE_REFERENCE_WARNING, WEB_URL_WARNING, file_reference, screen_file, web_url
 from pydmconverter.bob.local_pv import rewrite_local_pv
 from pydmconverter.bob.parser import BobAction, BobWidget, prop_text
 from pydmconverter.ir.macros import normalize_macro_syntax
@@ -118,13 +118,13 @@ def _open_display(action: BobAction, widget: str, ctx: Any, scope: dict[str, str
         _warn(ctx, f"{widget}: open_display with no file")
         file = ""
     else:
-        checked = screen_reference(raw)
+        checked = screen_file(raw)
         if checked is None:
             _warn(ctx, FILE_REFERENCE_WARNING.format(widget=widget, what="open_display", reference=raw))
             return None
         if raw.lower().endswith(".opi"):
             _warn(ctx, f"{widget}: open_display target {raw} is a legacy .opi that no converter produces")
-        file = screen_ref(checked)
+        file = checked
 
     target_text = _field(action, "target")
     target = _TARGETS.get(target_text.lower(), None) if target_text else "replace"

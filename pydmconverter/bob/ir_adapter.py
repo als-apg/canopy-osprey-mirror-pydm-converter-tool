@@ -60,7 +60,7 @@ from pydmconverter.bob.coercion import (
 from pydmconverter.colors import ColorContext, SchemeLike, named_color
 from pydmconverter.pairing import NamedColor, pair_text_colors
 from pydmconverter.bob.formula_pv import _PV_REF_RE, lower_formula_pv
-from pydmconverter.bob.gates import FILE_REFERENCE_WARNING, file_reference, has_macro, screen_reference
+from pydmconverter.bob.gates import FILE_REFERENCE_WARNING, file_reference, has_macro, screen_file
 from pydmconverter.bob.groups import child_geometry, group_node
 from pydmconverter.bob.local_pv import local_pv_key, plan_declarers, rewrite_local_pv
 from pydmconverter.bob.meta import build_meta
@@ -986,7 +986,7 @@ class _WidgetLowering:
             self.qt_props[qt_prop] = file
 
     def _embedded(self, props: dict[str, Any]) -> None:
-        self._file_prop(props, "file", "filename", screen_reference)
+        self._file_prop(props, "file", "filename", screen_file)
         # Phoebus expands the embedded display with the widget's effective macros: the
         # group scope, then the widget's own (EmbeddedDisplayRepresentationUtil).
         macros = {**self.widget.macro_scope, **self.widget.macros}

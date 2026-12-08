@@ -233,3 +233,33 @@ def test_screen_references_keep_a_plain_macro_default(text, reference):
 def test_status_calls_pass_only_in_rule_conditions(condition, allowed):
     assert gates.expression_allowed(condition, status_calls=True) is allowed
     assert gates.expression_allowed(condition) is False
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "$(F=\\\\evil.example\\x.bob)",
+        "$(F= //evil.example/x.bob)",
+        "$(F=\t//evil.example/x.bob)",
+        "$(F= \\\\evil.example\\x.bob)",
+        "$(D) //evil/x.bob",
+        "\\\\host\\x.bob",
+    ],
+)
+def test_a_screen_file_led_to_a_host_by_whitespace_or_backslashes_is_refused(text):
+    assert gates.screen_reference(text) is None
+    assert gates.screen_file(text) is None
+
+
+@pytest.mark.parametrize(
+    "text, file",
+    [
+        ("$(F=sub\\panel.bob)", "${F=sub/panel.screen.json}"),
+        ("$(DIR)panel.bob", "${DIR}panel.screen.json"),
+        ("$(F=a.bob )", "${F=a.bob }"),
+        ("panel", "panel.screen.json"),
+    ],
+)
+def test_a_screen_file_is_emitted_as_the_gate_checked_it(text, file):
+    assert gates.screen_file(text) == file
+    assert gates.screen_reference(file) == file

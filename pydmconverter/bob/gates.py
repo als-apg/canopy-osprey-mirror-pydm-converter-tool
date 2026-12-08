@@ -27,6 +27,7 @@ import threading
 from collections.abc import Callable
 
 from pydmconverter.ir.macros import normalize_macro_syntax
+from pydmconverter.ir.transforms import screen_ref
 
 __all__ = [
     "FILE_REFERENCE_WARNING",
@@ -319,9 +320,25 @@ def screen_reference(text: str) -> str | None:
         replace_macros(reference, _macro_default),
     ):
         head = re.split(r"[/?#]", expanded, maxsplit=1)[0]
-        if _names_host(expanded) or ":" in head:
+        # Whitespace before ``//`` (a default ``= //h``, a macro then `` //h``) is refused
+        # too: a reader that trims the expanded name would see a host.
+        if _names_host(expanded) or _names_host(expanded.lstrip()) or ":" in head:
             return None
     return reference
+
+
+def screen_file(text: str) -> str | None:
+    """The converted screen a display opens or embeds (:func:`screen_reference`, then
+    ``.bob`` -> ``.screen.json``), or ``None`` when the gate refuses it.
+
+    The gate runs again on the rewritten name, the one emitted, and refuses it unless
+    it passes unchanged.
+    """
+    checked = screen_reference(text)
+    if checked is None:
+        return None
+    emitted = screen_ref(checked)
+    return emitted if isinstance(emitted, str) and screen_reference(emitted) == emitted else None
 
 
 def _macro_default(body: str) -> str:
