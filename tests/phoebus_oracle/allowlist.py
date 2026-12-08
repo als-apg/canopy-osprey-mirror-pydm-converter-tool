@@ -51,6 +51,12 @@ ALLOWED: dict[tuple[str, str, str], str] = {
         "a group's actions are dropped (warned): Phoebus offers them in the context menu of the "
         "group's own area, and the runtime has no container whose click skips its children"
     ),
+    ("group_list_order", "top", "text"): _SPELLING,
+    ("group_list_order_handed", "E/r", "text"): (
+        "a group macro is expanded at conversion; R=Amp$(N) with N handed in at runtime stays a "
+        "reference, which the runtime reads from the embed's list (N=1) when the list sets N; "
+        "Phoebus expands it against the handed N (Amp9) before the list applies"
+    ),
     ("builtins", "child/child_dname", "text"): (
         "$(DNAME) is substituted with each file's own display name; inside an embed Phoebus shows "
         "the top display's name, which only the runtime knows"
