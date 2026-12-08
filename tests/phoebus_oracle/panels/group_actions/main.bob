@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A group with an open_display action. Phoebus offers a group's actions in the
+     context menu of its own area; a click on a child gets the child's menu. -->
+<display version="2.0.0">
+  <name>group_actions</name>
+  <widget type="group" version="3.0.0"><name>G</name><y>0</y><tooltip>G</tooltip><width>300</width><height>200</height><style>3</style><actions><action type="open_display"><file>child.bob</file><target>tab</target><description>open</description></action></actions><widget type="label" version="2.0.0"><name>inside</name><tooltip>inside</tooltip><text>inside</text></widget></widget>
+</display>

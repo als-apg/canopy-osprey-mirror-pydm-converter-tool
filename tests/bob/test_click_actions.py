@@ -46,6 +46,13 @@ def test_a_container_does_not_run_actions_on_a_click():
     assert any("a click on this embedded widget would also run them" in w for w in embed["warnings"])
 
 
+def test_a_group_does_not_run_actions_on_a_click():
+    group = _widget("group", _OPEN, '<widget type="label"><name>L</name><text>t</text></widget>')
+    (node,) = _nodes(group)
+    assert "actions" not in node["props"]
+    assert any("a click on this group widget would also run them" in w for w in node["warnings"])
+
+
 def test_a_writer_keeps_its_own_click():
     (combo,) = _nodes(_widget("combo", _OPEN, "<pv_name>Dev:Mode</pv_name>"))
     assert "actions" not in combo["props"]
