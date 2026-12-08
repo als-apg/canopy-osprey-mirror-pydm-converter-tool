@@ -70,3 +70,20 @@ def test_a_folder_link_inside_the_tree_is_converted_under_its_own_path(tmp_path)
     assert not (out / "away").exists()
     assert found == len(list(out.rglob("*.screen.json")))
     assert all(len(path.relative_to(out).parts) <= 4 for path in out.rglob("*.screen.json"))
+
+
+def test_a_file_link_out_of_the_tree_is_not_converted(tmp_path, caplog):
+    src = tmp_path / "src"
+    src.mkdir()
+    (src / "here.bob").write_bytes(_BOB)
+    os.symlink("here.bob", src / "alias.bob")  # a link to a file inside the tree
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (outside / "far.bob").write_bytes(_BOB)
+    os.symlink(outside / "far.bob", src / "far.bob")  # leads out of the tree
+    out = tmp_path / "out"
+    found, failed = react.convert_folder(src, out, override=True)
+    assert (found, failed) == (2, [])
+    assert (out / "here.screen.json").is_file() and (out / "alias.screen.json").is_file()
+    assert not (out / "far.screen.json").exists()
+    assert "Not converted" in caplog.text and "far.bob" in caplog.text

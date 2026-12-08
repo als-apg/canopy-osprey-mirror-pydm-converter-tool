@@ -298,7 +298,8 @@ def _folder_sources(root: Path) -> Iterator[Path]:
     A link to a directory is entered when its target lies inside ``root`` and is not a
     directory the walk is already inside (a link back up would loop); the paths below it
     are given through the link, so each converted file lands at the path that names it.
-    A link that leads out of ``root`` is not entered (warned).
+    A link that leads out of ``root`` is not entered (warned), and a link to a file out
+    of ``root`` is not given (warned).
     """
     real_root = root.resolve()
 
@@ -310,9 +311,13 @@ def _folder_sources(root: Path) -> Iterator[Path]:
             return
         for entry in entries:
             path = directory / entry.name
-            yield path
             if not entry.is_dir():
+                if entry.is_symlink() and not path.resolve().is_relative_to(real_root):
+                    logger.warning("Not converted: %s links to %s, outside %s", path, path.resolve(), root)
+                else:
+                    yield path
                 continue
+            yield path
             if not entry.is_symlink():
                 yield from walk(path, (*inside, path.resolve()))
                 continue
