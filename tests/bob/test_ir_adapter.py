@@ -1070,3 +1070,15 @@ def test_group_fill_follows_transparent_and_its_frame_takes_the_line_colour():
     assert (bar["props"]["fontSize"], bar["props"]["fontBold"], bar["props"]["fontItalic"]) == (16, True, True)
     plain = group("<style>3</style>")
     assert plain["type"] == "group" and "fontSize" not in plain["props"]
+
+
+def test_rectangle_is_stroked_inside_with_its_corner_sizes():
+    body = (
+        '<widget type="rectangle" version="2.0.0"><name>R</name><x>0</x><y>0</y><width>60</width><height>30</height>'
+        "<line_width>3</line_width><corner_width>4</corner_width><corner_height>6</corner_height></widget>"
+    )
+    (rect,) = _wire_children(body)
+    assert rect["props"]["strokeInside"] is True
+    assert (rect["props"]["cornerWidth"], rect["props"]["cornerHeight"]) == (4, 6)
+    (square,) = _wire_children('<widget type="rectangle" version="2.0.0"><name>S</name></widget>')
+    assert "cornerWidth" not in square["props"]

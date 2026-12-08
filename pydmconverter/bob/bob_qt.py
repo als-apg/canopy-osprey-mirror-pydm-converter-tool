@@ -146,7 +146,8 @@ BOB_TO_QT_PROP_BY_TYPE: dict[str, dict[str, str | None]] = {
     # adapter also copies `channel` to `readbackChannel`.
     "bool_button": {"show_led": "showLed", "labels_from_pv": "labelsFromPV"},
     # shapes: background is the brush, not a widget background
-    "rectangle": {"background_color": "brushColor"},
+    # RectangleRepresentation: the arc of a corner is twice its corner size.
+    "rectangle": {"background_color": "brushColor", "corner_width": "cornerWidth", "corner_height": "cornerHeight"},
     "ellipse": {"background_color": "brushColor"},
     "polygon": {"background_color": "brushColor"},
     "polyline": {},

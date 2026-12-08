@@ -87,7 +87,8 @@
           "lineColor": "#0000ff",
           "lineWidth": 3,
           "fill": true,
-          "fillColor": "#1e90ff"
+          "fillColor": "#1e90ff",
+          "strokeInside": true
         },
         "geometry": {
           "x": 0,

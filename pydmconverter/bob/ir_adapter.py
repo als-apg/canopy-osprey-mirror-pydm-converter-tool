@@ -219,6 +219,8 @@ _EXTRA_KINDS = {
     "show_led": "bool",
     "labels_from_pv": "bool",
     "rotation": "number",
+    "corner_width": "number",
+    "corner_height": "number",
 }
 # How the runtime draws a ``pv-radio-group``: a Phoebus choice is a row (or column) of
 # toggle buttons that fills the widget (``ChoiceButtonRepresentation``), a radio a list
@@ -841,6 +843,9 @@ class _WidgetLowering:
         self._slider_scale(props)
         self._alignment(props)
         self._transparent(props)
+        if self.widget.type == "rectangle":
+            # RectangleRepresentation strokes inside the bounds (StrokeType.INSIDE).
+            self.qt_props["strokeInside"] = True
         self._format(props)
         self._precision()
         if wtype in _POINT_TYPES:
