@@ -38,6 +38,7 @@ from collections.abc import Callable, Iterable, Iterator, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from pydmconverter.bob.bob_qt import default_size
 from pydmconverter.edm.parser_helpers import resolve_inside
 from pydmconverter.ir.macros import LITERAL_BRACE, LITERAL_PAREN
 
@@ -332,6 +333,7 @@ def _widget(el: ET.Element, base_dir: Path | None, confine: bool, scope: Mapping
     )
     _apply_scope(widget, effective)
     _substitute_pv_name(widget)
+    _apply_properties(widget, effective)
     _map_text(widget, _unescape, action_macros=False)
     return widget
 
@@ -446,6 +448,25 @@ def _apply_scope(widget: BobWidget, scope: Mapping[str, str]) -> None:
     """
     if scope:
         _map_text(widget, lambda text: _expand(text, scope), action_macros=True)
+
+
+def _apply_properties(widget: BobWidget, scope: Mapping[str, str]) -> None:
+    """Substitute a reference no macro sets that names one of the widget's own text
+    properties (``$(name)``, ``$(type)``, ``$(width)``), as Phoebus's
+    ``MacroOrPropertyProvider`` does after the macros. Position and size not written
+    take Phoebus's defaults. A macro handed in at runtime under such a name loses to the
+    property here; Phoebus would read the macro."""
+    width, height = default_size(widget.type)
+    properties = {"type": widget.type, "name": widget.name, "width": str(width), "height": str(height)}
+    properties.update((key, value) for key, value in widget.props.items() if isinstance(value, str))
+    for name in scope:
+        properties.pop(name, None)
+    # The tooltip is expanded on hover, with the live ``$(pv_value)``; the adapter reads it.
+    tooltip = widget.props.get("tooltip")
+    # Action macros are expanded with the macros alone (Phoebus ``Macros.expandValues``).
+    _map_text(widget, lambda text: _expand(text, properties), action_macros=False)
+    if tooltip is not None:
+        widget.props["tooltip"] = tooltip
 
 
 def _map_text(widget: BobWidget, fn: Callable[[str], str], *, action_macros: bool) -> None:

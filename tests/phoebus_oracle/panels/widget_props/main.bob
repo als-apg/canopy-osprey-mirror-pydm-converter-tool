@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<display version="2.0.0">
+  <name>widget_props</name>
+  <widget type="label" version="2.0.0"><name>name_prop</name><y>0</y><tooltip>name_prop</tooltip><text>$(name)</text></widget>
+  <widget type="label" version="2.0.0"><name>width_prop</name><y>24</y><tooltip>width_prop</tooltip><text>W=$(width)</text></widget>
+  <widget type="label" version="2.0.0"><name>type_prop</name><y>48</y><tooltip>type_prop</tooltip><text>$(type)</text></widget>
+  <widget type="action_button" version="3.0.0"><name>actions_prop</name><y>72</y><tooltip>actions_prop</tooltip><actions><action type="open_display"><file>other.bob</file><target>tab</target><description>Go there</description></action></actions></widget>
+</display>

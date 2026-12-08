@@ -501,3 +501,21 @@ def test_a_macro_name_built_of_macros_resolves(text, expected):
 def test_an_escaped_reference_is_literal_text():
     text = _label_text(r"\$(M) \${M} $(M)", "<M>m</M>")
     assert text == "$" + LITERAL_PAREN + "M) $" + LITERAL_BRACE + "M} m"
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("$(name)", "L"),
+        ("$(type)", "label"),
+        ("$(x),$(y)", "5,0"),
+        ("W=$(width) H=$(height)", "W=100 H=20"),  # the type's defaults
+        ("$(NOTHING)", "$(NOTHING)"),  # neither a macro nor a property: left for the runtime
+    ],
+)
+def test_a_reference_no_macro_sets_reads_the_widget_property(text, expected):
+    assert _label_text(text, extra="<x>5</x>") == expected
+
+
+def test_a_macro_wins_over_a_widget_property_of_the_same_name():
+    assert _label_text("$(name)", "<name>macro</name>") == "macro"
