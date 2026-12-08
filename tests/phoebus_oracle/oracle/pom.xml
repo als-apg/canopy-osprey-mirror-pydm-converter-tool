@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The Phoebus libraries PhoebusOracle.java needs. setup.sh copies them into the
+     oracle cache; nothing is built from this file. -->
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>pydmconverter.tests</groupId>
+  <artifactId>phoebus-oracle</artifactId>
+  <version>1</version>
+  <packaging>pom</packaging>
+  <properties>
+    <phoebus.version>6.0.0</phoebus.version>
+  </properties>
+  <dependencies>
+    <dependency>
+      <groupId>org.phoebus</groupId>
+      <artifactId>app-display-model</artifactId>
+      <version>${phoebus.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.phoebus</groupId>
+      <artifactId>app-display-representation</artifactId>
+      <version>${phoebus.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.phoebus</groupId>
+      <artifactId>app-display-actions</artifactId>
+      <version>${phoebus.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.phoebus</groupId>
+      <artifactId>core-pv</artifactId>
+      <version>${phoebus.version}</version>
+    </dependency>
+  </dependencies>
+</project>

@@ -88,7 +88,10 @@ extend-select = ["TID252"] # Defaults + check imports
 line-length = 120
 
 [tool.pytest.ini_options]
-addopts = "--cov=."
+addopts = "--cov=. -m 'not phoebus_oracle'"
 log_cli_level = "info"
 log_level = "debug"
 testpaths = ["tests"]
+markers = [
+    "phoebus_oracle: compares conversions with Phoebus itself; needs a one-time setup, run with -m phoebus_oracle",
+]

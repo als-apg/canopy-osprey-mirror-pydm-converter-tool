@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<display version="2.0.0">
+  <name>embed_file_macro</name>
+  <macros><F>a</F></macros>
+  <widget type="embedded" version="2.0.0"><name>by_display</name><y>0</y><tooltip>by_display</tooltip><file>child_$(F).bob</file><width>400</width><height>200</height></widget>
+  <widget type="group" version="3.0.0"><name>G</name><y>24</y><tooltip>G</tooltip><macros><F>b</F></macros><width>400</width><height>300</height><widget type="embedded" version="2.0.0"><name>by_group</name><tooltip>by_group</tooltip><file>child_$(F).bob</file><width>400</width><height>200</height></widget></widget>
+  <widget type="embedded" version="2.0.0"><name>by_embed</name><y>48</y><tooltip>by_embed</tooltip><macros><F>b</F></macros><file>child_$(F).bob</file><width>400</width><height>200</height></widget>
+  <widget type="embedded" version="2.0.0"><name>by_caller</name><y>72</y><tooltip>by_caller</tooltip><file>$(D)/child_a.bob</file><width>400</width><height>200</height></widget>
+</display>

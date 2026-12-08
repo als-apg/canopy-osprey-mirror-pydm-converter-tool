@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<display version="2.0.0">
+  <name>group</name>
+  <macros><M>disp</M><N>dispN</N></macros>
+  <widget type="label" version="2.0.0"><name>outside</name><y>0</y><tooltip>outside</tooltip><text>$(M)/$(N)</text></widget>
+  <widget type="group" version="3.0.0"><name>G</name><y>24</y><tooltip>G</tooltip><macros><M>grp</M><Q>$(N)q</Q></macros><width>400</width><height>300</height><widget type="label" version="2.0.0"><name>inside</name><tooltip>inside</tooltip><text>$(M)/$(N)/$(Q)</text></widget><widget type="group" version="3.0.0"><name>G2</name><tooltip>G2</tooltip><macros><M>grp2_$(M)</M></macros><width>400</width><height>300</height><widget type="label" version="2.0.0"><name>inner</name><tooltip>inner</tooltip><text>$(M)</text></widget></widget></widget>
+</display>

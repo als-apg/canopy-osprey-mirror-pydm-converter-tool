@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<display version="2.0.0">
+  <name>defaults</name>
+  <macros><M>set</M></macros>
+  <widget type="label" version="2.0.0"><name>set_with_default</name><y>0</y><tooltip>set_with_default</tooltip><text>$(M=dflt)</text></widget>
+  <widget type="label" version="2.0.0"><name>unset_with_default</name><y>24</y><tooltip>unset_with_default</tooltip><text>$(U=dflt)</text></widget>
+  <widget type="label" version="2.0.0"><name>brace_default</name><y>48</y><tooltip>brace_default</tooltip><text>${U=b d}</text></widget>
+  <widget type="label" version="2.0.0"><name>empty_default</name><y>72</y><tooltip>empty_default</tooltip><text>[$(U=)]</text></widget>
+  <widget type="label" version="2.0.0"><name>default_names_macro</name><y>96</y><tooltip>default_names_macro</tooltip><text>$(U=$(M))</text></widget>
+  <widget type="textupdate" version="2.0.0"><name>pv</name><y>120</y><tooltip>pv</tooltip><pv_name>pv:$(U=fallback)</pv_name></widget>
+</display>
