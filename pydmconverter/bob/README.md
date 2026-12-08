@@ -102,7 +102,7 @@ control read-only (a `pv-led`, warned), because the runtime cannot change one bi
 - **`bob_qt.py`** — data only: the seven tables described below, translating Phoebus
   vocabulary into the Qt/registry vocabulary.
 - **`coercion.py`** — turns raw parsed values into the plain Python values the IR
-  stores: colours as `#rrggbb`, font sizes, alignment flags, polygon points, and
+  stores: colours as `#rrggbb`, font sizes, font family, bold and italic (`font_face`), alignment flags, polygon points, and
   rule-arm values coerced per target kind. Also owns the built-in named-colour table
   (`BUILTIN_NAMED_COLORS`, following Phoebus's `NamedWidgetColors`) and
   `load_color_def`, which overlays a site `color.def` file onto it.
@@ -196,7 +196,8 @@ control read-only (a `pv-led`, warned), because the runtime cannot change one bi
    **`DEFAULT_FONT_SIZES`** gives the font size when `<font>` is absent: 14, Phoebus's
    named font "Default", on every type that has a font. It is written only where the
    IR type has a `fontSize` (the `ledFontSize` of a type whose font is that of the
-   text inside its LEDs); the IR carries no font family or style.
+   text inside its LEDs). The text types (label, text update, text entry, buttons)
+   also carry an authored font family, bold and italic.
 5. **`GROUP_INSET`** — child-origin inset per Phoebus group `<style>` (0 GROUP_BOX, 1
    TITLE, 2 LINE, 3 NONE), a direct port of Phoebus's
    `GroupRepresentation.updateChanges`.

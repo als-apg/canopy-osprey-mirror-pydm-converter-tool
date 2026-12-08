@@ -13,6 +13,9 @@
     "foregroundColor": { "to": "foregroundColor" },
     "backgroundColor": { "to": "backgroundColor" },
     "fontSize": { "to": "fontSize" },
+    "fontFamily": { "to": "fontFamily" },
+    "fontBold": { "to": "fontBold" },
+    "fontItalic": { "to": "fontItalic" },
     "alignment": { "to": "align", "transform": "qtAlignment" }
   }
 }

@@ -31,6 +31,7 @@ __all__ = [
     "coerce",
     "color_from_element",
     "color_from_text",
+    "font_face",
     "font_size",
     "load_color_def",
     "normalize_macro_syntax",
@@ -301,14 +302,21 @@ def color_from_text(
     return None
 
 
+def _font_element(elem: object) -> ET.Element | None:
+    """The ``<font>`` element holding a Phoebus font's attributes: the prop itself, or its inner ``<font>``."""
+    if not isinstance(elem, ET.Element):
+        return None
+    if any(elem.get(key) is not None for key in ("size", "family", "style", "name")):
+        return elem
+    return elem.find("font")
+
+
 def font_size(elem: object) -> Number | None:
     """Font property (``<font><font size=..>``) or inner ``<font>`` -> size, else ``None``.
 
     Anything that is not an element (an absent or text-only prop) gives ``None``.
     """
-    if not isinstance(elem, ET.Element):
-        return None
-    font = elem if elem.get("size") is not None else elem.find("font")
+    font = _font_element(elem)
     if font is None:
         return None
     raw = font.get("size")
@@ -321,6 +329,19 @@ def font_size(elem: object) -> Number | None:
     if not math.isfinite(size):
         return None
     return int(size) if size.is_integer() else size
+
+
+def font_face(elem: object) -> tuple[str | None, bool, bool]:
+    """``(family, bold, italic)`` of a Phoebus font property; ``None`` family when none is authored.
+
+    The style names a weight and a posture: ``BOLD``, ``ITALIC`` or ``BOLD_ITALIC``. An
+    ``UNDERLINE`` style has the same weight and posture; the underline is not drawn.
+    """
+    font = _font_element(elem)
+    if font is None:
+        return None, False, False
+    style = (font.get("style") or "").upper()
+    return font.get("family") or None, "BOLD" in style, "ITALIC" in style
 
 
 def alignment(horizontal: str | None, vertical: str | None = None) -> str:

@@ -6,6 +6,9 @@
     "actions": { "to": "actions" },
     "actionsAsMenu": { "to": "actionsAsMenu" },
     "fontSize": { "to": "fontSize" },
+    "fontFamily": { "to": "fontFamily" },
+    "fontBold": { "to": "fontBold" },
+    "fontItalic": { "to": "fontItalic" },
     "foregroundColor": { "to": "foregroundColor" },
     "backgroundColor": { "to": "backgroundColor" },
     "flat": { "to": "transparent" }

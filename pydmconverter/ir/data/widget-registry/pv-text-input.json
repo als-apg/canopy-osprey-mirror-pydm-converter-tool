@@ -13,6 +13,9 @@
     "alarmSensitiveContent": { "to": "alarmSensitive" },
     "foregroundColor": { "to": "foregroundColor" },
     "backgroundColor": { "to": "backgroundColor" },
-    "fontSize": { "to": "fontSize" }
+    "fontSize": { "to": "fontSize" },
+    "fontFamily": { "to": "fontFamily" },
+    "fontBold": { "to": "fontBold" },
+    "fontItalic": { "to": "fontItalic" }
   }
 }

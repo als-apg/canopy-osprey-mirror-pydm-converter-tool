@@ -61,6 +61,7 @@ from pydmconverter.bob.coercion import (
     RGBA,
     alignment,
     color_name_of,
+    font_face,
     font_size,
     load_color_def,
     points,
@@ -185,6 +186,8 @@ _POINT_TYPES = frozenset({"polygon", "polyline"})
 _PRECISION_TYPES = frozenset({"textupdate", "textentry", "spinner"})
 # Types whose font is that of the text inside their LEDs: their own key (bob_qt's led entry).
 _LED_TEXT_TYPES = frozenset({"led", "byte_monitor"})
+# Types whose text takes the Phoebus font's family, bold and italic (the registry's fontFamily, fontBold and fontItalic).
+_TEXT_FONT_TYPES = frozenset({"label", "textupdate", "textentry", "bool_button", "action_button"})
 # Kinds for props the rule-target table does not name.
 _EXTRA_KINDS = {
     "show_units": "bool",
@@ -965,13 +968,22 @@ class _WidgetLowering:
 
     def _font(self, props: dict[str, Any], registry_id: str | None) -> None:
         """The authored font size, else Phoebus's default where the IR type has a font size."""
+        font = props.get("font")
         key = "ledFontSize" if self.widget.type in _LED_TEXT_TYPES else "fontSize"
-        size = font_size(props.get("font"))
+        size = font_size(font)
         definition = self.state.registry.by_id(registry_id) if registry_id is not None else None
         if size is None and definition is not None and key in definition.qt_prop_map:
             size = default_font_size(self.widget.type)
         if size is not None:
             self.qt_props[key] = size
+        if self.widget.type in _TEXT_FONT_TYPES:
+            family, bold, italic = font_face(font)
+            if family is not None:
+                self.qt_props["fontFamily"] = family
+            if bold:
+                self.qt_props["fontBold"] = True
+            if italic:
+                self.qt_props["fontItalic"] = True
 
     def _alignment(self, props: dict[str, Any]) -> None:
         if "horizontal_alignment" not in props and "vertical_alignment" not in props:

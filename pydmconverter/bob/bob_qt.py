@@ -465,7 +465,7 @@ def default_size(widget_type: str | None) -> tuple[int, int]:
 # --------------------------------------------------------------------------
 # Default font size when ``<font>`` is absent: Phoebus 6.0's default ``font`` is the
 # named font "Default" (14 px Liberation Sans, regular) on every type that has one.
-# Only the size is written; the IR carries no family or style.
+# This table gives the size; the text types carry an authored family, bold and italic.
 # --------------------------------------------------------------------------
 DEFAULT_FONT_SIZES: dict[str, int] = {
     "action_button": 14,
