@@ -258,6 +258,13 @@ _READ_ONLY_BY_TYPE = {
 # higher bit selects one bit of a word.
 _BIT_TYPES = frozenset({"led", "bool_button", "checkbox", "slide_button"})
 WRITE_LOCK_WARNING = "{widget}: shown read-only: the source guards its writes with {guard}, which the runtime cannot"
+# The runtime changes one bit only for a ``bit`` it reads as 0 to 31; any other value
+# (a macro that substitutes to something else, or none) makes it write the whole value.
+BIT_LOCK_WARNING = (
+    "{widget}: shown read-only: its bit {bit!r} is not a number from 0 to 31 here, "
+    "and the runtime would write the whole value"
+)
+_MAX_BIT = 31
 # A rule on ``enabled`` that does not lower would leave the widget live where the source
 # turns it off, so the widget is disabled outright.
 ENABLED_RULE_DISABLED_WARNING = (
@@ -510,14 +517,17 @@ class _WidgetLowering:
             self.warn(message)
 
         guards = self._write_guards()
-        if not self.unknown and guards and widget.type in WRITER_TYPES:
+        bit, bad_bit = self._bit()
+        if not self.unknown and (guards or bad_bit) and widget.type in WRITER_TYPES:
             qt_class, registry_id = _READ_ONLY_BY_TYPE.get(widget.type, _READ_ONLY)
-            self.warn(WRITE_LOCK_WARNING.format(widget=self.name, guard=" and ".join(guards)))
+            if guards:
+                self.warn(WRITE_LOCK_WARNING.format(widget=self.name, guard=" and ".join(guards)))
+            if bad_bit:
+                self.warn(BIT_LOCK_WARNING.format(widget=self.name, bit=prop_text(widget.props.get("bit")).strip()))
 
         if not self.unknown and widget.type not in ("navtabs", "tabs", "template"):
             self._props()
-        bit = _int(widget.props.get("bit"), -1) if widget.type in _BIT_TYPES else -1
-        if bit >= (0 if widget.type == "led" else 1):
+        if bit is not None:
             self.qt_props["bit"] = bit
         self._rules(registry_id)
         unlowered_scripts = self._scripts(registry_id)
@@ -616,6 +626,34 @@ class _WidgetLowering:
         if prop_text(self.widget.props.get("password")).strip():
             return ["a password"]
         return []
+
+    def _bit(self) -> tuple[int | str | None, bool]:
+        """The ``bit`` to carry (``None``: the whole value) and whether a writer cannot keep it.
+
+        A macro is carried as its text for the runtime to substitute; on a writer it is
+        also refused, since a value that does not substitute to 0..31 would make the
+        runtime write the whole value. On a writer, bit 0 and -1 (Phoebus's whole value)
+        carry no bit; a bit above 31, another negative bit or text is refused.
+        """
+        if self.widget.type not in _BIT_TYPES:
+            return None, False
+        writer = self.widget.type != "led"
+        text = prop_text(self.widget.props.get("bit")).strip()
+        if not text:
+            return None, False
+        if has_macro(text):
+            return normalize_macro_syntax(text), writer
+        bit = _number(text, None)
+        if not isinstance(bit, (int, float)):
+            return None, writer
+        bit = int(bit)  # Phoebus truncates a fractional integer property
+        if not writer:
+            return (bit if bit >= 0 else None), False
+        if bit in (-1, 0):
+            return None, False
+        if 1 <= bit <= _MAX_BIT:
+            return bit, False
+        return None, True
 
     def _guard_actions(self, actions: list[dict], guards: list[str]) -> list[dict]:
         """``actions`` without the ``write_pv`` actions a guard the runtime cannot keep covers.

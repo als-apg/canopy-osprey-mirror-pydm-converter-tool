@@ -217,3 +217,30 @@ def test_a_literal_enabled_is_read_as_phoebus_does(value, enabled):
     (entry,) = _nodes(_entry(f"<enabled>{value}</enabled>"))
     assert entry["props"].get("enabled") is enabled
     assert not any("disabled" in w for w in entry.get("warnings", []))
+
+
+@pytest.mark.parametrize("kind", ["bool_button", "checkbox", "slide_button"])
+@pytest.mark.parametrize("bit", ["$(BIT)", "${BIT=3}", "40", "32", "-2", "two"])
+def test_a_writer_on_a_bit_the_runtime_cannot_address_is_read_only(kind, bit):
+    (led,) = _nodes(f'<widget type="{kind}"><name>B</name><pv_name>Dev:Word</pv_name><bit>{bit}</bit></widget>')
+    assert led["type"] == "pv-led"
+    assert any("shown read-only: its bit" in w for w in led["warnings"])
+    if bit.startswith("$"):
+        assert led["props"]["bit"] in ("${BIT}", "${BIT=3}")  # read-only, so the shown bit may stay a macro
+    else:
+        assert "bit" not in led["props"]
+
+
+@pytest.mark.parametrize("kind", ["bool_button", "checkbox", "slide_button"])
+def test_a_writer_on_the_whole_value_or_bit_31_stays_a_writer(kind):
+    whole, top = _nodes(
+        f'<widget type="{kind}"><name>A</name><pv_name>Dev:Word</pv_name><bit>-1</bit></widget>',
+        f'<widget type="{kind}"><name>B</name><pv_name>Dev:Word</pv_name><bit>31</bit></widget>',
+    )
+    assert whole["type"] == top["type"] != "pv-led"
+    assert "bit" not in whole["props"] and top["props"]["bit"] == 31
+
+
+def test_an_led_on_a_macro_bit_carries_it():
+    (led,) = _nodes('<widget type="led"><name>L</name><pv_name>Dev:Word</pv_name><bit>$(N)</bit></widget>')
+    assert (led["type"], led["props"]["bit"]) == ("pv-led", "${N}")
