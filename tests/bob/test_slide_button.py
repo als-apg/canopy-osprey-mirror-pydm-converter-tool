@@ -36,7 +36,7 @@ def test_a_bare_slide_button_takes_the_phoebus_defaults():
         "#00ff00",
         True,
     )
-    assert "bit" not in props and "confirmWrites" not in props
+    assert props["bit"] == 0 and "confirmWrites" not in props
 
 
 def test_a_password_guarded_slide_button_is_shown_read_only():

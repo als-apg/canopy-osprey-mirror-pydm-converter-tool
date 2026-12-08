@@ -253,9 +253,9 @@ _READ_ONLY_BY_TYPE = {
 }
 # Types whose ``bit`` selects the bit they show; on a writer, the bit it changes (the
 # runtime writes the current word with only that bit changed). An led's bit defaults to
-# -1 (the whole value); a bool_button's and a checkbox's to 0, which Phoebus's writer
-# leaves out, so there bit 0 is the default case (a plain 0/1 control) and only a
-# higher bit selects one bit of a word.
+# -1 (the whole value); a bool_button's, checkbox's and slide_button's to 0, which
+# Phoebus's writer leaves out and which reads and changes bit 0 alone, so such a writer
+# carries bit 0 when the file sets none.
 _BIT_TYPES = frozenset({"led", "bool_button", "checkbox", "slide_button"})
 WRITE_LOCK_WARNING = "{widget}: shown read-only: the source guards its writes with {guard}, which the runtime cannot"
 # The runtime changes one bit only for a ``bit`` it reads as 0 to 31; any other value
@@ -632,15 +632,16 @@ class _WidgetLowering:
 
         A macro is carried as its text for the runtime to substitute; on a writer it is
         also refused, since a value that does not substitute to 0..31 would make the
-        runtime write the whole value. On a writer, bit 0 and -1 (Phoebus's whole value)
-        carry no bit; a bit above 31, another negative bit or text is refused.
+        runtime write the whole value. On a writer, no bit is bit 0 (Phoebus's default) and
+        -1 (Phoebus's whole value) carries no bit; a bit above 31, another negative bit or
+        text is refused.
         """
         if self.widget.type not in _BIT_TYPES:
             return None, False
         writer = self.widget.type != "led"
         text = prop_text(self.widget.props.get("bit")).strip()
         if not text:
-            return None, False
+            return (0 if writer else None), False
         if has_macro(text):
             return normalize_macro_syntax(text), writer
         bit = _number(text, None)
@@ -649,9 +650,9 @@ class _WidgetLowering:
         bit = int(bit)  # Phoebus truncates a fractional integer property
         if not writer:
             return (bit if bit >= 0 else None), False
-        if bit in (-1, 0):
+        if bit == -1:
             return None, False
-        if 1 <= bit <= _MAX_BIT:
+        if 0 <= bit <= _MAX_BIT:
             return bit, False
         return None, True
 

@@ -33,6 +33,7 @@
         "props": {
           "pv": "SR:B0",
           "readbackPV": "SR:B0",
+          "bit": 0,
           "onLabel": "On",
           "offLabel": "Off",
           "buttonType": "toggle",
@@ -53,6 +54,7 @@
         "props": {
           "pv": "SR:B1",
           "readbackPV": "SR:B1",
+          "bit": 0,
           "pressValue": 1,
           "releaseValue": 0,
           "onLabel": "On",
@@ -75,6 +77,7 @@
         "props": {
           "pv": "SR:B2",
           "readbackPV": "SR:B2",
+          "bit": 0,
           "pressValue": 0,
           "releaseValue": 1,
           "onLabel": "Open",
@@ -97,6 +100,7 @@
         "props": {
           "pv": "SR:B3",
           "readbackPV": "SR:B3",
+          "bit": 0,
           "onLabel": "On",
           "offLabel": "Off",
           "buttonType": "toggle",
