@@ -34,7 +34,7 @@ def run_gui() -> None:
 def run(
     input_file,
     output_file,
-    input_file_type=".edl",
+    input_file_type=None,
     override=False,
     scrollable=False,
     site=None,
@@ -57,8 +57,10 @@ def run(
             color_def=color_def,
             scheme=scheme,
             display_roots=display_roots,
+            file_type=input_file_type,
         )
         return
+    input_file_type = input_file_type or ".edl"
 
     input_path: Path = Path(input_file)
     output_path: Path = Path(output_file)
@@ -117,8 +119,12 @@ def run_react(
     color_def=None,
     scheme=None,
     display_roots=None,
+    file_type=None,
 ) -> None:
     """Convert .edl/.ui/.bob to Canopy Screen IR JSON (the --target react path).
+
+    ``file_type`` (``.bob`` or ``bob``) limits a folder run to that input type; ``None``
+    converts every supported type.
 
     ``color_list`` is an EDM ``colors.list`` palette applied to ``.edl`` inputs only. ``color_def`` is a
     Phoebus ``color.def`` applied to ``.bob`` inputs only. ``scheme`` is a loaded
@@ -145,10 +151,12 @@ def run_react(
         print(f"Converted {input_path} -> {out}")
     else:
         output_path.mkdir(parents=True, exist_ok=True)
+        suffixes = None if not file_type else [file_type if file_type.startswith(".") else f".{file_type}"]
         found, failed = react.convert_folder(
             input_path,
             output_path,
             override=override,
+            suffixes=suffixes,
             calc_list_path=calc_list,
             color_list_path=color_list,
             site=site,
@@ -161,7 +169,7 @@ def run_react(
         else:
             print(f"{found - len(failed)} files converted from {input_path}")
         if failed:
-            print(f"{len(failed)} files failed to convert. Use --override or -o to overwrite existing files.")
+            print(f"{len(failed)} files failed to convert or were skipped (see the warnings above).")
 
 
 def load_cli_scheme(path):

@@ -111,6 +111,38 @@ def test_hidden_source_node_carries_props_visible_false():
     assert validate_screen_json(to_wire_dict(screen)) == []
 
 
+def test_node_props_are_written_for_any_type():
+    """``SourceNode.node_props`` from ``NODE_PROPS`` land on the node as they are, with no registry slot."""
+    actions = [{"type": "open_display", "file": "a.screen.json", "target": "tab"}]
+    node = SourceNode(
+        qt_class="PyDMDrawingRectangle",
+        qt_props={"brushFill": True},
+        node_props={"actions": actions, "confirmWrites": True, "hoverLabel": "Open A"},
+    )
+    screen = _screen([node])
+    (rect,) = screen.root.children
+    assert rect.props == {"fill": True, "actions": actions, "confirmWrites": True, "hoverLabel": "Open A"}
+    assert validate_screen_json(to_wire_dict(screen)) == []
+
+
+def test_node_props_outside_the_allow_list_are_dropped():
+    node = SourceNode(qt_class="PyDMLabel", qt_props={"channel": "X"}, node_props={"bit": 3})
+    (label,) = _screen([node]).root.children
+    assert label.props == {"pv": "X"}
+    assert label.dropped_props == ["bit"]
+
+
+def test_a_registry_mapped_prop_wins_over_the_node_prop_carrier():
+    actions = [{"type": "close_display"}]
+    node = SourceNode(
+        qt_class="QPushButton",
+        qt_props={"text": "Go", "actions": actions},
+        node_props={"actions": [{"type": "open_webpage", "url": "https://example.org"}]},
+    )
+    (button,) = _screen([node]).root.children
+    assert button.props["actions"] == actions
+
+
 def test_children_order_is_z_order_and_ids_deterministic():
     nodes = [
         SourceNode(qt_class="PyDMLabel", qt_props={"channel": "A"}),

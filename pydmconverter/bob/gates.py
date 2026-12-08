@@ -273,6 +273,23 @@ def web_url(text: str) -> str | None:
     return url
 
 
+def screen_reference(text: str) -> str | None:
+    """:func:`file_reference` for a screen an action opens, which may also start with a macro.
+
+    The runtime opens such a screen only by finding the macro-expanded name in the
+    deployment's list of screens (the action fails with "No screen for ..." otherwise),
+    so no value can make it fetch another file or a URL. ``${DIR}panel.bob`` and ``${F}``
+    pass; a literal scheme or host (``https://...``, ``C:/x``, ``//host/x``) is still
+    refused. An embedded display's file is fetched as written, so it goes through
+    :func:`file_reference`.
+    """
+    reference = _clean(text).replace("\\", "/")
+    if _names_host(reference):
+        return None
+    head = re.split(r"[/?#]", replace_macros(reference, "m"), maxsplit=1)[0]
+    return None if ":" in head else reference
+
+
 def file_reference(text: str) -> str | None:
     """``text`` cleaned when it is a relative or absolute file path, else ``None``.
 

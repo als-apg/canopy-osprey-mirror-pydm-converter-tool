@@ -112,11 +112,10 @@ def test_defaults_fixture_acceptance():
     assert nodes["image-view"]["props"]["src"] == "logo.png"
 
 
-def test_tabs_stay_unknown_with_warning():
-    tabs = [n for n in _children("defaults") if n["type"] == "unknown-widget"]
-    assert len(tabs) == 1
-    assert tabs[0]["props"]["originalClass"] == "tabs"
-    assert tabs[0]["warnings"][0] == "Tabs: Phoebus tabs need a registry qtPropMap for tabs[]"
+def test_tabs_become_a_tabs_node_with_a_warning():
+    (tabs,) = [n for n in _children("defaults") if n["type"] == "tabs"]
+    assert tabs["geometry"] == {"x": 0, "y": 620, "width": 400, "height": 300}
+    assert tabs["warnings"][0].startswith("Tabs: tabs converted to one group per tab")
 
 
 def test_bool_button_modes_and_images():
@@ -605,7 +604,7 @@ def test_hidden_widgets_stay_hidden():
     assert ruled["rules"][0]["targetProperty"] == "visible" and ruled["rules"][0]["default"] is False
     assert group["type"] == "group-box" and group["props"]["visible"] is False
     assert "visible" not in group["children"][0]["props"]  # the parent's visibility hides the child at runtime
-    assert tabs["type"] == "unknown-widget" and tabs["props"]["visible"] is False
+    assert tabs["type"] == "tabs" and tabs["props"]["visible"] is False
     nodes = list(_walk(_convert("hidden").root))
     assert not any("visible" in node.dropped_props for node in nodes)
 

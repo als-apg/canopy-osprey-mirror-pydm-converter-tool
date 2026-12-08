@@ -28,12 +28,36 @@ warnings:
   relative (a protocol-relative `//host/...` is neither) is dropped with a warning; so
   is any file a display names (`open_file`,
   `open_display`, embedded/picture files, button images, `file` rule values) that is
-  not a path, or that starts with a macro. An `action_button` with two or more
+  not a path, or that starts with a macro. The one exception is a screen an action or a
+  navigation tab opens (`open_display`): the runtime opens it only by finding the
+  expanded name in the deployment's list of screens, so `$(dir)panel.bob` is kept. An `action_button` with two or more
   actions and no `execute_as_one` (BOY: `hook_all`) is a menu in Phoebus, so it gets
   `actionsAsMenu: true`; each action keeps its `<description>` as the menu item's
-  name.
+  name. Phoebus offers the actions of other widgets in their context menu; on a label,
+  readout, shape, picture, LED, byte monitor, progress bar or meter they become the
+  node's click actions (a menu when two or more, `confirmWrites` when one writes). A
+  writer or a container keeps its own click, so its actions are dropped with a warning.
 - **Tier 2**: needs a script runtime. Any other script or `execute` action warns and is
   carried in `meta.comment` instead of being converted.
+
+### Write guards
+
+A guard the source puts on a write is kept or made stricter, never dropped.
+`show_confirm_dialog` (true, or a `bool_button`'s BOTH/PUSH/RELEASE) becomes
+`confirmWrites: true` on the node, with `confirm_message` as `confirmText`; the runtime
+then asks before every write of the node (its click actions and its own widget's). It
+cannot ask on one edge only, so a `bool_button` confirmed on push or release is
+confirmed on both, and a rule that switches the dialog leaves it always on; both warn.
+
+The runtime has no password and cannot disable a control, so a writing widget with a
+`password`, `<enabled>false</enabled>` or a rule on `enabled` becomes a read-only widget
+on the same channel (a `pv-label` readout; a `pv-led` for `bool_button` and `checkbox`),
+with a warning. On an `action_button` such a guard drops the `write_pv` actions and keeps
+the others; a button that is only statically disabled runs nothing, as in Phoebus. A
+`bit` of 0 or more on an `led` makes it a 1-bit `pv-byte-led` on that bit; a `bit` of 1
+or more on a `bool_button` or `checkbox` does the same and the widget no longer writes
+(the runtime would write the whole channel), with a warning. Bit 0 is their default,
+which Phoebus does not write out, and converts as a plain on/off control.
 
 ## Module layout
 
@@ -82,6 +106,8 @@ warnings:
 - **`actions.py`** — lowers a widget's `<actions>` list into the Screen Builder's
   `props.actions` shape (`open_display`, `write_pv`, `command`/`execute`,
   `open_webpage`, `open_file`, `close_display`).
+- **`tabs.py`** — `tabs` widgets: page groups, header buttons and the local channel
+  that switches them (see table 1 below).
 - **`meta.py`** — `build_meta`: assembles the `meta.comment` carry-over for whatever a
   widget could not lower (an unmatched script, a Jython `execute` action, a declined
   formula PV), one block per item in document order, each headed by a one-line
@@ -96,8 +122,12 @@ warnings:
 
 1. **`BOB_TO_QT_CLASS`** — Phoebus widget `type` -> `(Qt class, registry id)`, e.g.
    `action_button` -> `("QPushButton", "regular-button")`, `led` -> `("PyDMSymbol",
-   "pv-led")`. `tabs` is deliberately absent (the registry has no `qtPropMap` for
-   tabs) and stays `unknown-widget`. `navtabs` is absent too: `navtabs.py` lowers it to a frameless group of
+   "pv-led")`. `tabs` is absent: `tabs.py` lowers it to a `tabs` node (drawn as a group)
+   holding one `group` per page, each shown by a `visible` rule while the screen-local
+   channel `loc://__tabs_<n>` holds its index, and one header `regular-button` per page
+   that writes that index; the page shown at load is `active_tab`. Page widgets convert as
+   anywhere else, placed relative to the page body below (or, vertical, beside) the
+   `tab_height` header band. `navtabs` is absent too: `navtabs.py` lowers it to a frameless group of
    open-display buttons, one per tab with that tab's own file and macros (the tab body is not embedded).
 2. **`BOB_TO_QT_PROP`** / **`BOB_TO_QT_PROP_BY_TYPE`** — Phoebus property name -> Qt
    property name. The by-type table overrides the generic table per widget type,

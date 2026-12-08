@@ -17,8 +17,9 @@ entry per action in document order, in the builder ``Action`` shape:
 * ``open_webpage`` -> ``{"type": "open_webpage", "url"}`` for an ``http``/``https`` or
   relative URL; any other scheme (``javascript:``, ``data:``, ``file:``, ...) or a macro
   that could supply one is dropped with a warning. ``open_file`` ->
-  ``{"type": "open_file", "file"}`` for a file path (:func:`file_reference`, also
-  applied to ``open_display`` files); ``close_display`` -> ``{"type": "close_display"}``,
+  ``{"type": "open_file", "file"}`` for a file path (:func:`file_reference`; an
+  ``open_display`` file goes through :func:`screen_reference`, which also accepts a name
+  that starts with a macro); ``close_display`` -> ``{"type": "close_display"}``,
   emitted unconditionally as the EDM adapter does.
 * ``execute`` (a Jython/JavaScript script) has no web equivalent: a tier-2 warning and
   no entry.
@@ -38,7 +39,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-from pydmconverter.bob.gates import FILE_REFERENCE_WARNING, WEB_URL_WARNING, file_reference, web_url
+from pydmconverter.bob.gates import FILE_REFERENCE_WARNING, WEB_URL_WARNING, file_reference, screen_reference, web_url
 from pydmconverter.bob.local_pv import rewrite_local_pv
 from pydmconverter.bob.parser import BobAction, BobWidget, prop_text
 from pydmconverter.ir.macros import normalize_macro_syntax
@@ -116,7 +117,7 @@ def _open_display(action: BobAction, widget: str, ctx: Any, scope: dict[str, str
         _warn(ctx, f"{widget}: open_display with no file")
         file = ""
     else:
-        checked = file_reference(raw)
+        checked = screen_reference(raw)
         if checked is None:
             _warn(ctx, FILE_REFERENCE_WARNING.format(widget=widget, what="open_display", reference=raw))
             return None

@@ -167,3 +167,24 @@ def test_expressions_over_the_formula_engine_limit_are_refused():
     assert gates.MAX_EXPRESSION_CHARS == 2048
     assert gates.expression_allowed("{0} + " * 300 + "1", 1) is True  # 1801 characters
     assert gates.expression_allowed("{0} + " * 400 + "1", 1) is False  # 2401 characters
+
+
+@pytest.mark.parametrize(
+    "text, reference",
+    [
+        ("$(dir_bob)panel.bob", "${dir_bob}panel.bob"),
+        ("${F}", "${F}"),
+        ("$(DIR)/x.bob", "${DIR}/x.bob"),
+        ("../x/$(DEV).bob", "../x/${DEV}.bob"),
+    ],
+)
+def test_screen_references_may_start_with_a_macro(text, reference):
+    assert gates.screen_reference(text) == reference
+    assert gates.file_reference(text) is None or text == "../x/$(DEV).bob"
+
+
+@pytest.mark.parametrize(
+    "text", ["//evil.example/x.bob", "https://evil.example/x.bob", "C:\\data\\x.bob", "${H}:8080/x.bob", "/\\h/x"]
+)
+def test_screen_references_still_refuse_a_scheme_or_host(text):
+    assert gates.screen_reference(text) is None

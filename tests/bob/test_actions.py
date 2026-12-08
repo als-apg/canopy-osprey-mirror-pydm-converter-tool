@@ -270,3 +270,16 @@ _TWO = (
 )
 def test_action_button_label(actions_xml, text_xml, label):
     assert action_button_label(_widget(actions_xml, extra=text_xml)) == label
+
+
+def test_open_display_of_a_macro_led_file_is_kept():
+    widget = BobWidget(
+        type="action_button",
+        name="b",
+        actions=[BobAction(type="open_display", fields={"file": "$(dir_bob)pss.bob", "target": "tab"})],
+    )
+    ctx = ActionContext()
+    assert lower_actions(widget, ctx) == [
+        {"type": "open_display", "file": "${dir_bob}pss.screen.json", "target": "tab"}
+    ]
+    assert ctx.warnings == []

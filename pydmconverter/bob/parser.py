@@ -9,7 +9,7 @@ whatever sub-structure they need.
 
 Three things happen here because every consumer needs them done first:
 
-* Group macros: a ``<group>``'s own ``<macros>`` apply to the group and everything
+* Group macros: a ``<group>``'s (or ``<tabs>``') own ``<macros>`` apply to it and everything
   under it (Phoebus ``GroupWidget.expandMacros``): each value is expanded against the
   enclosing scope, an inner definition wins over an outer one, and every ``$(NAME)`` /
   ``${NAME}`` of a name in scope is substituted in the descendants' props, names, rule
@@ -45,6 +45,7 @@ __all__ = [
     "BobParseError",
     "BobRule",
     "BobScript",
+    "BobTab",
     "BobWidget",
     "EMBEDDED_SCRIPT_FILES",
     "parse_bob",
@@ -54,6 +55,8 @@ __all__ = [
 
 # Child tags of <widget>/<display> that are structural, not plain props.
 _STRUCTURAL_TAGS = frozenset({"widget", "name", "macros", "rules", "scripts", "actions"})
+# Widget types whose own ``<macros>`` apply to everything under them (Phoebus ``expandMacros``).
+_SCOPE_TYPES = frozenset({"group", "tabs"})
 
 # Script ``file`` markers for inline scripts (Phoebus and BOY spellings).
 EMBEDDED_SCRIPT_FILES = frozenset({"EmbeddedPy", "EmbeddedJs", "EmbeddedPython", "EmbeddedJavaScript"})
@@ -116,6 +119,14 @@ class BobScript:
 
 
 @dataclass
+class BobTab:
+    """One page of a ``tabs`` widget: its ``<name>`` and the widgets of its ``<children>``."""
+
+    name: str
+    children: list[BobWidget] = field(default_factory=list)
+
+
+@dataclass
 class BobWidget:
     """A parsed ``<widget>`` with its props, children, rules, scripts and actions."""
 
@@ -137,6 +148,9 @@ class BobWidget:
     # action in order. False, the Phoebus default, makes an action button with two or
     # more actions a menu that runs the one picked.
     actions_as_one: bool = False
+    #: A ``tabs`` widget's pages, in document order. Their widgets are also the widget's
+    #: ``children`` (every page's, in page order), so a walk over children sees them.
+    tabs: list[BobTab] = field(default_factory=list)
 
 
 @dataclass
@@ -283,8 +297,8 @@ def _widget(el: ET.Element, base_dir: Path | None, confine: bool, scope: Mapping
     props.setdefault("y", "0")
 
     own_macros = _macros(el.find("macros"))
-    if wtype == "group":
-        # The group's macros apply to the group itself and to everything under it.
+    if wtype in _SCOPE_TYPES:
+        # The widget's macros apply to the widget itself and to everything under it.
         scope = _group_scope(scope, own_macros)
         macros = {name: scope[name] for name in own_macros}
     else:
@@ -294,11 +308,13 @@ def _widget(el: ET.Element, base_dir: Path | None, confine: bool, scope: Mapping
     actions_el = el.find("actions")
     rules_el = el.find("rules")
     scripts_el = el.find("scripts")
+    tabs = _tabs(el, base_dir, confine, scope) if wtype == "tabs" else []
     widget = BobWidget(
         type=wtype,
         name=_child_text(el, "name"),
         props=props,
-        children=[_widget(c, base_dir, confine, scope) for c in el.findall("widget")],
+        children=[_widget(c, base_dir, confine, scope) for c in el.findall("widget")]
+        + [child for tab in tabs for child in tab.children],
         rules=[_rule(r) for r in rules_el.findall("rule")] if rules_el is not None else [],
         scripts=[_script(s, base_dir, confine) for s in scripts_el.findall("script")] if scripts_el is not None else [],
         actions=[_action(a) for a in actions_el.findall("action")] if actions_el is not None else [],
@@ -307,10 +323,29 @@ def _widget(el: ET.Element, base_dir: Path | None, confine: bool, scope: Mapping
         type_id=type_id,
         actions_as_one=actions_el is not None
         and any(actions_el.get(attr, "").strip().lower() == "true" for attr in ("execute_as_one", "hook_all")),
+        tabs=tabs,
     )
     _apply_scope(widget, scope)
     _substitute_pv_name(widget)
     return widget
+
+
+def _tabs(el: ET.Element, base_dir: Path | None, confine: bool, scope: Mapping[str, str]) -> list[BobTab]:
+    """The pages of a ``tabs`` widget: ``<tabs><tab><name/><children><widget/>...``."""
+    tabs_el = el.find("tabs")
+    if tabs_el is None:
+        return []
+    pages: list[BobTab] = []
+    for tab in tabs_el.findall("tab"):
+        children_el = tab.find("children")
+        widgets = children_el.findall("widget") if children_el is not None else []
+        pages.append(
+            BobTab(
+                name=_expand(_child_text(tab, "name"), scope),
+                children=[_widget(c, base_dir, confine, scope) for c in widgets],
+            )
+        )
+    return pages
 
 
 def _expand(text: str, scope: Mapping[str, str]) -> str:

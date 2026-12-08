@@ -27,9 +27,8 @@ from typing import Any, Callable
 # --------------------------------------------------------------------------
 # Class table: Phoebus widget type -> (Qt class, registry id).
 #
-# ``tabs`` is deliberately absent: the registry has no qtPropMap for tabs
-# (``tabs[]``), so a Phoebus tabs widget stays an unknown-widget node with the
-# warning in :data:`TABS_WARNING`. ``group`` maps to ``group-box`` here; styles
+# ``tabs`` and ``navtabs`` are absent: ``tabs.py`` and ``navtabs.py`` build them from
+# existing types. ``group`` maps to ``group-box`` here; styles
 # 2/3 (no border / no title) switch to the plain ``group`` id via
 # :data:`GROUP_STYLE_TO_ID`.
 # --------------------------------------------------------------------------
@@ -59,6 +58,7 @@ BOB_TO_QT_CLASS: dict[str, tuple[str | None, str]] = {
     "progressbar": ("PyDMScaleIndicator", "pv-progress-bar"),
     "meter": ("PyDMAnalogIndicator", "pv-meter"),
     "scaledslider": ("PyDMSlider", "pv-slider"),
+    "arc": ("PyDMDrawingArc", "arc"),
 }
 
 # The Phoebus types the milestone set exercises (pinned; see PROPOSAL.md).
@@ -87,8 +87,6 @@ GROUP_STYLE_TO_ID: dict[int, tuple[str | None, str]] = {
     2: (None, "group"),
     3: (None, "group"),
 }
-
-TABS_WARNING = "{widget}: Phoebus tabs need a registry qtPropMap for tabs[]"
 
 # --------------------------------------------------------------------------
 # Prop table: Phoebus prop -> Qt prop (as used by the registry qtPropMaps).
@@ -137,9 +135,13 @@ BOB_TO_QT_PROP_BY_TYPE: dict[str, dict[str, str | None]] = {
     "ellipse": {"background_color": "brushColor"},
     "polygon": {"background_color": "brushColor"},
     "polyline": {},
+    "arc": {"background_color": "brushColor", "start_angle": "startAngle", "total_angle": "spanAngle"},
     # led: Phoebus draws a border in line_color; the registry has no slot for it
     "led": {"line_color": None},
     "byte_monitor": {"line_color": None, "numBits": "numBits", "startBit": "shift"},
+    # Read by rules (pv-label's registry slot); the adapter writes the static value as
+    # the node's alarmBorder (see ALARM_BORDER_TYPES).
+    "textupdate": {"border_alarm_sensitive": "alarmSensitiveBorder"},
     "picture": {"file": "filename"},
 }
 
@@ -147,6 +149,11 @@ BOB_TO_QT_PROP_BY_TYPE: dict[str, dict[str, str | None]] = {
 READBACK_COPY: dict[str, tuple[str, str]] = {
     "bool_button": ("channel", "readbackChannel"),
 }
+
+# Phoebus types that draw an alarm-coloured border while their PV is in alarm
+# (``border_alarm_sensitive``, on unless set false) and whose runtime widget draws one
+# too: the adapter writes the flag as the node's ``alarmBorder``.
+ALARM_BORDER_TYPES: frozenset[str] = frozenset({"textupdate", "textentry", "meter"})
 
 # Phoebus types whose widget writes the operator's input to its own ``pv_name``
 # (Phoebus ``WritePVActionInfo`` aside, which the adapter reads from ``<actions>``).
@@ -201,12 +208,23 @@ BOB_DEFAULTS: dict[str, dict[str, Any]] = {
         "background_color": "#3232ff",
     },
     "polyline": {"line_width": 3},
-    "label": {"transparent": True, "foreground_color": "Text"},
+    "arc": {
+        "transparent": False,
+        "line_width": 3,
+        "line_color": "#0000ff",
+        "background_color": "#1e90ff",
+        "total_angle": 90,
+    },
+    # LabelWidget's text default (Messages.LabelWidget_Text).
+    "label": {"transparent": True, "foreground_color": "Text", "text": "Label text"},
     "textupdate": {
         "transparent": False,
         "foreground_color": "Text",
         "background_color": "Read_Background",
+        "border_alarm_sensitive": True,
     },
+    "textentry": {"border_alarm_sensitive": True},
+    "meter": {"border_alarm_sensitive": True},
     "bool_button": {
         "on_label": "On",
         "off_label": "Off",
@@ -240,6 +258,7 @@ DEFAULT_SIZES: dict[str, tuple[int, int]] = {
     "embedded": (400, 300),
     "xyplot": (400, 300),
     "tabs": (400, 300),
+    "arc": (100, 100),
 }
 
 
@@ -299,12 +318,15 @@ RULE_DIRECT_TARGETS: dict[str, str] = {
 RULE_TARGET_COERCION: dict[str, str] = {
     "visible": "bool",
     "transparent": "bool",
+    "border_alarm_sensitive": "bool",
     "enabled": "bool",
     "x": "number",
     "y": "number",
     "width": "number",
     "height": "number",
     "line_width": "number",
+    "start_angle": "number",
+    "total_angle": "number",
     "precision": "number",
     "minimum": "number",
     "maximum": "number",

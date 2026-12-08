@@ -16,7 +16,7 @@ from __future__ import annotations
 import xml.etree.ElementTree as ET
 from typing import Any
 
-from pydmconverter.bob.gates import FILE_REFERENCE_WARNING, file_reference
+from pydmconverter.bob.gates import FILE_REFERENCE_WARNING, screen_reference
 from pydmconverter.bob.parser import BobWidget, prop_text
 from pydmconverter.ir.macros import normalize_macro_syntax
 from pydmconverter.ir.source import SourceNode
@@ -66,7 +66,7 @@ def navtab_buttons(widget: BobWidget, origin: tuple[Any, Any], warn) -> list[Sou
     for index, tab in enumerate(elements):
         name = (tab.findtext("name") or "").strip() or f"Tab {index + 1}"
         raw = (tab.findtext("file") or "").strip()
-        file = file_reference(raw) if raw else ""
+        file = screen_reference(raw) if raw else ""
         if file is None:
             warn(FILE_REFERENCE_WARNING.format(widget=widget.name, what=f"navigation tab {name!r}", reference=raw))
         offset = index * ((width if horizontal else height) + spacing)

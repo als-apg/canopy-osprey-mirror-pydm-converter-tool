@@ -34,12 +34,12 @@ from typing import Any
 
 from pydmconverter.bob.actions import ActionContext, action_button_label, lower_actions
 from pydmconverter.bob.bob_qt import (
+    ALARM_BORDER_TYPES,
     BOB_DEFAULTS,
     BOOL_BUTTON_MODE,
     DISPLAY_BACKGROUND_DEFAULT,
     DISPLAY_DEFAULT_SIZE,
     READBACK_COPY,
-    TABS_WARNING,
     TRANSPARENT_BG_RULE_TYPES,
     WRITER_TYPES,
     default_size,
@@ -67,6 +67,7 @@ from pydmconverter.bob.navtabs import NAVTABS_WARNING, navtab_buttons
 from pydmconverter.bob.parser import BobDisplay, BobRule, BobWidget, parse_bob, prop_text
 from pydmconverter.bob.rules import RuleContext, coerce_value, is_true, lower_rule
 from pydmconverter.bob.scripts import ScriptFileContext, build_writer_census, match_alarm_boilerplate, match_loc_formula
+from pydmconverter.bob.tabs import TABS_WARNING, tab_channel, tab_nodes
 from pydmconverter.ir.builder import IRBuilder
 from pydmconverter.ir.macros import normalize_macro_syntax
 from pydmconverter.ir.model import ScreenIR
@@ -111,6 +112,11 @@ _STRUCTURAL_PROPS = frozenset(
         "text",
         "arrows",
         "visible",
+        "show_confirm_dialog",
+        "confirm_message",
+        "password",
+        "enabled",
+        "bit",
     }
 )
 # (widget type, prop) pairs the prop table leaves unmapped because another module reads
@@ -123,31 +129,78 @@ _XY_SYMBOL = {0: "none", 1: "square", 2: "circle", 3: "diamond", 4: "x", 5: "tri
 _XY_PEN_STYLE = {0: 1, 1: 2, 2: 3, 3: 4, 4: 5}
 # Phoebus's default trace name ``$(traces[N].y_pv)``: a property path no macro regex expands.
 _XY_TRACE_REF = re.compile(r"\$\(traces\[(\d+)\]\.(x_pv|y_pv|name)\)")
-_SHAPE_TYPES = frozenset({"rectangle", "ellipse", "polygon"})
+_SHAPE_TYPES = frozenset({"rectangle", "ellipse", "polygon", "arc"})
 _BUTTON_TYPES = frozenset({"action_button", "bool_button"})
 _POINT_TYPES = frozenset({"polygon", "polyline"})
 _PRECISION_TYPES = frozenset({"textupdate", "textentry"})
 # Kinds for props the rule-target table does not name.
 _EXTRA_KINDS = {"show_units": "bool", "numBits": "number", "startBit": "number"}
-# Phoebus FormatOption ordinal (or name) -> pv-label ``format`` vocabulary.
+# Phoebus FormatOption ordinal (or name) -> the IR ``format`` vocabulary (default, decimal,
+# exponential, engineering, hex, binary, string). COMPACT (decimal or exponential by
+# magnitude) and SIGNIFICANT (%g) have none and keep ``default``, the PV's own format;
+# the sexagesimal formats have none either and warn.
 _FORMAT = {
     "0": "default",
-    "1": "default",
+    "1": "decimal",
     "2": "exponential",
-    "3": "exponential",
+    "3": "engineering",
     "4": "hex",
     "5": "default",
     "6": "string",
     "10": "binary",
+    "11": "default",
     "DEFAULT": "default",
-    "DECIMAL": "default",
+    "DECIMAL": "decimal",
     "EXPONENTIAL": "exponential",
-    "ENGINEERING": "exponential",
+    "ENGINEERING": "engineering",
+    "HEX": "hex",
     "HEXADECIMAL": "hex",
     "COMPACT": "default",
     "STRING": "string",
     "BINARY": "binary",
+    "SIGNIFICANT": "default",
 }
+_SEXAGESIMAL = frozenset({"7", "8", "9", "SEXAGESIMAL", "SEXAGESIMAL_HMS", "SEXAGESIMAL_DMS"})
+SEXAGESIMAL_WARNING = "{widget}: sexagesimal format has no equivalent; the value shows in the PV's own format"
+# Phoebus ``show_confirm_dialog`` values that ask for no dialog: the boolean false, and
+# a bool_button's ConfirmDialog NONE (0). BOTH (1), PUSH (2) and RELEASE (3) ask.
+_CONFIRM_OFF = frozenset({"", "false", "0", "none"})
+_CONFIRM_ONE_EDGE = {"2": "push", "push": "push", "3": "release", "release": "release"}
+CONFIRM_EDGE_WARNING = "{widget}: the confirmation dialog opens before every write; Phoebus asks only on {edge}"
+CONFIRM_RULE_WARNING = "{widget}: a rule switches the confirmation dialog; it is always asked for"
+# Phoebus's built-in tooltip macros: the widget's PV name and value, its actions' text.
+_TOOLTIP_PV_NAME = re.compile(r"\$\(pv_name\)|\$\{pv_name\}")
+_TOOLTIP_VALUE = re.compile(r"\$\(pv_value\)|\$\{pv_value\}")
+_TOOLTIP_ACTIONS = re.compile(r"\$\(actions\)|\$\{actions\}")
+_TOOLTIP_BUILTIN = re.compile(r"\$[({](?:pv_name|pv_value|actions)[)}]")
+# Types that are not buttons whose actions (a context menu in Phoebus) run on a click on the
+# node. Not writers (a click sets the value), containers (a click on a child would run them
+# too) or the xyplot (a click works the plot).
+_CLICK_ACTION_TYPES = frozenset(
+    {"label", "textupdate", "rectangle", "ellipse", "polygon", "polyline", "arc", "picture", "led", "byte_monitor",
+     "progressbar", "meter"}
+)  # fmt: skip
+CLICK_ACTIONS_WARNING = (
+    "{widget}: actions run on a click (Phoebus offers them in the context menu); two or more are a menu, "
+    "and a write asks for confirmation"
+)
+ACTIONS_NOT_CARRIED_WARNING = "{widget}: actions dropped: a click on this {type} widget would also run them"
+# A writing widget the runtime cannot guard as the source does becomes this read-only
+# widget on the same channel: a value readout, or an LED for an on/off control.
+_READ_ONLY = ("PyDMLabel", "pv-label")
+_READ_ONLY_BY_TYPE = {"bool_button": ("PyDMSymbol", "pv-led"), "checkbox": ("PyDMSymbol", "pv-led")}
+# One bit of a channel shown as an LED: a 1-bit byte indicator.
+_BIT_LED = ("PyDMByteIndicator", "pv-byte-led")
+# Types whose ``bit`` selects the bit they show; on a writer, the bit it sets. An led's
+# bit defaults to -1 (the whole value); a bool_button's and a checkbox's to 0, which
+# Phoebus's writer leaves out, so there bit 0 is the default case and only a higher bit
+# selects one bit of a word.
+_BIT_TYPES = frozenset({"led", "bool_button", "checkbox"})
+WRITE_LOCK_WARNING = "{widget}: shown read-only: the source guards its writes with {guard}, which the runtime cannot"
+WRITE_ACTIONS_DROPPED_WARNING = (
+    "{widget}: write actions dropped: the source guards them with {guard}, which the runtime cannot"
+)
+DISABLED_ACTIONS_WARNING = "{widget}: actions dropped: the widget is disabled in the source"
 # Named colour Phoebus paints a colour prop with when the widget has no value of its own.
 _RULE_COLOR_FALLBACK = {"background_color": "Background", "foreground_color": "Text"}
 # RGBA of :data:`DISPLAY_BACKGROUND_DEFAULT`, the display background Phoebus paints when none is set.
@@ -200,6 +253,8 @@ class _File:
     color: ColorContext | None = None
     # id(node) -> {qt prop: (source colour name, RGBA, Phoebus prop)} for the pairing pass.
     named_props: dict[int, dict[str, NamedColor]] = field(default_factory=dict)
+    # How many ``tabs`` widgets have been lowered; numbers each one's page channel.
+    tabs: int = 0
 
 
 # --------------------------------------------------------------------------
@@ -319,6 +374,11 @@ class _WidgetLowering:
         self.unknown = False
         self._script_actions: list[dict] = []
         self.named_props: dict[str, NamedColor] = {}
+        # A ``tabs`` widget: its page channel number and its page-body colour.
+        self.tab_number = 0
+        self.tab_background: Any = None
+        # IR props the runtime reads on any node (ir.source.NODE_PROPS).
+        self.node_props: dict[str, Any] = {}
 
     # -- helpers ------------------------------------------------------------
     def warn(self, message: str) -> None:
@@ -359,22 +419,44 @@ class _WidgetLowering:
             qt_class, registry_id = None, "group"
             self.qt_props["layoutMode"] = "absolute"
             self.warn(NAVTABS_WARNING.format(widget=self.name))
+        elif widget.type == "tabs":
+            # Pages, headers and their channel are built by tabs.py.
+            qt_class, registry_id = None, "tabs"
+            self.state.tabs += 1
+            self.tab_number = self.state.tabs
+            background = widget.props.get("background_color", _default_value("background_color", "Background"))
+            self.tab_background = self.coerce("color", background)
+            self.warn(TABS_WARNING.format(widget=self.name, channel=tab_channel(self.tab_number)))
         elif mapped is not None:
             qt_class, registry_id = mapped
         else:
             qt_class, registry_id = None, None
             self.unknown = True
-            if widget.type == "tabs":
-                self.warn(TABS_WARNING.format(widget=self.name))
 
         for message in self.state.declarer_warnings.pop(self.name, []):
             self.warn(message)
 
-        if not self.unknown and widget.type != "navtabs":
+        guards = self._write_guards()
+        bit = _int(widget.props.get("bit"), -1) if widget.type in _BIT_TYPES else -1
+        if widget.type != "led" and bit == 0:
+            bit = -1
+        if not self.unknown and bit >= 0:
+            # The runtime's LED shows a whole value; a 1-bit indicator shows the one bit.
+            qt_class, registry_id = _BIT_LED
+            if widget.type != "led":
+                guards.append(f"bit {bit}")
+        if not self.unknown and guards and widget.type in WRITER_TYPES:
+            if bit < 0:
+                qt_class, registry_id = _READ_ONLY_BY_TYPE.get(widget.type, _READ_ONLY)
+            self.warn(WRITE_LOCK_WARNING.format(widget=self.name, guard=" and ".join(guards)))
+
+        if not self.unknown and widget.type not in ("navtabs", "tabs"):
             self._props()
+        if registry_id == _BIT_LED[1]:
+            self.qt_props.update({"numBits": 1, "shift": bit})
         self._rules(registry_id)
         unlowered_scripts = self._scripts(registry_id)
-        own_actions = lower_actions(widget, self.action_ctx)
+        own_actions = self._guard_actions(lower_actions(widget, self.action_ctx), guards)
         actions = own_actions + self._script_actions
         if widget.type == "action_button":
             self.qt_props["text"] = action_button_label(widget)
@@ -384,8 +466,17 @@ class _WidgetLowering:
             # A button that also carries script actions keeps running the list.
             if len(own_actions) >= 2 and not widget.actions_as_one and not self._script_actions:
                 self.qt_props["actionsAsMenu"] = True
+        elif own_actions and widget.type in _CLICK_ACTION_TYPES and not self.unknown:
+            self._click_actions(own_actions)
+            if self._script_actions:
+                self.qt_props["actions"] = self._script_actions
         elif actions:
             self.qt_props["actions"] = actions
+            if own_actions and not self.unknown:
+                self.warn(ACTIONS_NOT_CARRIED_WARNING.format(widget=self.name, type=widget.type))
+
+        self._confirm()
+        self._hover_label()
 
         meta = build_meta(
             widget,
@@ -410,7 +501,103 @@ class _WidgetLowering:
             meta=meta,
             dropped_props=self.dropped_props,
             visible=self._visible(),
+            node_props=self.node_props,
         )
+
+    def _hover_label(self) -> None:
+        """An authored ``tooltip`` -> ``hoverLabel`` with ``hoverLabelAlways``, on a node that has actions.
+
+        Phoebus shows a tooltip on every hover, so the label is marked to show in a viewer
+        whose hover labels are switched off too.
+
+        The runtime shows a hover label only on a node with actions. Phoebus's default
+        tooltips (``$(actions)`` on a button, ``$(pv_name)`` and ``$(pv_value)`` on a PV
+        widget) say nothing the node does not already show, so a tooltip made only of
+        those is left out; ``$(pv_name)`` in other text becomes the widget's PV. A tooltip
+        that shows ``$(pv_value)`` has no static equivalent and is left out too.
+        """
+        text = prop_text(self.widget.props.get("tooltip")).strip()
+        actions = self.qt_props.get("actions") or self.node_props.get("actions")
+        if not text or not actions or _TOOLTIP_VALUE.search(text):
+            return
+        if not _TOOLTIP_BUILTIN.sub("", text).strip():
+            return
+        pv = prop_text(self.widget.props.get("pv_name")).strip()
+        label = _TOOLTIP_PV_NAME.sub(lambda _m: pv, text)
+        label = _TOOLTIP_ACTIONS.sub(lambda _m: action_button_label(self.widget), label)
+        self.node_props["hoverLabel"] = normalize_macro_syntax(label)
+        self.node_props["hoverLabelAlways"] = True
+        if "tooltip" in self.dropped_props:
+            self.dropped_props.remove("tooltip")
+
+    def _click_actions(self, actions: list[dict]) -> None:
+        """Carry the actions of a widget that is not a button as the node's click actions.
+
+        Phoebus offers them in the widget's context menu, so the operator picks one; the
+        runtime runs a node's actions on a click. Two or more stay a menu to pick from,
+        and a write asks for confirmation, so a stray click never writes unasked.
+        """
+        self.node_props["actions"] = actions
+        if len(actions) >= 2:
+            self.node_props["actionsAsMenu"] = True
+        if any(action.get("type") == "write_pv" for action in actions):
+            self.node_props["confirmWrites"] = True
+        self.warn(CLICK_ACTIONS_WARNING.format(widget=self.name))
+
+    def _write_guards(self) -> list[str]:
+        """The guards the source puts on this widget's writes that the runtime cannot keep.
+
+        A ``password``, a static ``<enabled>false</enabled>`` and a rule on ``enabled``
+        (it may disable the widget at run time). Each is described for the warning.
+        """
+        props = self.widget.props
+        guards: list[str] = []
+        if prop_text(props.get("password")).strip():
+            guards.append("a password")
+        if "enabled" in props and not is_true(props["enabled"], self.rule_ctx, self.name):
+            guards.append("enabled=false")
+        if any(rule.prop_id == "enabled" for rule in self.widget.rules):
+            guards.append("a rule on enabled")
+        return guards
+
+    def _guard_actions(self, actions: list[dict], guards: list[str]) -> list[dict]:
+        """``actions`` with nothing the source guards in a way the runtime cannot.
+
+        A widget disabled in the source with no rule that could enable it runs nothing,
+        as in Phoebus. Under any other guard its ``write_pv`` actions are dropped and the
+        rest (opening a display, a web page) stay.
+        """
+        if not guards or not actions:
+            return actions
+        if guards == ["enabled=false"]:
+            self.warn(DISABLED_ACTIONS_WARNING.format(widget=self.name))
+            return []
+        kept = [action for action in actions if action.get("type") != "write_pv"]
+        if len(kept) < len(actions):
+            self.warn(WRITE_ACTIONS_DROPPED_WARNING.format(widget=self.name, guard=" and ".join(guards)))
+        return kept
+
+    def _confirm(self) -> None:
+        """``show_confirm_dialog`` -> ``confirmWrites`` (and ``confirm_message`` -> ``confirmText``).
+
+        The runtime asks before every write of the node: its click actions and its own
+        widget's writes. It cannot tell a push from a release, so a bool_button that
+        Phoebus confirms on one edge only is confirmed on both (warned), and a rule that
+        switches the dialog leaves it always on (warned).
+        """
+        props = self.widget.props
+        raw = prop_text(props.get("show_confirm_dialog")).strip().lower()
+        ruled = any(rule.prop_id == "show_confirm_dialog" for rule in self.widget.rules)
+        if raw in _CONFIRM_OFF and not ruled:
+            return
+        self.node_props["confirmWrites"] = True
+        message = normalize_macro_syntax(prop_text(props.get("confirm_message")).strip())
+        if message:
+            self.node_props["confirmText"] = message
+        if ruled:
+            self.warn(CONFIRM_RULE_WARNING.format(widget=self.name))
+        elif raw in _CONFIRM_ONE_EDGE:
+            self.warn(CONFIRM_EDGE_WARNING.format(widget=self.name, edge=_CONFIRM_ONE_EDGE[raw]))
 
     def _visible(self) -> bool | None:
         """``False`` when ``<visible>false</visible>`` is the widget's static visibility.
@@ -433,7 +620,7 @@ class _WidgetLowering:
         props = _effective_props(widget)
 
         for prop, value in props.items():
-            if prop in _STRUCTURAL_PROPS:
+            if prop in _STRUCTURAL_PROPS or (prop == "border_alarm_sensitive" and wtype in ALARM_BORDER_TYPES):
                 continue
             qt_prop = qt_prop_for(wtype, prop)
             if qt_prop is None:
@@ -450,6 +637,8 @@ class _WidgetLowering:
                         self.named_props[qt_prop] = (*named, prop)
 
         self._pv(props)
+        if wtype in ALARM_BORDER_TYPES and "channel" in self.qt_props:
+            self.node_props["alarmBorder"] = is_true(props.get("border_alarm_sensitive"), self.rule_ctx, self.name)
         self._text(props)
         self._font(props)
         self._alignment(props)
@@ -525,7 +714,10 @@ class _WidgetLowering:
     def _format(self, props: dict[str, Any]) -> None:
         if "format" not in props or qt_prop_for(self.widget.type, "format") is None:
             return
-        self.qt_props["displayFormat"] = _FORMAT.get(prop_text(props["format"]).strip().upper(), "default")
+        key = prop_text(props["format"]).strip().upper()
+        if key in _SEXAGESIMAL:
+            self.warn(SEXAGESIMAL_WARNING.format(widget=self.name))
+        self.qt_props["displayFormat"] = _FORMAT.get(key, "default")
 
     def _precision(self) -> None:
         """Phoebus ``precision`` -1 means "use the PV"; 0 and up is the widget's own.
@@ -782,6 +974,14 @@ def _lower_tree(
                 state.targets.setdefault(key, _Target(name=name, pv=pv, widget=widget.name, node=node))
         if widget.type == "navtabs" and node.placeholder_reason is None:
             node.children = navtab_buttons(widget, (geometry[0], geometry[1]), node.warnings.append)
+        elif widget.type == "tabs" and node.placeholder_reason is None:
+            node.children = tab_nodes(
+                widget,
+                geometry,
+                lowering.tab_number,
+                lambda children, corner: _lower_tree(children, state, widget, corner),
+                lowering.tab_background,
+            )
         else:
             node.children = _lower_tree(widget.children, state, widget, (geometry[0], geometry[1]))
         nodes.append(node)

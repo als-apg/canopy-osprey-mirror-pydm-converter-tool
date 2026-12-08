@@ -19,6 +19,34 @@ from typing import Any
 from pydmconverter.ir.model import NodeMeta, Number
 
 
+#: Props the runtime reads on every widget node, whatever its type, so a front-end may
+#: set them outside the node's registry ``qtPropMap`` (through ``SourceNode.node_props``):
+#:
+#: * ``actions`` / ``actionsAsMenu``: the click actions the renderer runs (or offers as a
+#:   menu) on any node, not only on a button;
+#: * ``confirmWrites`` / ``confirmText``: the node asks for the write-confirmation dialog
+#:   before its writes (its click actions' and its own widget's), and what the dialog says;
+#: * ``hoverLabel`` / ``hoverLabelAlways``: the label the renderer shows while the pointer
+#:   is on a node with actions (props the screen schema lists for every widget), and that
+#:   it shows in a viewer whose hover labels are switched off too;
+#: * ``alarmBorder``: the IR alarm-border flag, translated for every widget type by the
+#:   renderer's widget mapping.
+#:
+#: A registry slot that later covers one of these replaces its entry here: a prop the
+#: registry mapping already wrote is never overwritten by the carrier.
+NODE_PROPS: frozenset[str] = frozenset(
+    {
+        "actions",
+        "actionsAsMenu",
+        "confirmWrites",
+        "confirmText",
+        "hoverLabel",
+        "hoverLabelAlways",
+        "alarmBorder",
+    }
+)
+
+
 @dataclass
 class RuleSpec:
     """An author-form rule without an id, produced by a front-end.
@@ -74,6 +102,11 @@ class SourceNode:
     placeholder_reason:
         When set, the builder emits an ``unknown-widget`` placeholder with this
         warning instead of resolving the node (a front-end failed to convert it).
+    node_props:
+        IR props from :data:`NODE_PROPS` the runtime reads on every node; the builder
+        writes them as they are, after the registry mapping, never over a prop the
+        mapping wrote. A key outside :data:`NODE_PROPS` is recorded in
+        ``dropped_props`` instead.
     visible:
         ``False`` for a widget the source hides statically. The builder writes it as
         the ``props.visible`` carrier the runtime reads as the base visibility (absent
@@ -94,6 +127,7 @@ class SourceNode:
     dropped_props: list[str] = field(default_factory=list)
     placeholder_reason: str | None = None
     visible: bool | None = None
+    node_props: dict[str, Any] = field(default_factory=dict)
 
     @property
     def original_class(self) -> str | None:
