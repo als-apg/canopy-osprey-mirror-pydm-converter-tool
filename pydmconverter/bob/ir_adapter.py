@@ -1090,6 +1090,15 @@ class _WidgetLowering:
         elif wtype in _BUTTON_TYPES and is_true(props.get("transparent"), self.rule_ctx, self.name):
             # Ruling 7: no painted chrome; label and press/release handlers stay.
             self.qt_props["flat"] = True
+        elif wtype == "scaledslider":
+            # ScaledSliderWidget is transparent unless the file says otherwise; only then
+            # is it filled, in its background_color (Background unless set).
+            if "transparent" not in props or is_true(props.get("transparent"), self.rule_ctx, self.name):
+                self.qt_props["flat"] = True
+            elif "backgroundColor" not in self.qt_props:
+                self.qt_props["backgroundColor"] = self.coerce(
+                    "color", _default_value("background_color", "Background")
+                )
 
     def _format(self, props: dict[str, Any]) -> None:
         if "format" not in props or qt_prop_for(self.widget.type, "format") is None:

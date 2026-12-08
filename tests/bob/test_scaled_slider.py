@@ -34,3 +34,21 @@ def test_a_scaled_slider_carries_its_font_size_for_its_scale():
     # No font: Phoebus's default font size, as on every type with a font.
     plain = _node('<widget type="scaledslider"><name>S</name><pv_name>DEV:SP</pv_name></widget>')
     assert plain["props"]["fontSize"] == 14
+
+
+def test_a_scaled_slider_is_transparent_unless_the_file_says_otherwise():
+    colour = '<background_color><color red="187" green="187" blue="187"/></background_color>'
+    # ScaledSliderWidget is transparent by default: its background colour is not painted.
+    default = _node('<widget type="scaledslider"><name>S</name><pv_name>DEV:SP</pv_name>' + colour + "</widget>")
+    assert default["props"]["transparent"] is True
+    opaque = _node(
+        '<widget type="scaledslider"><name>S</name><pv_name>DEV:SP</pv_name>'
+        "<transparent>false</transparent>" + colour + "</widget>"
+    )
+    assert "transparent" not in opaque["props"]
+    assert opaque["props"]["backgroundColor"] == "#bbbbbb"
+    # Not transparent and no colour: it is filled in the Background colour.
+    plain = _node(
+        '<widget type="scaledslider"><name>S</name><pv_name>DEV:SP</pv_name><transparent>false</transparent></widget>'
+    )
+    assert plain["props"]["backgroundColor"] == "#ffffff"

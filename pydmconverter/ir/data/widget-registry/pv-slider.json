@@ -10,6 +10,7 @@
     "foregroundColor": { "to": "foregroundColor" },
     "backgroundColor": { "to": "backgroundColor" },
     "showScale": { "to": "showScale" },
-    "fontSize": { "to": "fontSize" }
+    "fontSize": { "to": "fontSize" },
+    "flat": { "to": "transparent" }
   }
 }
