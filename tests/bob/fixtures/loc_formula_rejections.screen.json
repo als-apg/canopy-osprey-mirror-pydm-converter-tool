@@ -39,7 +39,8 @@
         "props": {
           "text": "mixed",
           "foregroundColor": "#000000",
-          "fontSize": 14
+          "fontSize": 14,
+          "fontFamily": "Liberation Sans"
         },
         "geometry": {
           "x": 0,
@@ -60,7 +61,8 @@
         "props": {
           "text": "second",
           "foregroundColor": "#000000",
-          "fontSize": 14
+          "fontSize": 14,
+          "fontFamily": "Liberation Sans"
         },
         "geometry": {
           "x": 0,
@@ -89,6 +91,7 @@
             }
           ],
           "fontSize": 14,
+          "fontFamily": "Liberation Sans",
           "foregroundColor": "#000000",
           "backgroundColor": "#d2d2d2"
         },
@@ -107,6 +110,7 @@
           "foregroundColor": "#000000",
           "backgroundColor": "#f0f0f0",
           "fontSize": 14,
+          "fontFamily": "Liberation Sans",
           "alarmBorder": true
         },
         "geometry": {

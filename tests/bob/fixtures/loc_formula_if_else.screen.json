@@ -49,7 +49,8 @@
         "props": {
           "text": "led",
           "foregroundColor": "#000000",
-          "fontSize": 14
+          "fontSize": 14,
+          "fontFamily": "Liberation Sans"
         },
         "geometry": {
           "x": 0,

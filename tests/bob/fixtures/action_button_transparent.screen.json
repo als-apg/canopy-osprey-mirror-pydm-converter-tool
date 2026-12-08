@@ -47,6 +47,7 @@
             }
           ],
           "fontSize": 14,
+          "fontFamily": "Liberation Sans",
           "foregroundColor": "#000000",
           "backgroundColor": "#d2d2d2",
           "transparent": true
@@ -64,6 +65,7 @@
         "props": {
           "label": "Go",
           "fontSize": 14,
+          "fontFamily": "Liberation Sans",
           "foregroundColor": "#000000",
           "backgroundColor": "#d2d2d2"
         },
@@ -85,6 +87,7 @@
           "offLabel": "Off",
           "buttonType": "toggle",
           "fontSize": 14,
+          "fontFamily": "Liberation Sans",
           "onColor": "#3cff3c",
           "offColor": "#3c643c",
           "foregroundColor": "#000000",

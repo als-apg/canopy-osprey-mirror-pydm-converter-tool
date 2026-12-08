@@ -57,7 +57,8 @@
         "props": {
           "text": "w",
           "foregroundColor": "#000000",
-          "fontSize": 14
+          "fontSize": 14,
+          "fontFamily": "Liberation Sans"
         },
         "geometry": {
           "x": 0,
@@ -74,6 +75,7 @@
           "foregroundColor": "#000000",
           "backgroundColor": "#f0f0f0",
           "fontSize": 14,
+          "fontFamily": "Liberation Sans",
           "alarmBorder": true
         },
         "geometry": {
@@ -89,7 +91,8 @@
         "props": {
           "text": "n",
           "foregroundColor": "#000000",
-          "fontSize": 14
+          "fontSize": 14,
+          "fontFamily": "Liberation Sans"
         },
         "geometry": {
           "x": 0,

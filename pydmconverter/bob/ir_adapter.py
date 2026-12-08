@@ -47,6 +47,7 @@ from pydmconverter.bob.bob_qt import (
     DISPLAY_BACKGROUND_DEFAULT,
     DISPLAY_DEFAULT_SIZE,
     EMBED_RESIZE,
+    PHOEBUS_DEFAULT_FAMILY,
     READBACK_COPY,
     TRANSPARENT_BG_RULE_TYPES,
     WRITER_TYPES,
@@ -967,7 +968,7 @@ class _WidgetLowering:
             self.qt_props[qt_prop] = self.coerce("str", prop_text(props["text"]))
 
     def _font(self, props: dict[str, Any], registry_id: str | None) -> None:
-        """The authored font size, else Phoebus's default where the IR type has a font size."""
+        """The authored font, else Phoebus's default: the size where the IR type has one, the family on a text type."""
         font = props.get("font")
         key = "ledFontSize" if self.widget.type in _LED_TEXT_TYPES else "fontSize"
         size = font_size(font)
@@ -978,8 +979,7 @@ class _WidgetLowering:
             self.qt_props[key] = size
         if self.widget.type in _TEXT_FONT_TYPES:
             family, bold, italic = font_face(font)
-            if family is not None:
-                self.qt_props["fontFamily"] = family
+            self.qt_props["fontFamily"] = family or PHOEBUS_DEFAULT_FAMILY
             if bold:
                 self.qt_props["fontBold"] = True
             if italic:

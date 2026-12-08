@@ -197,7 +197,8 @@ control read-only (a `pv-led`, warned), because the runtime cannot change one bi
    named font "Default", on every type that has a font. It is written only where the
    IR type has a `fontSize` (the `ledFontSize` of a type whose font is that of the
    text inside its LEDs). The text types (label, text update, text entry, buttons)
-   also carry an authored font family, bold and italic.
+   also carry an authored font family, bold and italic, and the Default font's family
+   (`PHOEBUS_DEFAULT_FAMILY`, Liberation Sans) when no family is written.
 5. **`GROUP_INSET`** — child-origin inset per Phoebus group `<style>` (0 GROUP_BOX, 1
    TITLE, 2 LINE, 3 NONE), a direct port of Phoebus's
    `GroupRepresentation.updateChanges`.

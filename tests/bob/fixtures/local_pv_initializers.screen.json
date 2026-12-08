@@ -41,6 +41,7 @@
           "foregroundColor": "#000000",
           "backgroundColor": "#f0f0f0",
           "fontSize": 14,
+          "fontFamily": "Liberation Sans",
           "alarmBorder": true
         },
         "geometry": {
@@ -61,6 +62,7 @@
           "foregroundColor": "#000000",
           "backgroundColor": "#f0f0f0",
           "fontSize": 14,
+          "fontFamily": "Liberation Sans",
           "alarmBorder": true
         },
         "geometry": {
@@ -81,6 +83,7 @@
           "foregroundColor": "#000000",
           "backgroundColor": "#f0f0f0",
           "fontSize": 14,
+          "fontFamily": "Liberation Sans",
           "alarmBorder": true
         },
         "geometry": {
@@ -101,6 +104,7 @@
           "foregroundColor": "#000000",
           "backgroundColor": "#f0f0f0",
           "fontSize": 14,
+          "fontFamily": "Liberation Sans",
           "alarmBorder": true
         },
         "geometry": {

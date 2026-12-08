@@ -56,3 +56,24 @@ def test_a_led_font_keeps_no_family_key():
     (led,) = _nodes(f'<widget type="led"><name>L</name><pv_name>DEV:PV3</pv_name>{_font("BOLD")}</widget>')
     assert led["type"] == "pv-led"
     assert "fontFamily" not in led["props"] and "fontBold" not in led["props"]
+
+
+def test_a_text_widget_without_a_font_prop_draws_in_phoebus_default_font():
+    label, readout, button = _nodes(
+        '<widget type="label"><name>T</name><text>Title</text></widget>'
+        '<widget type="textupdate"><name>R</name><pv_name>DEV:PV1</pv_name></widget>'
+        '<widget type="action_button"><name>B</name><text>Go</text></widget>'
+    )
+    for node in (label, readout, button):
+        props = node["props"]
+        assert (props["fontFamily"], props["fontSize"]) == ("Liberation Sans", 14)
+        assert "fontBold" not in props and "fontItalic" not in props
+
+
+def test_a_font_with_a_family_but_no_size_draws_at_the_default_size():
+    (label,) = _nodes(
+        '<widget type="label"><name>T</name><text>Title</text>'
+        '<font><font family="helvetica" style="BOLD"/></font></widget>'
+    )
+    assert (label["props"]["fontFamily"], label["props"]["fontSize"]) == ("helvetica", 14)
+    assert label["props"]["fontBold"] is True

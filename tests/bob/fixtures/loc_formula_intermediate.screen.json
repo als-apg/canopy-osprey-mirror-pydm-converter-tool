@@ -50,7 +50,8 @@
         "props": {
           "text": "calc",
           "foregroundColor": "#000000",
-          "fontSize": 14
+          "fontSize": 14,
+          "fontFamily": "Liberation Sans"
         },
         "geometry": {
           "x": 0,
@@ -67,6 +68,7 @@
           "foregroundColor": "#000000",
           "backgroundColor": "#f0f0f0",
           "fontSize": 14,
+          "fontFamily": "Liberation Sans",
           "alarmBorder": true
         },
         "geometry": {

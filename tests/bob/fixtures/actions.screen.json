@@ -131,6 +131,7 @@
           ],
           "actionsAsMenu": true,
           "fontSize": 14,
+          "fontFamily": "Liberation Sans",
           "foregroundColor": "#000000",
           "backgroundColor": "#d2d2d2"
         },

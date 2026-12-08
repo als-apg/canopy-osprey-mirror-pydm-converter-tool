@@ -52,7 +52,8 @@
             "props": {
               "text": "a",
               "foregroundColor": "#000000",
-              "fontSize": 14
+              "fontSize": 14,
+              "fontFamily": "Liberation Sans"
             },
             "geometry": {
               "x": 128,
@@ -82,7 +83,8 @@
             "props": {
               "text": "b",
               "foregroundColor": "#000000",
-              "fontSize": 14
+              "fontSize": 14,
+              "fontFamily": "Liberation Sans"
             },
             "geometry": {
               "x": 331,
@@ -112,7 +114,8 @@
             "props": {
               "text": "c",
               "foregroundColor": "#000000",
-              "fontSize": 14
+              "fontSize": 14,
+              "fontFamily": "Liberation Sans"
             },
             "geometry": {
               "x": 111,
@@ -140,7 +143,8 @@
                 "props": {
                   "text": "d",
                   "foregroundColor": "#000000",
-                  "fontSize": 14
+                  "fontSize": 14,
+                  "fontFamily": "Liberation Sans"
                 },
                 "geometry": {
                   "x": 126,
