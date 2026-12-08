@@ -263,6 +263,7 @@ WRITE_LOCK_WARNING = "{widget}: shown read-only: the source guards its writes wi
 ENABLED_RULE_DISABLED_WARNING = (
     "{widget}: disabled: its rule on enabled is not carried, and without it the widget would always be enabled"
 )
+ENABLED_RULE_VALUE_WARNING = "{widget}: rule {rule!r} not carried: its enabled value {value!r} is not true or false"
 WRITE_ACTIONS_DROPPED_WARNING = (
     "{widget}: write actions dropped: the source guards them with {guard}, which the runtime cannot"
 )
@@ -1157,6 +1158,14 @@ class _WidgetLowering:
                 return None
             table = self.state.named or BUILTIN_NAMED_COLORS
             spec.default = named_color(fallback, table[fallback], rule.prop_id, self.state.color)
+        if rule.prop_id == "enabled":
+            # The runtime disables a node only on ``false``: a macro or other text there
+            # would leave the widget enabled.
+            values = [value for _expression, value in spec.conditions] + [spec.default]
+            odd = next((value for value in values if not isinstance(value, bool)), None)
+            if odd is not None:
+                self.warn(ENABLED_RULE_VALUE_WARNING.format(widget=self.name, rule=rule.name, value=odd))
+                return None
         return spec
 
     # -- scripts --------------------------------------------------------------

@@ -174,3 +174,15 @@ def test_a_lowered_enabled_rule_alone_decides():
     (entry,) = _nodes(_entry(_enabled_rule("pv0 == 1")))
     assert "enabled" not in entry["props"]
     assert [rule["targetProperty"] for rule in entry["rules"]] == ["enabled"]
+
+
+def test_an_enabled_rule_whose_value_is_not_a_bool_is_not_carried():
+    arm, default, word = _nodes(
+        _entry(_enabled_rule("pv0 == 1", "<value>$(LOCKVAL)</value>")),
+        _entry("<enabled>$(EN)</enabled>" + _enabled_rule("pv0 == 1")),
+        _entry(_enabled_rule("pv0 == 1", "<value>maybe</value>")),
+    )
+    for entry in (arm, default, word):
+        assert entry["props"]["enabled"] is False
+        assert "rules" not in entry
+        assert any("is not true or false" in w for w in entry["warnings"])
