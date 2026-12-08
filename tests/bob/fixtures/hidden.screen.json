@@ -109,6 +109,13 @@
         "type": "group-box",
         "props": {
           "title": "Hidden group",
+          "frameStyle": "box",
+          "frameInset": 18,
+          "backgroundColor": "#ffffff",
+          "lineColor": "#000000",
+          "foregroundColor": "#000000",
+          "fontSize": 14,
+          "fontFamily": "Liberation Sans",
           "visible": false
         },
         "geometry": {

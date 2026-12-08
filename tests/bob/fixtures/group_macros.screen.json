@@ -37,7 +37,14 @@
         "id": "w-002",
         "type": "group-box",
         "props": {
-          "title": "Pump DEV2"
+          "title": "Pump DEV2",
+          "frameStyle": "box",
+          "frameInset": 18,
+          "backgroundColor": "#ffffff",
+          "lineColor": "#000000",
+          "foregroundColor": "#000000",
+          "fontSize": 14,
+          "fontFamily": "Liberation Sans"
         },
         "geometry": {
           "x": 10,
@@ -187,7 +194,12 @@
             "id": "w-009",
             "type": "group",
             "props": {
-              "layoutMode": "absolute"
+              "layoutMode": "absolute",
+              "frameStyle": "none",
+              "frameInset": 0,
+              "backgroundColor": "#ffffff",
+              "lineColor": "#000000",
+              "foregroundColor": "#000000"
             },
             "geometry": {
               "x": 178,

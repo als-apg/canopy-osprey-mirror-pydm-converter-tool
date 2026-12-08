@@ -71,7 +71,7 @@ from pydmconverter.colors import ColorContext, SchemeLike, named_color
 from pydmconverter.pairing import NamedColor, pair_text_colors
 from pydmconverter.bob.formula_pv import _PV_REF_RE, lower_formula_pv
 from pydmconverter.bob.gates import FILE_REFERENCE_WARNING, file_reference, has_macro, replace_macros, screen_file
-from pydmconverter.bob.groups import child_geometry, group_node
+from pydmconverter.bob.groups import child_geometry, group_frame, group_node
 from pydmconverter.bob.local_pv import local_pv_key, plan_declarers, rewrite_local_pv
 from pydmconverter.bob.meta import build_meta
 from pydmconverter.bob.multistate import led_states
@@ -136,6 +136,8 @@ _STRUCTURAL_PROPS = frozenset(
         "bit",
     }
 )
+# A group's colours, which ``_group_colours`` lowers: the fill only when not transparent.
+_GROUP_COLOUR_PROPS = frozenset({"background_color", "line_color", "foreground_color"})
 # (widget type, prop) pairs the prop table leaves unmapped because another module reads
 # them: ``groups.group_style`` consumes a group's ``style``; ``_xyplot`` consumes an
 # xyplot's ``x_axis`` and ``show_legend``. Not recorded as dropped.
@@ -540,6 +542,8 @@ class _WidgetLowering:
             self.qt_props.update(group_props)
             if registry_id == "group":
                 self.qt_props["layoutMode"] = "absolute"
+            self.qt_props.update(group_frame(widget))
+            self._group_colours(widget)
         elif widget.type == "navtabs":
             # A tab container whose pages embed the tab displays (navtabs.py).
             qt_class, registry_id = None, "tabs"
@@ -804,6 +808,8 @@ class _WidgetLowering:
         for prop, value in props.items():
             if prop in _STRUCTURAL_PROPS or (prop == "border_alarm_sensitive" and wtype in ALARM_BORDER_TYPES):
                 continue
+            if wtype == "group" and prop in _GROUP_COLOUR_PROPS:
+                continue
             qt_prop = qt_prop_for(wtype, prop)
             if qt_prop is None:
                 if (wtype, prop) not in _BOB_CONSUMED:
@@ -1021,6 +1027,22 @@ class _WidgetLowering:
         horizontal = prop_text(props.get("horizontal_alignment")) or "0"
         vertical = prop_text(props.get("vertical_alignment")) or None
         self.qt_props["alignment"] = alignment(horizontal, vertical)
+
+    def _group_colours(self, widget: BobWidget) -> None:
+        """A group's fill, frame and title colours (GroupRepresentation).
+
+        Every style fills the group with its background_color unless it is transparent.
+        The frame and a title bar are drawn in line_color, the title text in
+        foreground_color. Absent colours take GroupWidget's defaults (Background, Text, Text).
+        """
+        props = widget.props
+        if not is_true(props.get("transparent"), self.rule_ctx, self.name):
+            background = props.get("background_color", _default_value("background_color", "Background"))
+            self.qt_props["backgroundColor"] = self.coerce("color", background)
+        line = props.get("line_color", _default_value("line_color", "Text"))
+        self.qt_props["lineColor"] = self.coerce("color", line)
+        foreground = props.get("foreground_color", _default_value("foreground_color", "Text"))
+        self.qt_props["foregroundColor"] = self.coerce("color", foreground)
 
     def _transparent(self, props: dict[str, Any]) -> None:
         wtype = self.widget.type

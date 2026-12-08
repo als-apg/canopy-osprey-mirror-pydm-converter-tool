@@ -3,6 +3,15 @@
   "qtMapping": { "class": "QGroupBox", "extends": "QWidget" },
   "qtPropMap": {
     "title": { "to": "title" },
-    "flat": { "to": "flat" }
+    "flat": { "to": "flat" },
+    "frameStyle": { "to": "frameStyle" },
+    "frameInset": { "to": "frameInset" },
+    "backgroundColor": { "to": "backgroundColor" },
+    "lineColor": { "to": "lineColor" },
+    "foregroundColor": { "to": "foregroundColor" },
+    "fontSize": { "to": "fontSize" },
+    "fontFamily": { "to": "fontFamily" },
+    "fontBold": { "to": "fontBold" },
+    "fontItalic": { "to": "fontItalic" }
   }
 }

@@ -97,6 +97,10 @@ GROUP_STYLE_TO_ID: dict[int, tuple[str | None, str]] = {
     2: (None, "group"),
     3: (None, "group"),
 }
+# The frame a group style draws (GroupRepresentation): GROUP a box inset by half the title
+# height with the title on its top edge, TITLE a title bar in the line colour inside a line,
+# LINE a line at the edge, NONE nothing.
+GROUP_FRAME_STYLE: dict[int, str] = {0: "box", 1: "title", 2: "line", 3: "none"}
 
 # --------------------------------------------------------------------------
 # Prop table: Phoebus prop -> Qt prop (as used by the registry qtPropMaps).
@@ -526,11 +530,15 @@ GROUP_INSET: dict[int, Callable[[int], tuple[int, int]]] = {
 }
 
 
+def title_height(font_size: float | None = GROUP_DEFAULT_FONT_SIZE) -> int:
+    """GroupRepresentation's ``inset``: the title bar of a TITLE group, twice the frame inset of a GROUP."""
+    size = GROUP_DEFAULT_FONT_SIZE if font_size is None else font_size
+    return 2 + int(1.2 * size)
+
+
 def inset(style: int, font_size: float | None = GROUP_DEFAULT_FONT_SIZE) -> tuple[int, int]:
     """Child-origin inset (dx, dy) for a group of ``style``; unknown styles use 0."""
-    size = GROUP_DEFAULT_FONT_SIZE if font_size is None else font_size
-    i = 2 + int(1.2 * size)
-    return GROUP_INSET.get(style, GROUP_INSET[0])(i)
+    return GROUP_INSET.get(style, GROUP_INSET[0])(title_height(font_size))
 
 
 # --------------------------------------------------------------------------

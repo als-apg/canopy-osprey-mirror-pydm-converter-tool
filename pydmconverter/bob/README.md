@@ -108,8 +108,8 @@ control read-only (a `pv-led`, warned), because the runtime cannot change one bi
   `load_color_def`, which overlays a site `color.def` file onto it.
 - **`groups.py`** — Phoebus `group` widget geometry: child-origin accumulation plus
   the style- and font-dependent inset ported from Phoebus's
-  `GroupRepresentation.updateChanges`, and the style -> `group-box`/`group` target
-  choice.
+  `GroupRepresentation.updateChanges`, the style -> `group-box`/`group` target
+  choice, and the frame each style draws (`frameStyle`, `frameInset`, the title's face).
 - **`local_pv.py`** — Phoebus local-PV URL handling: `loc://name<VType>(v)` ->
   `loc://name?type=<t>&init=<v>`, typed as Phoebus types it (a double unless quoted);
   `local_pv_key`, the identity every writer/reader

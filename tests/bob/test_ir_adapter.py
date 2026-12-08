@@ -324,7 +324,19 @@ def test_xyplot_axis_title_macro_and_absent_title():
 
 def test_groups_by_style():
     box, title, line, none = _children("groups")
-    assert (box["type"], box["props"]) == ("group-box", {"title": "Box"})
+    assert (box["type"], box["props"]) == (
+        "group-box",
+        {
+            "title": "Box",
+            "frameStyle": "box",
+            "frameInset": 18,
+            "backgroundColor": "#ffffff",
+            "lineColor": "#000000",
+            "foregroundColor": "#000000",
+            "fontSize": 14,
+            "fontFamily": "Liberation Sans",
+        },
+    )
     child = box["children"][0]["geometry"]
     assert (child["x"], child["y"]) == (128, 128)  # (100,100) + 18 inset + (10,10)
     # style 1 with a 10 pt font: i = 2 + int(12) = 14 -> inset (1, 15)
@@ -1040,3 +1052,21 @@ def test_xyplot_colours_default_to_phoebus_text_and_background():
 
 def _wire_children(body: str) -> list[dict]:
     return to_wire_dict(convert_bytes(_display(body), kind="bob"))["root"]["children"]
+
+
+def test_group_fill_follows_transparent_and_its_frame_takes_the_line_colour():
+    def group(extra: str) -> dict:
+        body = (
+            '<widget type="group" version="2.0.0"><name>G</name><x>0</x><y>0</y><width>100</width>'
+            f"<height>80</height>{extra}</widget>"
+        )
+        return _wire_children(body)[0]
+
+    filled = group('<line_color><color red="255" green="0" blue="0"></color></line_color>')
+    assert (filled["props"]["backgroundColor"], filled["props"]["lineColor"]) == ("#ffffff", "#ff0000")
+    assert "backgroundColor" not in group("<transparent>true</transparent>")["props"]
+    bar = group('<style>1</style><font><font family="Liberation Sans" style="BOLD_ITALIC" size="16.0"/></font>')
+    assert (bar["props"]["frameStyle"], bar["props"]["frameInset"]) == ("title", 2 + int(1.2 * 16))
+    assert (bar["props"]["fontSize"], bar["props"]["fontBold"], bar["props"]["fontItalic"]) == (16, True, True)
+    plain = group("<style>3</style>")
+    assert plain["type"] == "group" and "fontSize" not in plain["props"]

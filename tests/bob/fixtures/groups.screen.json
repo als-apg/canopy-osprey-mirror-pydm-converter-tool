@@ -37,7 +37,14 @@
         "id": "w-002",
         "type": "group-box",
         "props": {
-          "title": "Box"
+          "title": "Box",
+          "frameStyle": "box",
+          "frameInset": 18,
+          "backgroundColor": "#ffffff",
+          "lineColor": "#000000",
+          "foregroundColor": "#000000",
+          "fontSize": 14,
+          "fontFamily": "Liberation Sans"
         },
         "geometry": {
           "x": 100,
@@ -69,7 +76,14 @@
         "id": "w-004",
         "type": "group-box",
         "props": {
-          "title": "Title"
+          "title": "Title",
+          "frameStyle": "title",
+          "frameInset": 14,
+          "backgroundColor": "#ffffff",
+          "lineColor": "#000000",
+          "foregroundColor": "#000000",
+          "fontSize": 10,
+          "fontFamily": "Liberation Sans"
         },
         "geometry": {
           "x": 320,
@@ -101,7 +115,12 @@
         "id": "w-006",
         "type": "group",
         "props": {
-          "layoutMode": "absolute"
+          "layoutMode": "absolute",
+          "frameStyle": "line",
+          "frameInset": 0,
+          "backgroundColor": "#ffffff",
+          "lineColor": "#000000",
+          "foregroundColor": "#000000"
         },
         "geometry": {
           "x": 100,
@@ -131,7 +150,12 @@
             "id": "w-008",
             "type": "group",
             "props": {
-              "layoutMode": "absolute"
+              "layoutMode": "absolute",
+              "frameStyle": "none",
+              "frameInset": 0,
+              "backgroundColor": "#ffffff",
+              "lineColor": "#000000",
+              "foregroundColor": "#000000"
             },
             "geometry": {
               "x": 121,
@@ -165,7 +189,12 @@
         "id": "w-010",
         "type": "group",
         "props": {
-          "layoutMode": "absolute"
+          "layoutMode": "absolute",
+          "frameStyle": "none",
+          "frameInset": 0,
+          "backgroundColor": "#ffffff",
+          "lineColor": "#000000",
+          "foregroundColor": "#000000"
         },
         "geometry": {
           "x": 320,
