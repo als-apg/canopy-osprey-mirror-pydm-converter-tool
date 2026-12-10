@@ -198,6 +198,9 @@ control read-only (a `pv-led`, warned), because the runtime cannot change one bi
    IR type has a `fontSize`. A `BOLD`, `ITALIC` or `BOLD_ITALIC` style becomes
    `fontWeight: "bold"` and `fontStyle: "italic"` on the IR types that take them (not
    the `tabs` headers); the IR carries no font family.
+   A `label` (and a `text-symbol`) writes `verticalAlign` unless its text block is
+   centred (Phoebus defaults: `top` for a label, middle for a text symbol) and
+   `wordWrap: true` unless `wrap_words` is false.
 5. **`GROUP_INSET`** — child-origin inset per Phoebus group `<style>` (0 GROUP_BOX, 1
    TITLE, 2 LINE, 3 NONE), a direct port of Phoebus's
    `GroupRepresentation.updateChanges`.

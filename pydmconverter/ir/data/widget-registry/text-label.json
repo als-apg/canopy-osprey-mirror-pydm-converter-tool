@@ -4,6 +4,8 @@
   "qtPropMap": {
     "text": { "to": "text" },
     "alignment": { "to": "align", "transform": "qtAlignment" },
+    "verticalAlign": { "to": "verticalAlign" },
+    "wordWrap": { "to": "wordWrap" },
     "foregroundColor": { "to": "foregroundColor" },
     "backgroundColor": { "to": "backgroundColor" },
     "fontSize": { "to": "fontSize" },

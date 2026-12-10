@@ -155,8 +155,14 @@ _BOB_CONSUMED = frozenset(
         ("radio", "items"),
         ("embedded", "resize"),
         ("textentry", "multi_line"),
+        ("label", "wrap_words"),
+        ("text-symbol", "wrap_words"),
     }
 )
+# Where a label's text block sits when ``vertical_alignment`` is absent (LabelWidget:
+# TOP; TextSymbolWidget: MIDDLE); both wrap words unless ``wrap_words`` is false.
+_LABEL_VERTICAL_DEFAULTS = {"label": "top", "text-symbol": "middle"}
+_VERTICAL_ALIGN = {"0": "top", "TOP": "top", "1": "middle", "MIDDLE": "middle", "2": "bottom", "BOTTOM": "bottom"}
 _SYMBOL_TYPES = frozenset({"symbol", "text-symbol"})
 # A formula PV that is one bit of a word: ``=bitAND(bitRightShift('W', 3), 1)``; the shift
 # may be a macro, which the runtime substitutes.
@@ -811,6 +817,8 @@ class _WidgetLowering:
         self._text(props)
         self._font(props, registry_id)
         self._alignment(props)
+        if wtype in _LABEL_VERTICAL_DEFAULTS:
+            self._label_layout(props)
         self._transparent(props)
         self._format(props)
         self._precision()
@@ -958,6 +966,17 @@ class _WidgetLowering:
                 self.qt_props["fontWeight"] = weight
             if slant is not None:
                 self.qt_props["fontStyle"] = slant
+
+    def _label_layout(self, props: dict[str, Any]) -> None:
+        """A label's vertical alignment unless it is middle, and its word wrap unless off
+        (the IR ``text-label`` defaults)."""
+        authored = prop_text(props.get("vertical_alignment")).strip().upper()
+        vertical = _VERTICAL_ALIGN.get(authored, _LABEL_VERTICAL_DEFAULTS[self.widget.type])
+        if vertical != "middle":
+            self.qt_props["verticalAlign"] = vertical
+        wrap = props.get("wrap_words")
+        if wrap is None or is_true(wrap, self.rule_ctx, self.name):
+            self.qt_props["wordWrap"] = True
 
     def _alignment(self, props: dict[str, Any]) -> None:
         if "horizontal_alignment" not in props and "vertical_alignment" not in props:
