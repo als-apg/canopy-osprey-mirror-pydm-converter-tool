@@ -43,10 +43,10 @@ warnings:
   scheme or host (`$(F)` with `F=//host/x`) is refused as a file that does. An
   `action_button` with two or more actions and no `execute_as_one` (BOY: `hook_all`) is a menu in Phoebus, so it gets
   `actionsAsMenu: true`; each action keeps its `<description>` as the menu item's
-  name. Phoebus offers the actions of other widgets in their context menu; on a label,
-  readout, shape, picture, LED, byte monitor, progress bar or meter they become the
-  node's click actions (a menu when two or more, `confirmWrites` when one writes). A
-  writer or a container keeps its own click, so its actions are dropped with a warning.
+  name. Phoebus offers the actions of every other widget, a group's too, in its context
+  menu and runs none on a click; the node carries them with `actionsOn: "menu"`, rows at
+  the top of its right-click menu. A widget whose scripts were lowered to click actions
+  keeps those, and its own actions are dropped with a warning.
 - **Tier 2**: needs a script runtime. Any other script or `execute` action warns and is
   carried in `meta.comment` instead of being converted.
 

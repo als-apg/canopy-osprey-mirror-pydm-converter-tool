@@ -22,8 +22,9 @@ from pydmconverter.ir.model import NodeMeta, Number
 #: Props the runtime reads on every widget node, whatever its type, so a front-end may
 #: set them outside the node's registry ``qtPropMap`` (through ``SourceNode.node_props``):
 #:
-#: * ``actions`` / ``actionsAsMenu``: the click actions the renderer runs (or offers as a
-#:   menu) on any node, not only on a button;
+#: * ``actions`` / ``actionsOn`` / ``actionsAsMenu``: the actions of any node, not only a
+#:   button: run on a click (offered as a menu on the click with ``actionsAsMenu``), or
+#:   with ``actionsOn: "menu"`` offered as rows of the node's right-click menu;
 #: * ``confirmWrites`` / ``confirmText``: the node asks for the write-confirmation dialog
 #:   before its writes (its click actions' and its own widget's), and what the dialog says;
 #: * ``hoverLabel`` / ``hoverLabelAlways``: the label the renderer shows while the pointer
@@ -39,6 +40,7 @@ from pydmconverter.ir.model import NodeMeta, Number
 NODE_PROPS: frozenset[str] = frozenset(
     {
         "actions",
+        "actionsOn",
         "actionsAsMenu",
         "confirmWrites",
         "confirmText",

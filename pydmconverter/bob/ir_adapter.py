@@ -244,18 +244,9 @@ _TOOLTIP_PV_NAME = re.compile(r"\$\(pv_name\)|\$\{pv_name\}")
 _TOOLTIP_VALUE = re.compile(r"\$\(pv_value\)|\$\{pv_value\}")
 _TOOLTIP_ACTIONS = re.compile(r"\$\(actions\)|\$\{actions\}")
 _TOOLTIP_BUILTIN = re.compile(r"\$[({](?:pv_name|pv_value|actions)[)}]")
-# Types that are not buttons whose actions (a context menu in Phoebus) run on a click on the
-# node. Not writers (a click sets the value), containers (a click on a child would run them
-# too) or the xyplot (a click works the plot).
-_CLICK_ACTION_TYPES = frozenset(
-    {"label", "textupdate", "rectangle", "ellipse", "polygon", "polyline", "arc", "picture", "led", "byte_monitor",
-     "progressbar", "meter"}
-)  # fmt: skip
-CLICK_ACTIONS_WARNING = (
-    "{widget}: actions run on a click (Phoebus offers them in the context menu); two or more are a menu, "
-    "and a write asks for confirmation"
-)
-ACTIONS_NOT_CARRIED_WARNING = "{widget}: actions dropped: a click on this {type} widget would also run them"
+# A widget whose scripts were lowered to click actions cannot also offer menu actions in
+# its one action list.
+ACTIONS_NOT_CARRIED_WARNING = "{widget}: actions dropped: its scripts' actions run on a click"
 # A writing widget the runtime cannot guard as the source does becomes this read-only
 # widget on the same channel: a value readout, or an LED for an on/off control.
 _READ_ONLY = ("PyDMLabel", "pv-label")
@@ -567,10 +558,10 @@ class _WidgetLowering:
             # A button that also carries script actions keeps running the list.
             if len(own_actions) >= 2 and not widget.actions_as_one and not self._script_actions:
                 self.qt_props["actionsAsMenu"] = True
-        elif own_actions and widget.type in _CLICK_ACTION_TYPES and not self.unknown:
-            self._click_actions(own_actions)
-            if self._script_actions:
-                self.qt_props["actions"] = self._script_actions
+        elif own_actions and not self.unknown and not self._script_actions:
+            # Phoebus lists them in the widget's context menu; a click runs none of them.
+            self.node_props["actions"] = own_actions
+            self.node_props["actionsOn"] = "menu"
         elif actions:
             self.qt_props["actions"] = actions
             if own_actions and not self.unknown:
@@ -630,20 +621,6 @@ class _WidgetLowering:
         self.node_props["hoverLabelAlways"] = True
         if "tooltip" in self.dropped_props:
             self.dropped_props.remove("tooltip")
-
-    def _click_actions(self, actions: list[dict]) -> None:
-        """Carry the actions of a widget that is not a button as the node's click actions.
-
-        Phoebus offers them in the widget's context menu, so the operator picks one; the
-        runtime runs a node's actions on a click. Two or more stay a menu to pick from,
-        and a write asks for confirmation, so a stray click never writes unasked.
-        """
-        self.node_props["actions"] = actions
-        if len(actions) >= 2:
-            self.node_props["actionsAsMenu"] = True
-        if any(action.get("type") == "write_pv" for action in actions):
-            self.node_props["confirmWrites"] = True
-        self.warn(CLICK_ACTIONS_WARNING.format(widget=self.name))
 
     def _write_guards(self) -> list[str]:
         """The guards the source puts on this widget's writes that the runtime cannot keep.
