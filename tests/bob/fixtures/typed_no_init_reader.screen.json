@@ -50,6 +50,8 @@
         "type": "text-label",
         "props": {
           "text": "w",
+          "verticalAlign": "top",
+          "wordWrap": true,
           "foregroundColor": "#000000",
           "fontSize": 14
         },
@@ -83,6 +85,8 @@
         "type": "text-label",
         "props": {
           "text": "n",
+          "verticalAlign": "top",
+          "wordWrap": true,
           "foregroundColor": "#000000",
           "fontSize": 14
         },

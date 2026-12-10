@@ -32,8 +32,16 @@
         "type": "text-label",
         "props": {
           "text": "m",
+          "verticalAlign": "top",
+          "wordWrap": true,
           "foregroundColor": "#000000",
-          "fontSize": 14
+          "fontSize": 14,
+          "actions": [
+            {
+              "type": "run_script",
+              "description": "Run"
+            }
+          ]
         },
         "geometry": {
           "x": 0,
@@ -47,7 +55,8 @@
         "warnings": [
           "Carrier: script needs the script runtime (tier 2): time.sleep(1)",
           "Carrier: script needs the script runtime (tier 2): widget.setPropertyValue('visible', False)",
-          "Carrier: execute action needs the script runtime (tier 2); carried, not emitted"
+          "Carrier: script action written as run_script; the web runtime does not run scripts",
+          "Carrier: actions run on a click (Phoebus offers them in the context menu); two or more are a menu, and a write asks for confirmation"
         ]
       },
       {
@@ -74,7 +83,7 @@
         "warnings": [
           "Legacy: script needs the script runtime (tier 2): time.sleep(1)",
           "Legacy: script needs the script runtime (tier 2): widget.setPropertyValue('visible', False)",
-          "Legacy: execute action needs the script runtime (tier 2); carried, not emitted",
+          "Legacy: script action written as run_script; the web runtime does not run scripts",
           "No registry entry for org.csstudio.opibuilder.widgets.Label; rendering placeholder"
         ]
       }
