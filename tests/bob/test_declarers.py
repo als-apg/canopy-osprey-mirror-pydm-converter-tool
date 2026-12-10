@@ -1,9 +1,10 @@
 """Tests for local-PV declarer planning (``pydmconverter.bob.local_pv.plan_declarers``).
 
-A Phoebus ``loc://name<VType>(v)`` initializer on a widget with no channel (an
-``action_button``) must still reach Canopy's page-scoped ``LocalPVService``, which
-initialises only on a declaring subscribe. The adapter emits a hidden 0x0
-``pv-label`` declarer for it, first among the root children.
+A Phoebus ``loc://name<VType>(v)`` initializer that no mounted channel carries (one
+named only in an action, rule or script, or on a hidden widget) must still reach
+Canopy's page-scoped ``LocalPVService``, which initialises only on a declaring
+subscribe. The adapter emits a hidden 0x0 ``pv-label`` declarer for it, first among
+the root children.
 """
 
 from __future__ import annotations
@@ -30,10 +31,9 @@ def _display(body: str):
 _BUTTON_XML = """
 <widget type="action_button" version="3.0.0">
   <name>{name}</name>
-  <pv_name>{pv}</pv_name>
   <actions>
     <action type="write_pv">
-      <pv_name>$(pv_name)</pv_name>
+      <pv_name>{pv}</pv_name>
       <value>1</value>
       <description>Go</description>
     </action>
@@ -79,7 +79,7 @@ def _assert_declarer(node, widget: str, url: str):
     assert node.children == []
 
 
-# --- action_button initializer ------------------------------------------------
+# --- initializer named only in a button's action --------------------------------
 
 
 def test_action_button_initializer_with_in_file_reader(registry):
@@ -105,6 +105,12 @@ def test_macro_initializer_normalised(registry):
 
 
 # --- widgets with a channel keep their initializer ------------------------------
+
+
+def test_action_button_own_initializer_yields_no_declarer(registry):
+    body = '<widget type="action_button" version="3.0.0"><name>B</name><pv_name>loc://own&lt;VLong&gt;(1)</pv_name></widget>'
+    _d, declarers = _plan(body, registry)
+    assert declarers == []
 
 
 def test_textupdate_initializer_yields_no_declarer(registry):
@@ -163,7 +169,6 @@ def test_direct_action_target_initializer_is_declared(registry):
 def test_parser_output_not_mutated(registry):
     display, _decl = _plan(_BUTTON.format(name="B", pv="loc://k<VLong>(4)"), registry)
     button = display.widgets[0]
-    assert button.props["pv_name"] == "loc://k<VLong>(4)"
     assert button.actions[0].fields["pv_name"] == "loc://k<VLong>(4)"
 
 

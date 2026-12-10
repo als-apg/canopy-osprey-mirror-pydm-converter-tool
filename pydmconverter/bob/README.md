@@ -115,8 +115,8 @@ control read-only (a `pv-led`, warned), because the runtime cannot change one bi
   `local_pv_key`, the identity every writer/reader
   comparison uses; gateway-vs-local/simulated/computed scheme detection
   (`is_gateway_channel`, `NON_GATEWAY_SCHEMES`); and `plan_declarers`, which emits the
-  hidden `<widget>.init` declarer nodes for initializers that have no channel slot of
-  their own on their widget (e.g. an `action_button`'s `pv_name`).
+  hidden `<widget>.init` declarer nodes for initializers no mounted channel carries
+  (one named only in an action, rule or script, or on a hidden widget).
 - **`gates.py`** — the checks every value passes before it reaches the screen:
   `expression_allowed` (rule conditions, formula PVs, formula scripts), `web_url`
   (`open_webpage`) and `file_reference` (every file a display names).
@@ -176,7 +176,7 @@ control read-only (a `pv-led`, warned), because the runtime cannot change one bi
 2. **`BOB_TO_QT_PROP`** / **`BOB_TO_QT_PROP_BY_TYPE`** — Phoebus property name -> Qt
    property name. The by-type table overrides the generic table per widget type,
    including `None` entries that mean "deliberately not mapped" (e.g.
-   `action_button.pv_name`, `led.line_color`).
+   `led.line_color`).
 3. **`BOB_DEFAULTS`** / **`DISPLAY_BACKGROUND_DEFAULT`** — per-type values Phoebus does
    not serialise because they equal its own widget constructor defaults (a bare
    `rectangle` is `transparent: false, line_width: 3, line_color: #0000ff,
