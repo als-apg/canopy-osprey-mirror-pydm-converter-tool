@@ -31,7 +31,7 @@
         "id": "w-002",
         "type": "pv-label",
         "props": {
-          "pv": "loc://target?type=int&init=3"
+          "pv": "loc://target<VLong>(3)"
         },
         "geometry": {
           "x": 0,
@@ -48,7 +48,7 @@
           "actions": [
             {
               "type": "write_pv",
-              "pvName": "loc://target?type=int&init=3",
+              "pvName": "loc://target<VLong>(3)",
               "value": "1",
               "description": "Write own"
             },

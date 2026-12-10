@@ -31,9 +31,6 @@ ALLOWED: dict[tuple[str, str, str], str] = {
     ("local_forms", "word", "pvs"): (
         "Phoebus refuses loc://word(abc) (not a number); the conversion warns and keeps the plain local PV"
     ),
-    ("local_forms", "ampersand", "pvs"): (
-        "the runtime reads loc://name?init= without percent-decoding, so '&' can only be carried as %26 (warned)"
-    ),
     ("embed_group_name", "E/G1", "exists"): _GROUP_NAME,
     ("embed_group_name", "E/G2", "exists"): _GROUP_NAME,
     ("embed_group_name", "E/in_g2", "exists"): _GROUP_NAME,

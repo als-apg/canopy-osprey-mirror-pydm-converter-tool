@@ -94,7 +94,7 @@
         "id": "w-005",
         "type": "pv-label",
         "props": {
-          "pv": "loc://n?type=float&init=1.5",
+          "pv": "loc://n<VDouble>(1.5)",
           "showUnits": true,
           "foregroundColor": "#000000",
           "backgroundColor": "#f0f0f0",

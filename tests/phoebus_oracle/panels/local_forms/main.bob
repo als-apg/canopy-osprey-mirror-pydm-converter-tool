@@ -19,5 +19,6 @@
   <widget type="textupdate" version="2.0.0"><name>vstring_unquoted</name><y>360</y><tooltip>vstring_unquoted</tooltip><pv_name>loc://vstring_unquoted&lt;VString&gt;(abc)</pv_name></widget>
   <widget type="textupdate" version="2.0.0"><name>word</name><y>384</y><tooltip>word</tooltip><pv_name>loc://word(abc)</pv_name></widget>
   <widget type="textupdate" version="2.0.0"><name>ampersand</name><y>408</y><tooltip>ampersand</tooltip><pv_name>loc://ampersand("a&amp;b")</pv_name></widget>
+  <widget type="textupdate" version="2.0.0"><name>percent</name><y>456</y><tooltip>percent</tooltip><pv_name>loc://percent("%41")</pv_name></widget>
   <widget type="textupdate" version="2.0.0"><name>long_hex</name><y>432</y><tooltip>long_hex</tooltip><pv_name>loc://long_hex&lt;VLong&gt;(0x10)</pv_name></widget>
 </display>

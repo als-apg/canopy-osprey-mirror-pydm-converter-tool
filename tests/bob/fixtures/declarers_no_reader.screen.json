@@ -31,7 +31,7 @@
         "id": "w-002",
         "type": "pv-label",
         "props": {
-          "pv": "loc://flag?type=str&init=on"
+          "pv": "loc://flag<VString>(\"on\")"
         },
         "geometry": {
           "x": 0,
@@ -48,7 +48,7 @@
           "actions": [
             {
               "type": "write_pv",
-              "pvName": "loc://flag?type=str&init=on",
+              "pvName": "loc://flag<VString>(\"on\")",
               "value": "2",
               "description": "Set 2"
             }

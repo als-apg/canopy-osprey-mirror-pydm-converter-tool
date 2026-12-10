@@ -11,7 +11,7 @@ entry per action in document order, in the builder ``Action`` shape:
   ``replace`` pass through; anything else warns and falls back to ``replace``.
 * ``write_pv`` (BOY ``WRITE_PV``) -> ``{"type": "write_pv", "pvName", "value"}``. The
   target goes through :func:`~pydmconverter.bob.local_pv.rewrite_local_pv`, so a
-  ``$(pv_name)`` substituted with a typed local PV keeps its ``?type=&init=`` form.
+  ``$(pv_name)`` substituted with a typed local PV keeps its ``<VType>(v)`` form.
 * ``command`` -> ``{"type": "execute", "command", "description"}`` with one warning per
   widget: the web runtime does not run shell commands.
 * ``open_webpage`` -> ``{"type": "open_webpage", "url"}`` for an ``http``/``https`` or

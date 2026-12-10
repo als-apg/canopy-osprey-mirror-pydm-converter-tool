@@ -41,7 +41,7 @@
         "id": "w-002",
         "type": "pv-label",
         "props": {
-          "pv": "loc://double?type=float&init=0"
+          "pv": "loc://double<VDouble>(0)"
         },
         "geometry": {
           "x": 0,

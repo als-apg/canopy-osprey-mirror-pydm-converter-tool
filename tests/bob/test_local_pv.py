@@ -72,23 +72,28 @@ def test_local_pv_key_typed_and_bare_spelling_are_one_pv():
 @pytest.mark.parametrize(
     "url, expected",
     [
-        ("loc://a<VLong>(1)", "loc://a?type=int&init=1"),
-        ("loc://a<VInt>(-7)", "loc://a?type=int&init=-7"),
-        ("loc://a<VDouble>(1.5)", "loc://a?type=float&init=1.5"),
-        ("loc://a<VDouble>(0)", "loc://a?type=float&init=0"),
-        ('loc://a<VString>("hello")', "loc://a?type=str&init=hello"),
-        ("loc://a<VString>('hello')", "loc://a?type=str&init=hello"),
-        ("loc://a<VString>(hello)", "loc://a?type=str&init=hello"),
-        ('loc://a<VString>("")', "loc://a?type=str&init="),
-        ("loc://a<VLong>", "loc://a?type=int"),
-        ("loc://a<VDouble>", "loc://a?type=float"),
-        ("loc://a<VString>", "loc://a?type=str"),
-        ("loc://testtriggercolorcode<VLong>(1)", "loc://testtriggercolorcode?type=int&init=1"),
+        ("loc://a<VLong>(1)", "loc://a<VLong>(1)"),
+        ("loc://a<VInt>(-7)", "loc://a<VInt>(-7)"),
+        ("loc://a<VDouble>(1.5)", "loc://a<VDouble>(1.5)"),
+        ("loc://a<VDouble>(0)", "loc://a<VDouble>(0)"),
+        ("loc://a<VDouble>( 2 )", "loc://a<VDouble>(2)"),
+        ('loc://a<VString>("hello")', 'loc://a<VString>("hello")'),
+        ("loc://a<VString>('hello')", "loc://a<VString>('hello')"),
+        ("loc://a<VString>(hello)", "loc://a<VString>(hello)"),
+        ('loc://a<VString>("")', 'loc://a<VString>("")'),
+        ("loc://a<VLong>", "loc://a<VLong>"),
+        ("loc://a<VDouble>", "loc://a<VDouble>"),
+        ("loc://a<VString>", "loc://a<VString>"),
+        ("loc://testtriggercolorcode<VLong>(1)", "loc://testtriggercolorcode<VLong>(1)"),
         # Phoebus reads the type leniently: any case, and the type name inside it.
-        ("loc://a<vdouble>(2)", "loc://a?type=float&init=2"),
-        ("loc://a<long>(4)", "loc://a?type=int&init=4"),
-        ("loc://a<String>", "loc://a?type=str"),
-        ("loc://a<VLong>(0x10)", "loc://a?type=int&init=16"),
+        # The canonical name is written.
+        ("loc://a<vdouble>(2)", "loc://a<VDouble>(2)"),
+        ("loc://a<double>(2)", "loc://a<VDouble>(2)"),
+        ("loc://a<long>(4)", "loc://a<VLong>(4)"),
+        ("loc://a<int>(4)", "loc://a<VInt>(4)"),
+        ("loc://a<String>", "loc://a<VString>"),
+        ("loc://a< VDouble >(1)", "loc://a<VDouble>(1)"),
+        ("loc://a<VLong>(0x10)", "loc://a<VLong>(16)"),
     ],
 )
 def test_rewrite_typed_local_pv(url, expected):
@@ -103,15 +108,16 @@ def test_rewrite_typed_local_pv(url, expected):
 @pytest.mark.parametrize(
     "url, expected",
     [
-        # Phoebus: a quoted value is a string, anything else a double.
-        ("loc://a(1)", "loc://a?type=float&init=1"),
-        ("loc://a(-3)", "loc://a?type=float&init=-3"),
-        ("loc://a(2.5)", "loc://a?type=float&init=2.5"),
-        ("loc://a(1e3)", "loc://a?type=float&init=1e3"),
-        ("loc://a(0x10)", "loc://a?type=float&init=16"),
-        ("loc://a(${N})", "loc://a?type=float&init=${N}"),
-        ('loc://a("text")', "loc://a?type=str&init=text"),
-        ('loc://a("12")', "loc://a?type=str&init=12"),
+        # Phoebus: a quoted value is a string, anything else a double. The type is
+        # written out.
+        ("loc://a(1)", "loc://a<VDouble>(1)"),
+        ("loc://a(-3)", "loc://a<VDouble>(-3)"),
+        ("loc://a(2.5)", "loc://a<VDouble>(2.5)"),
+        ("loc://a(1e3)", "loc://a<VDouble>(1e3)"),
+        ("loc://a(0x10)", "loc://a<VDouble>(16)"),
+        ("loc://a(${N})", "loc://a<VDouble>(${N})"),
+        ('loc://a("text")', 'loc://a<VString>("text")'),
+        ('loc://a("12")', 'loc://a<VString>("12")'),
     ],
 )
 def test_rewrite_typeless_infers_type_from_literal(url, expected):
@@ -125,26 +131,37 @@ def test_rewrite_typeless_infers_type_from_literal(url, expected):
 
 def test_rewrite_normalizes_macros_in_name():
     out, warnings = _rewrite("loc://$(P):MEM_FREE<VDouble>(0)")
-    assert out == "loc://${P}:MEM_FREE?type=float&init=0"
+    assert out == "loc://${P}:MEM_FREE<VDouble>(0)"
     assert warnings == []
 
 
 def test_rewrite_keeps_macro_in_init_literal():
     out, _ = _rewrite('loc://a<VString>("${DEV}")')
-    assert out == "loc://a?type=str&init=${DEV}"
+    assert out == 'loc://a<VString>("${DEV}")'
 
 
-def test_rewrite_keeps_the_initial_value_as_written():
-    # The runtime does not percent-decode the query.
-    out, warnings = _rewrite('loc://a<VString>("x y,z%")')
-    assert out == "loc://a?type=str&init=x y,z%"
+@pytest.mark.parametrize(
+    "url",
+    [
+        'loc://a<VString>("x y,z%")',
+        'loc://a<VString>("%41")',
+        'loc://a<VString>("x&y")',
+        'loc://a<VString>("a?b=c")',
+        'loc://a<VString>("f(x)")',
+    ],
+)
+def test_rewrite_keeps_the_initial_value_as_written(url):
+    # The runtime reads the Phoebus form verbatim: no percent-decoding, so '%', '&' and
+    # '?' need no escape.
+    out, warnings = _rewrite(url, widget="W")
+    assert out == url
     assert warnings == []
 
 
-def test_an_ampersand_in_the_initial_value_is_encoded_with_a_warning():
-    out, warnings = _rewrite('loc://a<VString>("x&y")', widget="W")
-    assert out == "loc://a?type=str&init=x%26y"
-    assert warnings == ["W: local PV initial value 'x&y' holds '&'; the runtime shows it as %26"]
+def test_a_typeless_ampersand_value_keeps_the_phoebus_form():
+    out, warnings = _rewrite('loc://a("x&y")', widget="W")
+    assert out == 'loc://a<VString>("x&y")'
+    assert warnings == []
 
 
 def test_a_number_phoebus_cannot_read_warns_and_emits_bare_name():
@@ -210,7 +227,7 @@ def test_array_initializer_warns_and_emits_bare_name(url):
 
 def test_comma_inside_quoted_string_is_not_an_array():
     out, warnings = _rewrite('loc://s<VString>("a,b")')
-    assert out == "loc://s?type=str&init=a,b"
+    assert out == 'loc://s<VString>("a,b")'
     assert warnings == []
 
 
@@ -230,9 +247,9 @@ def test_comma_inside_quoted_string_is_not_an_array():
         "loc://a<vlong>(1)",
     ],
 )
-def test_no_output_contains_vtype_marker(url):
+def test_no_output_is_the_query_form(url):
     out, _ = _rewrite(url)
-    assert "<V" not in out
+    assert "?" not in out
     assert "<v" not in out
 
 

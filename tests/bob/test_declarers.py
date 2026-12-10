@@ -86,7 +86,7 @@ def test_action_button_initializer_with_in_file_reader(registry):
     body = _BUTTON.format(name="Btn", pv="loc://trig<VLong>(1)") + _READER.format(name="Rd", pv="loc://trig")
     display, declarers = _plan(body, registry)
     assert len(declarers) == 1
-    _assert_declarer(declarers[0], "Btn", "loc://trig?type=int&init=1")
+    _assert_declarer(declarers[0], "Btn", "loc://trig<VLong>(1)")
     # the reader is untouched: still short-form
     assert display.widgets[1].props["pv_name"] == "loc://trig"
 
@@ -95,13 +95,13 @@ def test_action_button_initializer_without_reader(registry):
     body = _BUTTON.format(name="Action Button_7", pv="loc://testtriggercolorcode<VLong>(1)")
     _display_, declarers = _plan(body, registry)
     assert len(declarers) == 1
-    _assert_declarer(declarers[0], "Action Button_7", "loc://testtriggercolorcode?type=int&init=1")
+    _assert_declarer(declarers[0], "Action Button_7", "loc://testtriggercolorcode<VLong>(1)")
 
 
 def test_macro_initializer_normalised(registry):
     body = _BUTTON.format(name="B", pv="loc://$(P):X<VDouble>(0.5)")
     _d, declarers = _plan(body, registry)
-    assert [d.qt_props["channel"] for d in declarers] == ["loc://${P}:X?type=float&init=0.5"]
+    assert [d.qt_props["channel"] for d in declarers] == ["loc://${P}:X<VDouble>(0.5)"]
 
 
 # --- widgets with a channel keep their initializer ------------------------------
@@ -129,7 +129,7 @@ def test_two_buttons_declaring_same_local_yield_one_declarer(registry):
     body = _BUTTON.format(name="A", pv="loc://s<VLong>(1)") + _BUTTON.format(name="B", pv="loc://s<VLong>(1)")
     _d, declarers = _plan(body, registry)
     assert len(declarers) == 1
-    _assert_declarer(declarers[0], "A", "loc://s?type=int&init=1")
+    _assert_declarer(declarers[0], "A", "loc://s<VLong>(1)")
 
 
 def test_declarers_follow_document_order_including_nested(registry):
@@ -141,7 +141,7 @@ def test_declarers_follow_document_order_including_nested(registry):
     )
     _d, declarers = _plan(body, registry)
     assert [d.raw_props["name"] for d in declarers] == ["Inner.init", "Outer.init"]
-    assert [d.qt_props["channel"] for d in declarers] == ["loc://a?type=int&init=1", "loc://b?type=int&init=2"]
+    assert [d.qt_props["channel"] for d in declarers] == ["loc://a<VLong>(1)", "loc://b<VLong>(2)"]
 
 
 def test_direct_action_target_initializer_is_declared(registry):
@@ -157,7 +157,7 @@ def test_direct_action_target_initializer_is_declared(registry):
     </widget>
     """
     _d, declarers = _plan(body, registry)
-    assert [d.qt_props["channel"] for d in declarers] == ["loc://m?type=str&init=hi"]
+    assert [d.qt_props["channel"] for d in declarers] == ['loc://m<VString>("hi")']
 
 
 def test_parser_output_not_mutated(registry):
