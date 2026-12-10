@@ -301,6 +301,9 @@ def _action(el: ET.Element) -> BobAction:
             description = _text(child)
         elif child.tag == "macros":
             fields["macros"] = _macros(child)
+        elif child.tag == "script":
+            # Phoebus <script file="..">: the file is an attribute, kept with any <text>.
+            fields["script"] = child
         else:
             fields[child.tag] = child if len(child) else _text(child)
     return BobAction(type=el.get("type", ""), description=description, fields=fields)
