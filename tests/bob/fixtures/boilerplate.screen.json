@@ -32,6 +32,7 @@
         "type": "pv-label",
         "props": {
           "pv": "SR:BEAM",
+          "showUnits": true,
           "foregroundColor": "#000000",
           "backgroundColor": "#f0f0f0",
           "fontSize": 14,
@@ -77,6 +78,7 @@
         "type": "pv-label",
         "props": {
           "pv": "loc://x",
+          "showUnits": true,
           "foregroundColor": "#000000",
           "backgroundColor": "#f0f0f0",
           "fontSize": 14,
@@ -100,6 +102,7 @@
         "type": "pv-label",
         "props": {
           "pv": "sim://sine",
+          "showUnits": true,
           "foregroundColor": "#000000",
           "backgroundColor": "#f0f0f0",
           "fontSize": 14,
@@ -123,6 +126,7 @@
         "type": "pv-label",
         "props": {
           "pv": "calc://a+b",
+          "showUnits": true,
           "foregroundColor": "#000000",
           "backgroundColor": "#f0f0f0",
           "fontSize": 14,

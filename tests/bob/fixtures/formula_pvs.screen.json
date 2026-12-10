@@ -84,6 +84,7 @@
         "type": "pv-label",
         "props": {
           "pv": "formula://f-001",
+          "showUnits": true,
           "foregroundColor": "#000000",
           "backgroundColor": "#f0f0f0",
           "fontSize": 14,
@@ -133,6 +134,7 @@
         "type": "pv-label",
         "props": {
           "pv": "formula://f-004",
+          "showUnits": true,
           "foregroundColor": "#000000",
           "backgroundColor": "#f0f0f0",
           "fontSize": 14,

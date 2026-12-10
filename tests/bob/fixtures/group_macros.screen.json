@@ -45,6 +45,7 @@
             "type": "pv-label",
             "props": {
               "pv": "DEV2:VAL",
+              "showUnits": true,
               "foregroundColor": "#000000",
               "backgroundColor": "#f0f0f0",
               "fontSize": 14,
@@ -62,6 +63,7 @@
             "type": "pv-label",
             "props": {
               "pv": "DEV2:Q",
+              "showUnits": true,
               "foregroundColor": "#000000",
               "backgroundColor": "#f0f0f0",
               "fontSize": 14,
@@ -188,6 +190,7 @@
                 "type": "pv-label",
                 "props": {
                   "pv": "DEV2:SUB:VAL",
+                  "showUnits": true,
                   "foregroundColor": "#000000",
                   "backgroundColor": "#f0f0f0",
                   "fontSize": 14,
@@ -209,6 +212,7 @@
         "type": "pv-label",
         "props": {
           "pv": "DEV1:VAL",
+          "showUnits": true,
           "foregroundColor": "#000000",
           "backgroundColor": "#f0f0f0",
           "fontSize": 14,
