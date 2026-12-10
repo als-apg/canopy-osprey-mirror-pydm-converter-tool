@@ -59,10 +59,17 @@ then asks before every write of the node (its click actions and its own widget's
 cannot ask on one edge only, so a `bool_button` confirmed on push or release is
 confirmed on both, and a rule that switches the dialog leaves it always on; both warn.
 
-The runtime has no password, so a writing widget with a `password` becomes a read-only
-widget on the same channel (a `pv-label` readout; a `pv-led` for `bool_button` and
-`checkbox`), with a warning, and on an `action_button` the password drops the
-`write_pv` actions and keeps the others. `<enabled>false</enabled>` becomes the node's
+A widget with a `password` keeps its type and its actions and carries
+`writePasswordHash`: the SHA-256 of a salt and the password, never the password itself
+(the salt comes from the widget's name and place, so every conversion writes the same
+hash). The runtime asks for the password before every write and every action of the
+node, as Phoebus asks before every action of a button, then lets the write go on as any
+other, through the confirmation dialog and approval. Each such widget is named in a
+warning. Phoebus asks only where it shows the confirmation dialog; a password without the
+dialog is asked for all the same, with a second warning. A password written with a macro
+cannot be hashed here, so that widget is disabled, with a warning. Like Phoebus's, the
+password is a speed bump, not access control: anyone who can read the source file knows
+it. `<enabled>false</enabled>` becomes the node's
 `enabled: false`, and a rule on `enabled` lowers to an `enabled` rule (its default the
 static value); the runtime then disables the node: no write, no action, drawn faded.
 The runtime disables a node only on a literal `false`, so an `enabled` written with a

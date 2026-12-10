@@ -33,6 +33,8 @@ from pydmconverter.ir.model import NodeMeta, Number
 #:   renderer's widget mapping.
 #: * ``enabled``: ``false`` disables the node: its widget writes nothing, its actions do
 #:   not run, and it is drawn faded.
+#: * ``writePasswordHash``: the node asks for a password before its writes and actions,
+#:   given as a salted hash.
 #:
 #: A registry slot that later covers one of these replaces its entry here: a prop the
 #: registry mapping already wrote is never overwritten by the carrier.
@@ -46,6 +48,7 @@ NODE_PROPS: frozenset[str] = frozenset(
         "hoverLabelAlways",
         "alarmBorder",
         "enabled",
+        "writePasswordHash",
     }
 )
 

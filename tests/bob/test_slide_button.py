@@ -39,6 +39,7 @@ def test_a_bare_slide_button_takes_the_phoebus_defaults():
     assert props["bit"] == 0 and "confirmWrites" not in props
 
 
-def test_a_password_guarded_slide_button_is_shown_read_only():
+def test_a_password_guarded_slide_button_stays_a_toggle_and_asks():
     node = _node('<widget type="slide_button"><name>S</name><pv_name>Dev:Ctl</pv_name><password>x</password></widget>')
-    assert node["type"] == "pv-led"
+    assert node["type"] == "pv-toggle"
+    assert node["props"]["writePasswordHash"]["algorithm"] == "sha-256"
