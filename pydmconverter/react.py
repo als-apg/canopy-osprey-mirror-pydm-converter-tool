@@ -298,12 +298,14 @@ def _folder_sources(root: Path) -> Iterator[Path]:
     A link to a directory is entered when its target lies inside ``root`` and is not a
     directory the walk is already inside (a link back up would loop); the paths below it
     are given through the link, so each converted file lands at the path that names it.
-    A link that leads out of ``root`` is not entered (warned), and a link to a file out
-    of ``root`` is not given (warned).
+    A link to a directory is entered only from a real path, never from inside a linked
+    folder (warned): folders that link to each other would otherwise be walked once per
+    ordering. A link that leads out of ``root`` is not entered (warned), and a link to a
+    file out of ``root`` is not given (warned).
     """
     real_root = root.resolve()
 
-    def walk(directory: Path, inside: tuple[Path, ...]) -> Iterator[Path]:
+    def walk(directory: Path, inside: tuple[Path, ...], through: Path | None) -> Iterator[Path]:
         try:
             entries = sorted(os.scandir(directory), key=lambda entry: entry.name)
         except OSError as exc:
@@ -319,15 +321,17 @@ def _folder_sources(root: Path) -> Iterator[Path]:
                 continue
             yield path
             if not entry.is_symlink():
-                yield from walk(path, (*inside, path.resolve()))
+                yield from walk(path, (*inside, path.resolve()), through)
                 continue
             target = path.resolve()
-            if not target.is_relative_to(real_root):
+            if through is not None:
+                logger.warning("Not entered: %s is a link inside the linked folder %s", path, through)
+            elif not target.is_relative_to(real_root):
                 logger.warning("Not entered: %s links to %s, outside %s", path, target, root)
             elif target not in inside:
-                yield from walk(path, (*inside, target))
+                yield from walk(path, (*inside, target), path)
 
-    yield from walk(root, (real_root,))
+    yield from walk(root, (real_root,), None)
 
 
 def convert_folder(
