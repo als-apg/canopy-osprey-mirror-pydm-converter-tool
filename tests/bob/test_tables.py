@@ -236,6 +236,7 @@ def test_defaults_match_proposal():
         "foreground_color": "Text",
         "background_color": "Read_Background",
         "border_alarm_sensitive": True,
+        "show_units": True,
     }
     assert bob_qt.BOB_DEFAULTS["meter"] == {"border_alarm_sensitive": True}
     assert bob_qt.BOB_DEFAULTS["textentry"] == {
