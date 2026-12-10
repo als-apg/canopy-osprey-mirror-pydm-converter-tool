@@ -62,6 +62,7 @@ from pydmconverter.bob.coercion import (
     alignment,
     color_name_of,
     font_size,
+    font_style,
     load_color_def,
     points,
 )
@@ -943,13 +944,20 @@ class _WidgetLowering:
             self.qt_props[qt_prop] = self.coerce("str", prop_text(props["text"]))
 
     def _font(self, props: dict[str, Any], registry_id: str | None) -> None:
-        """The authored font size, else Phoebus's default where the IR type has a font size."""
+        """The authored font size, else Phoebus's default where the IR type has a font size;
+        a bold or italic style where the IR type carries one."""
         size = font_size(props.get("font"))
         definition = self.state.registry.by_id(registry_id) if registry_id is not None else None
         if size is None and definition is not None and "fontSize" in definition.qt_prop_map:
             size = default_font_size(self.widget.type)
         if size is not None:
             self.qt_props["fontSize"] = size
+        if definition is not None and "fontWeight" in definition.qt_prop_map:
+            weight, slant = font_style(props.get("font"))
+            if weight is not None:
+                self.qt_props["fontWeight"] = weight
+            if slant is not None:
+                self.qt_props["fontStyle"] = slant
 
     def _alignment(self, props: dict[str, Any]) -> None:
         if "horizontal_alignment" not in props and "vertical_alignment" not in props:

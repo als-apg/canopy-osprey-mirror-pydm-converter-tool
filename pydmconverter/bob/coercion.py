@@ -323,6 +323,23 @@ def font_size(elem: object) -> Number | None:
     return int(size) if size.is_integer() else size
 
 
+def font_style(elem: object) -> tuple[str | None, str | None]:
+    """Font property (``<font><font style=..>``) or inner ``<font>`` -> ``(fontWeight, fontStyle)``.
+
+    ``BOLD`` gives ``"bold"``, ``ITALIC`` gives ``"italic"``, ``BOLD_ITALIC`` both; a
+    regular, absent or unknown style gives ``None`` for each (the IR default, normal).
+    """
+    if not isinstance(elem, ET.Element):
+        return None, None
+    font = elem if elem.get("style") is not None or elem.get("size") is not None else elem.find("font")
+    if font is None:
+        return None, None
+    style = (font.get("style") or "").strip().upper()
+    weight = "bold" if style in ("BOLD", "BOLD_ITALIC") else None
+    slant = "italic" if style in ("ITALIC", "BOLD_ITALIC") else None
+    return weight, slant
+
+
 def alignment(horizontal: str | None, vertical: str | None = None) -> str:
     """Phoebus horizontal/vertical alignment (ordinal or name) -> Qt alignment flags.
 

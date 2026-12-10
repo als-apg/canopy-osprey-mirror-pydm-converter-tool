@@ -195,7 +195,9 @@ control read-only (a `pv-led`, warned), because the runtime cannot change one bi
    box from the points' bounding box in the adapter.
    **`DEFAULT_FONT_SIZES`** gives the font size when `<font>` is absent: 14, Phoebus's
    named font "Default", on every type that has a font. It is written only where the
-   IR type has a `fontSize`; the IR carries no font family or style.
+   IR type has a `fontSize`. A `BOLD`, `ITALIC` or `BOLD_ITALIC` style becomes
+   `fontWeight: "bold"` and `fontStyle: "italic"` on the IR types that take them (not
+   the `tabs` headers); the IR carries no font family.
 5. **`GROUP_INSET`** — child-origin inset per Phoebus group `<style>` (0 GROUP_BOX, 1
    TITLE, 2 LINE, 3 NONE), a direct port of Phoebus's
    `GroupRepresentation.updateChanges`.

@@ -12,6 +12,8 @@
     "offLabel": { "to": "offLabel" },
     "buttonType": { "to": "buttonType" },
     "fontSize": { "to": "fontSize" },
+    "fontWeight": { "to": "fontWeight" },
+    "fontStyle": { "to": "fontStyle" },
     "labelType": { "to": "labelType" },
     "onColor": { "to": "onColor" },
     "offColor": { "to": "offColor" },
