@@ -47,7 +47,7 @@ def test_textdsp_class_without_editable_is_read_only_label():
     """EDM's Text Control defaults to NOT editable (x_text_dsp_obj.cc loads
     ``editable`` with default 0 and refuses input when clear), so without the flag
     it is a value display: pv-label carrying colors, format, precision, alignment,
-    units, font and alarm sensitivity, like TextupdateClass."""
+    units, font (size and weight) and alarm sensitivity, like TextupdateClass."""
     label = _convert("textdsp.edl").root.children[3]
     assert label.type == "pv-label"
     assert label.props == {
@@ -60,6 +60,7 @@ def test_textdsp_class_without_editable_is_read_only_label():
         "foregroundColor": "#0000ff",
         "backgroundColor": "#ffffff",
         "fontSize": 14,
+        "fontWeight": "bold",
         "align": "right",
     }
 
