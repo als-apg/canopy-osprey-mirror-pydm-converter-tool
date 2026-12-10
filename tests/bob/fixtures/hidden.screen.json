@@ -113,6 +113,7 @@
             "type": "pv-label",
             "props": {
               "pv": "SR:A",
+              "showUnits": true,
               "foregroundColor": "#000000",
               "backgroundColor": "#f0f0f0",
               "fontSize": 14,

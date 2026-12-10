@@ -87,3 +87,33 @@ def test_a_file_link_out_of_the_tree_is_not_converted(tmp_path, caplog):
     assert (out / "here.screen.json").is_file() and (out / "alias.screen.json").is_file()
     assert not (out / "far.screen.json").exists()
     assert "Not converted" in caplog.text and "far.bob" in caplog.text
+
+
+def test_mutually_linked_sibling_folders_are_walked_through_one_link_at_most(tmp_path, monkeypatch, caplog):
+    n = 6
+    for i in range(n):
+        (tmp_path / f"s{i}").mkdir()
+        (tmp_path / f"s{i}" / "a.bob").write_bytes(_BOB)
+    for i in range(n):
+        for j in range(n):
+            if i != j:
+                os.symlink(f"../s{j}", tmp_path / f"s{i}" / f"l{j}")
+    # Each directory is listed once through its real path and once per link from a real path:
+    # 1 root + n real + n*(n-1) linked. An unbounded walk lists n! paths; stop it well before.
+    listed = 0
+    scandir = os.scandir
+
+    def counted_scandir(path):
+        nonlocal listed
+        listed += 1
+        assert listed <= 2 * (1 + n * n), "the folder walk does not end"
+        return scandir(path)
+
+    monkeypatch.setattr(react.os, "scandir", counted_scandir)
+    bobs = [p.relative_to(tmp_path) for p in react._folder_sources(tmp_path) if p.suffix == ".bob"]
+    assert listed == 1 + n + n * (n - 1)
+    real = {Path(f"s{i}", "a.bob") for i in range(n)}
+    linked = {Path(f"s{i}", f"l{j}", "a.bob") for i in range(n) for j in range(n) if i != j}
+    assert len(bobs) == len(real) + len(linked)
+    assert set(bobs) == real | linked
+    assert "Not entered" in caplog.text and "inside the linked folder" in caplog.text

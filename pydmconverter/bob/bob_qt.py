@@ -264,13 +264,15 @@ BOB_DEFAULTS: dict[str, dict[str, Any]] = {
     },
     # LabelWidget's text default (Messages.LabelWidget_Text).
     "label": {"transparent": True, "foreground_color": "Text", "text": "Label text"},
+    # TextUpdateWidget and TextEntryWidget show the channel's units unless ``show_units``
+    # is false.
     "textupdate": {
         "transparent": False,
         "foreground_color": "Text",
         "background_color": "Read_Background",
         "border_alarm_sensitive": True,
+        "show_units": True,
     },
-    # TextEntryWidget shows the channel's units unless ``show_units`` is false.
     "textentry": {
         "border_alarm_sensitive": True,
         "foreground_color": "Text",

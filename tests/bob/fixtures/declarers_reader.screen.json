@@ -69,6 +69,7 @@
         "type": "pv-label",
         "props": {
           "pv": "loc://testtriggercolorcode",
+          "showUnits": true,
           "foregroundColor": "#000000",
           "backgroundColor": "#f0f0f0",
           "fontSize": 14,
