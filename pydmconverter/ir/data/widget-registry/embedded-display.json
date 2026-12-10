@@ -4,6 +4,7 @@
   "qtPropMap": {
     "filename": { "to": "file", "transform": "screenRef" },
     "macros": { "to": "macros" },
-    "resize": { "to": "resize" }
+    "resize": { "to": "resize" },
+    "group": { "to": "group" }
   }
 }

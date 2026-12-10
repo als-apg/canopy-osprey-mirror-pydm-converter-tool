@@ -76,7 +76,13 @@ from pydmconverter.bob.multistate import led_states
 from pydmconverter.bob.navtabs import navtab_pages, navtab_props
 from pydmconverter.bob.parser import BobDisplay, BobRule, BobWidget, handed_macros, parse_bob, prop_text
 from pydmconverter.bob.rules import RuleContext, coerce_value, is_true, lower_rule
-from pydmconverter.bob.scripts import ScriptFileContext, build_writer_census, match_alarm_boilerplate, match_loc_formula
+from pydmconverter.bob.scripts import (
+    ScriptFileContext,
+    build_writer_census,
+    match_alarm_boilerplate,
+    match_group_switch,
+    match_loc_formula,
+)
 from pydmconverter.bob.stripchart import DEFAULT_SPAN_S, STRIPCHART_HISTORY_WARNING, time_span, trace_type
 from pydmconverter.bob.symbols import image_symbol, symbol_list, text_symbol
 from pydmconverter.bob.tabs import TABS_WARNING, tab_nodes, tab_props
@@ -1017,10 +1023,11 @@ class _WidgetLowering:
 
     def _embedded(self, props: dict[str, Any]) -> None:
         self._file_prop(props, "file", "filename", screen_file)
-        group = prop_text(props.get("group_name")).strip()
-        if group and "filename" in self.qt_props:
-            file = prop_text(props.get("file")).strip()
-            self.warn(f"{self.name}: shows all of {file}; Phoebus shows only the widgets in its group {group}")
+        # The viewer shows only the named top-level group of the embedded screen, or the
+        # whole screen when it has no such group, as Phoebus does.
+        group = normalize_macro_syntax(prop_text(props.get("group_name")).strip())
+        if group:
+            self.qt_props["group"] = group
         # Phoebus expands the embedded display with the widget's effective macros: the
         # group scope, then the widget's own (EmbeddedDisplayRepresentationUtil).
         macros = handed_macros(self.widget, self.widget.macros)
@@ -1270,6 +1277,8 @@ class _WidgetLowering:
         for script in self.widget.scripts:
             before = len(self.warnings)
             spec = match_alarm_boilerplate(script, self.widget, self.rule_ctx, registry_id=registry_id)
+            if spec is None and self.widget.type == "embedded":
+                spec = match_group_switch(script, prop_text(self.widget.props.get("group_name")).strip())
             if spec is not None:
                 self.rules.append(spec)
                 continue

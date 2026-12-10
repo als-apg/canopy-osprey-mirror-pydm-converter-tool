@@ -79,7 +79,11 @@ def child_geometry(
 
 
 def group_node(group: BobWidget) -> tuple[str | None, str, dict]:
-    """``(qt_class, registry_id, qt_props)`` for a group; styles 0/1 carry ``title``."""
+    """``(qt_class, registry_id, qt_props)`` for a group; styles 0/1 carry ``title``.
+
+    Every group carries its ``name``, which an embedded display's ``group`` selects.
+    """
     qt_class, registry_id = GROUP_STYLE_TO_ID[group_style(group)]
     props = {"title": group.name} if registry_id == "group-box" else {}
+    props["name"] = group.name
     return qt_class, registry_id, props

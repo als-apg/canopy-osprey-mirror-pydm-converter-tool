@@ -324,7 +324,7 @@ def test_xyplot_axis_title_macro_and_absent_title():
 
 def test_groups_by_style():
     box, title, line, none = _children("groups")
-    assert (box["type"], box["props"]) == ("group-box", {"title": "Box"})
+    assert (box["type"], box["props"]) == ("group-box", {"title": "Box", "name": "Box"})
     child = box["children"][0]["geometry"]
     assert (child["x"], child["y"]) == (128, 128)  # (100,100) + 18 inset + (10,10)
     # style 1 with a 10 pt font: i = 2 + int(12) = 14 -> inset (1, 15)
