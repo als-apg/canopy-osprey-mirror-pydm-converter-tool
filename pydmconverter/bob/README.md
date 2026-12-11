@@ -102,14 +102,14 @@ control read-only (a `pv-led`, warned), because the runtime cannot change one bi
 - **`bob_qt.py`** — data only: the seven tables described below, translating Phoebus
   vocabulary into the Qt/registry vocabulary.
 - **`coercion.py`** — turns raw parsed values into the plain Python values the IR
-  stores: colours as `#rrggbb`, font sizes, alignment flags, polygon points, and
+  stores: colours as `#rrggbb`, font sizes, font family, bold and italic (`font_face`), alignment flags, polygon points, and
   rule-arm values coerced per target kind. Also owns the built-in named-colour table
   (`BUILTIN_NAMED_COLORS`, following Phoebus's `NamedWidgetColors`) and
   `load_color_def`, which overlays a site `color.def` file onto it.
 - **`groups.py`** — Phoebus `group` widget geometry: child-origin accumulation plus
   the style- and font-dependent inset ported from Phoebus's
-  `GroupRepresentation.updateChanges`, and the style -> `group-box`/`group` target
-  choice.
+  `GroupRepresentation.updateChanges`, the style -> `group-box`/`group` target
+  choice, and the frame each style draws (`frameStyle`, `frameInset`, the title's face).
 - **`local_pv.py`** — Phoebus local-PV URL handling: `loc://name<VType>(v)` ->
   `loc://name?type=<t>&init=<v>`, typed as Phoebus types it (a double unless quoted);
   `local_pv_key`, the identity every writer/reader
@@ -176,7 +176,7 @@ control read-only (a `pv-led`, warned), because the runtime cannot change one bi
 2. **`BOB_TO_QT_PROP`** / **`BOB_TO_QT_PROP_BY_TYPE`** — Phoebus property name -> Qt
    property name. The by-type table overrides the generic table per widget type,
    including `None` entries that mean "deliberately not mapped" (e.g.
-   `action_button.pv_name`, `led.line_color`).
+   `action_button.pv_name`, `byte_monitor.line_color`).
 3. **`BOB_DEFAULTS`** / **`DISPLAY_BACKGROUND_DEFAULT`** — per-type values Phoebus does
    not serialise because they equal its own widget constructor defaults (a bare
    `rectangle` is `transparent: false, line_width: 3, line_color: #0000ff,
@@ -195,7 +195,10 @@ control read-only (a `pv-led`, warned), because the runtime cannot change one bi
    box from the points' bounding box in the adapter.
    **`DEFAULT_FONT_SIZES`** gives the font size when `<font>` is absent: 14, Phoebus's
    named font "Default", on every type that has a font. It is written only where the
-   IR type has a `fontSize`; the IR carries no font family or style.
+   IR type has a `fontSize` (the `ledFontSize` of a type whose font is that of the
+   text inside its LEDs). The text types (label, text update, text entry, buttons)
+   also carry an authored font family, bold and italic, and the Default font's family
+   (`PHOEBUS_DEFAULT_FAMILY`, Liberation Sans) when no family is written.
 5. **`GROUP_INSET`** — child-origin inset per Phoebus group `<style>` (0 GROUP_BOX, 1
    TITLE, 2 LINE, 3 NONE), a direct port of Phoebus's
    `GroupRepresentation.updateChanges`.

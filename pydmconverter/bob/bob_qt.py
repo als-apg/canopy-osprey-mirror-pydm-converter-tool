@@ -97,6 +97,10 @@ GROUP_STYLE_TO_ID: dict[int, tuple[str | None, str]] = {
     2: (None, "group"),
     3: (None, "group"),
 }
+# The frame a group style draws (GroupRepresentation): GROUP a box inset by half the title
+# height with the title on its top edge, TITLE a title bar in the line colour inside a line,
+# LINE a line at the edge, NONE nothing.
+GROUP_FRAME_STYLE: dict[int, str] = {0: "box", 1: "title", 2: "line", 3: "none"}
 
 # --------------------------------------------------------------------------
 # Prop table: Phoebus prop -> Qt prop (as used by the registry qtPropMaps).
@@ -140,27 +144,49 @@ BOB_TO_QT_PROP_BY_TYPE: dict[str, dict[str, str | None]] = {
     "action_button": {"pv_name": None},
     # bool_button: the runtime derives on/off from the readback alone, so the
     # adapter also copies `channel` to `readbackChannel`.
-    "bool_button": {},
+    "bool_button": {"show_led": "showLed", "labels_from_pv": "labelsFromPV"},
     # shapes: background is the brush, not a widget background
-    "rectangle": {"background_color": "brushColor"},
+    # RectangleRepresentation: the arc of a corner is twice its corner size.
+    "rectangle": {"background_color": "brushColor", "corner_width": "cornerWidth", "corner_height": "cornerHeight"},
     "ellipse": {"background_color": "brushColor"},
     "polygon": {"background_color": "brushColor"},
     "polyline": {},
     "arc": {"background_color": "brushColor", "start_angle": "startAngle", "total_angle": "spanAngle"},
-    # led: Phoebus draws a border in line_color; the registry has no slot for it
-    "led": {"line_color": None},
+    # led: a round or square LED outlined in line_color, its on or off label inside in
+    # the widget's foreground. The label, foreground and font keys are the led's own,
+    # so that a read-only bool_button drawn as a pv-led keeps showing no text, and an
+    # EDM or .ui PyDMSymbol keeps its output.
+    "led": {
+        "line_color": "lineColor",
+        "square": "square",
+        "on_label": "ledOnLabel",
+        "off_label": "ledOffLabel",
+        "labels_from_pv": "ledLabelsFromPV",
+        "foreground_color": "ledForegroundColor",
+    },
     "multi_state_led": {"line_color": "lineColor", "square": "square", "fallback_label": "fallbackLabel"},
-    "byte_monitor": {"line_color": None, "numBits": "numBits", "startBit": "shift"},
+    # byte_monitor: ``bitReverse`` and ``labels`` are read by the adapter.
+    "byte_monitor": {
+        "line_color": None,
+        "numBits": "numBits",
+        "startBit": "shift",
+        "square": "square",
+        "foreground_color": "ledForegroundColor",
+    },
     # Read by rules (pv-label's registry slot); the adapter writes the static value as
     # the node's alarmBorder (see ALARM_BORDER_TYPES).
     "textupdate": {"border_alarm_sensitive": "alarmSensitiveBorder"},
-    "picture": {"file": "filename"},
+    # A picture and a symbol turn about their centre, clockwise (PictureRepresentation,
+    # SymbolRepresentation). Its own Qt key, so that the rotation of a .ui PyDMDrawingImage
+    # (counter-clockwise in PyDM) stays unmapped there.
+    "picture": {"file": "filename", "rotation": "pictureRotation"},
+    "symbol": {"rotation": "pictureRotation"},
     # ChoiceButtonWidget / RadioWidget; their ``items`` list is read by the adapter.
     "choice": {"selected_color": "selectedColor", "items_from_pv": "itemsFromPV"},
     "radio": {"items_from_pv": "itemsFromPV"},
-    # Its own Qt key, so that the ``showUnits`` the EDM front-end puts on every line
-    # edit stays unmapped there, as before.
-    "textentry": {"show_units": "entryShowUnits"},
+    # Its own Qt keys, so that the ``showUnits`` the EDM front-end puts on every line
+    # edit, and the alignment of a .ui line edit, stay unmapped there, as before.
+    "textentry": {"show_units": "entryShowUnits", "horizontal_alignment": "entryAlignment"},
     "spinner": {"increment": "increment", "limits_from_pv": "limitsFromPV", "buttons_on_left": "buttonsOnLeft"},
     "scrollbar": {"increment": "increment", "limits_from_pv": "limitsFromPV", "bar_length": "barLength"},
     "slide_button": {"label": "label"},
@@ -182,8 +208,9 @@ READBACK_COPY: dict[str, tuple[str, str]] = {
 }
 
 # Phoebus types that draw an alarm-coloured border while their PV is in alarm
-# (``border_alarm_sensitive``, on unless set false) and whose runtime widget draws one
-# too: the adapter writes the flag as the node's ``alarmBorder``.
+# (``border_alarm_sensitive``, on unless set false; RegionBaseRepresentation) and whose
+# runtime widget draws one too: the adapter writes the flag as the node's
+# ``alarmBorder``. A radio is drawn by a plain JFXBaseRepresentation: no border.
 ALARM_BORDER_TYPES: frozenset[str] = frozenset(
     {
         "textupdate",
@@ -192,10 +219,15 @@ ALARM_BORDER_TYPES: frozenset[str] = frozenset(
         "led",
         "multi_state_led",
         "combo",
+        "choice",
+        "checkbox",
         "bool_button",
         "slide_button",
         "spinner",
         "scrollbar",
+        "scaledslider",
+        "progressbar",
+        "byte_monitor",
         "tank",
         "thermometer",
     }
@@ -281,8 +313,7 @@ BOB_DEFAULTS: dict[str, dict[str, Any]] = {
     },
     # The named colours Phoebus paints these writers with when the file sets none
     # (ActionButtonWidget, ComboWidget, ChoiceButtonWidget, RadioWidget,
-    # ScaledSliderWidget). A bool_button's face shows its on/off colours here, so its
-    # Button_Background default would not show and is left out.
+    # ScaledSliderWidget).
     "action_button": {"foreground_color": "Text", "background_color": "Button_Background"},
     "combo": {"foreground_color": "Text", "background_color": "Button_Background", "border_alarm_sensitive": True},
     # ChoiceButtonWidget and RadioWidget are horizontal and take their items from an
@@ -293,9 +324,13 @@ BOB_DEFAULTS: dict[str, dict[str, Any]] = {
         "selected_color": "#c8c8c8",
         "horizontal": True,
         "items_from_pv": True,
+        "border_alarm_sensitive": True,
     },
     "radio": {"foreground_color": "Text", "horizontal": True, "items_from_pv": True},
-    "scaledslider": {"foreground_color": "Text"},
+    "scaledslider": {"foreground_color": "Text", "border_alarm_sensitive": True},
+    # PVWidget's alarm border is on unless the file sets it off.
+    "checkbox": {"border_alarm_sensitive": True},
+    "progressbar": {"border_alarm_sensitive": True},
     "spinner": {"foreground_color": "Text", "background_color": "Write_Background", "border_alarm_sensitive": True},
     "meter": {"border_alarm_sensitive": True},
     # SlideButtonWidget (its label default is Messages.SlideButton_Label).
@@ -307,6 +342,7 @@ BOB_DEFAULTS: dict[str, dict[str, Any]] = {
         "border_alarm_sensitive": True,
     },
     "stripchart": {"foreground_color": "Text", "background_color": "Background"},
+    "xyplot": {"foreground_color": "Text", "background_color": "Background"},
     "thermometer": {"fill_color": "#3cff3c", "border_alarm_sensitive": True},
     # TankWidget: blue on silver, vertical.
     "tank": {
@@ -319,15 +355,38 @@ BOB_DEFAULTS: dict[str, dict[str, Any]] = {
     },
     # ScrollBarWidget: horizontal unless set false.
     "scrollbar": {"horizontal": True, "border_alarm_sensitive": True},
+    # BoolButtonWidget: a small LED beside the label shows the on or off colour on a
+    # Button_Background face; with show_led false the face takes that colour.
     "bool_button": {
         "on_label": "On",
         "off_label": "Off",
         "on_color": "#3cff3c",
         "off_color": "#3c643c",
+        "show_led": True,
+        "foreground_color": "Text",
+        "background_color": "Button_Background",
         "border_alarm_sensitive": True,
     },
-    "led": {"on_color": "#00ff00", "off_color": "#3c643c", "border_alarm_sensitive": True},
+    # LEDWidget, MultiStateLEDWidget and ByteMonitorWidget are round unless ``square``;
+    # ``square`` is always written, which tells the runtime to draw the LED as Phoebus does.
+    "led": {
+        "on_color": "#00ff00",
+        "off_color": "#3c643c",
+        "square": False,
+        "foreground_color": "Text",
+        "border_alarm_sensitive": True,
+    },
+    "byte_monitor": {
+        "on_color": "#3cff3c",
+        "off_color": "#3c643c",
+        "square": False,
+        "horizontal": True,
+        "bitReverse": False,
+        "foreground_color": "Text",
+        "border_alarm_sensitive": True,
+    },
     "multi_state_led": {
+        "square": False,
         "foreground_color": "Text",
         "fallback_label": "Err",
         "fallback_color": "INVALID",
@@ -418,7 +477,8 @@ def default_size(widget_type: str | None) -> tuple[int, int]:
 # --------------------------------------------------------------------------
 # Default font size when ``<font>`` is absent: Phoebus 6.0's default ``font`` is the
 # named font "Default" (14 px Liberation Sans, regular) on every type that has one.
-# Only the size is written; the IR carries no family or style.
+# This table gives the size; the text types carry an authored family, bold and italic,
+# and ``PHOEBUS_DEFAULT_FAMILY`` when no family is written.
 # --------------------------------------------------------------------------
 DEFAULT_FONT_SIZES: dict[str, int] = {
     "action_button": 14,
@@ -447,6 +507,10 @@ DEFAULT_FONT_SIZES: dict[str, int] = {
     "thumbwheel": 14,
 }
 
+# The family of the "Default" named font (NamedWidgetFonts.DEFAULT), which a text type
+# with no font, or a font with no family, is drawn in.
+PHOEBUS_DEFAULT_FAMILY = "Liberation Sans"
+
 
 def default_font_size(widget_type: str) -> int | None:
     """Phoebus's default font size for ``widget_type``; ``None`` for a type with no font."""
@@ -469,11 +533,15 @@ GROUP_INSET: dict[int, Callable[[int], tuple[int, int]]] = {
 }
 
 
+def title_height(font_size: float | None = GROUP_DEFAULT_FONT_SIZE) -> int:
+    """GroupRepresentation's ``inset``: the title bar of a TITLE group, twice the frame inset of a GROUP."""
+    size = GROUP_DEFAULT_FONT_SIZE if font_size is None else font_size
+    return 2 + int(1.2 * size)
+
+
 def inset(style: int, font_size: float | None = GROUP_DEFAULT_FONT_SIZE) -> tuple[int, int]:
     """Child-origin inset (dx, dy) for a group of ``style``; unknown styles use 0."""
-    size = GROUP_DEFAULT_FONT_SIZE if font_size is None else font_size
-    i = 2 + int(1.2 * size)
-    return GROUP_INSET.get(style, GROUP_INSET[0])(i)
+    return GROUP_INSET.get(style, GROUP_INSET[0])(title_height(font_size))
 
 
 # --------------------------------------------------------------------------

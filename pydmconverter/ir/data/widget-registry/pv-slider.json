@@ -8,6 +8,9 @@
     "showValueLabel": { "to": "showValue" },
     "orientation": { "to": "orientation", "transform": "qtOrientation" },
     "foregroundColor": { "to": "foregroundColor" },
-    "backgroundColor": { "to": "backgroundColor" }
+    "backgroundColor": { "to": "backgroundColor" },
+    "showScale": { "to": "showScale" },
+    "fontSize": { "to": "fontSize" },
+    "flat": { "to": "transparent" }
   }
 }

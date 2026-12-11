@@ -18,7 +18,13 @@
     "props": {
       "width": 800,
       "height": 600,
-      "backgroundColor": "#ffffff"
+      "backgroundColor": "#ffffff",
+      "phoebusAlarms": {
+        "MINOR": "#ff8000",
+        "MAJOR": "#ff0000",
+        "INVALID": "#ff00ff",
+        "DISCONNECTED": "#c800c8c8"
+      }
     },
     "geometry": {
       "x": 0,
@@ -31,7 +37,14 @@
         "id": "w-002",
         "type": "group-box",
         "props": {
-          "title": "Box"
+          "title": "Box",
+          "frameStyle": "box",
+          "frameInset": 18,
+          "backgroundColor": "#ffffff",
+          "lineColor": "#000000",
+          "foregroundColor": "#000000",
+          "fontSize": 14,
+          "fontFamily": "Liberation Sans"
         },
         "geometry": {
           "x": 100,
@@ -46,7 +59,10 @@
             "props": {
               "text": "a",
               "foregroundColor": "#000000",
-              "fontSize": 14
+              "fontSize": 14,
+              "fontFamily": "Liberation Sans",
+              "wrapWords": true,
+              "valign": "top"
             },
             "geometry": {
               "x": 128,
@@ -61,7 +77,14 @@
         "id": "w-004",
         "type": "group-box",
         "props": {
-          "title": "Title"
+          "title": "Title",
+          "frameStyle": "title",
+          "frameInset": 14,
+          "backgroundColor": "#ffffff",
+          "lineColor": "#000000",
+          "foregroundColor": "#000000",
+          "fontSize": 10,
+          "fontFamily": "Liberation Sans"
         },
         "geometry": {
           "x": 320,
@@ -76,7 +99,10 @@
             "props": {
               "text": "b",
               "foregroundColor": "#000000",
-              "fontSize": 14
+              "fontSize": 14,
+              "fontFamily": "Liberation Sans",
+              "wrapWords": true,
+              "valign": "top"
             },
             "geometry": {
               "x": 331,
@@ -91,7 +117,12 @@
         "id": "w-006",
         "type": "group",
         "props": {
-          "layoutMode": "absolute"
+          "layoutMode": "absolute",
+          "frameStyle": "line",
+          "frameInset": 0,
+          "backgroundColor": "#ffffff",
+          "lineColor": "#000000",
+          "foregroundColor": "#000000"
         },
         "geometry": {
           "x": 100,
@@ -106,7 +137,10 @@
             "props": {
               "text": "c",
               "foregroundColor": "#000000",
-              "fontSize": 14
+              "fontSize": 14,
+              "fontFamily": "Liberation Sans",
+              "wrapWords": true,
+              "valign": "top"
             },
             "geometry": {
               "x": 111,
@@ -119,7 +153,12 @@
             "id": "w-008",
             "type": "group",
             "props": {
-              "layoutMode": "absolute"
+              "layoutMode": "absolute",
+              "frameStyle": "none",
+              "frameInset": 0,
+              "backgroundColor": "#ffffff",
+              "lineColor": "#000000",
+              "foregroundColor": "#000000"
             },
             "geometry": {
               "x": 121,
@@ -134,7 +173,10 @@
                 "props": {
                   "text": "d",
                   "foregroundColor": "#000000",
-                  "fontSize": 14
+                  "fontSize": 14,
+                  "fontFamily": "Liberation Sans",
+                  "wrapWords": true,
+                  "valign": "top"
                 },
                 "geometry": {
                   "x": 126,
@@ -151,7 +193,12 @@
         "id": "w-010",
         "type": "group",
         "props": {
-          "layoutMode": "absolute"
+          "layoutMode": "absolute",
+          "frameStyle": "none",
+          "frameInset": 0,
+          "backgroundColor": "#ffffff",
+          "lineColor": "#000000",
+          "foregroundColor": "#000000"
         },
         "geometry": {
           "x": 320,
@@ -167,7 +214,8 @@
               "lineColor": "#0000ff",
               "lineWidth": 3,
               "fill": true,
-              "fillColor": "#1e90ff"
+              "fillColor": "#1e90ff",
+              "strokeInside": true
             },
             "geometry": {
               "x": 320,

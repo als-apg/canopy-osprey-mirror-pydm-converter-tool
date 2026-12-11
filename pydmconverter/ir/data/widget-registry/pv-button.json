@@ -12,6 +12,9 @@
     "offLabel": { "to": "offLabel" },
     "buttonType": { "to": "buttonType" },
     "fontSize": { "to": "fontSize" },
+    "fontFamily": { "to": "fontFamily" },
+    "fontBold": { "to": "fontBold" },
+    "fontItalic": { "to": "fontItalic" },
     "labelType": { "to": "labelType" },
     "onColor": { "to": "onColor" },
     "offColor": { "to": "offColor" },
@@ -19,6 +22,8 @@
     "backgroundColor": { "to": "backgroundColor" },
     "flat": { "to": "transparent" },
     "onImage": { "to": "onImage" },
-    "offImage": { "to": "offImage" }
+    "offImage": { "to": "offImage" },
+    "showLed": { "to": "showLed" },
+    "labelsFromPV": { "to": "labelsFromPV" }
   }
 }

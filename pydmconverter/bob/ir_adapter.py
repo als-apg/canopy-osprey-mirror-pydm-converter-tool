@@ -47,6 +47,7 @@ from pydmconverter.bob.bob_qt import (
     DISPLAY_BACKGROUND_DEFAULT,
     DISPLAY_DEFAULT_SIZE,
     EMBED_RESIZE,
+    PHOEBUS_DEFAULT_FAMILY,
     READBACK_COPY,
     TRANSPARENT_BG_RULE_TYPES,
     WRITER_TYPES,
@@ -61,6 +62,7 @@ from pydmconverter.bob.coercion import (
     RGBA,
     alignment,
     color_name_of,
+    font_face,
     font_size,
     load_color_def,
     points,
@@ -69,7 +71,7 @@ from pydmconverter.colors import ColorContext, SchemeLike, named_color
 from pydmconverter.pairing import NamedColor, pair_text_colors
 from pydmconverter.bob.formula_pv import _PV_REF_RE, lower_formula_pv
 from pydmconverter.bob.gates import FILE_REFERENCE_WARNING, file_reference, has_macro, replace_macros, screen_file
-from pydmconverter.bob.groups import child_geometry, group_node
+from pydmconverter.bob.groups import child_geometry, group_frame, group_node
 from pydmconverter.bob.local_pv import local_pv_key, plan_declarers, rewrite_local_pv
 from pydmconverter.bob.meta import build_meta
 from pydmconverter.bob.multistate import led_states
@@ -92,6 +94,8 @@ __all__ = ["SOURCE_TYPE", "bob_file_to_ir"]
 logger = logging.getLogger(__name__)
 
 SOURCE_TYPE = "bob-converter"
+# The named colours of the alarm severities the screen's phoebusAlarms states.
+_ALARM_COLOR_NAMES = ("MINOR", "MAJOR", "INVALID", "DISCONNECTED")
 NON_FINITE_WARNING = "{what} {value!r} is not a finite number; using {default!r}"
 NO_READER_WARNING = "{widget}: formula {name} has no reader ({pv})"
 RULE_FORMULA_WARNING = "{widget}: rule {rule!r} needs the script runtime (tier 2): formula binding {pv}"
@@ -132,12 +136,23 @@ _STRUCTURAL_PROPS = frozenset(
         "bit",
     }
 )
+# A group's colours, which ``_group_colours`` lowers: the fill only when not transparent.
+_GROUP_COLOUR_PROPS = frozenset({"background_color", "line_color", "foreground_color"})
 # (widget type, prop) pairs the prop table leaves unmapped because another module reads
 # them: ``groups.group_style`` consumes a group's ``style``; ``_xyplot`` consumes an
 # xyplot's ``x_axis`` and ``show_legend``. Not recorded as dropped.
 _BOB_CONSUMED = frozenset(
     {
         ("group", "style"),
+        ("label", "wrap_words"),
+        ("label", "rotation_step"),
+        ("textupdate", "wrap_words"),
+        ("scaledslider", "show_scale"),
+        ("label", "border_width"),
+        ("label", "border_color"),
+        ("textupdate", "border_width"),
+        ("textupdate", "border_color"),
+        ("polyline", "arrow_length"),
         ("xyplot", "x_axis"),
         ("xyplot", "show_legend"),
         ("symbol", "symbols"),
@@ -154,6 +169,8 @@ _BOB_CONSUMED = frozenset(
         ("radio", "items"),
         ("embedded", "resize"),
         ("textentry", "multi_line"),
+        ("byte_monitor", "bitReverse"),
+        ("byte_monitor", "labels"),
     }
 )
 _SYMBOL_TYPES = frozenset({"symbol", "text-symbol"})
@@ -179,6 +196,19 @@ _SHAPE_TYPES = frozenset({"rectangle", "ellipse", "polygon", "arc"})
 _BUTTON_TYPES = frozenset({"action_button", "bool_button"})
 _POINT_TYPES = frozenset({"polygon", "polyline"})
 _PRECISION_TYPES = frozenset({"textupdate", "textentry", "spinner"})
+# Types whose font is that of the text inside their LEDs: their own key (bob_qt's led entry).
+_LED_TEXT_TYPES = frozenset({"led", "byte_monitor"})
+# Types whose text takes the Phoebus font's family, bold and italic (the registry's fontFamily, fontBold and fontItalic).
+_TEXT_FONT_TYPES = frozenset({"label", "textupdate", "textentry", "bool_button", "action_button"})
+# Phoebus's vertical_alignment (ordinal or name) -> the IR's valign.
+_VERTICAL_ALIGN = {"0": "top", "1": "middle", "2": "bottom", "TOP": "top", "MIDDLE": "middle", "BOTTOM": "bottom"}
+# Types that draw their own border (BorderSupport) and whose border the IR states.
+_BORDER_TYPES = frozenset({"label", "textupdate"})
+# Types whose text wraps its words (Phoebus's wrap_words, on unless false).
+_WRAP_TYPES = frozenset({"label", "textupdate"})
+# A label's rotation_step (RotationStep: 1 NINETY, 2 ONEEIGHTY, 3 MINUS_NINETY) as the IR's rotation, degrees
+# clockwise. LabelRepresentation applies Rotate(-angle), so NINETY turns the text a quarter counter-clockwise.
+_ROTATION_STEP_DEGREES = {"1": 270, "2": 180, "3": 90}
 # Kinds for props the rule-target table does not name.
 _EXTRA_KINDS = {
     "show_units": "bool",
@@ -195,6 +225,11 @@ _EXTRA_KINDS = {
     "show_legend": "bool",
     "show_grid": "bool",
     "items_from_pv": "bool",
+    "show_led": "bool",
+    "labels_from_pv": "bool",
+    "rotation": "number",
+    "corner_width": "number",
+    "corner_height": "number",
 }
 # How the runtime draws a ``pv-radio-group``: a Phoebus choice is a row (or column) of
 # toggle buttons that fills the widget (``ChoiceButtonRepresentation``), a radio a list
@@ -308,6 +343,8 @@ _RULE_COLOR_FALLBACK = {"background_color": "Background", "foreground_color": "T
 # Phoebus polyline ``<arrows>``: 0 NONE, 1 FROM, 2 TO, 3 BOTH.
 _ARROW_START = frozenset({1, 3})
 _ARROW_END = frozenset({2, 3})
+# PolylineWidget's arrow_length default.
+_ARROW_LENGTH = 20
 
 Geometry = tuple[Any, Any, Any, Any]
 
@@ -518,6 +555,8 @@ class _WidgetLowering:
             self.qt_props.update(group_props)
             if registry_id == "group":
                 self.qt_props["layoutMode"] = "absolute"
+            self.qt_props.update(group_frame(widget))
+            self._group_colours(widget)
         elif widget.type == "navtabs":
             # A tab container whose pages embed the tab displays (navtabs.py).
             qt_class, registry_id = None, "tabs"
@@ -782,6 +821,8 @@ class _WidgetLowering:
         for prop, value in props.items():
             if prop in _STRUCTURAL_PROPS or (prop == "border_alarm_sensitive" and wtype in ALARM_BORDER_TYPES):
                 continue
+            if wtype == "group" and prop in _GROUP_COLOUR_PROPS:
+                continue
             qt_prop = qt_prop_for(wtype, prop)
             if qt_prop is None:
                 if (wtype, prop) not in _BOB_CONSUMED:
@@ -809,8 +850,14 @@ class _WidgetLowering:
             self.node_props["alarmBorder"] = is_true(props.get("border_alarm_sensitive"), self.rule_ctx, self.name)
         self._text(props)
         self._font(props, registry_id)
+        self._wrap_and_rotation(props)
+        self._slider_scale(props)
+        self._border(props)
         self._alignment(props)
         self._transparent(props)
+        if self.widget.type == "rectangle":
+            # RectangleRepresentation strokes inside the bounds (StrokeType.INSIDE).
+            self.qt_props["strokeInside"] = True
         self._format(props)
         self._precision()
         if wtype in _POINT_TYPES:
@@ -838,6 +885,19 @@ class _WidgetLowering:
             self._stripchart(props)
         elif wtype in _CHOICE_VARIANT:
             self._choices(props)
+        elif wtype == "byte_monitor":
+            self._byte_monitor(props)
+
+    def _byte_monitor(self, props: dict[str, Any]) -> None:
+        """A byte monitor's bit order and its bit labels.
+
+        Phoebus draws the highest bit first (left or top) unless ``bitReverse``; the
+        runtime's ``bigEndian`` is that order. Label k names bit ``startBit + k``.
+        """
+        self.qt_props["byteBigEndian"] = not is_true(props.get("bitReverse"), self.rule_ctx, self.name)
+        element = props.get("labels")
+        if isinstance(element, ET.Element) and len(element):
+            self.qt_props["byteLabels"] = [normalize_macro_syntax(text.text or "") for text in element]
 
     def _choices(self, props: dict[str, Any]) -> None:
         """A choice's or radio's drawing and its ``items`` (shown when the channel gives no enum labels)."""
@@ -943,20 +1003,91 @@ class _WidgetLowering:
             self.qt_props[qt_prop] = self.coerce("str", prop_text(props["text"]))
 
     def _font(self, props: dict[str, Any], registry_id: str | None) -> None:
-        """The authored font size, else Phoebus's default where the IR type has a font size."""
-        size = font_size(props.get("font"))
+        """The authored font, else Phoebus's default: the size where the IR type has one, the family on a text type."""
+        font = props.get("font")
+        key = "ledFontSize" if self.widget.type in _LED_TEXT_TYPES else "fontSize"
+        size = font_size(font)
         definition = self.state.registry.by_id(registry_id) if registry_id is not None else None
-        if size is None and definition is not None and "fontSize" in definition.qt_prop_map:
+        if size is None and definition is not None and key in definition.qt_prop_map:
             size = default_font_size(self.widget.type)
         if size is not None:
-            self.qt_props["fontSize"] = size
+            self.qt_props[key] = size
+        if self.widget.type in _TEXT_FONT_TYPES:
+            family, bold, italic = font_face(font)
+            self.qt_props["fontFamily"] = family or PHOEBUS_DEFAULT_FAMILY
+            if bold:
+                self.qt_props["fontBold"] = True
+            if italic:
+                self.qt_props["fontItalic"] = True
+
+    def _wrap_and_rotation(self, props: dict[str, Any]) -> None:
+        """A label's or text update's wrap_words (on unless false); a label's rotation_step."""
+        if self.widget.type not in _WRAP_TYPES:
+            return
+        wrap = props.get("wrap_words")
+        self.qt_props["wrapWords"] = True if wrap is None else is_true(wrap, self.rule_ctx, self.name)
+        if self.widget.type == "label":
+            degrees = _ROTATION_STEP_DEGREES.get(prop_text(props.get("rotation_step")).strip())
+            if degrees is not None:
+                self.qt_props["rotation"] = degrees
+
+    def _border(self, props: dict[str, Any]) -> None:
+        """A label's or text update's own border (BorderSupport: border_width, 0 by default, and border_color, Text).
+
+        RegionBaseRepresentation draws it outside the widget, and an alarm border, when
+        there is one, in its place. Only a border wider than 0 is stated.
+        """
+        if self.widget.type not in _BORDER_TYPES:
+            return
+        width = self.coerce("number", props.get("border_width"))
+        if not isinstance(width, (int, float)) or width <= 0:
+            return
+        self.qt_props["borderWidth"] = width
+        colour = props.get("border_color", _default_value("border_color", "Text"))
+        self.qt_props["borderColor"] = self.coerce("color", colour)
+
+    def _slider_scale(self, props: dict[str, Any]) -> None:
+        """A scaled slider draws its scale unless show_scale is false (ScaledSliderWidget; omitted when default)."""
+        if self.widget.type != "scaledslider":
+            return
+        shown = props.get("show_scale")
+        self.qt_props["showScale"] = True if shown is None else is_true(shown, self.rule_ctx, self.name)
 
     def _alignment(self, props: dict[str, Any]) -> None:
+        if self.widget.type in _WRAP_TYPES:
+            # A label's and a text update's lines sit at the top unless vertical_alignment
+            # says otherwise (LabelWidget, TextUpdateWidget: TOP by default).
+            vertical = prop_text(props.get("vertical_alignment")).strip().upper()
+            self.qt_props["verticalAlign"] = _VERTICAL_ALIGN.get(vertical, "top")
+        if self.widget.type == "textentry" and "vertical_alignment" in props:
+            # TextEntryRepresentation places the value by both alignments
+            # (TextField.setAlignment); TextEntryWidget's vertical one is MIDDLE by default.
+            vertical = prop_text(props.get("vertical_alignment")).strip().upper()
+            self.qt_props["verticalAlign"] = _VERTICAL_ALIGN.get(vertical, "middle")
         if "horizontal_alignment" not in props and "vertical_alignment" not in props:
             return
         horizontal = prop_text(props.get("horizontal_alignment")) or "0"
         vertical = prop_text(props.get("vertical_alignment")) or None
-        self.qt_props["alignment"] = alignment(horizontal, vertical)
+        # A text entry's own Qt key (see BOB_TO_QT_PROP_BY_TYPE), so that the alignment
+        # of a .ui line edit stays unmapped there.
+        key = "entryAlignment" if self.widget.type == "textentry" else "alignment"
+        self.qt_props[key] = alignment(horizontal, vertical)
+
+    def _group_colours(self, widget: BobWidget) -> None:
+        """A group's fill, frame and title colours (GroupRepresentation).
+
+        Every style fills the group with its background_color unless it is transparent.
+        The frame and a title bar are drawn in line_color, the title text in
+        foreground_color. Absent colours take GroupWidget's defaults (Background, Text, Text).
+        """
+        props = widget.props
+        if not is_true(props.get("transparent"), self.rule_ctx, self.name):
+            background = props.get("background_color", _default_value("background_color", "Background"))
+            self.qt_props["backgroundColor"] = self.coerce("color", background)
+        line = props.get("line_color", _default_value("line_color", "Text"))
+        self.qt_props["lineColor"] = self.coerce("color", line)
+        foreground = props.get("foreground_color", _default_value("foreground_color", "Text"))
+        self.qt_props["foregroundColor"] = self.coerce("color", foreground)
 
     def _transparent(self, props: dict[str, Any]) -> None:
         wtype = self.widget.type
@@ -967,6 +1098,15 @@ class _WidgetLowering:
         elif wtype in _BUTTON_TYPES and is_true(props.get("transparent"), self.rule_ctx, self.name):
             # Ruling 7: no painted chrome; label and press/release handlers stay.
             self.qt_props["flat"] = True
+        elif wtype == "scaledslider":
+            # ScaledSliderWidget is transparent unless the file says otherwise; only then
+            # is it filled, in its background_color (Background unless set).
+            if "transparent" not in props or is_true(props.get("transparent"), self.rule_ctx, self.name):
+                self.qt_props["flat"] = True
+            elif "backgroundColor" not in self.qt_props:
+                self.qt_props["backgroundColor"] = self.coerce(
+                    "color", _default_value("background_color", "Background")
+                )
 
     def _format(self, props: dict[str, Any]) -> None:
         if "format" not in props or qt_prop_for(self.widget.type, "format") is None:
@@ -1000,6 +1140,9 @@ class _WidgetLowering:
             arrows = _int(props.get("arrows"), 0)
             self.qt_props["arrowStartPoint"] = arrows in _ARROW_START
             self.qt_props["arrowEndPoint"] = arrows in _ARROW_END
+            if arrows in _ARROW_START | _ARROW_END:
+                # PolylineRepresentation draws each arrow arrow_length long from its tip.
+                self.qt_props["arrowLength"] = _int(props.get("arrow_length"), _ARROW_LENGTH)
 
     def _bool_button(self, props: dict[str, Any]) -> None:
         mode = _int(props.get("mode"), 0)
@@ -1439,6 +1582,10 @@ def _display_to_ir(
         background = coerce_value(
             "color", bg, RuleContext(named_colors=named, warnings=file_warnings, color=color), "display"
         )
+        if isinstance(background, str) and background.startswith("#") and len(background) == 9:
+            # JFXRepresentation.updateBackground paints the display from the colour's red,
+            # green and blue alone: its alpha is not used.
+            background = background[:7]
     if background is None:
         # Phoebus paints an undeclared display background with the named colour
         # Background: the colour file's, else the built-in. With a scheme it is the
@@ -1453,6 +1600,13 @@ def _display_to_ir(
         color,
         lambda node, prop: state.named_props.get(id(node), {}).get(prop),
     )
+    # Phoebus draws the alarm border of a PV widget, and a disconnected widget's, in the
+    # named colours of its colour file (RegionBaseRepresentation); the screen states them.
+    # They stay literal under a scheme: a palette no widget may use adds no parity notes.
+    table = named or BUILTIN_NAMED_COLORS
+    phoebus_alarms = {
+        name: named_color(name, table[name], "border_alarm_sensitive", None) for name in _ALARM_COLOR_NAMES
+    }
     # Scheme parity notes are aggregated over the whole document and lead the file warnings.
     if color is not None:
         file_warnings[:0] = color.parity_notes()
@@ -1476,6 +1630,7 @@ def _display_to_ir(
             MacroDeclaration(name=name, default=normalize_macro_syntax(value))
             for name, value in display.display_macros.declared.items()
         ],
+        phoebus_alarms=phoebus_alarms,
     )
 
 

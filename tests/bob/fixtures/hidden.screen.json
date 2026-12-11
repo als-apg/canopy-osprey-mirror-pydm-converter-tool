@@ -18,7 +18,13 @@
     "props": {
       "width": 800,
       "height": 600,
-      "backgroundColor": "#ffffff"
+      "backgroundColor": "#ffffff",
+      "phoebusAlarms": {
+        "MINOR": "#ff8000",
+        "MAJOR": "#ff0000",
+        "INVALID": "#ff00ff",
+        "DISCONNECTED": "#c800c8c8"
+      }
     },
     "geometry": {
       "x": 0,
@@ -34,6 +40,9 @@
           "text": "hidden",
           "foregroundColor": "#000000",
           "fontSize": 14,
+          "fontFamily": "Liberation Sans",
+          "wrapWords": true,
+          "valign": "top",
           "visible": false
         },
         "geometry": {
@@ -49,7 +58,10 @@
         "props": {
           "text": "shown",
           "foregroundColor": "#000000",
-          "fontSize": 14
+          "fontSize": 14,
+          "fontFamily": "Liberation Sans",
+          "wrapWords": true,
+          "valign": "top"
         },
         "geometry": {
           "x": 0,
@@ -65,7 +77,8 @@
           "lineColor": "#0000ff",
           "lineWidth": 3,
           "fill": true,
-          "fillColor": "#1e90ff"
+          "fillColor": "#1e90ff",
+          "strokeInside": true
         },
         "geometry": {
           "x": 0,
@@ -99,6 +112,13 @@
         "type": "group-box",
         "props": {
           "title": "Hidden group",
+          "frameStyle": "box",
+          "frameInset": 18,
+          "backgroundColor": "#ffffff",
+          "lineColor": "#000000",
+          "foregroundColor": "#000000",
+          "fontSize": 14,
+          "fontFamily": "Liberation Sans",
           "visible": false
         },
         "geometry": {
@@ -117,6 +137,9 @@
               "foregroundColor": "#000000",
               "backgroundColor": "#f0f0f0",
               "fontSize": 14,
+              "fontFamily": "Liberation Sans",
+              "wrapWords": true,
+              "valign": "top",
               "alarmBorder": true
             },
             "geometry": {

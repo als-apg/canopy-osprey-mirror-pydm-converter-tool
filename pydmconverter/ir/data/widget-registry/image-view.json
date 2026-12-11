@@ -3,6 +3,7 @@
   "qtMapping": { "class": "PyDMDrawingImage", "extends": "QWidget", "header": "pydm.widgets.drawing" },
   "qtPropMap": {
     "filename": { "to": "src" },
-    "stretchMode": { "to": "stretchMode" }
+    "stretchMode": { "to": "stretchMode" },
+    "pictureRotation": { "to": "rotation" }
   }
 }

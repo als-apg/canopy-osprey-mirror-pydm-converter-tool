@@ -324,7 +324,19 @@ def test_xyplot_axis_title_macro_and_absent_title():
 
 def test_groups_by_style():
     box, title, line, none = _children("groups")
-    assert (box["type"], box["props"]) == ("group-box", {"title": "Box"})
+    assert (box["type"], box["props"]) == (
+        "group-box",
+        {
+            "title": "Box",
+            "frameStyle": "box",
+            "frameInset": 18,
+            "backgroundColor": "#ffffff",
+            "lineColor": "#000000",
+            "foregroundColor": "#000000",
+            "fontSize": 14,
+            "fontFamily": "Liberation Sans",
+        },
+    )
     child = box["children"][0]["geometry"]
     assert (child["x"], child["y"]) == (128, 128)  # (100,100) + 18 inset + (10,10)
     # style 1 with a 10 pt font: i = 2 + int(12) = 14 -> inset (1, 15)
@@ -598,7 +610,7 @@ def test_declarer_reader_stays_short_form():
 
 def test_action_button_without_text_uses_descriptions():
     first, second = _children("action_button_no_text")
-    assert first["props"]["label"] == "Open A / b.bob"
+    assert first["props"]["label"] == "Choose 1 of 2"
     assert second["props"]["label"] == "SR:X"
 
 
@@ -1025,3 +1037,56 @@ def test_a_reference_to_a_java_system_property_is_reported():
         "L: $(user.home) is no macro the runtime can set; Phoebus reads a Java system property "
         "or environment variable of that name",
     ]
+
+
+def test_xyplot_colours_default_to_phoebus_text_and_background():
+    (plot,) = _wire_children('<widget type="xyplot" version="2.0.0"><name>P</name></widget>')
+    assert (plot["props"]["foregroundColor"], plot["props"]["backgroundColor"]) == ("#000000", "#ffffff")
+    (coloured,) = _wire_children(
+        '<widget type="xyplot" version="2.0.0"><name>P</name>'
+        '<foreground_color><color red="255" green="255" blue="255"/></foreground_color>'
+        '<background_color><color red="0" green="0" blue="136"/></background_color></widget>'
+    )
+    assert (coloured["props"]["foregroundColor"], coloured["props"]["backgroundColor"]) == ("#ffffff", "#000088")
+
+
+def _wire_children(body: str) -> list[dict]:
+    return to_wire_dict(convert_bytes(_display(body), kind="bob"))["root"]["children"]
+
+
+def test_group_fill_follows_transparent_and_its_frame_takes_the_line_colour():
+    def group(extra: str) -> dict:
+        body = (
+            '<widget type="group" version="2.0.0"><name>G</name><x>0</x><y>0</y><width>100</width>'
+            f"<height>80</height>{extra}</widget>"
+        )
+        return _wire_children(body)[0]
+
+    filled = group('<line_color><color red="255" green="0" blue="0"></color></line_color>')
+    assert (filled["props"]["backgroundColor"], filled["props"]["lineColor"]) == ("#ffffff", "#ff0000")
+    assert "backgroundColor" not in group("<transparent>true</transparent>")["props"]
+    bar = group('<style>1</style><font><font family="Liberation Sans" style="BOLD_ITALIC" size="16.0"/></font>')
+    assert (bar["props"]["frameStyle"], bar["props"]["frameInset"]) == ("title", 2 + int(1.2 * 16))
+    assert (bar["props"]["fontSize"], bar["props"]["fontBold"], bar["props"]["fontItalic"]) == (16, True, True)
+    plain = group("<style>3</style>")
+    assert plain["type"] == "group" and "fontSize" not in plain["props"]
+
+
+def test_rectangle_is_stroked_inside_with_its_corner_sizes():
+    body = (
+        '<widget type="rectangle" version="2.0.0"><name>R</name><x>0</x><y>0</y><width>60</width><height>30</height>'
+        "<line_width>3</line_width><corner_width>4</corner_width><corner_height>6</corner_height></widget>"
+    )
+    (rect,) = _wire_children(body)
+    assert rect["props"]["strokeInside"] is True
+    assert (rect["props"]["cornerWidth"], rect["props"]["cornerHeight"]) == (4, 6)
+    (square,) = _wire_children('<widget type="rectangle" version="2.0.0"><name>S</name></widget>')
+    assert "cornerWidth" not in square["props"]
+
+
+def test_display_background_is_opaque_whatever_its_alpha():
+    xml = (
+        '<display version="2.0.0"><name>D</name><width>100</width><height>100</height>'
+        '<background_color><color red="18" green="19" blue="42" alpha="0"></color></background_color></display>'
+    )
+    assert to_wire_dict(convert_bytes(xml.encode(), kind="bob"))["root"]["props"]["backgroundColor"] == "#12132a"

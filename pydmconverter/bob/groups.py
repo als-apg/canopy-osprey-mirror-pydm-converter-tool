@@ -9,20 +9,31 @@ as ``origin``.
 
 :func:`group_node` picks the IR target: styles 0/1 draw a titled frame and become
 ``group-box`` (the Phoebus group title is the widget ``<name>``), styles 2/3 become a
-plain ``group``. The inset and style tables live in :mod:`pydmconverter.bob.bob_qt`.
+plain ``group``. :func:`group_frame` states the frame each style draws and the face of
+its title. The inset and style tables live in :mod:`pydmconverter.bob.bob_qt`.
 """
 
 from __future__ import annotations
 
 import xml.etree.ElementTree as ET
 
-from pydmconverter.bob.bob_qt import GROUP_DEFAULT_FONT_SIZE, GROUP_STYLE_TO_ID, default_size, inset
+from pydmconverter.bob.bob_qt import (
+    GROUP_DEFAULT_FONT_SIZE,
+    GROUP_FRAME_STYLE,
+    GROUP_STYLE_TO_ID,
+    PHOEBUS_DEFAULT_FAMILY,
+    default_size,
+    inset,
+    title_height,
+)
+from pydmconverter.bob.coercion import font_face
 from pydmconverter.bob.coercion import font_size as _font_size
 from pydmconverter.bob.parser import BobWidget
 
 __all__ = [
     "child_geometry",
     "group_font_size",
+    "group_frame",
     "group_node",
     "group_style",
 ]
@@ -83,3 +94,26 @@ def group_node(group: BobWidget) -> tuple[str | None, str, dict]:
     qt_class, registry_id = GROUP_STYLE_TO_ID[group_style(group)]
     props = {"title": group.name} if registry_id == "group-box" else {}
     return qt_class, registry_id, props
+
+
+def group_frame(group: BobWidget) -> dict:
+    """The frame a group draws, as GroupRepresentation draws it (colours aside).
+
+    ``frameStyle`` is box, title, line or none; ``frameInset`` the title height of a box
+    or a title bar (the box is inset by half of it), else 0. A group with a title (styles
+    0/1) also states the title's face: the group font's size, family, bold and italic.
+    """
+    style = group_style(group)
+    size = group_font_size(group)
+    props: dict = {
+        "frameStyle": GROUP_FRAME_STYLE[style],
+        "frameInset": title_height(size) if style in (0, 1) else 0,
+    }
+    if GROUP_STYLE_TO_ID[style][1] == "group-box":
+        family, bold, italic = font_face(group.props.get("font"))
+        props.update({"fontSize": size, "fontFamily": family or PHOEBUS_DEFAULT_FAMILY})
+        if bold:
+            props["fontBold"] = True
+        if italic:
+            props["fontItalic"] = True
+    return props

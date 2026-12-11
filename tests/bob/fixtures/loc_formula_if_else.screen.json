@@ -28,7 +28,13 @@
     "props": {
       "width": 800,
       "height": 600,
-      "backgroundColor": "#ffffff"
+      "backgroundColor": "#ffffff",
+      "phoebusAlarms": {
+        "MINOR": "#ff8000",
+        "MAJOR": "#ff0000",
+        "INVALID": "#ff00ff",
+        "DISCONNECTED": "#c800c8c8"
+      }
     },
     "geometry": {
       "x": 0,
@@ -43,7 +49,10 @@
         "props": {
           "text": "led",
           "foregroundColor": "#000000",
-          "fontSize": 14
+          "fontSize": 14,
+          "fontFamily": "Liberation Sans",
+          "wrapWords": true,
+          "valign": "top"
         },
         "geometry": {
           "x": 0,
@@ -59,6 +68,9 @@
           "pv": "formula://f-001",
           "onColor": "#00ff00",
           "offColor": "#3c643c",
+          "square": false,
+          "foregroundColor": "#000000",
+          "fontSize": 14,
           "alarmBorder": true
         },
         "geometry": {

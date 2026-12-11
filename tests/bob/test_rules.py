@@ -93,12 +93,13 @@ def test_pvlegacysev_ladder_over_the_channel_severity():
     assert spec.conditions == [(f"{ladder} == 1  or  {k} == 2", False)]
 
 
-def test_pvsev_of_a_computed_pv_still_binds_the_severity_channel():
-    pvs = [("formula://f-001", True)]
-    text, bad = _rewrite_condition("pvSev0 >= 2", pvs, {}, 1)
+@pytest.mark.parametrize("pv", ["formula://f-001", "calc://c"])
+def test_pvsev_of_a_computed_pv_is_no_alarm_without_a_second_channel(pv):
+    pvs = [(pv, True)]
+    text, bad = _rewrite_condition("pvSev0 >= 2 or pvLegacySev0 == 0", pvs)
     assert bad is None
-    assert text == "{1} >= 2"
-    assert pvs == [("formula://f-001", True), ("formula://f-001.SEVR", True)]
+    assert text == "0 >= 2 or (2 if 0==1 else (1 if 0==2 else (-1 if 0>=3 else 0))) == 0"
+    assert pvs == [(pv, True)]
 
 
 def test_untriggered_pv_keeps_trigger_flag_and_macro_syntax():
@@ -279,8 +280,8 @@ def test_unsupported_rule_target_warns():
 
 
 def test_prop_absent_from_qt_prop_map_is_unsupported():
-    # led (pv-led) has no foregroundColor in its qtPropMap
-    w = _widget(_rule_xml("foreground_color", ["A"], [("pv0 == 1", "#ff0000")]), wtype="led")
+    # picture (image-view) has no foregroundColor in its qtPropMap
+    w = _widget(_rule_xml("foreground_color", ["A"], [("pv0 == 1", "#ff0000")]), wtype="picture")
     spec, warnings = _lower(w)
     assert spec is None
     assert warnings == ["W: unsupported rule target foreground_color"]

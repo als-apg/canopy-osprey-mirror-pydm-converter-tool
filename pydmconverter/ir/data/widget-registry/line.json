@@ -8,6 +8,7 @@
     "points": { "to": "points", "transform": "parsePoints" },
     "arrowStartPoint": { "to": "arrowStart" },
     "arrowEndPoint": { "to": "arrowEnd" },
+    "arrowLength": { "to": "arrowLength" },
     "opacity": { "to": "opacity" }
   }
 }

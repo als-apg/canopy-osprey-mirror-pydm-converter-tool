@@ -18,7 +18,13 @@
     "props": {
       "width": 800,
       "height": 600,
-      "backgroundColor": "#ffffff"
+      "backgroundColor": "#ffffff",
+      "phoebusAlarms": {
+        "MINOR": "#ff8000",
+        "MAJOR": "#ff0000",
+        "INVALID": "#ff00ff",
+        "DISCONNECTED": "#c800c8c8"
+      }
     },
     "geometry": {
       "x": 0,
@@ -38,8 +44,12 @@
           "offLabel": "Off",
           "buttonType": "toggle",
           "fontSize": 14,
+          "fontFamily": "Liberation Sans",
           "onColor": "#3cff3c",
           "offColor": "#3c643c",
+          "foregroundColor": "#000000",
+          "backgroundColor": "#d2d2d2",
+          "showLed": true,
           "alarmBorder": true
         },
         "geometry": {
@@ -62,8 +72,12 @@
           "offLabel": "Off",
           "buttonType": "push",
           "fontSize": 14,
+          "fontFamily": "Liberation Sans",
           "onColor": "#3cff3c",
           "offColor": "#3c643c",
+          "foregroundColor": "#000000",
+          "backgroundColor": "#d2d2d2",
+          "showLed": true,
           "alarmBorder": true
         },
         "geometry": {
@@ -86,8 +100,12 @@
           "offLabel": "Off",
           "buttonType": "push",
           "fontSize": 14,
+          "fontFamily": "Liberation Sans",
           "onColor": "#3cff3c",
           "offColor": "#ff0000",
+          "foregroundColor": "#000000",
+          "backgroundColor": "#d2d2d2",
+          "showLed": true,
           "alarmBorder": true
         },
         "geometry": {
@@ -108,10 +126,14 @@
           "offLabel": "Off",
           "buttonType": "toggle",
           "fontSize": 14,
+          "fontFamily": "Liberation Sans",
           "onColor": "#3cff3c",
           "offColor": "#3c643c",
+          "foregroundColor": "#000000",
+          "backgroundColor": "#d2d2d2",
           "onImage": "on.png",
           "offImage": "off.png",
+          "showLed": true,
           "alarmBorder": true
         },
         "geometry": {

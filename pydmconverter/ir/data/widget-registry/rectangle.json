@@ -7,6 +7,9 @@
     "penStyle": { "to": "lineStyle", "transform": "edmLineStyle" },
     "brushFill": { "to": "fill" },
     "brushColor": { "to": "fillColor" },
-    "opacity": { "to": "opacity" }
+    "opacity": { "to": "opacity" },
+    "strokeInside": { "to": "strokeInside" },
+    "cornerWidth": { "to": "cornerWidth" },
+    "cornerHeight": { "to": "cornerHeight" }
   }
 }

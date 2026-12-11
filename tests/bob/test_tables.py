@@ -214,7 +214,8 @@ def test_prop_lookup_overrides():
     assert bob_qt.qt_prop_for("action_button", "pv_name") is None
     assert bob_qt.qt_prop_for("rectangle", "background_color") == "brushColor"
     assert bob_qt.qt_prop_for("label", "background_color") == "backgroundColor"
-    assert bob_qt.qt_prop_for("led", "line_color") is None
+    assert bob_qt.qt_prop_for("led", "line_color") == "lineColor"
+    assert bob_qt.qt_prop_for("byte_monitor", "line_color") is None
     assert bob_qt.qt_prop_for("rectangle", "line_color") == "penColor"
     assert bob_qt.qt_prop_for("label", "no_such_prop") is None
 
@@ -253,17 +254,36 @@ def test_defaults_match_proposal():
         "selected_color": "#c8c8c8",
         "horizontal": True,
         "items_from_pv": True,
+        "border_alarm_sensitive": True,
     }
     assert bob_qt.BOB_DEFAULTS["radio"] == {"foreground_color": "Text", "horizontal": True, "items_from_pv": True}
-    assert bob_qt.BOB_DEFAULTS["scaledslider"] == {"foreground_color": "Text"}
+    assert bob_qt.BOB_DEFAULTS["scaledslider"] == {"foreground_color": "Text", "border_alarm_sensitive": True}
     assert bob_qt.BOB_DEFAULTS["bool_button"] == {
         "on_label": "On",
         "off_label": "Off",
         "on_color": "#3cff3c",
         "off_color": "#3c643c",
+        "show_led": True,
+        "foreground_color": "Text",
+        "background_color": "Button_Background",
         "border_alarm_sensitive": True,
     }
-    assert bob_qt.BOB_DEFAULTS["led"] == {"on_color": "#00ff00", "off_color": "#3c643c", "border_alarm_sensitive": True}
+    assert bob_qt.BOB_DEFAULTS["led"] == {
+        "on_color": "#00ff00",
+        "off_color": "#3c643c",
+        "square": False,
+        "foreground_color": "Text",
+        "border_alarm_sensitive": True,
+    }
+    assert bob_qt.BOB_DEFAULTS["byte_monitor"] == {
+        "on_color": "#3cff3c",
+        "off_color": "#3c643c",
+        "square": False,
+        "horizontal": True,
+        "bitReverse": False,
+        "foreground_color": "Text",
+        "border_alarm_sensitive": True,
+    }
     assert bob_qt.DISPLAY_BACKGROUND_DEFAULT == "Background"
 
 

@@ -7,6 +7,11 @@
     "shift": { "to": "shift" },
     "orientation": { "to": "orientation", "transform": "qtOrientation" },
     "onColor": { "to": "onColor" },
-    "offColor": { "to": "offColor" }
+    "offColor": { "to": "offColor" },
+    "square": { "to": "square" },
+    "byteBigEndian": { "to": "bigEndian" },
+    "byteLabels": { "to": "labels" },
+    "ledForegroundColor": { "to": "foregroundColor" },
+    "ledFontSize": { "to": "fontSize" }
   }
 }

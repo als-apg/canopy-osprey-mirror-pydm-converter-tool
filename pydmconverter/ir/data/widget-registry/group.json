@@ -1,6 +1,11 @@
 {
   "id": "group",
   "qtPropMap": {
-    "layoutMode": { "to": "layoutMode" }
+    "layoutMode": { "to": "layoutMode" },
+    "frameStyle": { "to": "frameStyle" },
+    "frameInset": { "to": "frameInset" },
+    "backgroundColor": { "to": "backgroundColor" },
+    "lineColor": { "to": "lineColor" },
+    "foregroundColor": { "to": "foregroundColor" }
   }
 }

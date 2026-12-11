@@ -34,7 +34,6 @@ from pydmconverter.bob.coercion import RGBA, coerce, color_from_element
 from pydmconverter.bob.gates import MAX_EXPRESSION_CHARS, FILE_REFERENCE_WARNING, expression_allowed, file_reference
 from pydmconverter.colors import ColorContext
 from pydmconverter.bob.parser import BobRule, BobWidget
-from pydmconverter.edm.ir_adapter import _severity_channel
 from pydmconverter.ir.macros import normalize_macro_syntax
 from pydmconverter.ir.registry import RegistryClient, VendoredRegistry
 from pydmconverter.ir.source import RuleSpec
@@ -119,8 +118,8 @@ def js_to_python(expr: str) -> str:
 # Token table. Phoebus exposes each rule PV to the condition under five names;
 # pvSev/pvLegacySev read the alarm severity: ``severity({N})`` of the PV itself (the
 # runtime takes it from the channel's own alarm state, so no ``.SEVR`` record field is
-# needed), or for a computed PV (a formula or calc reference, which has no alarm state
-# of its own) ``<pv>.SEVR`` bound as an extra PV.
+# needed), or ``0`` for a computed PV (a formula or calc reference): it has no alarm
+# state of its own, as the Phoebus local PV a lowered script writes is NO_ALARM.
 # --------------------------------------------------------------------------
 _TOKEN_RE = re.compile(r"\bpv(Str|Int|Sev|LegacySev)?(\d+)\b")
 # Rule PVs the runtime computes: their severity is not a channel's own alarm state.
@@ -223,28 +222,20 @@ def _outside_literals(text: str, fn) -> str:
     return "".join(part if i % 2 else fn(part) for i, part in enumerate(parts))
 
 
-def _rewrite_condition(
-    condition: str, pvs: list[tuple[str, bool]], sev_slots: dict[int, int], base_count: int
-) -> tuple[str, int | None]:
+def _rewrite_condition(condition: str, pvs: list[tuple[str, bool]]) -> tuple[str, int | None]:
     """Token-table rewrite; returns (text, first out-of-range pv index or None)."""
     bad: list[int] = []
 
     def token(m: re.Match) -> str:
         kind, n = m.group(1), int(m.group(2))
-        if n >= base_count:
+        if n >= len(pvs):
             bad.append(n)
             return m.group(0)
         if kind in (None, "Str"):
             return f"{{{n}}}"
         if kind == "Int":
             return f"floor({{{n}}})"
-        if not pvs[n][0].startswith(_COMPUTED_SCHEMES):
-            k = f"severity({{{n}}})"
-        else:
-            if n not in sev_slots:
-                sev_slots[n] = len(pvs)
-                pvs.append((_severity_channel(pvs[n][0]), True))
-            k = f"{{{sev_slots[n]}}}"
+        k = "0" if pvs[n][0].startswith(_COMPUTED_SCHEMES) else f"severity({{{n}}})"
         return k if kind == "Sev" else _LEGACY_SEV_LADDER.format(k=k)
 
     text = _outside_literals(condition, lambda part: _TOKEN_RE.sub(token, part))
@@ -395,7 +386,6 @@ def lower_rule(
     kind = rule_coercion(prop)
     pvs: list[tuple[str, bool]] = [(normalize_macro_syntax(pv), trig) for pv, trig in rule.pvs]
     base_count = len(pvs)
-    sev_slots: dict[int, int] = {}
     conditions: list[tuple[str, Any]] = []
     gateway_text_pvs: list[str] = []
 
@@ -417,10 +407,10 @@ def lower_rule(
                 literal = literal[1:-1]
             raw_value = literal
         python = js_to_python(normalize_macro_syntax(bool_exp))
-        for pv in _pvstr_gateway_pvs(python, pvs[:base_count]):
+        for pv in _pvstr_gateway_pvs(python, pvs):
             if pv not in gateway_text_pvs:
                 gateway_text_pvs.append(pv)
-        text, bad = _rewrite_condition(python, pvs, sev_slots, base_count)
+        text, bad = _rewrite_condition(python, pvs)
         text = text.strip()  # js_to_python pads a leading ``!``; the Formula Engine wants no indent
         if bad is not None:
             ctx.warn(f"{name}: rule {rule.name!r} references pv{bad} but lists {base_count} PV(s)")

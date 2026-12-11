@@ -18,7 +18,13 @@
     "props": {
       "width": 800,
       "height": 600,
-      "backgroundColor": "#ffffff"
+      "backgroundColor": "#ffffff",
+      "phoebusAlarms": {
+        "MINOR": "#ff8000",
+        "MAJOR": "#ff0000",
+        "INVALID": "#ff00ff",
+        "DISCONNECTED": "#c800c8c8"
+      }
     },
     "geometry": {
       "x": 0,
@@ -36,6 +42,9 @@
           "foregroundColor": "#000000",
           "backgroundColor": "#f0f0f0",
           "fontSize": 14,
+          "fontFamily": "Liberation Sans",
+          "wrapWords": true,
+          "valign": "top",
           "alarmBorder": true
         },
         "geometry": {
@@ -82,6 +91,9 @@
           "foregroundColor": "#000000",
           "backgroundColor": "#f0f0f0",
           "fontSize": 14,
+          "fontFamily": "Liberation Sans",
+          "wrapWords": true,
+          "valign": "top",
           "alarmBorder": true
         },
         "geometry": {
@@ -106,6 +118,9 @@
           "foregroundColor": "#000000",
           "backgroundColor": "#f0f0f0",
           "fontSize": 14,
+          "fontFamily": "Liberation Sans",
+          "wrapWords": true,
+          "valign": "top",
           "alarmBorder": true
         },
         "geometry": {
@@ -130,6 +145,9 @@
           "foregroundColor": "#000000",
           "backgroundColor": "#f0f0f0",
           "fontSize": 14,
+          "fontFamily": "Liberation Sans",
+          "wrapWords": true,
+          "valign": "top",
           "alarmBorder": true
         },
         "geometry": {

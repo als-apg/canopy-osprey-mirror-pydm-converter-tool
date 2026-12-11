@@ -18,7 +18,13 @@
     "props": {
       "width": 800,
       "height": 600,
-      "backgroundColor": "#ffffff"
+      "backgroundColor": "#ffffff",
+      "phoebusAlarms": {
+        "MINOR": "#ff8000",
+        "MAJOR": "#ff0000",
+        "INVALID": "#ff00ff",
+        "DISCONNECTED": "#c800c8c8"
+      }
     },
     "geometry": {
       "x": 0,
@@ -78,7 +84,9 @@
               "visible": true
             }
           ],
-          "showLegend": true
+          "showLegend": true,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#ffffff"
         },
         "geometry": {
           "x": 0,

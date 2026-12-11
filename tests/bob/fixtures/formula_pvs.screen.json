@@ -70,7 +70,13 @@
     "props": {
       "width": 800,
       "height": 600,
-      "backgroundColor": "#ffffff"
+      "backgroundColor": "#ffffff",
+      "phoebusAlarms": {
+        "MINOR": "#ff8000",
+        "MAJOR": "#ff0000",
+        "INVALID": "#ff00ff",
+        "DISCONNECTED": "#c800c8c8"
+      }
     },
     "geometry": {
       "x": 0,
@@ -88,6 +94,9 @@
           "foregroundColor": "#000000",
           "backgroundColor": "#f0f0f0",
           "fontSize": 14,
+          "fontFamily": "Liberation Sans",
+          "wrapWords": true,
+          "valign": "top",
           "alarmBorder": true
         },
         "geometry": {
@@ -104,6 +113,9 @@
           "pv": "formula://f-002",
           "onColor": "#00ff00",
           "offColor": "#3c643c",
+          "square": false,
+          "foregroundColor": "#000000",
+          "fontSize": 14,
           "alarmBorder": true
         },
         "geometry": {
@@ -120,6 +132,9 @@
           "pv": "formula://f-003",
           "onColor": "#00ff00",
           "offColor": "#3c643c",
+          "square": false,
+          "foregroundColor": "#000000",
+          "fontSize": 14,
           "alarmBorder": true
         },
         "geometry": {
@@ -138,6 +153,9 @@
           "foregroundColor": "#000000",
           "backgroundColor": "#f0f0f0",
           "fontSize": 14,
+          "fontFamily": "Liberation Sans",
+          "wrapWords": true,
+          "valign": "top",
           "alarmBorder": true
         },
         "geometry": {
@@ -180,7 +198,8 @@
           "lineColor": "#0000ff",
           "lineWidth": 3,
           "fill": true,
-          "fillColor": "#1e90ff"
+          "fillColor": "#1e90ff",
+          "strokeInside": true
         },
         "geometry": {
           "x": 0,
@@ -254,7 +273,9 @@
               "visible": true
             }
           ],
-          "showLegend": true
+          "showLegend": true,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#ffffff"
         },
         "geometry": {
           "x": 0,
