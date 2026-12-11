@@ -31,7 +31,8 @@
         "id": "w-002",
         "type": "group-box",
         "props": {
-          "title": "Box"
+          "title": "Box",
+          "name": "Box"
         },
         "geometry": {
           "x": 100,
@@ -61,7 +62,8 @@
         "id": "w-004",
         "type": "group-box",
         "props": {
-          "title": "Title"
+          "title": "Title",
+          "name": "Title"
         },
         "geometry": {
           "x": 320,
@@ -91,7 +93,8 @@
         "id": "w-006",
         "type": "group",
         "props": {
-          "layoutMode": "absolute"
+          "layoutMode": "absolute",
+          "name": "Line"
         },
         "geometry": {
           "x": 100,
@@ -119,7 +122,8 @@
             "id": "w-008",
             "type": "group",
             "props": {
-              "layoutMode": "absolute"
+              "layoutMode": "absolute",
+              "name": "Nested"
             },
             "geometry": {
               "x": 121,
@@ -151,7 +155,8 @@
         "id": "w-010",
         "type": "group",
         "props": {
-          "layoutMode": "absolute"
+          "layoutMode": "absolute",
+          "name": "None"
         },
         "geometry": {
           "x": 320,

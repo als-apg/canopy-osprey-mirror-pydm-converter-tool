@@ -156,13 +156,13 @@ def test_group_style_non_numeric_falls_back_to_zero():
 
 @pytest.mark.parametrize("style", [0, 1, None])
 def test_group_node_group_box_carries_title(style):
-    assert group_node(_group(style)) == ("QGroupBox", "group-box", {"title": "Box"})
+    assert group_node(_group(style)) == ("QGroupBox", "group-box", {"title": "Box", "name": "Box"})
 
 
 @pytest.mark.parametrize("style", [2, 3])
 def test_group_node_plain_group_has_no_title(style):
-    assert group_node(_group(style)) == (None, "group", {})
+    assert group_node(_group(style)) == (None, "group", {"name": "Box"})
 
 
 def test_group_node_unknown_style_is_group_box():
-    assert group_node(_group(7)) == ("QGroupBox", "group-box", {"title": "Box"})
+    assert group_node(_group(7)) == ("QGroupBox", "group-box", {"title": "Box", "name": "Box"})

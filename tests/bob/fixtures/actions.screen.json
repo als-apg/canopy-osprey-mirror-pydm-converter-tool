@@ -29,22 +29,10 @@
     "children": [
       {
         "id": "w-002",
-        "type": "pv-label",
-        "props": {
-          "pv": "loc://target?type=int&init=3"
-        },
-        "geometry": {
-          "x": 0,
-          "y": 0,
-          "width": 0,
-          "height": 0
-        }
-      },
-      {
-        "id": "w-003",
         "type": "regular-button",
         "props": {
           "label": "Go",
+          "readbackPV": "loc://target?type=int&init=3",
           "actions": [
             {
               "type": "write_pv",
@@ -126,7 +114,8 @@
           "actionsAsMenu": true,
           "fontSize": 14,
           "foregroundColor": "#000000",
-          "backgroundColor": "#d2d2d2"
+          "backgroundColor": "#d2d2d2",
+          "alarmBorder": true
         },
         "geometry": {
           "x": 0,

@@ -135,9 +135,6 @@ BOB_TO_QT_PROP: dict[str, str] = {
 }
 
 BOB_TO_QT_PROP_BY_TYPE: dict[str, dict[str, str | None]] = {
-    # action_button pv_name is tooltip/alarm-border metadata in Phoebus; the
-    # local-PV declarer (adapter) is the only consumer.
-    "action_button": {"pv_name": None},
     # bool_button: the runtime derives on/off from the readback alone, so the
     # adapter also copies `channel` to `readbackChannel`.
     "bool_button": {},
@@ -186,6 +183,7 @@ READBACK_COPY: dict[str, tuple[str, str]] = {
 # too: the adapter writes the flag as the node's ``alarmBorder``.
 ALARM_BORDER_TYPES: frozenset[str] = frozenset(
     {
+        "action_button",
         "textupdate",
         "textentry",
         "meter",
@@ -283,7 +281,11 @@ BOB_DEFAULTS: dict[str, dict[str, Any]] = {
     # (ActionButtonWidget, ComboWidget, ChoiceButtonWidget, RadioWidget,
     # ScaledSliderWidget). A bool_button's face shows its on/off colours here, so its
     # Button_Background default would not show and is left out.
-    "action_button": {"foreground_color": "Text", "background_color": "Button_Background"},
+    "action_button": {
+        "foreground_color": "Text",
+        "background_color": "Button_Background",
+        "border_alarm_sensitive": True,
+    },
     "combo": {"foreground_color": "Text", "background_color": "Button_Background", "border_alarm_sensitive": True},
     # ChoiceButtonWidget and RadioWidget are horizontal and take their items from an
     # enum channel unless set otherwise; a choice paints its selected button grey 200.
