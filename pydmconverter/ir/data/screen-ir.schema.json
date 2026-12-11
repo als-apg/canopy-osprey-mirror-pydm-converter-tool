@@ -149,6 +149,10 @@
             "enabled": {
               "description": "false disables the widget: it writes nothing, its actions don't run, and it is drawn faded. A macro string is expanded first. Default true.",
               "anyOf": [{ "type": "boolean" }, { "$ref": "#/$defs/MacroString" }]
+            },
+            "writePasswordHash": {
+              "description": "A password the viewer asks for before each write and each action of the widget, given as a salted hash; the password itself never appears in a screen. A speed bump, as in Phoebus, not access control.",
+              "$ref": "#/$defs/WritePasswordHash"
             }
           },
           "additionalProperties": { "$ref": "#/$defs/PropertyValue" }
@@ -158,6 +162,17 @@
         "rules": { "type": "array", "items": { "$ref": "#/$defs/Rule" } },
         "meta": { "$ref": "#/$defs/WidgetMeta" },
         "warnings": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "WritePasswordHash": {
+      "description": "A password as a salted hash. algorithm names how digest is computed; sha-256 is the lowercase hex SHA-256 of the UTF-8 bytes of salt followed by the password. A viewer that does not know the algorithm writes nothing from the widget.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "salt", "digest"],
+      "properties": {
+        "algorithm": { "type": "string", "minLength": 1 },
+        "salt": { "type": "string", "minLength": 1 },
+        "digest": { "type": "string", "pattern": "^[0-9a-f]+$" }
       }
     },
     "RulePvBinding": {

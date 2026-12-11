@@ -14,11 +14,11 @@ screen schema (`validate_screen_json`); it does not mint any of these contracts.
 - Screen IR schema version: `1.1` (accepts documents declaring `1.0` or `1.1`).
   The color-scheme schema is taken from canopy-spec v0.2.0 (`466fd0a`). ALS
   build: the screen-ir schema is taken from the ALS canopy-spec mirror
-  (`als-apg/canopy-osprey-mirror-spec`) at `429df16`, v0.2.0 plus the outside
-  `hoverLabelPlacement` values, `hoverLabelAlways`, `actionsOn` and the other
-  common node props (`alarmBorder`, `actionsAsMenu`, `confirmWrites`,
-  `confirmText`, `enabled`); re-vendor from slaclab/canopy-spec once a release
-  carries them.
+  (`als-apg/canopy-osprey-mirror-spec`) at `db3b9b0`, its 0.3.0 section: v0.2.0
+  plus the outside `hoverLabelPlacement` values, `hoverLabelAlways`, `actionsOn`,
+  `writePasswordHash` and the other common node props (`alarmBorder`,
+  `actionsAsMenu`, `confirmWrites`, `confirmText`, `enabled`); re-vendor from
+  slaclab/canopy-spec once a release carries them.
 - Canonical macro-name pattern: `^[A-Za-z][A-Za-z0-9_]*$` (accepts lowercase —
   PyDM/EDM sources author `${dev}`/`${signal}`).
 - Widget registry: **not vendored**. `widget-registry/*.json` holds only each
@@ -32,7 +32,7 @@ source repo. Sources are repo-relative (`<repo>: <path>`).
 
 | Vendored file | Source | sha256 |
 |---|---|---|
-| `screen-ir.schema.json` | `canopy-spec: screen-ir/screen-ir.schema.json` | `9a220ff1fa559c659dc648a48d7e314ad1301d48cae93f4288c4354f38ccdf79` |
+| `screen-ir.schema.json` | `canopy-spec: screen-ir/screen-ir.schema.json` | `f268c55603c3e11b087ca798bb6625cbaf0f0b2ad9936824a8c31588553aca1e` |
 | `canopy-color-scheme-1.schema.json` | `canopy-spec: screen-ir/color-scheme.schema.json` | `df8f1e22d28263ce19b7c7726a61d78e12c866c0ad92565fe279a75cc39f83ce` |
 | `schemes/canopy-default.json` | `canopy: src/canopy/core/data/canopy-default.json` | `0a8f403e70f0b9a5dc2eb9679da24f72f54209e19a8a9043d3de636e49ce810d` |
 
