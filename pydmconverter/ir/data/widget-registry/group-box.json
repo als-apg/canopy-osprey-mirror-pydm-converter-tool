@@ -3,6 +3,7 @@
   "qtMapping": { "class": "QGroupBox", "extends": "QWidget" },
   "qtPropMap": {
     "title": { "to": "title" },
-    "flat": { "to": "flat" }
+    "flat": { "to": "flat" },
+    "name": { "to": "name" }
   }
 }

@@ -103,6 +103,7 @@
         "type": "group-box",
         "props": {
           "title": "Hidden group",
+          "name": "Hidden group",
           "visible": false
         },
         "geometry": {

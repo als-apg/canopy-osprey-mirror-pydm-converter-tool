@@ -79,6 +79,8 @@ _OPEN_FILE = frozenset({"open_file", "OPEN_FILE"})
 _CLOSE_DISPLAY = frozenset({"close_display"})
 
 _ACTIONS_MACRO = frozenset({"$(actions)", "${actions}"})
+# Phoebus' ``$(actions)`` for a widget with no actions (``ActionInfos.toString``).
+_NO_ACTIONS = "No actions"
 
 COMMAND_WARNING = "{widget}: shell command carried as execute action; the web runtime does not run shell commands"
 SCRIPT_WARNING = "{widget}: script action written as run_script; the web runtime does not run scripts"
@@ -327,13 +329,17 @@ def _caption(action: BobAction) -> str:
 def action_button_label(widget: BobWidget) -> str:
     """The caption of an ``action_button``.
 
-    ``<text>`` absent or ``$(actions)`` -> the action descriptions joined with
+    ``<text>`` absent or ``$(actions)`` -> ``"No actions"`` when the widget has none
+    (Phoebus' ``ActionInfos.toString``), else the action descriptions joined with
     ``' / '``, an empty description falling back to the action's file or PV (Phoebus
-    shows "Choose 1 of N" for several actions; the joined list is a deliberate
-    deviation). Otherwise the authored text. Macros are normalised to ``${VAR}``.
+    shows "N actions" for several actions; the joined list is a deliberate
+    deviation). Otherwise the authored text, an empty ``<text></text>`` staying empty.
+    Macros are normalised to ``${VAR}``.
     """
     text = widget.props.get("text")
     if isinstance(text, str) and text.strip() not in _ACTIONS_MACRO:
         return normalize_macro_syntax(text)
+    if not widget.actions:
+        return _NO_ACTIONS
     captions = [_caption(action) for action in widget.actions]
     return normalize_macro_syntax(" / ".join(c for c in captions if c))

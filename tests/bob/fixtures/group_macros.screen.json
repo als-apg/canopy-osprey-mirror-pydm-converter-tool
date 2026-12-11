@@ -31,7 +31,8 @@
         "id": "w-002",
         "type": "group-box",
         "props": {
-          "title": "Pump DEV2"
+          "title": "Pump DEV2",
+          "name": "Pump DEV2"
         },
         "geometry": {
           "x": 10,
@@ -178,7 +179,8 @@
             "id": "w-009",
             "type": "group",
             "props": {
-              "layoutMode": "absolute"
+              "layoutMode": "absolute",
+              "name": "Nested"
             },
             "geometry": {
               "x": 178,

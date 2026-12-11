@@ -211,7 +211,7 @@ def test_prop_targets_exist_in_registry_qt_prop_map():
 
 def test_prop_lookup_overrides():
     assert bob_qt.qt_prop_for("textupdate", "pv_name") == "channel"
-    assert bob_qt.qt_prop_for("action_button", "pv_name") is None
+    assert bob_qt.qt_prop_for("action_button", "pv_name") == "channel"
     assert bob_qt.qt_prop_for("rectangle", "background_color") == "brushColor"
     assert bob_qt.qt_prop_for("label", "background_color") == "backgroundColor"
     assert bob_qt.qt_prop_for("led", "line_color") is None
@@ -246,7 +246,7 @@ def test_defaults_match_proposal():
         "show_units": True,
     }
     button_colors = {"foreground_color": "Text", "background_color": "Button_Background"}
-    assert bob_qt.BOB_DEFAULTS["action_button"] == button_colors
+    assert bob_qt.BOB_DEFAULTS["action_button"] == {**button_colors, "border_alarm_sensitive": True}
     assert bob_qt.BOB_DEFAULTS["combo"] == {**button_colors, "border_alarm_sensitive": True}
     assert bob_qt.BOB_DEFAULTS["choice"] == {
         **button_colors,

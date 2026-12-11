@@ -45,10 +45,10 @@ warnings:
   scheme or host (`$(F)` with `F=//host/x`) is refused as a file that does. An
   `action_button` with two or more actions and no `execute_as_one` (BOY: `hook_all`) is a menu in Phoebus, so it gets
   `actionsAsMenu: true`; each action keeps its `<description>` as the menu item's
-  name. Phoebus offers the actions of other widgets in their context menu; on a label,
-  readout, shape, picture, LED, byte monitor, progress bar or meter they become the
-  node's click actions (a menu when two or more, `confirmWrites` when one writes). A
-  writer or a container keeps its own click, so its actions are dropped with a warning.
+  name. Phoebus offers the actions of every other widget, a group's too, in its context
+  menu and runs none on a click; the node carries them with `actionsOn: "menu"`, rows at
+  the top of its right-click menu. A widget whose scripts were lowered to click actions
+  keeps those, and its own actions are dropped with a warning.
 - **Tier 2**: needs a script runtime. Any other script warns and is carried in
   `meta.comment` instead of being converted; so is the text of a script `execute` action.
 
@@ -61,10 +61,17 @@ then asks before every write of the node (its click actions and its own widget's
 cannot ask on one edge only, so a `bool_button` confirmed on push or release is
 confirmed on both, and a rule that switches the dialog leaves it always on; both warn.
 
-The runtime has no password, so a writing widget with a `password` becomes a read-only
-widget on the same channel (a `pv-label` readout; a `pv-led` for `bool_button` and
-`checkbox`), with a warning, and on an `action_button` the password drops the
-`write_pv` actions and keeps the others. `<enabled>false</enabled>` becomes the node's
+A widget with a `password` keeps its type and its actions and carries
+`writePasswordHash`: the SHA-256 of a salt and the password, never the password itself
+(the salt comes from the widget's name and place, so every conversion writes the same
+hash). The runtime asks for the password before every write and every action of the
+node, as Phoebus asks before every action of a button, then lets the write go on as any
+other, through the confirmation dialog and approval. Each such widget is named in a
+warning. Phoebus asks only where it shows the confirmation dialog; a password without the
+dialog is asked for all the same, with a second warning. A password written with a macro
+cannot be hashed here, so that widget is disabled, with a warning. Like Phoebus's, the
+password is a speed bump, not access control: anyone who can read the source file knows
+it. `<enabled>false</enabled>` becomes the node's
 `enabled: false`, and a rule on `enabled` lowers to an `enabled` rule (its default the
 static value); the runtime then disables the node: no write, no action, drawn faded.
 The runtime disables a node only on a literal `false`, so an `enabled` written with a
@@ -117,8 +124,8 @@ control read-only (a `pv-led`, warned), because the runtime cannot change one bi
   `local_pv_key`, the identity every writer/reader
   comparison uses; gateway-vs-local/simulated/computed scheme detection
   (`is_gateway_channel`, `NON_GATEWAY_SCHEMES`); and `plan_declarers`, which emits the
-  hidden `<widget>.init` declarer nodes for initializers that have no channel slot of
-  their own on their widget (e.g. an `action_button`'s `pv_name`).
+  hidden `<widget>.init` declarer nodes for initializers no mounted channel carries
+  (one named only in an action, rule or script, or on a hidden widget).
 - **`gates.py`** — the checks every value passes before it reaches the screen:
   `expression_allowed` (rule conditions, formula PVs, formula scripts), `web_url`
   (`open_webpage`) and `file_reference` (every file a display names).
@@ -178,7 +185,7 @@ control read-only (a `pv-led`, warned), because the runtime cannot change one bi
 2. **`BOB_TO_QT_PROP`** / **`BOB_TO_QT_PROP_BY_TYPE`** — Phoebus property name -> Qt
    property name. The by-type table overrides the generic table per widget type,
    including `None` entries that mean "deliberately not mapped" (e.g.
-   `action_button.pv_name`, `led.line_color`).
+   `led.line_color`).
 3. **`BOB_DEFAULTS`** / **`DISPLAY_BACKGROUND_DEFAULT`** — per-type values Phoebus does
    not serialise because they equal its own widget constructor defaults (a bare
    `rectangle` is `transparent: false, line_width: 3, line_color: #0000ff,

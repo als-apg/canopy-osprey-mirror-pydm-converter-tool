@@ -3,6 +3,7 @@
   "qtMapping": { "class": "QPushButton", "extends": "QAbstractButton" },
   "qtPropMap": {
     "text": { "to": "label" },
+    "channel": { "to": "readbackPV" },
     "actions": { "to": "actions" },
     "actionsAsMenu": { "to": "actionsAsMenu" },
     "fontSize": { "to": "fontSize" },

@@ -191,8 +191,7 @@ def test_context_named_table_used_when_no_explicit_table():
 _DECLARER_BUTTON = """
 <widget type="action_button" version="3.0.0">
   <name>B</name>
-  <pv_name>loc://flag&lt;VLong&gt;(0)</pv_name>
-  <actions><action type="write_pv"><pv_name>$(pv_name)</pv_name><value>1</value>
+  <actions><action type="write_pv"><pv_name>loc://flag&lt;VLong&gt;(0)</pv_name><value>1</value>
   <description>Go</description></action></actions>
 </widget>
 """

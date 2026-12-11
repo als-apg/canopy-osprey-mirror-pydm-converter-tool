@@ -25,6 +25,7 @@ it concerns.
 from __future__ import annotations
 
 import dataclasses
+import hashlib
 import logging
 import math
 import re
@@ -77,7 +78,13 @@ from pydmconverter.bob.multistate import led_states
 from pydmconverter.bob.navtabs import navtab_pages, navtab_props
 from pydmconverter.bob.parser import BobDisplay, BobRule, BobWidget, handed_macros, parse_bob, prop_text
 from pydmconverter.bob.rules import RuleContext, coerce_value, is_true, lower_rule
-from pydmconverter.bob.scripts import ScriptFileContext, build_writer_census, match_alarm_boilerplate, match_loc_formula
+from pydmconverter.bob.scripts import (
+    ScriptFileContext,
+    build_writer_census,
+    match_alarm_boilerplate,
+    match_group_switch,
+    match_loc_formula,
+)
 from pydmconverter.bob.stripchart import DEFAULT_SPAN_S, STRIPCHART_HISTORY_WARNING, time_span, trace_type
 from pydmconverter.bob.symbols import image_symbol, symbol_list, text_symbol
 from pydmconverter.bob.tabs import TABS_WARNING, tab_nodes, tab_props
@@ -251,20 +258,11 @@ _TOOLTIP_PV_NAME = re.compile(r"\$\(pv_name\)|\$\{pv_name\}")
 _TOOLTIP_VALUE = re.compile(r"\$\(pv_value\)|\$\{pv_value\}")
 _TOOLTIP_ACTIONS = re.compile(r"\$\(actions\)|\$\{actions\}")
 _TOOLTIP_BUILTIN = re.compile(r"\$[({](?:pv_name|pv_value|actions)[)}]")
-# Types that are not buttons whose actions (a context menu in Phoebus) run on a click on the
-# node. Not writers (a click sets the value), containers (a click on a child would run them
-# too) or the xyplot (a click works the plot).
-_CLICK_ACTION_TYPES = frozenset(
-    {"label", "textupdate", "rectangle", "ellipse", "polygon", "polyline", "arc", "picture", "led", "byte_monitor",
-     "progressbar", "meter"}
-)  # fmt: skip
-CLICK_ACTIONS_WARNING = (
-    "{widget}: actions run on a click (Phoebus offers them in the context menu); two or more are a menu, "
-    "and a write asks for confirmation"
-)
-ACTIONS_NOT_CARRIED_WARNING = "{widget}: actions dropped: a click on this {type} widget would also run them"
-# A writing widget the runtime cannot guard as the source does becomes this read-only
-# widget on the same channel: a value readout, or an LED for an on/off control.
+# A widget whose scripts were lowered to click actions cannot also offer menu actions in
+# its one action list.
+ACTIONS_NOT_CARRIED_WARNING = "{widget}: actions dropped: its scripts' actions run on a click"
+# A writer on a bit the runtime cannot address becomes this read-only widget on the
+# same channel: a value readout, or an LED for an on/off control.
 _READ_ONLY = ("PyDMLabel", "pv-label")
 _READ_ONLY_BY_TYPE = {
     "bool_button": ("PyDMSymbol", "pv-led"),
@@ -277,7 +275,18 @@ _READ_ONLY_BY_TYPE = {
 # Phoebus's writer leaves out and which reads and changes bit 0 alone, so such a writer
 # carries bit 0 when the file sets none.
 _BIT_TYPES = frozenset({"led", "bool_button", "checkbox", "slide_button"})
-WRITE_LOCK_WARNING = "{widget}: shown read-only: the source guards its writes with {guard}, which the runtime cannot"
+# A ``password`` is carried as ``writePasswordHash``: SHA-256 of a salt and the password,
+# never the password. The salt comes from the widget, so the output is the same on every
+# conversion and one password hashes apart on two widgets.
+PASSWORD_HASH_ALGORITHM = "sha-256"
+_PASSWORD_SALT_TAG = b"canopy write password\0"
+PASSWORD_WARNING = (
+    "{widget}: asks for its password before every write and action; the screen carries a hash of it, not the password"
+)
+PASSWORD_UNASKED_WARNING = (
+    "{widget}: Phoebus asks for it only with the confirmation dialog, which this widget does not show"
+)
+PASSWORD_MACRO_WARNING = "{widget}: disabled: its password is a macro, which cannot be hashed here"
 # The runtime changes one bit only for a ``bit`` it reads as 0 to 31, and writes nothing
 # for another (a macro that substitutes to something else); a literal bit it cannot
 # address has no Phoebus meaning it could keep, so that writer is shown read-only.
@@ -307,9 +316,6 @@ ENABLED_VALUE_WARNING = (
 _TRUE_TEXT = frozenset({"true", "yes", "1"})
 _FALSE_TEXT = frozenset({"false", "no", "0"})
 ENABLED_RULE_VALUE_WARNING = "{widget}: rule {rule!r} not carried: its enabled value {value!r} is not true or false"
-WRITE_ACTIONS_DROPPED_WARNING = (
-    "{widget}: write actions dropped: the source guards them with {guard}, which the runtime cannot"
-)
 # Named colour Phoebus paints a colour prop with when the widget has no value of its own.
 _RULE_COLOR_FALLBACK = {"background_color": "Background", "foreground_color": "Text"}
 # Phoebus polyline ``<arrows>``: 0 NONE, 1 FROM, 2 TO, 3 BOTH.
@@ -394,9 +400,14 @@ def _dedupe(messages: list[str]) -> list[str]:
 
 
 def _raw_props(widget: BobWidget) -> dict[str, Any]:
-    """Widget props as JSON-safe values for an ``unknown-widget`` ``originalProps``."""
+    """Widget props as JSON-safe values for an ``unknown-widget`` ``originalProps``.
+
+    A ``password`` is left out: a screen never holds one.
+    """
     out: dict[str, Any] = {"name": widget.name}
     for key, value in widget.props.items():
+        if key == "password":
+            continue
         out[key] = ET.tostring(value, encoding="unicode").strip() if isinstance(value, ET.Element) else value
     return out
 
@@ -548,14 +559,10 @@ class _WidgetLowering:
         for message in self.state.declarer_warnings.pop(self.name, []):
             self.warn(message)
 
-        guards = self._write_guards()
         bit, bad_bit = self._bit()
-        if not self.unknown and (guards or bad_bit) and widget.type in WRITER_TYPES:
+        if not self.unknown and bad_bit and widget.type in WRITER_TYPES:
             qt_class, registry_id = _READ_ONLY_BY_TYPE.get(widget.type, _READ_ONLY)
-            if guards:
-                self.warn(WRITE_LOCK_WARNING.format(widget=self.name, guard=" and ".join(guards)))
-            if bad_bit:
-                self.warn(BIT_LOCK_WARNING.format(widget=self.name, bit=prop_text(widget.props.get("bit")).strip()))
+            self.warn(BIT_LOCK_WARNING.format(widget=self.name, bit=prop_text(widget.props.get("bit")).strip()))
 
         if not self.unknown and widget.type not in ("navtabs", "tabs", "template"):
             self._props(registry_id)
@@ -564,7 +571,7 @@ class _WidgetLowering:
         self._rules(registry_id)
         unlowered_scripts = self._scripts(registry_id)
         self.enabled_script = any(_SETS_ENABLED_RE.search(script.text or "") for script in unlowered_scripts)
-        own_actions = self._guard_actions(lower_actions(widget, self.action_ctx), guards)
+        own_actions = lower_actions(widget, self.action_ctx)
         actions = own_actions + self._script_actions
         if widget.type == "action_button":
             self.qt_props["text"] = action_button_label(widget)
@@ -574,17 +581,19 @@ class _WidgetLowering:
             # A button that also carries script actions keeps running the list.
             if len(own_actions) >= 2 and not widget.actions_as_one and not self._script_actions:
                 self.qt_props["actionsAsMenu"] = True
-        elif own_actions and widget.type in _CLICK_ACTION_TYPES and not self.unknown:
-            self._click_actions(own_actions)
-            if self._script_actions:
-                self.qt_props["actions"] = self._script_actions
+        elif own_actions and not self.unknown and not self._script_actions:
+            # Phoebus lists them in the widget's context menu; a click runs none of them.
+            self.node_props["actions"] = own_actions
+            self.node_props["actionsOn"] = "menu"
         elif actions:
             self.qt_props["actions"] = actions
             if own_actions and not self.unknown:
                 self.warn(ACTIONS_NOT_CARRIED_WARNING.format(widget=self.name, type=widget.type))
 
-        self._confirm()
+        confirms = self._confirm()
         self._enabled()
+        if not self.unknown:
+            self._password(confirms)
         self._hover_label()
         self._system_references()
 
@@ -638,28 +647,32 @@ class _WidgetLowering:
         if "tooltip" in self.dropped_props:
             self.dropped_props.remove("tooltip")
 
-    def _click_actions(self, actions: list[dict]) -> None:
-        """Carry the actions of a widget that is not a button as the node's click actions.
+    def _password(self, confirms: bool) -> None:
+        """A ``password`` -> ``writePasswordHash``; the password itself is never written out.
 
-        Phoebus offers them in the widget's context menu, so the operator picks one; the
-        runtime runs a node's actions on a click. Two or more stay a menu to pick from,
-        and a write asks for confirmation, so a stray click never writes unasked.
+        The runtime asks for the password before every write and action of the node, then
+        lets the write go on as any other. Phoebus asks only where it shows the
+        confirmation dialog; a password without the dialog is asked for all the same
+        (warned). A password written with a macro cannot be hashed here, so the widget is
+        disabled (warned).
         """
-        self.node_props["actions"] = actions
-        if len(actions) >= 2:
-            self.node_props["actionsAsMenu"] = True
-        if any(action.get("type") == "write_pv" for action in actions):
-            self.node_props["confirmWrites"] = True
-        self.warn(CLICK_ACTIONS_WARNING.format(widget=self.name))
-
-    def _write_guards(self) -> list[str]:
-        """The guards the source puts on this widget's writes that the runtime cannot keep.
-
-        A ``password``: the runtime has no password prompt. Described for the warning.
-        """
-        if prop_text(self.widget.props.get("password")).strip():
-            return ["a password"]
-        return []
+        password = prop_text(self.widget.props.get("password")).strip()
+        if not password:
+            return
+        if has_macro(password):
+            self.node_props["enabled"] = False
+            self.warn(PASSWORD_MACRO_WARNING.format(widget=self.name))
+            return
+        identity = f"{self.name}\0{self.geometry}".encode()
+        salt = hashlib.sha256(_PASSWORD_SALT_TAG + identity).hexdigest()[:32]
+        self.node_props["writePasswordHash"] = {
+            "algorithm": PASSWORD_HASH_ALGORITHM,
+            "salt": salt,
+            "digest": hashlib.sha256((salt + password).encode()).hexdigest(),
+        }
+        self.warn(PASSWORD_WARNING.format(widget=self.name))
+        if not confirms:
+            self.warn(PASSWORD_UNASKED_WARNING.format(widget=self.name))
 
     def _bit(self) -> tuple[int | str | None, bool]:
         """The ``bit`` to carry (``None``: the whole value) and whether a writer cannot keep it.
@@ -688,18 +701,6 @@ class _WidgetLowering:
         if 0 <= bit <= _MAX_BIT:
             return bit, False
         return None, True
-
-    def _guard_actions(self, actions: list[dict], guards: list[str]) -> list[dict]:
-        """``actions`` without the ``write_pv`` actions a guard the runtime cannot keep covers.
-
-        The rest (opening a display, a web page) stay.
-        """
-        if not guards or not actions:
-            return actions
-        kept = [action for action in actions if action.get("type") != "write_pv"]
-        if len(kept) < len(actions):
-            self.warn(WRITE_ACTIONS_DROPPED_WARNING.format(widget=self.name, guard=" and ".join(guards)))
-        return kept
 
     def _enabled(self) -> None:
         """A static ``<enabled>false</enabled>`` -> the node's ``enabled: false``.
@@ -735,8 +736,10 @@ class _WidgetLowering:
             self.warn(ENABLED_VALUE_WARNING.format(widget=self.name, value=text))
         self.node_props["enabled"] = False
 
-    def _confirm(self) -> None:
+    def _confirm(self) -> bool:
         """``show_confirm_dialog`` -> ``confirmWrites`` (and ``confirm_message`` -> ``confirmText``).
+
+        Returns whether the node asks.
 
         The runtime asks before every write of the node: its click actions and its own
         widget's writes. It cannot tell a push from a release, so a bool_button that
@@ -749,7 +752,7 @@ class _WidgetLowering:
         raw = prop_text(props.get(key)).strip().lower()
         ruled = any(rule.prop_id == key for rule in self.widget.rules)
         if raw in _CONFIRM_OFF and not ruled:
-            return
+            return False
         self.node_props["confirmWrites"] = True
         message = normalize_macro_syntax(prop_text(props.get("confirm_message")).strip())
         if message:
@@ -758,6 +761,7 @@ class _WidgetLowering:
             self.warn(CONFIRM_RULE_WARNING.format(widget=self.name))
         elif raw in _CONFIRM_ONE_EDGE:
             self.warn(CONFIRM_EDGE_WARNING.format(widget=self.name, edge=_CONFIRM_ONE_EDGE[raw]))
+        return True
 
     def _visible(self) -> bool | str | None:
         """``False`` when ``<visible>false</visible>`` is the widget's static visibility.
@@ -1067,10 +1071,11 @@ class _WidgetLowering:
 
     def _embedded(self, props: dict[str, Any]) -> None:
         self._file_prop(props, "file", "filename", screen_file)
-        group = prop_text(props.get("group_name")).strip()
-        if group and "filename" in self.qt_props:
-            file = prop_text(props.get("file")).strip()
-            self.warn(f"{self.name}: shows all of {file}; Phoebus shows only the widgets in its group {group}")
+        # The viewer shows only the named top-level group of the embedded screen, or the
+        # whole screen when it has no such group, as Phoebus does.
+        group = normalize_macro_syntax(prop_text(props.get("group_name")).strip())
+        if group:
+            self.qt_props["group"] = group
         # Phoebus expands the embedded display with the widget's effective macros: the
         # group scope, then the widget's own (EmbeddedDisplayRepresentationUtil).
         macros = handed_macros(self.widget, self.widget.macros)
@@ -1320,6 +1325,8 @@ class _WidgetLowering:
         for script in self.widget.scripts:
             before = len(self.warnings)
             spec = match_alarm_boilerplate(script, self.widget, self.rule_ctx, registry_id=registry_id)
+            if spec is None and self.widget.type == "embedded":
+                spec = match_group_switch(script, prop_text(self.widget.props.get("group_name")).strip())
             if spec is not None:
                 self.rules.append(spec)
                 continue

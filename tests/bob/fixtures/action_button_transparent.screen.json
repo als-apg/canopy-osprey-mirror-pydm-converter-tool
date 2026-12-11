@@ -32,6 +32,7 @@
         "type": "regular-button",
         "props": {
           "label": "Go",
+          "readbackPV": "SR:GO",
           "actions": [
             {
               "type": "write_pv",
@@ -43,7 +44,8 @@
           "fontSize": 14,
           "foregroundColor": "#000000",
           "backgroundColor": "#d2d2d2",
-          "transparent": true
+          "transparent": true,
+          "alarmBorder": true
         },
         "geometry": {
           "x": 0,
@@ -57,9 +59,11 @@
         "type": "regular-button",
         "props": {
           "label": "Go",
+          "readbackPV": "SR:GO",
           "fontSize": 14,
           "foregroundColor": "#000000",
-          "backgroundColor": "#d2d2d2"
+          "backgroundColor": "#d2d2d2",
+          "alarmBorder": true
         },
         "geometry": {
           "x": 0,

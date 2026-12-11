@@ -324,7 +324,7 @@ def test_xyplot_axis_title_macro_and_absent_title():
 
 def test_groups_by_style():
     box, title, line, none = _children("groups")
-    assert (box["type"], box["props"]) == ("group-box", {"title": "Box"})
+    assert (box["type"], box["props"]) == ("group-box", {"title": "Box", "name": "Box"})
     child = box["children"][0]["geometry"]
     assert (child["x"], child["y"]) == (128, 128)  # (100,100) + 18 inset + (10,10)
     # style 1 with a 10 pt font: i = 2 + int(12) = 14 -> inset (1, 15)
@@ -542,8 +542,8 @@ def test_typed_reader_retargeted_and_no_reader_warning():
 # Actions, declarers, formula PVs, meta
 # --------------------------------------------------------------------------
 def test_actions_fixture():
-    declarer, button = _children("actions")
-    assert declarer["props"] == {"pv": "loc://target?type=int&init=3"}
+    (button,) = _children("actions")  # the button's own channel declares the local PV
+    assert button["props"]["readbackPV"] == "loc://target?type=int&init=3"
     actions = button["props"]["actions"]
     assert actions[0] == {
         "type": "write_pv",
@@ -600,6 +600,36 @@ def test_action_button_without_text_uses_descriptions():
     first, second = _children("action_button_no_text")
     assert first["props"]["label"] == "Open A / b.bob"
     assert second["props"]["label"] == "SR:X"
+
+
+def _button(extra: str) -> dict:
+    """The one node an ``action_button`` with an ``open_display`` action converts to."""
+    body = (
+        '<widget type="action_button" version="2.0.0"><name>B</name><text>Reset</text>'
+        + extra
+        + '<actions><action type="open_display"><file>d.bob</file><target>tab</target></action></actions></widget>'
+    )
+    wire = to_wire_dict(convert_bytes(_display(body), kind="bob"))
+    assert validate_screen_json(wire) == []
+    return wire["root"]["children"]
+
+
+def test_action_button_pv_is_its_readback_with_the_alarm_border():
+    (button,) = _button("<pv_name>DEV:$(M)</pv_name>")
+    assert button["type"] == "regular-button"
+    assert button["props"]["readbackPV"] == "DEV:${M}"
+    assert button["props"]["alarmBorder"] is True
+    assert button["props"]["actions"] == [{"type": "open_display", "file": "d.screen.json", "target": "tab"}]
+
+
+def test_action_button_border_alarm_sensitive_false_turns_the_border_off():
+    (button,) = _button("<pv_name>DEV:A</pv_name><border_alarm_sensitive>false</border_alarm_sensitive>")
+    assert button["props"]["alarmBorder"] is False
+
+
+def test_action_button_local_pv_initializer_stays_on_the_button():
+    (button,) = _button("<pv_name>loc://flag&lt;VLong&gt;(0)</pv_name>")
+    assert button["props"]["readbackPV"] == "loc://flag?type=int&init=0"
 
 
 def test_formula_pvs():

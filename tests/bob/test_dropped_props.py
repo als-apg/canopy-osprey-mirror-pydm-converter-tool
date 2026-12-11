@@ -40,7 +40,7 @@ def _only(data: bytes) -> WidgetNode:
     return nodes[0]
 
 
-def test_action_button_tooltip_and_border_alarm_sensitive_are_recorded():
+def test_action_button_default_tooltip_is_recorded_and_its_border_flag_carried():
     node = _only(
         _display(
             '<widget type="action_button" version="2.0.0"><name>B</name><pv_name>X:Y</pv_name>'
@@ -48,7 +48,8 @@ def test_action_button_tooltip_and_border_alarm_sensitive_are_recorded():
         )
     )
     assert "tooltip" in node.dropped_props
-    assert "border_alarm_sensitive" in node.dropped_props
+    assert "border_alarm_sensitive" not in node.dropped_props
+    assert node.props["alarmBorder"] is False
 
 
 def test_xyplot_show_legend_and_x_axis_are_consumed_not_dropped():
