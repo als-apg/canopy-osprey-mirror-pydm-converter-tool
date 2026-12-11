@@ -31,7 +31,7 @@
         "id": "w-002",
         "type": "pv-label",
         "props": {
-          "pv": "loc://testtriggercolorcode?type=int&init=1"
+          "pv": "loc://testtriggercolorcode<VLong>(1)"
         },
         "geometry": {
           "x": 0,
@@ -48,7 +48,7 @@
           "actions": [
             {
               "type": "write_pv",
-              "pvName": "loc://testtriggercolorcode?type=int&init=1",
+              "pvName": "loc://testtriggercolorcode<VLong>(1)",
               "value": "2",
               "description": "Set 2"
             }

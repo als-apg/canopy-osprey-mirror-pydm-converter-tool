@@ -543,11 +543,11 @@ def test_typed_reader_retargeted_and_no_reader_warning():
 # --------------------------------------------------------------------------
 def test_actions_fixture():
     (button,) = _children("actions")  # the button's own channel declares the local PV
-    assert button["props"]["readbackPV"] == "loc://target?type=int&init=3"
+    assert button["props"]["readbackPV"] == "loc://target<VLong>(3)"
     actions = button["props"]["actions"]
     assert actions[0] == {
         "type": "write_pv",
-        "pvName": "loc://target?type=int&init=3",
+        "pvName": "loc://target<VLong>(3)",
         "value": "1",
         "description": "Write own",
     }
@@ -584,14 +584,14 @@ def test_hidden_declarer_is_first_root_child(name):
     assert declarer["type"] == "pv-label"
     geometry = declarer["geometry"]
     assert (geometry["width"], geometry["height"]) == (0, 0)
-    assert "&init=" in declarer["props"]["pv"]
+    assert declarer["props"]["pv"].endswith(")")
     assert "visible" not in declarer["props"]
     assert all(not n.get("warnings") for n in nodes)
 
 
 def test_declarer_reader_stays_short_form():
     declarer, button, reader = _children("declarers_reader")
-    assert declarer["props"]["pv"] == "loc://testtriggercolorcode?type=int&init=1"
+    assert declarer["props"]["pv"] == "loc://testtriggercolorcode<VLong>(1)"
     assert button["type"] == "regular-button"
     assert reader["props"]["pv"] == "loc://testtriggercolorcode"
 
@@ -629,7 +629,7 @@ def test_action_button_border_alarm_sensitive_false_turns_the_border_off():
 
 def test_action_button_local_pv_initializer_stays_on_the_button():
     (button,) = _button("<pv_name>loc://flag&lt;VLong&gt;(0)</pv_name>")
-    assert button["props"]["readbackPV"] == "loc://flag?type=int&init=0"
+    assert button["props"]["readbackPV"] == "loc://flag<VLong>(0)"
 
 
 def test_formula_pvs():
@@ -655,7 +655,7 @@ def test_formula_pvs():
     for node in nodes:
         for key in ("pv",):
             value = node["props"].get(key, "")
-            assert not value.startswith("=") and "<V" not in value
+            assert not value.startswith("=") and "?type=" not in value
 
 
 def test_input_widgets_keep_their_pv():
@@ -667,7 +667,7 @@ def test_input_widgets_keep_their_pv():
     """
     wire = _wire("writer_pvs")
     declarer, calc, typed, readback, entry, button, formula_readback = wire["root"]["children"]
-    assert declarer["props"]["pv"] == "loc://typed?type=float&init=0"  # the script's initializer, declared once
+    assert declarer["props"]["pv"] == "loc://typed<VDouble>(0)"  # the script's initializer, declared once
     assert typed["type"] == "pv-text-input" and typed["props"]["pv"] == "loc://typed"
     assert readback["props"]["pv"] == "loc://typed"
     assert any("has another writer: textentry Typed" in w for w in calc["warnings"])
@@ -722,10 +722,10 @@ def test_hidden_holder_of_a_local_pv_initializer_gets_a_declarer():
     data = f'<?xml version="1.0" encoding="UTF-8"?>\n<display version="2.0.0"><name>D</name>{body}</display>'.encode()
     wire = to_wire_dict(convert_bytes(data, kind="bob"))
     declarers = [node for node in wire["root"]["children"] if node["geometry"]["width"] == 0]
-    assert [node["props"]["pv"] for node in declarers] == ["loc://x?type=float&init=5", "loc://y?type=float&init=7"]
+    assert [node["props"]["pv"] for node in declarers] == ["loc://x<VDouble>(5)", "loc://y<VDouble>(7)"]
     assert all("visible" not in node["props"] for node in declarers)
     shown = wire["root"]["children"][-1]
-    assert shown["props"]["pv"] == "loc://z?type=float&init=9"  # a visible holder keeps its own initializer
+    assert shown["props"]["pv"] == "loc://z<VDouble>(9)"  # a visible holder keeps its own initializer
 
 
 def test_local_pv_initializers():
@@ -734,7 +734,7 @@ def test_local_pv_initializers():
     assert array["warnings"] == ["Array: local PV type VDoubleArray not supported"]
     assert untyped["warnings"] == ["Array untyped: array local PV initializer not supported"]
     assert table["warnings"] == ["Table: local PV type VTable not supported"]
-    assert typed["props"]["pv"] == "loc://n?type=float&init=1.5"
+    assert typed["props"]["pv"] == "loc://n<VDouble>(1.5)"
 
 
 def test_meta_comment_join_and_typeid_variant():
@@ -752,11 +752,11 @@ def test_meta_comment_join_and_typeid_variant():
 
 
 def test_every_pv_is_emitted_clean():
-    """No emitted pv string keeps Phoebus local-PV syntax or a formula prefix."""
+    """No emitted pv string keeps a formula prefix; a Phoebus local keeps the Phoebus form."""
     for name in FIXTURE_NAMES:
         text = to_json(_convert(name))
         assert '"pv": "=' not in text, name
-        assert "<V" not in text, name
+        assert "?type=" not in text, name
 
 
 def test_transparent_buttons_carry_transparent_prop():

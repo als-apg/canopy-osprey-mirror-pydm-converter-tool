@@ -1,10 +1,11 @@
 """Phoebus local-PV URL handling for the ``.bob`` front-end.
 
 Phoebus declares a local PV inline in its URL: ``loc://name<VType>(initial)``.
-Canopy's ``LocalPVService`` takes the same information as a query string,
-``loc://name?type=<t>&init=<v>``. This module rewrites the former into the latter,
-provides the one identity key every writer/reader comparison uses, and tells
-gateway channels apart from the local/simulated/computed schemes.
+Canopy's ``LocalPVService`` reads that form natively and gives it Phoebus' display (a
+number with 3 fraction digits), so it is kept. This module normalises it to the form
+Phoebus would accept with the type written out, provides the one identity key every
+writer/reader comparison uses, and tells gateway channels apart from the
+local/simulated/computed schemes.
 """
 
 from __future__ import annotations
@@ -31,15 +32,16 @@ __all__ = [
 ]
 
 # Phoebus ``ValueHelper.parseType``: the first of these names the type holds, in any
-# case (``<vdouble>``, ``<long>``); ``None`` is a type Canopy's local PVs do not have.
+# case (``<vdouble>``, ``<long>``), with the VType written for it; ``None`` is a type
+# the conversion does not carry.
 _PHOEBUS_TYPES: tuple[tuple[str, str | None], ...] = (
     ("doublearray", None),
-    ("double", "float"),
+    ("double", "VDouble"),
     ("stringarray", None),
-    ("string", "str"),
+    ("string", "VString"),
     ("enum", None),
-    ("long", "int"),
-    ("int", "int"),
+    ("long", "VLong"),
+    ("int", "VInt"),
     ("boolean", None),
     ("table", None),
 )
@@ -142,17 +144,17 @@ def _number(value: str) -> str | None:
 
 
 def rewrite_local_pv(url: str, warn: Callable[[str], None], *, widget: str | None = None) -> str:
-    """Rewrite a Phoebus ``loc://name<VType>(v)`` URL into Canopy's query form.
+    """Normalise a Phoebus ``loc://name<VType>(v)`` URL; the Phoebus form is kept.
 
-    ``loc://name<VType>(v)`` -> ``loc://name?type=<t>&init=<v>``; ``loc://name<VType>``
-    -> ``loc://name?type=<t>``. The type is read as Phoebus reads it: leniently
-    (``<vdouble>``, ``<long>``), and without one a quoted value is a string and anything
-    else a double (``0x10`` is 16). Quotes around the value are stripped; the value is
-    kept as written, since the runtime does not percent-decode it, except for ``&``,
-    which would end it (warned). Unmapped types, array (comma-separated) initializers and
-    a number Phoebus cannot read call ``warn`` and yield the bare ``loc://name``.
-    ``sim://``, plain ``loc://`` and every other URL pass through unchanged. No
-    ``<VType>`` survives.
+    The type is read as Phoebus reads it, leniently (``<vdouble>``, ``<long>``), and
+    written by its VType name (``<VDouble>``); without one, a quoted value is a
+    ``VString`` and anything else a ``VDouble``, and that type is written out. A number
+    is written as the runtime reads it (``0x10`` is 16, spaces trimmed); a string is kept
+    as written, quotes and all. The runtime reads the form verbatim, so nothing is
+    escaped. ``loc://a(1)`` -> ``loc://a<VDouble>(1)``, ``loc://a<long>`` ->
+    ``loc://a<VLong>``. An unsupported type, an array (comma-separated) initializer and a
+    number Phoebus cannot read call ``warn`` and yield the bare ``loc://name``.
+    ``sim://``, plain ``loc://``, the query form and every other URL pass through.
 
     ``warn`` receives the message; when ``widget`` is given it is prefixed as
     ``"<widget>: "``.
@@ -176,7 +178,7 @@ def rewrite_local_pv(url: str, warn: Callable[[str], None], *, widget: str | Non
             return bare
 
     if init is None:
-        return f"{bare}?type={local_type}"
+        return f"{bare}<{local_type}>"
 
     if len(_split_top_level_commas(init)) > 1:
         warn(f"{prefix}array local PV initializer not supported")
@@ -185,17 +187,14 @@ def rewrite_local_pv(url: str, warn: Callable[[str], None], *, widget: str | Non
     value, quoted = _unquote(init)
     if local_type is None:
         # Phoebus ``ValueHelper``: a quoted value is a string, anything else a double.
-        local_type = "str" if quoted else "float"
-    if local_type != "str":
-        number = _number(value)
-        if number is None:
-            warn(f"{prefix}local PV initial value {value!r} is not a number; Phoebus does not create the PV")
-            return bare
-        value = number
-    if "&" in value:
-        warn(f"{prefix}local PV initial value {value!r} holds '&'; the runtime shows it as %26")
-        value = value.replace("&", "%26")
-    return f"{bare}?type={local_type}&init={value}"
+        local_type = "VString" if quoted else "VDouble"
+    if local_type == "VString":
+        return f"{bare}<{local_type}>({init})"
+    number = _number(value)
+    if number is None:
+        warn(f"{prefix}local PV initial value {value!r} is not a number; Phoebus does not create the PV")
+        return bare
+    return f"{bare}<{local_type}>({number})"
 
 
 def _is_initializer(url: object) -> bool:
@@ -259,14 +258,14 @@ def plan_declarers(
     """Hidden declarer nodes for local-PV initializers no channel carries.
 
     Canopy's ``LocalPVService`` initialises a local PV on the first *declaring
-    subscribe* (a channel carrying ``?type=&init=``), never on a ``write_pv`` put.
+    subscribe* (a channel carrying ``(v)``), never on a ``write_pv`` put.
     An initializer that is a widget's own ``pv_name`` on a type whose registry entry
     has a ``channel`` (an ``action_button``'s too, as its ``readbackPV``) stays there
     (the adapter rewrites it in place). Any other initializer — one on a widget that
     is statically hidden (``<visible>false</visible>`` on it or a group above it, so
     the runtime never mounts it), or a ``loc://n<T>(v)`` named in an action, rule or
     script — becomes a 0x0 ``pv-label`` declarer named ``<widget>.init`` with
-    ``channel = loc://name?type=<t>&init=<v>``. There is no ``visible`` prop (hiding
+    ``channel = loc://name<VType>(v)``. There is no ``visible`` prop (hiding
     would unmount it) and no warning.
 
     ``widgets`` is walked recursively in document order (``$(pv_name)`` already
@@ -292,7 +291,7 @@ def plan_declarers(
                 continue
             declared.add(key)
             rewritten = rewrite_local_pv(url, report, widget=widget.name)
-            if "&init=" not in rewritten:
+            if not _is_initializer(rewritten):
                 continue
             name = f"{widget.name}.init"
             declarers.append(

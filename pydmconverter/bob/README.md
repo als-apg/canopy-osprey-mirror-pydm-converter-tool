@@ -119,8 +119,9 @@ control read-only (a `pv-led`, warned), because the runtime cannot change one bi
   the style- and font-dependent inset ported from Phoebus's
   `GroupRepresentation.updateChanges`, and the style -> `group-box`/`group` target
   choice.
-- **`local_pv.py`** — Phoebus local-PV URL handling: `loc://name<VType>(v)` ->
-  `loc://name?type=<t>&init=<v>`, typed as Phoebus types it (a double unless quoted);
+- **`local_pv.py`** — Phoebus local-PV URL handling: `loc://name<VType>(v)` is kept,
+  with the type written out as Phoebus reads it (`<vdouble>` is `<VDouble>`; without
+  one, a double unless quoted), so the runtime shows it as Phoebus does;
   `local_pv_key`, the identity every writer/reader
   comparison uses; gateway-vs-local/simulated/computed scheme detection
   (`is_gateway_channel`, `NON_GATEWAY_SCHEMES`); and `plan_declarers`, which emits the

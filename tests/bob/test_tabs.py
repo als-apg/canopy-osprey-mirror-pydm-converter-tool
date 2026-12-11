@@ -145,4 +145,4 @@ def test_a_local_initializer_on_a_hidden_page_gets_a_declarer():
     root = _wire(data)["root"]["children"]
     # Page 0 is not shown at load (active_tab 1), so its widget cannot declare the PV.
     assert root[0]["type"] == "pv-label"
-    assert root[0]["props"]["pv"] == "loc://mode?type=int&init=3"
+    assert root[0]["props"]["pv"] == "loc://mode<VLong>(3)"

@@ -89,7 +89,7 @@ def test_write_pv_own_pv_name_local_carries_type_and_init():
         '<action type="write_pv"><pv_name>$(pv_name)</pv_name><value>0</value></action>',
         extra="<pv_name>loc://trig&lt;VLong&gt;(1)</pv_name>",
     )
-    assert out == [{"type": "write_pv", "pvName": "loc://trig?type=int&init=1", "value": "0"}]
+    assert out == [{"type": "write_pv", "pvName": "loc://trig<VLong>(1)", "value": "0"}]
     assert ctx.warnings == []
 
 

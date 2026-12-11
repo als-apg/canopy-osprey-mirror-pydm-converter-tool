@@ -11,13 +11,14 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from dataclasses import dataclass
 from typing import Any
 
 from pydmconverter.ir.registry import VendoredRegistry
 
-#: Phoebus local-PV VType -> the viewer's ``loc://name?type=`` value.
-LOCAL_TYPES = {"VDouble": "float", "VLong": "int", "VInt": "int", "VString": "str"}
+#: A viewer local PV in the Phoebus form: ``loc://name<VType>(init)``, both groups optional.
+_VIEWER_LOCAL = re.compile(r"^loc://(?P<name>[^<(]*)(?:<(?P<vtype>[^>]*)>)?(?:\((?P<init>.*)\))?$", re.DOTALL)
 
 #: The position and size compared, in the display's pixels relative to the parent.
 GEOMETRY = ("x", "y", "width", "height")
@@ -50,29 +51,37 @@ def phoebus_local(local: dict[str, Any]) -> tuple:
     if "error" in local:
         return ("loc-error", local["error"])
     typed, init = local["typed"], local["init"]
-    kind = LOCAL_TYPES.get(local["type"], local["type"]) if typed or init is not None else None
+    kind = local["type"] if typed or init is not None else None
     return ("loc", local["name"], kind, init)
 
 
+def _unquote(text: str) -> tuple[str, bool]:
+    text = text.strip()
+    if len(text) >= 2 and text[0] == text[-1] and text[0] in "\"'":
+        return text[1:-1], True
+    return text, False
+
+
 def viewer_local(url: str) -> tuple:
-    """A viewer local PV as ``("loc", name, type, init)``, read as the SDK's ``LocalPVService``
-    reads ``loc://name?type=&init=``: the query is not percent-decoded, and ``init`` is a
-    number unless the type is ``str`` or the text is not a finite number."""
-    rest = url[len("loc://") :]
-    name, _, query = rest.partition("?")
-    fields: dict[str, str] = {}
-    for pair in query.split("&") if query else []:
-        key, eq, value = pair.partition("=")
-        if eq:
-            fields[key] = value
-    init: Any = fields.get("init")
-    if init is not None and fields.get("type") != "str":
-        try:
-            number = float(init)
-        except ValueError:
-            number = math.nan
-        init = number if math.isfinite(number) and init.strip() != "" else init
-    return ("loc", name, fields.get("type"), init)
+    """A viewer local PV as ``("loc", name, VType, init)``, read as the SDK's
+    ``LocalPVService`` reads the Phoebus form ``loc://name<VType>(init)``: verbatim, a
+    ``VString`` initializer unquoted, any other a number unless it is quoted or not a
+    finite number. The conversion writes every initialized local with its VType."""
+    match = _VIEWER_LOCAL.match(url)
+    if match is None:
+        return ("loc", url[len("loc://") :], None, None)
+    vtype, raw = match.group("vtype"), match.group("init")
+    init: Any = None
+    if raw is not None:
+        text, quoted = _unquote(raw)
+        init = text
+        if vtype != "VString" and not quoted and text:
+            try:
+                number = float(text)
+            except ValueError:
+                number = math.nan
+            init = number if math.isfinite(number) else text
+    return ("loc", match.group("name"), vtype, init)
 
 
 def _phoebus_pvs(record: dict[str, Any]) -> set:

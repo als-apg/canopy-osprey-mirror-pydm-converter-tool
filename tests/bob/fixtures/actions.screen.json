@@ -32,11 +32,11 @@
         "type": "regular-button",
         "props": {
           "label": "Go",
-          "readbackPV": "loc://target?type=int&init=3",
+          "readbackPV": "loc://target<VLong>(3)",
           "actions": [
             {
               "type": "write_pv",
-              "pvName": "loc://target?type=int&init=3",
+              "pvName": "loc://target<VLong>(3)",
               "value": "1",
               "description": "Write own"
             },

@@ -27,9 +27,6 @@ ALLOWED: dict[tuple[str, str, str], str] = {
     ("local_forms", "word", "pvs"): (
         "Phoebus refuses loc://word(abc) (not a number); the conversion warns and keeps the plain local PV"
     ),
-    ("local_forms", "ampersand", "pvs"): (
-        "the runtime reads loc://name?init= without percent-decoding, so '&' can only be carried as %26 (warned)"
-    ),
     ("system", "env_var", "text"): _SYSTEM,
     ("system", "system_property", "text"): _SYSTEM,
     ("sim_passthrough", "pva", "pvs"): "the IR's channel is the PV name; the gateway picks the protocol",
