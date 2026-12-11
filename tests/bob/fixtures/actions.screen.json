@@ -102,6 +102,10 @@
               "description": "Shell 2"
             },
             {
+              "type": "run_script",
+              "description": "Jython"
+            },
+            {
               "type": "open_webpage",
               "url": "https://example.org",
               "description": "Web"
@@ -131,7 +135,7 @@
           "Buttons: open_display target legacy.opi is a legacy .opi that no converter produces",
           "Buttons: open_display with no file",
           "Buttons: shell command carried as execute action; the web runtime does not run shell commands",
-          "Buttons: execute action needs the script runtime (tier 2); carried, not emitted"
+          "Buttons: script action written as run_script; the web runtime does not run scripts"
         ]
       }
     ]

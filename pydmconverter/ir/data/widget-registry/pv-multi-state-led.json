@@ -9,6 +9,8 @@
     "square": { "to": "square" },
     "lineColor": { "to": "lineColor" },
     "foregroundColor": { "to": "foregroundColor" },
-    "fontSize": { "to": "fontSize" }
+    "fontSize": { "to": "fontSize" },
+    "fontWeight": { "to": "fontWeight" },
+    "fontStyle": { "to": "fontStyle" }
   }
 }

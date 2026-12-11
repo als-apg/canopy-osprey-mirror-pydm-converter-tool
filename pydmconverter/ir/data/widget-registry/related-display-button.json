@@ -6,6 +6,8 @@
     "text": { "to": "label" },
     "macros": { "to": "macros" },
     "openInNewWindow": { "to": "openInNewWindow" },
-    "fontSize": { "to": "fontSize" }
+    "fontSize": { "to": "fontSize" },
+    "fontWeight": { "to": "fontWeight" },
+    "fontStyle": { "to": "fontStyle" }
   }
 }

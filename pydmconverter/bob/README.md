@@ -25,7 +25,9 @@ warnings:
 - **Tier 1**: actions. A widget's `<actions>` (`open_display`, `write_pv`, `command`,
   `open_webpage`, `open_file`, `close_display`) become the Screen Builder's
   `props.actions`. `command` is carried as `execute` with a warning: the web runtime
-  does not run shell commands. An `open_webpage` URL that is not `http`, `https` or
+  does not run shell commands. A script `execute` action is written as `run_script`
+  (with its `file` unless the script is embedded), also with a warning, so the widget
+  still says what it would do; the runtime refuses it. An `open_webpage` URL that is not `http`, `https` or
   relative (a protocol-relative `//host/...` is neither) is dropped with a warning; so
   is any file a display names (`open_file`,
   `open_display`, embedded/picture files, button images, `file` rule values) that is
@@ -47,8 +49,8 @@ warnings:
   menu and runs none on a click; the node carries them with `actionsOn: "menu"`, rows at
   the top of its right-click menu. A widget whose scripts were lowered to click actions
   keeps those, and its own actions are dropped with a warning.
-- **Tier 2**: needs a script runtime. Any other script or `execute` action warns and is
-  carried in `meta.comment` instead of being converted.
+- **Tier 2**: needs a script runtime. Any other script warns and is carried in
+  `meta.comment` instead of being converted; so is the text of a script `execute` action.
 
 ### Write guards
 
@@ -142,7 +144,7 @@ control read-only (a `pv-led`, warned), because the runtime cannot change one bi
   file-wide sole-writer check the loc-formula matcher needs.
 - **`actions.py`** — lowers a widget's `<actions>` list into the Screen Builder's
   `props.actions` shape (`open_display`, `write_pv`, `command`/`execute`,
-  `open_webpage`, `open_file`, `close_display`).
+  `execute`/`run_script`, `open_webpage`, `open_file`, `close_display`).
 - **`tabs.py`** — `tabs` widgets: the tab container's props and one group per page
   (see table 1 below).
 - **`multistate.py`** — `multi_state_led` widgets: the `states` list (value, label,
@@ -202,7 +204,12 @@ control read-only (a `pv-led`, warned), because the runtime cannot change one bi
    box from the points' bounding box in the adapter.
    **`DEFAULT_FONT_SIZES`** gives the font size when `<font>` is absent: 14, Phoebus's
    named font "Default", on every type that has a font. It is written only where the
-   IR type has a `fontSize`; the IR carries no font family or style.
+   IR type has a `fontSize`. A `BOLD`, `ITALIC` or `BOLD_ITALIC` style becomes
+   `fontWeight: "bold"` and `fontStyle: "italic"` on the IR types that take them (not
+   the `tabs` headers); the IR carries no font family.
+   A `label` (and a `text-symbol`) writes `verticalAlign` unless its text block is
+   centred (Phoebus defaults: `top` for a label, middle for a text symbol) and
+   `wordWrap: true` unless `wrap_words` is false.
 5. **`GROUP_INSET`** — child-origin inset per Phoebus group `<style>` (0 GROUP_BOX, 1
    TITLE, 2 LINE, 3 NONE), a direct port of Phoebus's
    `GroupRepresentation.updateChanges`.

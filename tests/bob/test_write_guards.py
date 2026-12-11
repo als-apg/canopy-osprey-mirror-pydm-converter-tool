@@ -98,6 +98,33 @@ def test_a_password_keeps_every_action_and_carries_its_hash():
     assert "1234" not in json.dumps(button)
 
 
+def test_a_password_on_a_script_only_button_keeps_the_script_and_its_guard():
+    # As the reboot buttons of the control-room screens: one embedded script, a dialog
+    # and a password. The script is carried as run_script, which the runtime does not run;
+    # the guard stays with it, so a runtime that ran it would still ask.
+    script = (
+        '<actions execute_as_one="true"><action type="execute"><script file="EmbeddedPy">'
+        "<text>PVUtil.writePV('Dev:Power', 2, 1000)</text></script>"
+        "<description>Power off and on</description></action></actions>"
+    )
+    (button,) = _nodes(
+        _button(
+            "<show_confirm_dialog>true</show_confirm_dialog><confirm_message>Reboot?</confirm_message>"
+            "<password>1234</password>",
+            actions=script,
+        )
+    )
+    props = button["props"]
+    assert button["type"] == "regular-button"
+    assert props["actions"] == [{"type": "run_script", "description": "Power off and on"}]
+    assert "actionsAsMenu" not in props and "actionsOn" not in props
+    assert props["confirmWrites"] is True and props["confirmText"] == "Reboot?"
+    assert props["writePasswordHash"]["digest"] == _digest(props, "1234")
+    assert any("written as run_script" in w for w in button["warnings"])
+    assert any(w.startswith("Reset: asks for its password") for w in button["warnings"])
+    assert "1234" not in json.dumps(button)
+
+
 def test_a_password_on_a_bool_button_keeps_it_a_button():
     (button,) = _nodes(
         '<widget type="bool_button"><name>B</name><pv_name>Dev:On</pv_name><password>x</password>'

@@ -115,7 +115,7 @@ BOB_TO_QT_PROP: dict[str, str] = {
     "background_color": "backgroundColor",
     "line_color": "penColor",
     "line_width": "penWidth",
-    "font": "fontSize",  # font size only
+    "font": "fontSize",  # the size; the adapter adds fontWeight/fontStyle
     "horizontal_alignment": "alignment",
     "format": "displayFormat",
     "precision": "precision",
@@ -420,7 +420,8 @@ def default_size(widget_type: str | None) -> tuple[int, int]:
 # --------------------------------------------------------------------------
 # Default font size when ``<font>`` is absent: Phoebus 6.0's default ``font`` is the
 # named font "Default" (14 px Liberation Sans, regular) on every type that has one.
-# Only the size is written; the IR carries no family or style.
+# Only the size is written here: the default style is regular, which the IR's
+# fontWeight/fontStyle default to, and the IR carries no family.
 # --------------------------------------------------------------------------
 DEFAULT_FONT_SIZES: dict[str, int] = {
     "action_button": 14,

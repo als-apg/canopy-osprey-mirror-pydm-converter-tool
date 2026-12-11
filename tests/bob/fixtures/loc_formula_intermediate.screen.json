@@ -43,6 +43,8 @@
         "type": "text-label",
         "props": {
           "text": "calc",
+          "verticalAlign": "top",
+          "wordWrap": true,
           "foregroundColor": "#000000",
           "fontSize": 14
         },

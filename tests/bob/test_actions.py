@@ -109,16 +109,41 @@ def test_command_becomes_execute_with_one_warning_per_widget():
     assert [a.type for a in ctx.carried] == ["command", "command"]
 
 
-def test_jython_execute_is_tier2_carried_and_not_emitted():
+def test_an_embedded_script_becomes_run_script_and_is_carried():
     out, ctx = _lower(
         '<action type="execute"><description>Run</description>'
         '<script file="EmbeddedPy"><text>print(1)</text></script></action>'
         '<action type="write_pv"><pv_name>A</pv_name><value>2</value></action>'
     )
-    assert out == [{"type": "write_pv", "pvName": "A", "value": "2"}]
-    assert len(ctx.warnings) == 1
-    assert ctx.warnings[0].startswith("Btn: ") and "tier 2" in ctx.warnings[0]
+    assert out == [
+        {"type": "run_script", "description": "Run"},
+        {"type": "write_pv", "pvName": "A", "value": "2"},
+    ]
+    assert ctx.warnings == ["Btn: script action written as run_script; the web runtime does not run scripts"]
     assert [a.type for a in ctx.carried] == ["execute"]
+
+
+@pytest.mark.parametrize(
+    "action_xml, entry",
+    [
+        ('<action type="execute"><script file="scripts/$(S).py"/></action>', {"file": "scripts/${S}.py"}),
+        ('<action type="execute"><script file="EmbeddedJs"><text>x</text></script></action>', {}),
+        ('<action type="EXECUTE_PYTHONSCRIPT"><path>a.py</path></action>', {"file": "a.py"}),
+        (
+            '<action type="EXECUTE_JAVASCRIPT"><path>a.js</path><embedded>true</embedded>'
+            "<scriptText>x</scriptText></action>",
+            {},
+        ),
+    ],
+)
+def test_a_script_action_names_its_file_unless_embedded(action_xml, entry):
+    out, _ = _lower(action_xml)
+    assert out == [{"type": "run_script", **entry}]
+
+
+def test_a_script_only_button_keeps_its_action():
+    out, _ = _lower('<action type="execute"><description>Close</description><script file="EmbeddedPy"/></action>')
+    assert out == [{"type": "run_script", "description": "Close"}]
 
 
 # --- open_webpage / open_file / close_display --------------------------------------
@@ -243,7 +268,7 @@ def test_ctx_with_only_warnings_list():
 
     ctx = Bare()
     out = lower_actions(_widget('<action type="execute"><script file="x.py"/></action>'), ctx)
-    assert out == [] and len(ctx.warnings) == 1
+    assert out == [{"type": "run_script", "file": "x.py"}] and len(ctx.warnings) == 1
 
 
 # --- action_button caption ---------------------------------------------------------

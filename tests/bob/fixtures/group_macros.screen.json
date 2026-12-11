@@ -82,6 +82,8 @@
             "type": "text-label",
             "props": {
               "text": "${D} DEV2",
+              "verticalAlign": "top",
+              "wordWrap": true,
               "foregroundColor": "#000000",
               "fontSize": 14
             },
