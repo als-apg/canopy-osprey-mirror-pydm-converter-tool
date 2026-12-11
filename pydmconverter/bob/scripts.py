@@ -21,6 +21,11 @@ constant writes) and returns a :class:`FormulaCandidate`; interning the formula 
 retargeting readers to ``formula://<id>`` is the adapter's job. A script is lowered only
 when it is the sole writer of its local PV in the file, which the file-wide writer
 census (:func:`build_writer_census`) decides.
+
+Group-switch matcher (:func:`match_group_switch`): the EDM converter's symbol script on an
+embedded display reads one PV and, in an ``if/elif/else`` over its value, sets the
+embed's ``group_name`` to a constant. It is lowered to a conditional rule on the embed's
+``group``.
 """
 
 from __future__ import annotations
@@ -52,6 +57,7 @@ __all__ = [
     "build_writer_census",
     "first_code_line",
     "match_alarm_boilerplate",
+    "match_group_switch",
     "match_loc_formula",
     "script_written_pvs",
 ]
@@ -605,4 +611,123 @@ def match_alarm_boilerplate(
         pvs=[(pv, True)],
         conditions=[(condition, _alarm_colour(ctx, colour, prop)) for condition, colour in _ALARM_PALETTE],
         default=_alarm_colour(ctx, "OK", prop),
+    )
+
+
+# =====================================================================================
+# Group-switch matcher (an EDM symbol on an embedded display)
+# =====================================================================================
+
+_COMPARE_OPS: dict[type, tuple[str, str]] = {
+    # op -> (spelled with the value on the left, spelled with it on the right)
+    ast.Lt: ("<", ">"),
+    ast.LtE: ("<=", ">="),
+    ast.Gt: (">", "<"),
+    ast.GtE: (">=", "<="),
+    ast.Eq: ("==", "=="),
+    ast.NotEq: ("!=", "!="),
+}
+
+
+def _number(node: ast.AST) -> str | None:
+    """The source text of a numeric constant (``-1.0`` included), else ``None``."""
+    inner = node.operand if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub) else node
+    if isinstance(inner, ast.Constant) and type(inner.value) in (int, float):
+        return ast.unparse(node)
+    return None
+
+
+def _value_condition(test: ast.expr, value: str) -> str:
+    """``test`` (comparisons of ``value`` with numbers, chained or joined by ``and``) with
+    the value as ``{0}``, always on the left."""
+    if isinstance(test, ast.BoolOp) and isinstance(test.op, ast.And):
+        return " and ".join(_value_condition(part, value) for part in test.values)
+    if not isinstance(test, ast.Compare):
+        raise _NoMatch
+    terms = [test.left, *test.comparators]
+    parts = []
+    for op, left, right in zip(test.ops, terms, terms[1:]):
+        spelled = _COMPARE_OPS.get(type(op))
+        if spelled is None:
+            raise _NoMatch
+        if isinstance(left, ast.Name) and left.id == value and _number(right) is not None:
+            parts.append(f"{{0}} {spelled[0]} {_number(right)}")
+        elif isinstance(right, ast.Name) and right.id == value and _number(left) is not None:
+            parts.append(f"{{0}} {spelled[1]} {_number(left)}")
+        else:
+            raise _NoMatch
+    return " and ".join(parts)
+
+
+def _group_set(body: list[ast.stmt]) -> str:
+    """The group name of a branch that is exactly ``widget.setPropertyValue('group_name', '<name>')``."""
+    if len(body) != 1 or not isinstance(body[0], ast.Expr):
+        raise _NoMatch
+    call = body[0].value
+    if not (
+        isinstance(call, ast.Call)
+        and isinstance(call.func, ast.Attribute)
+        and call.func.attr == "setPropertyValue"
+        and isinstance(call.func.value, ast.Name)
+        and call.func.value.id == "widget"
+        and len(call.args) == 2
+        and not call.keywords
+        and all(isinstance(arg, ast.Constant) and isinstance(arg.value, str) for arg in call.args)
+        and call.args[0].value == "group_name"
+    ):
+        raise _NoMatch
+    return normalize_macro_syntax(call.args[1].value)
+
+
+def _group_switch(module: ast.Module) -> tuple[list[tuple[str, str]], str | None]:
+    """The ``(condition, group)`` arms of the script and its ``else`` group (``None``: none)."""
+    body = [stmt for stmt in module.body if not isinstance(stmt, (ast.Import, ast.ImportFrom))]
+    if len(body) != 2:
+        raise _NoMatch
+    read, chain = body
+    if not (
+        isinstance(read, ast.Assign)
+        and len(read.targets) == 1
+        and isinstance(read.targets[0], ast.Name)
+        and _getter_index(read.value, {}) == 0
+        and isinstance(chain, ast.If)
+    ):
+        raise _NoMatch
+    value = read.targets[0].id
+    arms: list[tuple[str, str]] = []
+    node: ast.stmt = chain
+    while True:
+        assert isinstance(node, ast.If)
+        arms.append((_value_condition(node.test, value), _group_set(node.body)))
+        if len(node.orelse) == 1 and isinstance(node.orelse[0], ast.If):
+            node = node.orelse[0]
+            continue
+        return arms, (_group_set(node.orelse) if node.orelse else None)
+
+
+def match_group_switch(script: BobScript, group_name: str) -> RuleSpec | None:
+    """Lower the EDM symbol script of an embedded display to a rule on its ``group``, else ``None``.
+
+    The script reads ``pvs[0]`` with a ``PVUtil`` getter and sets ``group_name`` to a
+    constant in each branch of an ``if/elif/else`` over comparisons of that value with
+    numbers. The first branch that holds wins, as in the script; without an ``else`` the
+    embed keeps ``group_name`` (the rule's default). Anything else returns ``None``.
+    """
+    if script.text is None or len(script.pvs) != 1:
+        return None
+    try:
+        module = parse_python(script.text)
+        assert isinstance(module, ast.Module)
+        arms, otherwise = _group_switch(module)
+    except (_NoMatch, ValueError, *PARSE_ERRORS):
+        return None
+    pv = normalize_macro_syntax(script.pvs[0][0].strip())
+    if not pv:
+        return None
+    return RuleSpec(
+        target_property="group",
+        name=script.name or "group",
+        pvs=[(pv, True)],
+        conditions=arms,
+        default=otherwise if otherwise is not None else normalize_macro_syntax(group_name),
     )

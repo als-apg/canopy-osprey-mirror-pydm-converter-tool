@@ -84,11 +84,12 @@ def test_a_file_an_empty_macro_turns_into_a_host_is_left_to_the_viewer():
     assert _embedded_file("$(D)//x.bob")["props"]["file"] == "${D}//x.screen.json"
 
 
-def test_a_group_name_warns_that_the_whole_display_is_shown():
+def test_a_group_name_is_carried_as_the_group_it_shows():
     data = (
         b'<display version="2.0.0"><name>D</name><widget type="embedded" version="2.0.0"><name>E</name>'
         b"<file>panel.bob</file><group_name>G1</group_name></widget></display>"
     )
     (node,) = to_wire_dict(convert_bytes(data, kind="bob"))["root"]["children"]
     assert node["props"]["file"] == "panel.screen.json"
-    assert "E: shows all of panel.bob; Phoebus shows only the widgets in its group G1" in node["warnings"]
+    assert node["props"]["group"] == "G1"
+    assert not node.get("warnings")

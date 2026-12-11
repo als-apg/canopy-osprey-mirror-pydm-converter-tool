@@ -42,6 +42,8 @@
         "type": "text-label",
         "props": {
           "text": "led",
+          "verticalAlign": "top",
+          "wordWrap": true,
           "foregroundColor": "#000000",
           "fontSize": 14
         },

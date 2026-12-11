@@ -25,7 +25,9 @@ warnings:
 - **Tier 1**: actions. A widget's `<actions>` (`open_display`, `write_pv`, `command`,
   `open_webpage`, `open_file`, `close_display`) become the Screen Builder's
   `props.actions`. `command` is carried as `execute` with a warning: the web runtime
-  does not run shell commands. An `open_webpage` URL that is not `http`, `https` or
+  does not run shell commands. A script `execute` action is written as `run_script`
+  (with its `file` unless the script is embedded), also with a warning, so the widget
+  still says what it would do; the runtime refuses it. An `open_webpage` URL that is not `http`, `https` or
   relative (a protocol-relative `//host/...` is neither) is dropped with a warning; so
   is any file a display names (`open_file`,
   `open_display`, embedded/picture files, button images, `file` rule values) that is
@@ -43,12 +45,12 @@ warnings:
   scheme or host (`$(F)` with `F=//host/x`) is refused as a file that does. An
   `action_button` with two or more actions and no `execute_as_one` (BOY: `hook_all`) is a menu in Phoebus, so it gets
   `actionsAsMenu: true`; each action keeps its `<description>` as the menu item's
-  name. Phoebus offers the actions of other widgets in their context menu; on a label,
-  readout, shape, picture, LED, byte monitor, progress bar or meter they become the
-  node's click actions (a menu when two or more, `confirmWrites` when one writes). A
-  writer or a container keeps its own click, so its actions are dropped with a warning.
-- **Tier 2**: needs a script runtime. Any other script or `execute` action warns and is
-  carried in `meta.comment` instead of being converted.
+  name. Phoebus offers the actions of every other widget, a group's too, in its context
+  menu and runs none on a click; the node carries them with `actionsOn: "menu"`, rows at
+  the top of its right-click menu. A widget whose scripts were lowered to click actions
+  keeps those, and its own actions are dropped with a warning.
+- **Tier 2**: needs a script runtime. Any other script warns and is carried in
+  `meta.comment` instead of being converted; so is the text of a script `execute` action.
 
 ### Write guards
 
@@ -59,10 +61,17 @@ then asks before every write of the node (its click actions and its own widget's
 cannot ask on one edge only, so a `bool_button` confirmed on push or release is
 confirmed on both, and a rule that switches the dialog leaves it always on; both warn.
 
-The runtime has no password, so a writing widget with a `password` becomes a read-only
-widget on the same channel (a `pv-label` readout; a `pv-led` for `bool_button` and
-`checkbox`), with a warning, and on an `action_button` the password drops the
-`write_pv` actions and keeps the others. `<enabled>false</enabled>` becomes the node's
+A widget with a `password` keeps its type and its actions and carries
+`writePasswordHash`: the SHA-256 of a salt and the password, never the password itself
+(the salt comes from the widget's name and place, so every conversion writes the same
+hash). The runtime asks for the password before every write and every action of the
+node, as Phoebus asks before every action of a button, then lets the write go on as any
+other, through the confirmation dialog and approval. Each such widget is named in a
+warning. Phoebus asks only where it shows the confirmation dialog; a password without the
+dialog is asked for all the same, with a second warning. A password written with a macro
+cannot be hashed here, so that widget is disabled, with a warning. Like Phoebus's, the
+password is a speed bump, not access control: anyone who can read the source file knows
+it. `<enabled>false</enabled>` becomes the node's
 `enabled: false`, and a rule on `enabled` lowers to an `enabled` rule (its default the
 static value); the runtime then disables the node: no write, no action, drawn faded.
 The runtime disables a node only on a literal `false`, so an `enabled` written with a
@@ -116,8 +125,8 @@ control read-only (a `pv-led`, warned), because the runtime cannot change one bi
   `local_pv_key`, the identity every writer/reader
   comparison uses; gateway-vs-local/simulated/computed scheme detection
   (`is_gateway_channel`, `NON_GATEWAY_SCHEMES`); and `plan_declarers`, which emits the
-  hidden `<widget>.init` declarer nodes for initializers that have no channel slot of
-  their own on their widget (e.g. an `action_button`'s `pv_name`).
+  hidden `<widget>.init` declarer nodes for initializers no mounted channel carries
+  (one named only in an action, rule or script, or on a hidden widget).
 - **`gates.py`** — the checks every value passes before it reaches the screen:
   `expression_allowed` (rule conditions, formula PVs, formula scripts), `web_url`
   (`open_webpage`) and `file_reference` (every file a display names).
@@ -136,7 +145,7 @@ control read-only (a `pv-led`, warned), because the runtime cannot change one bi
   file-wide sole-writer check the loc-formula matcher needs.
 - **`actions.py`** — lowers a widget's `<actions>` list into the Screen Builder's
   `props.actions` shape (`open_display`, `write_pv`, `command`/`execute`,
-  `open_webpage`, `open_file`, `close_display`).
+  `execute`/`run_script`, `open_webpage`, `open_file`, `close_display`).
 - **`tabs.py`** — `tabs` widgets: the tab container's props and one group per page
   (see table 1 below).
 - **`multistate.py`** — `multi_state_led` widgets: the `states` list (value, label,
@@ -177,7 +186,7 @@ control read-only (a `pv-led`, warned), because the runtime cannot change one bi
 2. **`BOB_TO_QT_PROP`** / **`BOB_TO_QT_PROP_BY_TYPE`** — Phoebus property name -> Qt
    property name. The by-type table overrides the generic table per widget type,
    including `None` entries that mean "deliberately not mapped" (e.g.
-   `action_button.pv_name`, `led.line_color`).
+   `led.line_color`).
 3. **`BOB_DEFAULTS`** / **`DISPLAY_BACKGROUND_DEFAULT`** — per-type values Phoebus does
    not serialise because they equal its own widget constructor defaults (a bare
    `rectangle` is `transparent: false, line_width: 3, line_color: #0000ff,
@@ -196,7 +205,12 @@ control read-only (a `pv-led`, warned), because the runtime cannot change one bi
    box from the points' bounding box in the adapter.
    **`DEFAULT_FONT_SIZES`** gives the font size when `<font>` is absent: 14, Phoebus's
    named font "Default", on every type that has a font. It is written only where the
-   IR type has a `fontSize`; the IR carries no font family or style.
+   IR type has a `fontSize`. A `BOLD`, `ITALIC` or `BOLD_ITALIC` style becomes
+   `fontWeight: "bold"` and `fontStyle: "italic"` on the IR types that take them (not
+   the `tabs` headers); the IR carries no font family.
+   A `label` (and a `text-symbol`) writes `verticalAlign` unless its text block is
+   centred (Phoebus defaults: `top` for a label, middle for a text symbol) and
+   `wordWrap: true` unless `wrap_words` is false.
 5. **`GROUP_INSET`** — child-origin inset per Phoebus group `<style>` (0 GROUP_BOX, 1
    TITLE, 2 LINE, 3 NONE), a direct port of Phoebus's
    `GroupRepresentation.updateChanges`.

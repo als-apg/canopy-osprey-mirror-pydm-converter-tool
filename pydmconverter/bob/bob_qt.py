@@ -115,7 +115,7 @@ BOB_TO_QT_PROP: dict[str, str] = {
     "background_color": "backgroundColor",
     "line_color": "penColor",
     "line_width": "penWidth",
-    "font": "fontSize",  # font size only
+    "font": "fontSize",  # the size; the adapter adds fontWeight/fontStyle
     "horizontal_alignment": "alignment",
     "format": "displayFormat",
     "precision": "precision",
@@ -135,9 +135,6 @@ BOB_TO_QT_PROP: dict[str, str] = {
 }
 
 BOB_TO_QT_PROP_BY_TYPE: dict[str, dict[str, str | None]] = {
-    # action_button pv_name is tooltip/alarm-border metadata in Phoebus; the
-    # local-PV declarer (adapter) is the only consumer.
-    "action_button": {"pv_name": None},
     # bool_button: the runtime derives on/off from the readback alone, so the
     # adapter also copies `channel` to `readbackChannel`.
     "bool_button": {},
@@ -186,6 +183,7 @@ READBACK_COPY: dict[str, tuple[str, str]] = {
 # too: the adapter writes the flag as the node's ``alarmBorder``.
 ALARM_BORDER_TYPES: frozenset[str] = frozenset(
     {
+        "action_button",
         "textupdate",
         "textentry",
         "meter",
@@ -283,7 +281,11 @@ BOB_DEFAULTS: dict[str, dict[str, Any]] = {
     # (ActionButtonWidget, ComboWidget, ChoiceButtonWidget, RadioWidget,
     # ScaledSliderWidget). A bool_button's face shows its on/off colours here, so its
     # Button_Background default would not show and is left out.
-    "action_button": {"foreground_color": "Text", "background_color": "Button_Background"},
+    "action_button": {
+        "foreground_color": "Text",
+        "background_color": "Button_Background",
+        "border_alarm_sensitive": True,
+    },
     "combo": {"foreground_color": "Text", "background_color": "Button_Background", "border_alarm_sensitive": True},
     # ChoiceButtonWidget and RadioWidget are horizontal and take their items from an
     # enum channel unless set otherwise; a choice paints its selected button grey 200.
@@ -418,7 +420,8 @@ def default_size(widget_type: str | None) -> tuple[int, int]:
 # --------------------------------------------------------------------------
 # Default font size when ``<font>`` is absent: Phoebus 6.0's default ``font`` is the
 # named font "Default" (14 px Liberation Sans, regular) on every type that has one.
-# Only the size is written; the IR carries no family or style.
+# Only the size is written here: the default style is regular, which the IR's
+# fontWeight/fontStyle default to, and the IR carries no family.
 # --------------------------------------------------------------------------
 DEFAULT_FONT_SIZES: dict[str, int] = {
     "action_button": 14,

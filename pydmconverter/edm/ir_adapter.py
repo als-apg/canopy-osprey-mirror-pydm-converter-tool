@@ -166,6 +166,21 @@ def _to_font_size(value: Any) -> Any:
     return max(6, round(size)) if size > 0 else None
 
 
+def _to_font_style(value: Any) -> tuple[str | None, str | None]:
+    """EDM font string ("helvetica-bold-i-12.0") -> ``(fontWeight, fontStyle)``.
+
+    A ``bold`` weight gives ``"bold"``, an ``i`` or ``o`` slant ``"italic"``; anything
+    else, or a malformed string, gives ``None`` for each (the IR default, normal).
+    """
+    if not isinstance(value, str):
+        return None, None
+    parts = value.rsplit("-", 3)
+    if len(parts) != 4:
+        return None, None
+    _, weight, slant, _ = (part.strip().lower() for part in parts)
+    return ("bold" if "bold" in weight else None), ("italic" if slant in ("i", "o") else None)
+
+
 def _coerce(qt_prop: str, value: Any) -> Any:
     if qt_prop in _CHANNEL_PROPS:
         return _to_channel(value)
@@ -1652,6 +1667,12 @@ def _convert_object(
             if qt_prop in _FONT_PROPS and coerced is None:
                 continue  # malformed font string: no size beats a wrong size
             qt_props[qt_prop] = coerced
+            if qt_prop in _FONT_PROPS and _mapped_color_target(qt_class, "fontWeight", registry) is not None:
+                weight, slant = _to_font_style(value)
+                if weight is not None:
+                    qt_props["fontWeight"] = weight
+                if slant is not None:
+                    qt_props["fontStyle"] = slant
         _apply_channel_attrs(obj, qt_props, warnings)
         alarm_rules = _alarm_rules(obj, colors, qt_props)
         if any(rule.target_property == "foregroundColor" for rule in alarm_rules):

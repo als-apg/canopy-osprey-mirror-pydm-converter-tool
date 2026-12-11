@@ -124,6 +124,8 @@
         "type": "text-label",
         "props": {
           "text": "hi",
+          "verticalAlign": "top",
+          "wordWrap": true,
           "foregroundColor": "#000000",
           "fontSize": 14
         },
@@ -178,6 +180,7 @@
           "foregroundColor": "#000000",
           "backgroundColor": "#80ffff",
           "fontSize": 16,
+          "fontWeight": "bold",
           "alarmBorder": true
         },
         "geometry": {
@@ -193,6 +196,7 @@
         "props": {
           "text": "c",
           "align": "center",
+          "wordWrap": true,
           "foregroundColor": "#000000",
           "fontSize": 14
         },

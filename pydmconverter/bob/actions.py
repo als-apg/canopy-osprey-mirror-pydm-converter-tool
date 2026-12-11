@@ -21,8 +21,11 @@ entry per action in document order, in the builder ``Action`` shape:
   ``open_display`` file goes through :func:`screen_file`, which also accepts a name
   that starts with a macro); ``close_display`` -> ``{"type": "close_display"}``,
   emitted unconditionally as the EDM adapter does.
-* ``execute`` (a Jython/JavaScript script) has no web equivalent: a tier-2 warning and
-  no entry.
+* ``execute`` (a Jython/JavaScript script) -> ``{"type": "run_script", "file"?}`` with one
+  warning per widget: the web runtime does not run scripts, and refuses the entry, but
+  the widget still says what it would have done. ``file`` is the script file the source
+  names; a script kept inside the source (``EmbeddedPy``/``EmbeddedJs``, BOY
+  ``<embedded>``) names none.
 
 Every emitted action keeps a non-empty ``<description>`` as ``description``: a menu
 names its items by it.
@@ -36,6 +39,7 @@ defaults to ``$(actions)``, which shows the action descriptions.
 
 from __future__ import annotations
 
+import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from collections.abc import Callable
 from typing import Any
@@ -75,8 +79,13 @@ _OPEN_FILE = frozenset({"open_file", "OPEN_FILE"})
 _CLOSE_DISPLAY = frozenset({"close_display"})
 
 _ACTIONS_MACRO = frozenset({"$(actions)", "${actions}"})
+# Phoebus' ``$(actions)`` for a widget with no actions (``ActionInfos.toString``).
+_NO_ACTIONS = "No actions"
 
 COMMAND_WARNING = "{widget}: shell command carried as execute action; the web runtime does not run shell commands"
+SCRIPT_WARNING = "{widget}: script action written as run_script; the web runtime does not run scripts"
+# Phoebus names a script kept inside the display by one of these instead of a file.
+_EMBEDDED_SCRIPTS = frozenset({"EmbeddedPy", "EmbeddedJs"})
 
 
 @dataclass
@@ -232,6 +241,21 @@ def _open_file(action: BobAction, widget: str, ctx: Any) -> dict | None:
     return {"type": "open_file", "file": file}
 
 
+def _run_script(action: BobAction) -> dict:
+    """The ``run_script`` entry, naming the script file unless the script is embedded."""
+    script = action.fields.get("script")
+    if isinstance(script, ET.Element):  # Phoebus: <script file="..">[<text>..</text>]</script>
+        file = (script.get("file") or "").strip()
+    elif prop_text(action.fields.get("embedded")).strip().lower() == "true":  # BOY
+        file = ""
+    else:
+        file = _field(action, "path", "file")
+    entry: dict[str, Any] = {"type": "run_script"}
+    if file and file not in _EMBEDDED_SCRIPTS:
+        entry["file"] = normalize_macro_syntax(file)
+    return entry
+
+
 def _write_pv(action: BobAction, widget: str, ctx: Any) -> dict:
     pv = _field(action, "pv_name")
     target = normalize_macro_syntax(rewrite_local_pv(pv, lambda m: _warn(ctx, m), widget=widget))
@@ -249,7 +273,7 @@ def lower_actions(widget: BobWidget, ctx: Any) -> list[dict]:
     """
     name = widget.name
     out: list[dict] = []
-    command_warned = False
+    command_warned = script_warned = False
     for action in widget.actions:
         kind = action.type
         mark = len(out)
@@ -272,8 +296,11 @@ def lower_actions(widget: BobWidget, ctx: Any) -> list[dict]:
                 _warn(ctx, COMMAND_WARNING.format(widget=name))
                 command_warned = True
         elif kind in EXECUTE_TYPES:
-            _warn(ctx, f"{name}: execute action needs the script runtime (tier 2); carried, not emitted")
+            out.append(_run_script(action))
             _carry(ctx, action)
+            if not script_warned:
+                _warn(ctx, SCRIPT_WARNING.format(widget=name))
+                script_warned = True
         elif kind in _OPEN_WEBPAGE:
             entry = _open_webpage(action, name, ctx)
             if entry is not None:
@@ -302,13 +329,17 @@ def _caption(action: BobAction) -> str:
 def action_button_label(widget: BobWidget) -> str:
     """The caption of an ``action_button``.
 
-    ``<text>`` absent or ``$(actions)`` -> the action descriptions joined with
+    ``<text>`` absent or ``$(actions)`` -> ``"No actions"`` when the widget has none
+    (Phoebus' ``ActionInfos.toString``), else the action descriptions joined with
     ``' / '``, an empty description falling back to the action's file or PV (Phoebus
-    shows "Choose 1 of N" for several actions; the joined list is a deliberate
-    deviation). Otherwise the authored text. Macros are normalised to ``${VAR}``.
+    shows "N actions" for several actions; the joined list is a deliberate
+    deviation). Otherwise the authored text, an empty ``<text></text>`` staying empty.
+    Macros are normalised to ``${VAR}``.
     """
     text = widget.props.get("text")
     if isinstance(text, str) and text.strip() not in _ACTIONS_MACRO:
         return normalize_macro_syntax(text)
+    if not widget.actions:
+        return _NO_ACTIONS
     captions = [_caption(action) for action in widget.actions]
     return normalize_macro_syntax(" / ".join(c for c in captions if c))

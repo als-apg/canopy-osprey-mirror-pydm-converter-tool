@@ -9,6 +9,8 @@
     "allowMultipleExecutions": { "to": "allowMultipleExecutions" },
     "alarmSensitiveContent": { "to": "alarmSensitive" },
     "alarmSensitiveBorder": { "to": "alarmBorder" },
-    "fontSize": { "to": "fontSize" }
+    "fontSize": { "to": "fontSize" },
+    "fontWeight": { "to": "fontWeight" },
+    "fontStyle": { "to": "fontStyle" }
   }
 }

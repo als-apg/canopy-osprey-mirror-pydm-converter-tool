@@ -32,6 +32,8 @@
         "type": "text-label",
         "props": {
           "text": "g",
+          "verticalAlign": "top",
+          "wordWrap": true,
           "foregroundColor": "#000000",
           "fontSize": 14
         },
@@ -70,6 +72,8 @@
         "type": "text-label",
         "props": {
           "text": "l",
+          "verticalAlign": "top",
+          "wordWrap": true,
           "foregroundColor": "#000000",
           "fontSize": 14
         },

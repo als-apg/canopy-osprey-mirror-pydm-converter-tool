@@ -2,12 +2,16 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
+import logging
+
 import pytest
 
 from pydmconverter.bob.bob_qt import WRITER_TYPES
 from pydmconverter.ir.emit import to_wire_dict
 from pydmconverter.ir.schema import validate_screen_json
-from pydmconverter.react import convert_bytes
+from pydmconverter.react import convert_bytes, convert_folder
 
 
 def _display(*widgets: str) -> bytes:
@@ -72,21 +76,117 @@ def test_a_rule_on_the_dialog_leaves_it_always_on():
 _OPEN = '<action type="open_display"><file>next.bob</file><target>tab</target><description>Next</description></action>'
 
 
-def test_a_password_drops_the_write_actions_and_keeps_the_rest():
-    (button,) = _nodes(_button("<password>1234</password>", actions=f"<actions>{_WRITE[9:-10]}{_OPEN}</actions>"))
-    assert [a["type"] for a in button["props"]["actions"]] == ["open_display"]
-    assert any("write actions dropped" in w and "a password" in w for w in button["warnings"])
-    assert "1234" not in str(button)
+def _digest(props: dict, password: str) -> str:
+    """The digest ``writePasswordHash`` holds for ``password``: SHA-256 of salt + password."""
+    hashed = props["writePasswordHash"]
+    assert hashed["algorithm"] == "sha-256"
+    return hashlib.sha256((hashed["salt"] + password).encode()).hexdigest()
 
 
-def test_a_password_on_a_bool_button_makes_it_a_read_only_led():
-    (led,) = _nodes(
+def test_a_password_keeps_every_action_and_carries_its_hash():
+    (button,) = _nodes(
+        _button(
+            "<show_confirm_dialog>true</show_confirm_dialog><password>1234</password>",
+            actions=f"<actions>{_WRITE[9:-10]}{_OPEN}</actions>",
+        )
+    )
+    assert button["type"] == "regular-button"
+    assert [a["type"] for a in button["props"]["actions"]] == ["write_pv", "open_display"]
+    assert button["props"]["writePasswordHash"]["digest"] == _digest(button["props"], "1234")
+    assert button["props"]["confirmWrites"] is True
+    assert any(w.startswith("Reset: asks for its password") for w in button["warnings"])
+    assert "1234" not in json.dumps(button)
+
+
+def test_a_password_on_a_script_only_button_keeps_the_script_and_its_guard():
+    # As the reboot buttons of the control-room screens: one embedded script, a dialog
+    # and a password. The script is carried as run_script, which the runtime does not run;
+    # the guard stays with it, so a runtime that ran it would still ask.
+    script = (
+        '<actions execute_as_one="true"><action type="execute"><script file="EmbeddedPy">'
+        "<text>PVUtil.writePV('Dev:Power', 2, 1000)</text></script>"
+        "<description>Power off and on</description></action></actions>"
+    )
+    (button,) = _nodes(
+        _button(
+            "<show_confirm_dialog>true</show_confirm_dialog><confirm_message>Reboot?</confirm_message>"
+            "<password>1234</password>",
+            actions=script,
+        )
+    )
+    props = button["props"]
+    assert button["type"] == "regular-button"
+    assert props["actions"] == [{"type": "run_script", "description": "Power off and on"}]
+    assert "actionsAsMenu" not in props and "actionsOn" not in props
+    assert props["confirmWrites"] is True and props["confirmText"] == "Reboot?"
+    assert props["writePasswordHash"]["digest"] == _digest(props, "1234")
+    assert any("written as run_script" in w for w in button["warnings"])
+    assert any(w.startswith("Reset: asks for its password") for w in button["warnings"])
+    assert "1234" not in json.dumps(button)
+
+
+def test_a_password_on_a_bool_button_keeps_it_a_button():
+    (button,) = _nodes(
         '<widget type="bool_button"><name>B</name><pv_name>Dev:On</pv_name><password>x</password>'
+        "<show_confirm_dialog>1</show_confirm_dialog>"
         '<on_color><color red="0" green="255" blue="0"/></on_color></widget>'
     )
-    assert led["type"] == "pv-led"
-    assert led["props"]["pv"] == "Dev:On"
-    assert led["props"]["onColor"] == "#00ff00"
+    assert button["type"] == "pv-button"
+    assert button["props"]["pv"] == "Dev:On"
+    assert button["props"]["writePasswordHash"]["digest"] == _digest(button["props"], "x")
+    assert not any("read-only" in w for w in button["warnings"])
+
+
+def test_one_password_hashes_apart_on_two_widgets():
+    a, b = _nodes(
+        '<widget type="bool_button"><name>A</name><pv_name>Dev:On</pv_name><password>x</password></widget>',
+        '<widget type="bool_button"><name>B</name><pv_name>Dev:On</pv_name><password>x</password></widget>',
+    )
+    assert a["props"]["writePasswordHash"]["salt"] != b["props"]["writePasswordHash"]["salt"]
+    assert a["props"]["writePasswordHash"]["digest"] != b["props"]["writePasswordHash"]["digest"]
+
+
+def test_the_hash_is_the_same_on_every_conversion():
+    widget = '<widget type="bool_button"><name>B</name><pv_name>Dev:On</pv_name><password>x</password></widget>'
+    assert _nodes(widget) == _nodes(widget)
+
+
+def test_a_password_without_the_dialog_is_asked_for_all_the_same():
+    (button,) = _nodes(_button("<password>1234</password>"))
+    assert "writePasswordHash" in button["props"]
+    assert any("Phoebus asks for it only with the confirmation dialog" in w for w in button["warnings"])
+
+
+def test_a_password_written_with_a_macro_disables_the_widget():
+    (button,) = _nodes(_button("<show_confirm_dialog>true</show_confirm_dialog><password>$(PW)</password>"))
+    assert button["props"]["enabled"] is False
+    assert "writePasswordHash" not in button["props"]
+    assert any("its password is a macro" in w for w in button["warnings"])
+
+
+_SECRET = "s3cr3t-pw"
+
+
+def test_no_output_file_and_no_report_holds_the_password(tmp_path, caplog):
+    source = tmp_path / "in"
+    source.mkdir()
+    (source / "guarded.bob").write_bytes(
+        _display(
+            _button(f"<show_confirm_dialog>true</show_confirm_dialog><password>{_SECRET}</password>"),
+            f'<widget type="bool_button"><name>B</name><pv_name>Dev:On</pv_name><password>{_SECRET}</password></widget>',
+            f'<widget type="choice"><name>C</name><pv_name>Dev:Mode</pv_name><password>{_SECRET}</password></widget>',
+            f'<widget type="no_such_widget"><name>U</name><password>{_SECRET}</password></widget>',
+        )
+    )
+    out = tmp_path / "out"
+    with caplog.at_level(logging.DEBUG):
+        found, failed = convert_folder(source, out)
+    assert (found, failed) == (1, [])
+    written = [path.read_text() for path in out.rglob("*") if path.is_file()]
+    assert written and all(_SECRET not in text for text in written)
+    assert _SECRET not in caplog.text
+    wire = to_wire_dict(convert_bytes((source / "guarded.bob").read_bytes(), kind="bob"))
+    assert _SECRET not in json.dumps(wire)
 
 
 def test_a_bool_button_on_one_bit_keeps_writing_that_bit():
@@ -113,11 +213,12 @@ def test_an_led_on_one_bit_keeps_its_led_look():
     assert not one.get("warnings")
 
 
-def test_a_password_on_a_bool_button_on_one_bit_shows_that_bit_read_only():
-    (led,) = _nodes(
+def test_a_password_on_a_bool_button_on_one_bit_keeps_writing_that_bit():
+    (button,) = _nodes(
         '<widget type="bool_button"><name>B</name><pv_name>Dev:Word</pv_name><bit>4</bit><password>x</password></widget>'
     )
-    assert (led["type"], led["props"]["bit"]) == ("pv-led", 4)
+    assert (button["type"], button["props"]["bit"]) == ("pv-button", 4)
+    assert "writePasswordHash" in button["props"]
 
 
 def test_an_enabled_writer_is_unchanged():

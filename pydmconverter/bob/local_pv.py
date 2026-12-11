@@ -260,11 +260,11 @@ def plan_declarers(
     Canopy's ``LocalPVService`` initialises a local PV on the first *declaring
     subscribe* (a channel carrying ``(v)``), never on a ``write_pv`` put.
     An initializer that is a widget's own ``pv_name`` on a type whose registry entry
-    has a ``channel`` stays there (the adapter rewrites it in place). Any other
-    initializer — the ``pv_name`` of an ``action_button``, one on a widget that is
-    statically hidden (``<visible>false</visible>`` on it or a group above it, so the
-    runtime never mounts it), or a ``loc://n<T>(v)`` named in an action, rule or script
-    — becomes a 0x0 ``pv-label`` declarer named ``<widget>.init`` with
+    has a ``channel`` (an ``action_button``'s too, as its ``readbackPV``) stays there
+    (the adapter rewrites it in place). Any other initializer — one on a widget that
+    is statically hidden (``<visible>false</visible>`` on it or a group above it, so
+    the runtime never mounts it), or a ``loc://n<T>(v)`` named in an action, rule or
+    script — becomes a 0x0 ``pv-label`` declarer named ``<widget>.init`` with
     ``channel = loc://name<VType>(v)``. There is no ``visible`` prop (hiding
     would unmount it) and no warning.
 
