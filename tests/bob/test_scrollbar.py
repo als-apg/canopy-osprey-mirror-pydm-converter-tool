@@ -33,7 +33,7 @@ def test_a_bare_scrollbar_is_horizontal():
     assert props["orientation"] == "horizontal"
 
 
-def test_a_password_guarded_scrollbar_is_shown_read_only():
+def test_a_password_guarded_scrollbar_stays_a_scrollbar_and_asks():
     node = _node('<widget type="scrollbar"><name>B</name><pv_name>Dev:Pos</pv_name><password>x</password></widget>')
-    assert node["type"] == "pv-label"
-    assert any("shown read-only" in w for w in node["warnings"])
+    assert node["type"] == "pv-scrollbar"
+    assert "writePasswordHash" in node["props"]
