@@ -258,7 +258,11 @@ _TWO = (
 @pytest.mark.parametrize(
     "actions_xml, text_xml, label",
     [
-        ("", "", ""),
+        # Phoebus' text defaults to $(actions), which reads "No actions" when there are none.
+        ("", "", "No actions"),
+        ("", "<text>$(actions)</text>", "No actions"),
+        ("", "<text>${actions}</text>", "No actions"),
+        ("", "<text></text>", ""),
         ('<action type="open_display"><description>Open</description><file>a.bob</file></action>', "", "Open"),
         ('<action type="open_display"><file>sub/a.bob</file></action>', "", "sub/a.bob"),
         (_TWO, "", "Details / ${P}:GO"),
