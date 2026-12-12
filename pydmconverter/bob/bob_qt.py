@@ -150,7 +150,9 @@ BOB_TO_QT_PROP_BY_TYPE: dict[str, dict[str, str | None]] = {
     # led: Phoebus draws a border in line_color; the registry has no slot for it
     "led": {"line_color": None},
     "multi_state_led": {"line_color": "lineColor", "square": "square", "fallback_label": "fallbackLabel"},
-    "byte_monitor": {"line_color": None, "numBits": "numBits", "startBit": "shift"},
+    # ByteMonitorWidget: ``bitReverse`` (inverted into ``bigEndian``) and ``labels`` are
+    # read by the adapter.
+    "byte_monitor": {"line_color": None, "numBits": "numBits", "startBit": "shift", "square": "square"},
     # Read by rules (pv-label's registry slot); the adapter writes the static value as
     # the node's alarmBorder (see ALARM_BORDER_TYPES).
     "textupdate": {"border_alarm_sensitive": "alarmSensitiveBorder"},
@@ -350,6 +352,8 @@ BOB_DEFAULTS: dict[str, dict[str, Any]] = {
         "border_alarm_sensitive": True,
     },
     "led": {"on_color": "#00ff00", "off_color": "#3c643c", "border_alarm_sensitive": True},
+    # ByteMonitorWidget: green LEDs, labels in Text.
+    "byte_monitor": {"foreground_color": "Text", "on_color": "#3cff3c", "off_color": "#3c643c"},
     "multi_state_led": {
         "foreground_color": "Text",
         "fallback_label": "Err",
