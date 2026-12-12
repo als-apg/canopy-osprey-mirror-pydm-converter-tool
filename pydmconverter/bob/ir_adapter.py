@@ -160,6 +160,8 @@ _BOB_CONSUMED = frozenset(
         ("stripchart", "time_range"),
         ("choice", "items"),
         ("radio", "items"),
+        ("byte_monitor", "bitReverse"),
+        ("byte_monitor", "labels"),
         ("embedded", "resize"),
         ("textentry", "multi_line"),
         ("label", "wrap_words"),
@@ -855,6 +857,22 @@ class _WidgetLowering:
             self._stripchart(props)
         elif wtype in _CHOICE_VARIANT:
             self._choices(props)
+        elif wtype == "byte_monitor":
+            self._byte_monitor(props)
+
+    def _byte_monitor(self, props: dict[str, Any]) -> None:
+        """A byte monitor's bit order and its labels, one per bit from the start bit.
+
+        Phoebus draws the start bit last (right or bottom) unless ``bitReverse``; the IR
+        draws it first unless ``bigEndian``.
+        """
+        if not is_true(props.get("bitReverse"), self.rule_ctx, self.name):
+            self.qt_props["bigEndian"] = True
+        element = props.get("labels")
+        if isinstance(element, ET.Element):
+            labels = [normalize_macro_syntax(text.text or "") for text in element.findall("text")]
+            if labels:
+                self.qt_props["labels"] = labels
 
     def _choices(self, props: dict[str, Any]) -> None:
         """A choice's or radio's drawing and its ``items`` (shown when the channel gives no enum labels)."""
