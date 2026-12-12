@@ -104,6 +104,10 @@
         "props": {
           "title": "Hidden group",
           "name": "Hidden group",
+          "foregroundColor": "#000000",
+          "lineColor": "#000000",
+          "backgroundColor": "#ffffff",
+          "fontSize": 14,
           "visible": false
         },
         "geometry": {

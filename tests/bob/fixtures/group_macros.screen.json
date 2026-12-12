@@ -32,7 +32,11 @@
         "type": "group-box",
         "props": {
           "title": "Pump DEV2",
-          "name": "Pump DEV2"
+          "name": "Pump DEV2",
+          "foregroundColor": "#000000",
+          "lineColor": "#000000",
+          "backgroundColor": "#ffffff",
+          "fontSize": 14
         },
         "geometry": {
           "x": 10,
@@ -180,7 +184,8 @@
             "type": "group",
             "props": {
               "layoutMode": "absolute",
-              "name": "Nested"
+              "name": "Nested",
+              "backgroundColor": "#ffffff"
             },
             "geometry": {
               "x": 178,

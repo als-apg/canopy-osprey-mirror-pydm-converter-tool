@@ -21,10 +21,12 @@ from pydmconverter.bob.coercion import font_size as _font_size
 from pydmconverter.bob.parser import BobWidget
 
 __all__ = [
+    "chrome_props",
     "child_geometry",
     "group_font_size",
     "group_node",
     "group_style",
+    "legacy_colors",
 ]
 
 _DEFAULT_STYLE = 0
@@ -76,6 +78,42 @@ def child_geometry(
         _number(child.props.get("width"), default_w),
         _number(child.props.get("height"), default_h),
     )
+
+
+def legacy_colors(group: BobWidget) -> dict[str, ET.Element | str]:
+    """The colour props a group of an older file version means, as version 3 names them.
+
+    Version 2 has no ``line_color``: its frame is drawn in ``foreground_color``, and a
+    TITLE bar's text in ``background_color`` (``GroupWidget.configureFromXML``). Empty
+    for version 3 and later, and for version 1 (BOY), whose ``border_color`` is not read.
+    """
+    major = _number(group.version.split(".", 1)[0], 3)
+    if major != 2:
+        return {}
+    out: dict[str, ET.Element | str] = {}
+    foreground = group.props.get("foreground_color")
+    if foreground is not None and "line_color" not in group.props:
+        out["line_color"] = foreground
+    background = group.props.get("background_color")
+    if background is not None and group_style(group) == 1:
+        out["foreground_color"] = background
+    return out
+
+
+def chrome_props(group: BobWidget, qt_props: dict) -> None:
+    """Keep in ``qt_props`` only the chrome the group's style draws.
+
+    Styles 0/1 draw title, frame and fill; style 1's title is a bar filled with the
+    line colour (``titleStyle: "bar"``). Style 2 draws frame and fill, style 3 the fill.
+    """
+    style = group_style(group)
+    if style == 1:
+        qt_props["titleStyle"] = "bar"
+    if style >= 2:
+        for key in ("foregroundColor", "fontSize", "fontWeight", "fontStyle"):
+            qt_props.pop(key, None)
+    if style == 3:
+        qt_props.pop("lineColor", None)
 
 
 def group_node(group: BobWidget) -> tuple[str | None, str, dict]:
