@@ -6,6 +6,8 @@
     "curves": { "to": "curves", "transform": "parseJsonStrings" },
     "xAxis": { "to": "xAxis" },
     "yAxes": { "to": "yAxes", "transform": "parseJsonStrings" },
-    "showLegend": { "to": "showLegend" }
+    "showLegend": { "to": "showLegend" },
+    "foregroundColor": { "to": "foregroundColor" },
+    "backgroundColor": { "to": "backgroundColor" }
   }
 }

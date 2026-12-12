@@ -187,8 +187,8 @@ def test_xyplot_traces_and_axes():
     assert plot["props"]["showLegend"] is True
     assert plot["props"]["xAxis"] == _XY_DEFAULT_AXIS | {"name": "x", "label": "X"}
     assert plot["props"]["yAxes"] == [
-        _XY_DEFAULT_AXIS | {"name": "y0", "label": "mm"},
-        _XY_DEFAULT_AXIS | {"name": "y1", "label": "${UNIT}"},
+        _XY_DEFAULT_Y_AXIS | {"name": "y0", "label": "mm"},
+        _XY_DEFAULT_Y_AXIS | {"name": "y1", "label": "${UNIT}"},
     ]
 
 
@@ -200,6 +200,8 @@ _XY_DEFAULT_AXIS = {
     "grid": False,
     "visible": True,
 }
+# A Y axis is drawn in its own colour, Text unless authored.
+_XY_DEFAULT_Y_AXIS = _XY_DEFAULT_AXIS | {"color": "#000000"}
 
 
 def test_xyplot_scatter_explicit_fields():
@@ -223,7 +225,9 @@ def test_xyplot_scatter_explicit_fields():
     ]
     explicit = {"autoRange": False, "logMode": False, "grid": True, "visible": True}
     assert props["xAxis"] == explicit | {"name": "x", "label": "", "minRange": 10, "maxRange": -10}
-    assert props["yAxes"] == [explicit | {"name": "y0", "label": "", "minRange": -10, "maxRange": 10}]
+    assert props["yAxes"] == [
+        explicit | {"name": "y0", "label": "", "minRange": -10, "maxRange": 10, "color": "#000000"}
+    ]
     assert plot.get("warnings", []) == []
 
 
@@ -307,7 +311,7 @@ def test_xyplot_without_axes_gets_default_axes_and_legend():
     assert props["showLegend"] is True
     assert props.get("curves", []) == []
     assert props["xAxis"] == _XY_DEFAULT_AXIS | {"name": "x", "label": "X"}
-    assert props["yAxes"] == [_XY_DEFAULT_AXIS | {"name": "y0", "label": "Y"}]
+    assert props["yAxes"] == [_XY_DEFAULT_Y_AXIS | {"name": "y0", "label": "Y"}]
 
 
 def test_xyplot_axis_title_macro_and_absent_title():
@@ -317,8 +321,8 @@ def test_xyplot_axis_title_macro_and_absent_title():
     )
     assert props["xAxis"] == _XY_DEFAULT_AXIS | {"name": "x", "label": "X", "autoRange": True, "logMode": True}
     assert props["yAxes"] == [
-        _XY_DEFAULT_AXIS | {"name": "y0", "label": "${U}"},
-        _XY_DEFAULT_AXIS | {"name": "y1", "label": "Y", "visible": False},
+        _XY_DEFAULT_Y_AXIS | {"name": "y0", "label": "${U}"},
+        _XY_DEFAULT_Y_AXIS | {"name": "y1", "label": "Y", "visible": False},
     ]
 
 

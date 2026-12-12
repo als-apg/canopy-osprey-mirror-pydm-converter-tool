@@ -1116,8 +1116,8 @@ class _WidgetLowering:
         self.qt_props["xAxis"] = self._axis(x_axis if isinstance(x_axis, ET.Element) else None, "x", "X")
         axes = props.get("y_axes")
         y_axis_list = axes.findall("y_axis") if isinstance(axes, ET.Element) else []
-        self.qt_props["yAxes"] = [self._axis(axis, f"y{i}", "Y") for i, axis in enumerate(y_axis_list)] or [
-            self._axis(None, "y0", "Y")
+        self.qt_props["yAxes"] = [self._y_axis(axis, f"y{i}") for i, axis in enumerate(y_axis_list)] or [
+            self._y_axis(None, "y0")
         ]
         legend = props.get("show_legend")
         # Phoebus shows the legend by default and its writer omits the default value.
@@ -1187,6 +1187,20 @@ class _WidgetLowering:
         color = axis.find("color") if axis is not None else None
         if color is not None and color.find("color") is not None:
             out["color"] = self._nested_color(color.find("color"), "axis color")
+        return out
+
+    def _y_axis(self, axis: ET.Element | None, name: str) -> dict[str, Any]:
+        """An xy-plot Y axis: as :meth:`_axis`, drawn in its own ``color`` (default Text).
+
+        Phoebus draws a Y axis, its labels and its grid in the axis colour and the X
+        axis in the plot's foreground (``XYPlotRepresentation.updateAxisConfig``).
+        """
+        out = self._axis(axis, name, "Y")
+        color = axis.find("color") if axis is not None else None
+        element = color.find("color") if color is not None else None
+        out["color"] = self._nested_color(
+            element if element is not None else ET.Element("color", name="Text"), "axis color"
+        )
         return out
 
     def _axis(self, axis: ET.Element | None, name: str, default_label: str) -> dict[str, Any]:

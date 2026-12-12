@@ -211,14 +211,16 @@ def test_reads_are_tracked_per_object_and_properties_restored():
     assert node.raw_props == original
 
 
-def test_builder_appends_the_qt_props_it_cannot_map():
-    """The IR node lists the EDM keys first, then the Qt props its widget's qtPropMap lacks."""
+def test_a_meter_drops_only_its_edm_keys():
+    """pv-meter maps foregroundColor and backgroundColor, so only EDM keys stay dropped."""
     screen = edm_file_to_ir(FIXTURES / "meter.edl", color_list_path=COLORS)
     meters = [node for node in screen.root.children if node.type == "pv-meter"]
     assert meters
     for meter in meters:
         assert meter.dropped_props[0] == "caseColor"
-        assert meter.dropped_props[-2:] == ["foregroundColor", "backgroundColor"]
+        assert "foregroundColor" not in meter.dropped_props
+        assert "backgroundColor" not in meter.dropped_props
+        assert {"foregroundColor", "backgroundColor"} <= set(meter.props)
 
 
 def test_a_menu_button_drops_only_its_edm_colour_keys():

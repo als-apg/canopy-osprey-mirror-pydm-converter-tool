@@ -238,7 +238,15 @@ def test_defaults_match_proposal():
         "border_alarm_sensitive": True,
         "show_units": True,
     }
-    assert bob_qt.BOB_DEFAULTS["meter"] == {"border_alarm_sensitive": True}
+    assert bob_qt.BOB_DEFAULTS["meter"] == {
+        "foreground_color": "Text",
+        "background_color": "Background",
+        "needle_color": "#ff0507",
+        "knob_color": "#b1a69b",
+        "border_alarm_sensitive": True,
+    }
+    assert bob_qt.BOB_DEFAULTS["checkbox"] == {"foreground_color": "Text"}
+    assert bob_qt.BOB_DEFAULTS["xyplot"] == {"foreground_color": "Text", "background_color": "Background"}
     assert bob_qt.BOB_DEFAULTS["textentry"] == {
         "border_alarm_sensitive": True,
         "foreground_color": "Text",

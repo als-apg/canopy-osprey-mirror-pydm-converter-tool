@@ -231,7 +231,9 @@
           "pv": "${P}:CURRENT",
           "min": 0,
           "max": 150,
-          "label": "Current"
+          "label": "Current",
+          "foregroundColor": "#0000ff",
+          "backgroundColor": "#000000"
         },
         "geometry": {
           "x": 10,
