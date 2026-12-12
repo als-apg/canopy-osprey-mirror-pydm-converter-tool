@@ -251,10 +251,13 @@
               "autoRange": false,
               "logMode": false,
               "grid": false,
-              "visible": true
+              "visible": true,
+              "color": "#000000"
             }
           ],
-          "showLegend": true
+          "showLegend": true,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#ffffff"
         },
         "geometry": {
           "x": 0,

@@ -144,6 +144,7 @@ BOB_TO_QT_PROP_BY_TYPE: dict[str, dict[str, str | None]] = {
     "polygon": {"background_color": "brushColor"},
     "polyline": {},
     "arc": {"background_color": "brushColor", "start_angle": "startAngle", "total_angle": "spanAngle"},
+    "meter": {"needle_color": "needleColor", "knob_color": "knobColor"},
     # GroupWidget: the frame (and a TITLE bar) in line_color, the title in foreground_color.
     "group": {"line_color": "lineColor"},
     # led: Phoebus draws a border in line_color; the registry has no slot for it
@@ -301,7 +302,18 @@ BOB_DEFAULTS: dict[str, dict[str, Any]] = {
     "radio": {"foreground_color": "Text", "horizontal": True, "items_from_pv": True},
     "scaledslider": {"foreground_color": "Text"},
     "spinner": {"foreground_color": "Text", "background_color": "Write_Background", "border_alarm_sensitive": True},
-    "meter": {"border_alarm_sensitive": True},
+    # MeterWidget: scale and text in Text on Background, its own needle and knob.
+    "meter": {
+        "foreground_color": "Text",
+        "background_color": "Background",
+        "needle_color": "#ff0507",
+        "knob_color": "#b1a69b",
+        "border_alarm_sensitive": True,
+    },
+    # CheckBoxWidget's label; XYPlotWidget's title, legend and X axis (its Y axes take
+    # their own ``color``, see the adapter) on its Background.
+    "checkbox": {"foreground_color": "Text"},
+    "xyplot": {"foreground_color": "Text", "background_color": "Background"},
     # SlideButtonWidget (its label default is Messages.SlideButton_Label).
     "slide_button": {
         "label": "Label",
@@ -557,6 +569,8 @@ RULE_TARGET_COERCION: dict[str, str] = {
     "fill_color": "color",
     "empty_color": "color",
     "selected_color": "color",
+    "needle_color": "color",
+    "knob_color": "color",
     "text": "str",
     "on_label": "str",
     "off_label": "str",

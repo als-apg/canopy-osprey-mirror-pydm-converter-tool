@@ -5,6 +5,10 @@
     "channel": { "to": "pv", "transform": "stripProtocol" },
     "bit": { "to": "bit" },
     "text": { "to": "label" },
-    "alarmSensitiveContent": { "to": "alarmSensitive" }
+    "alarmSensitiveContent": { "to": "alarmSensitive" },
+    "foregroundColor": { "to": "foregroundColor" },
+    "fontSize": { "to": "fontSize" },
+    "fontWeight": { "to": "fontWeight" },
+    "fontStyle": { "to": "fontStyle" }
   }
 }
