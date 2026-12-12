@@ -144,6 +144,8 @@ BOB_TO_QT_PROP_BY_TYPE: dict[str, dict[str, str | None]] = {
     "polygon": {"background_color": "brushColor"},
     "polyline": {},
     "arc": {"background_color": "brushColor", "start_angle": "startAngle", "total_angle": "spanAngle"},
+    # GroupWidget: the frame (and a TITLE bar) in line_color, the title in foreground_color.
+    "group": {"line_color": "lineColor"},
     # led: Phoebus draws a border in line_color; the registry has no slot for it
     "led": {"line_color": None},
     "multi_state_led": {"line_color": "lineColor", "square": "square", "fallback_label": "fallbackLabel"},
@@ -309,6 +311,13 @@ BOB_DEFAULTS: dict[str, dict[str, Any]] = {
         "border_alarm_sensitive": True,
     },
     "stripchart": {"foreground_color": "Text", "background_color": "Background"},
+    # GroupWidget: title in Text, frame in Text, filled with Background.
+    "group": {
+        "foreground_color": "Text",
+        "line_color": "Text",
+        "background_color": "Background",
+        "transparent": False,
+    },
     "thermometer": {"fill_color": "#3cff3c", "border_alarm_sensitive": True},
     # TankWidget: blue on silver, vertical.
     "tank": {

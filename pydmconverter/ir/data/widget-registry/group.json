@@ -2,6 +2,8 @@
   "id": "group",
   "qtPropMap": {
     "layoutMode": { "to": "layoutMode" },
-    "name": { "to": "name" }
+    "name": { "to": "name" },
+    "lineColor": { "to": "lineColor" },
+    "backgroundColor": { "to": "backgroundColor" }
   }
 }

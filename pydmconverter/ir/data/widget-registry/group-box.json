@@ -4,6 +4,13 @@
   "qtPropMap": {
     "title": { "to": "title" },
     "flat": { "to": "flat" },
-    "name": { "to": "name" }
+    "name": { "to": "name" },
+    "foregroundColor": { "to": "foregroundColor" },
+    "lineColor": { "to": "lineColor" },
+    "backgroundColor": { "to": "backgroundColor" },
+    "fontSize": { "to": "fontSize" },
+    "fontWeight": { "to": "fontWeight" },
+    "fontStyle": { "to": "fontStyle" },
+    "titleStyle": { "to": "titleStyle" }
   }
 }

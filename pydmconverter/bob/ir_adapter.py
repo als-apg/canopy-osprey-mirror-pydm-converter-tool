@@ -71,7 +71,7 @@ from pydmconverter.colors import ColorContext, SchemeLike, named_color
 from pydmconverter.pairing import NamedColor, pair_text_colors
 from pydmconverter.bob.formula_pv import _PV_REF_RE, lower_formula_pv
 from pydmconverter.bob.gates import FILE_REFERENCE_WARNING, file_reference, has_macro, replace_macros, screen_file
-from pydmconverter.bob.groups import child_geometry, group_node
+from pydmconverter.bob.groups import child_geometry, chrome_props, group_node, legacy_colors
 from pydmconverter.bob.local_pv import local_pv_key, plan_declarers, rewrite_local_pv
 from pydmconverter.bob.meta import build_meta
 from pydmconverter.bob.multistate import led_states
@@ -464,6 +464,8 @@ def _default_value(key: str, value: Any) -> Any:
 def _effective_props(widget: BobWidget) -> dict[str, Any]:
     """Authored props overlaid on the per-type defaults (defaults only where absent)."""
     props: dict[str, Any] = dict(widget.props)
+    if widget.type == "group":
+        props.update(legacy_colors(widget))
     for key, value in BOB_DEFAULTS.get(widget.type, {}).items():
         if key not in props:
             props[key] = _default_value(key, value)
@@ -566,6 +568,8 @@ class _WidgetLowering:
 
         if not self.unknown and widget.type not in ("navtabs", "tabs", "template"):
             self._props(registry_id)
+        if widget.type == "group":
+            chrome_props(widget, self.qt_props)
         if bit is not None:
             self.qt_props["bit"] = bit
         self._rules(registry_id)
@@ -994,6 +998,8 @@ class _WidgetLowering:
         if wtype in _SHAPE_TYPES:
             self.qt_props["brushFill"] = not is_true(props.get("transparent"), self.rule_ctx, self.name)
         elif wtype in TRANSPARENT_BG_RULE_TYPES and is_true(props.get("transparent"), self.rule_ctx, self.name):
+            self.qt_props.pop("backgroundColor", None)
+        elif wtype == "group" and is_true(props.get("transparent"), self.rule_ctx, self.name):
             self.qt_props.pop("backgroundColor", None)
         elif wtype in _BUTTON_TYPES and is_true(props.get("transparent"), self.rule_ctx, self.name):
             # Ruling 7: no painted chrome; label and press/release handlers stay.

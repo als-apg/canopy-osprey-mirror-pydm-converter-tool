@@ -32,7 +32,11 @@
         "type": "group-box",
         "props": {
           "title": "Box",
-          "name": "Box"
+          "name": "Box",
+          "foregroundColor": "#000000",
+          "lineColor": "#000000",
+          "backgroundColor": "#ffffff",
+          "fontSize": 14
         },
         "geometry": {
           "x": 100,
@@ -65,7 +69,12 @@
         "type": "group-box",
         "props": {
           "title": "Title",
-          "name": "Title"
+          "name": "Title",
+          "foregroundColor": "#000000",
+          "lineColor": "#000000",
+          "backgroundColor": "#ffffff",
+          "fontSize": 10,
+          "titleStyle": "bar"
         },
         "geometry": {
           "x": 320,
@@ -98,7 +107,9 @@
         "type": "group",
         "props": {
           "layoutMode": "absolute",
-          "name": "Line"
+          "name": "Line",
+          "lineColor": "#000000",
+          "backgroundColor": "#ffffff"
         },
         "geometry": {
           "x": 100,
@@ -129,7 +140,8 @@
             "type": "group",
             "props": {
               "layoutMode": "absolute",
-              "name": "Nested"
+              "name": "Nested",
+              "backgroundColor": "#ffffff"
             },
             "geometry": {
               "x": 121,
@@ -164,7 +176,8 @@
         "type": "group",
         "props": {
           "layoutMode": "absolute",
-          "name": "None"
+          "name": "None",
+          "backgroundColor": "#ffffff"
         },
         "geometry": {
           "x": 320,

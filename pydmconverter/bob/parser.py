@@ -168,6 +168,9 @@ class BobWidget:
     tabs: list[BobTab] = field(default_factory=list)
     #: The display's own macros (shared); ``None`` for a widget parsed on its own.
     display: DisplayMacros | None = None
+    #: The widget's ``version`` attribute (``""`` when absent); a file older than the
+    #: widget's model version reads some props differently (``groups.legacy_colors``).
+    version: str = ""
 
 
 @dataclass
@@ -384,6 +387,7 @@ def _widget(
         actions_as_one=actions_el is not None
         and any(actions_el.get(attr, "").strip().lower() == "true" for attr in ("execute_as_one", "hook_all")),
         tabs=tabs,
+        version=el.get("version", ""),
     )
     _map_text(widget, lambda text: _expand(text, builtins), action_macros=False)
     _apply_scope(widget, effective)
