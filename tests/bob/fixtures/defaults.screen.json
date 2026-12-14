@@ -175,8 +175,8 @@
         "type": "pv-text-input",
         "props": {
           "pv": "SR:E",
+          "writeOnEnter": true,
           "showUnits": true,
-          "revertOnBlur": true,
           "foregroundColor": "#000000",
           "backgroundColor": "#80ffff",
           "fontSize": 16,
