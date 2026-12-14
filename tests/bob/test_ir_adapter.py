@@ -1032,16 +1032,23 @@ def test_action_button_with_one_action_runs_it():
     assert "description" not in button["props"]["actions"][0]
 
 
-def test_the_screen_title_is_the_file_name_and_dname_the_display_name():
-    """The title names the file (the viewer lists screens by it); Phoebus's ``$(DNAME)``, the
-    display's ``<name>`` read before any macro, is substituted where it is known."""
+def test_the_screen_title_is_the_display_name_and_dname_substituted():
+    """The title is the display's ``<name>``, the title Phoebus shows for it; Phoebus's
+    ``$(DNAME)``, the same name read before any macro, is substituted where it is known."""
     data = (
         b'<display version="2.0.0"><name>Vacuum overview</name><macros><DNAME>m</DNAME></macros>'
         b'<widget type="label" version="2.0.0"><name>L</name><text>$(DNAME)</text></widget></display>'
     )
     screen = convert_bytes(data, kind="bob", filename="vac.bob")
-    assert screen.metadata.title == "vac"
+    assert screen.metadata.title == "Vacuum overview"
     assert to_wire_dict(screen)["root"]["children"][0]["props"]["text"] == "Vacuum overview"
+
+
+@pytest.mark.parametrize("name", [b"", b"<name></name>", b"<name>   </name>", b"<name>Display</name>"])
+def test_a_display_without_a_name_is_titled_by_its_file_name(name):
+    """No ``<name>``, an empty one or the editor's default ``Display``: the title is the file name."""
+    screen = convert_bytes(b'<display version="2.0.0">' + name + b"</display>", kind="bob", filename="vac.bob")
+    assert screen.metadata.title == "vac"
 
 
 def test_a_reference_to_a_java_system_property_is_reported():

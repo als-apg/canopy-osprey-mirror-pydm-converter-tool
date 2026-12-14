@@ -1445,6 +1445,10 @@ def _retarget_value(value: Any, targets: dict[str, _Target]) -> Any:
     return value
 
 
+# The name the Phoebus editor gives a new display; it names no screen in particular.
+PHOEBUS_DEFAULT_DISPLAY_NAME = "Display"
+
+
 def _retarget(nodes: list[SourceNode], targets: dict[str, _Target]) -> None:
     """Point every reader of a loc-formula target at its ``formula://`` formula."""
     for node in nodes:
@@ -1535,7 +1539,7 @@ def _display_to_ir(
     _finalise_warnings(nodes)
     return builder.build_screen(
         screen_id=screen_id,
-        title=screen_id,
+        title=_display_title(display, screen_id),
         source_type=SOURCE_TYPE,
         size=size,
         top_level=declarers + nodes,
@@ -1549,6 +1553,13 @@ def _display_to_ir(
             for name, value in display.display_macros.declared.items()
         ],
     )
+
+
+def _display_title(display: BobDisplay, screen_id: str) -> str:
+    """The display's ``<name>``, the title Phoebus shows for it; the file name when the
+    display has none or keeps the editor's default name, ``Display``."""
+    name = display.name.strip()
+    return name if name and name != PHOEBUS_DEFAULT_DISPLAY_NAME else screen_id
 
 
 def _finalise_warnings(nodes: list[SourceNode]) -> None:

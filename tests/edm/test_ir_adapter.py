@@ -1,5 +1,7 @@
 from pathlib import Path
 
+import pytest
+
 from pydmconverter.edm.ir_adapter import edm_file_to_ir
 from pydmconverter.ir.emit import to_json, to_wire_dict
 from pydmconverter.ir.schema import validate_screen_json
@@ -17,6 +19,36 @@ def test_screen_metadata():
     assert screen.metadata.source.type == "edl-converter"
     assert (screen.metadata.size.width, screen.metadata.size.height) == (400, 300)
     assert screen.root.type == "absolute-canvas"
+
+
+SCREEN = """beginScreenProperties
+major 4
+minor 0
+release 1
+x 0
+y 0
+w 200
+h 100
+{title}endScreenProperties
+"""
+
+
+@pytest.mark.parametrize(
+    ("title", "expected"),
+    [
+        ('title "SR BPM Detail"\n', "SR BPM Detail"),
+        ("", "bpm_detail"),
+        ('title ""\n', "bpm_detail"),
+        ('title "   "\n', "bpm_detail"),
+    ],
+)
+def test_the_screen_title_is_the_edm_title_else_the_file_name(tmp_path, title, expected):
+    """EDM's screen ``title`` is the window title; without one the file name titles the screen."""
+    edl = tmp_path / "bpm_detail.edl"
+    edl.write_text(SCREEN.format(title=title))
+    screen = edm_file_to_ir(edl)
+    assert screen.id == "bpm_detail"
+    assert screen.metadata.title == expected
 
 
 def test_widget_types_in_order():

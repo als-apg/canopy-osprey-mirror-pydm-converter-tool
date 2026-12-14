@@ -2093,7 +2093,8 @@ def edm_file_to_ir(
         screen_warnings.append(f"EDM screen {keys} missing or not an integer; sized from the content extent")
     return builder.build_screen(
         screen_id=path.stem,
-        title=path.stem,
+        # The screen's title is EDM's window title; without one, the file name.
+        title=str((getattr(parser.ui, "properties", None) or {}).get("title") or "").strip() or path.stem,
         source_type="edl-converter",
         size=(
             None if "width" in missing else parser.ui.width,
