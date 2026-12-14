@@ -1,4 +1,4 @@
-"""Phoebus ``textentry``: its units, and what a field that loses the focus does with an edit."""
+"""Phoebus ``textentry``: its units, and when it writes an edit."""
 
 from __future__ import annotations
 
@@ -24,10 +24,10 @@ def test_units_show_unless_show_units_is_false():
     assert _entry("<show_units>false</show_units>")["props"]["showUnits"] is False
 
 
-def test_a_single_line_entry_reverts_an_edit_when_it_loses_the_focus():
-    assert _entry()["props"]["revertOnBlur"] is True
-    assert _entry("<multi_line>false</multi_line>")["props"]["revertOnBlur"] is True
-
-
-def test_a_multi_line_entry_keeps_sending_its_edit_when_it_loses_the_focus():
-    assert "revertOnBlur" not in _entry("<multi_line>true</multi_line>")["props"]
+def test_an_entry_writes_on_enter_and_states_no_revert_on_blur():
+    """writeOnEnter states the whole behaviour (canopy-spec v0.4.0-als.1): Enter writes; leaving
+    the field without Enter writes nothing and shows the channel's value again."""
+    for extra in ("", "<multi_line>false</multi_line>", "<multi_line>true</multi_line>"):
+        props = _entry(extra)["props"]
+        assert props["writeOnEnter"] is True
+        assert "revertOnBlur" not in props
