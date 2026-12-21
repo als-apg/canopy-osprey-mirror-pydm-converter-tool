@@ -52,10 +52,15 @@ class Geometry(IRModel):
 
 
 class Source(IRModel):
-    """Provenance of the screen. ``type`` is e.g. ``"edl-converter"``."""
+    """Provenance of the screen. ``type`` is e.g. ``"edl-converter"``.
+
+    ``source_file`` (wire ``sourceFile``) is the converted file's path relative to the
+    conversion root, with forward slashes; it is set only when a root is known.
+    """
 
     type: str
     saved_at: str | None = None
+    source_file: str | None = None
 
 
 class Size(IRModel):

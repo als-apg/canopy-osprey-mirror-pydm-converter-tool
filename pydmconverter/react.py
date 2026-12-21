@@ -247,6 +247,15 @@ def _screen_json_path(input_path: Path, output_path: Path) -> Path:
     return output_path.parent / f"{output_path.stem or input_path.stem}.screen.json"
 
 
+def _with_source_file(ir: ScreenIR, source: Path, root: Path) -> ScreenIR:
+    """Stamp ``metadata.source.source_file`` on a screen converted from a ``.bob`` file:
+    ``source``'s path relative to the conversion ``root``, with forward slashes. Other
+    input types are left as they are."""
+    if source.name.lower().endswith(".bob"):
+        ir.metadata.source.source_file = source.relative_to(root).as_posix()
+    return ir
+
+
 def convert_file(
     input_path: str | Path,
     output_path: str | Path,
@@ -272,24 +281,25 @@ def convert_file(
     ``display_roots`` (``.edl`` inputs only) are absolute directories whose display
     names become root-relative (see :mod:`pydmconverter.edm.display_roots`); when
     omitted they come from the ``PYDMCONVERTER_DISPLAY_ROOTS`` env var.
+
+    A ``.bob`` input's screen records the file's name as ``metadata.source.sourceFile``:
+    the conversion root of a single file is its own directory.
     """
     inp = Path(input_path)
     out = _screen_json_path(inp, Path(output_path))
     if out.is_file() and not override:
         raise FileExistsError(f"Output file '{out}' already exists. Use --override or -o to overwrite it.")
-    return write_screen_json(
-        convert_to_ir(
-            inp,
-            registry=registry,
-            color_list_path=color_list_path,
-            calc_list_path=calc_list_path,
-            site=site,
-            color_def_path=color_def_path,
-            scheme=scheme,
-            display_roots=display_roots,
-        ),
-        out,
+    ir = convert_to_ir(
+        inp,
+        registry=registry,
+        color_list_path=color_list_path,
+        calc_list_path=calc_list_path,
+        site=site,
+        color_def_path=color_def_path,
+        scheme=scheme,
+        display_roots=display_roots,
     )
+    return write_screen_json(_with_source_file(ir, inp, inp.parent), out)
 
 
 def _folder_sources(root: Path) -> Iterator[Path]:
@@ -368,6 +378,9 @@ def convert_folder(
     ``display_roots`` (``.edl`` inputs only) are absolute directories whose display
     names become root-relative (see :mod:`pydmconverter.edm.display_roots`); when
     omitted they come from the ``PYDMCONVERTER_DISPLAY_ROOTS`` env var.
+
+    Each screen converted from a ``.bob`` file records that file's path relative to
+    ``input_dir``, with forward slashes, as ``metadata.source.sourceFile``.
     """
     input_dir = Path(input_dir)
     output_dir = Path(output_dir)
@@ -392,19 +405,17 @@ def convert_folder(
             logger.warning("Skipped: %s already exists. Use --override or -o to overwrite it.", out)
             continue
         try:
-            write_screen_json(
-                convert_to_ir(
-                    source,
-                    registry=registry,
-                    color_list_path=color_list_path,
-                    calc_list_path=calc_list_path,
-                    site=site,
-                    color_def_path=color_def_path,
-                    scheme=scheme,
-                    display_roots=display_roots,
-                ),
-                out,
+            ir = convert_to_ir(
+                source,
+                registry=registry,
+                color_list_path=color_list_path,
+                calc_list_path=calc_list_path,
+                site=site,
+                color_def_path=color_def_path,
+                scheme=scheme,
+                display_roots=display_roots,
             )
+            write_screen_json(_with_source_file(ir, source, input_dir), out)
             written[out] = source
         except Exception as exc:  # noqa: BLE001 - report and continue the walk
             failed.append(str(source))
