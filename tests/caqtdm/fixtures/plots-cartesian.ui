@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Form</class>
+ <widget class="QWidget" name="Form">
+   <property name="geometry"><rect><x>0</x><y>0</y><width>420</width><height>460</height></rect></property>
+   <property name="windowTitle"><string>Cartesian</string></property>
+  <widget class="caCartesianPlot" name="orbit">
+   <property name="geometry"><rect><x>10</x><y>10</y><width>400</width><height>220</height></rect></property>
+   <property name="Title"><string>Orbit</string></property>
+   <property name="channels_1"><string>$(P):S;$(P):X</string></property>
+   <property name="channels_2"><string>$(P):S;$(P):Y</string></property>
+   <property name="Style_2"><enum>caCartesianPlot::FatDots</enum></property>
+   <property name="color_1"><color><red>255</red><green>0</green><blue>0</blue></color></property>
+   <property name="symbol_1"><enum>caCartesianPlot::Ellipse</enum></property>
+   <property name="XaxisScaling"><enum>caCartesianPlot::User</enum></property>
+   <property name="XaxisLimits"><string>0;200</string></property>
+   <property name="YaxisScaling"><enum>caCartesianPlot::User</enum></property>
+   <property name="YaxisLimits"><string>-5;5</string></property>
+   <property name="triggerChannel"><string>$(P):TRIG</string></property>
+  </widget>
+  <widget class="caCartesianPlot" name="wave">
+   <property name="geometry"><rect><x>10</x><y>240</y><width>400</width><height>210</height></rect></property>
+   <property name="channels_1"><string>;$(P):WAVE</string></property>
+   <property name="countNumOrChannel"><string>1024</string></property>
+  </widget>
+ </widget>
+</ui>

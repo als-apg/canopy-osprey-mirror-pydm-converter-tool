@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Form</class>
+ <widget class="QWidget" name="Form">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>840</width><height>680</height></rect></property>
+  <property name="windowTitle"><string>Plot acquisition forms</string></property>
+  <widget class="caCartesianPlot" name="count_channel_macro_text">
+   <property name="geometry"><rect><x>10</x><y>10</y><width>400</width><height>200</height></rect></property>
+   <property name="channels_1"><string>;$(NAME):PROFILE</string></property>
+   <property name="countNumOrChannel"><string notr="true">$(NAME):WIDTH</string></property>
+   <property name="eraseChannel"><string>$(NAME):CLEAR</string></property>
+   <property name="eraseMode"><enum>caCartesianPlot::eraMode::ifnotzero</enum></property>
+  </widget>
+  <widget class="caCartesianPlot" name="count_one_macro">
+   <property name="geometry"><rect><x>420</x><y>10</y><width>400</width><height>200</height></rect></property>
+   <property name="channels_1"><string>;$(NAME):PROFILE</string></property>
+   <property name="countNumOrChannel"><string>$(N)</string></property>
+   <property name="XaxisSyncGroup" stdset="0"><number>-2</number></property>
+  </widget>
+  <widget class="caCartesianPlot" name="no_cap">
+   <property name="geometry"><rect><x>10</x><y>230</y><width>400</width><height>200</height></rect></property>
+   <property name="channels_1"><string>;$(NAME):PROFILE</string></property>
+   <property name="countNumOrChannel"><string> 0 </string></property>
+   <property name="eraseMode"><enum>caCartesianPlot::ifzero</enum></property>
+   <property name="XaxisSyncGroup" stdset="0"><number>0</number></property>
+  </widget>
+  <widget class="caCartesianPlot" name="negative_count">
+   <property name="geometry"><rect><x>420</x><y>230</y><width>400</width><height>200</height></rect></property>
+   <property name="channels_1"><string>;$(NAME):PROFILE</string></property>
+   <property name="countNumOrChannel"><string>-5</string></property>
+   <property name="plotMode"><enum>caCartesianPlot::PlotLastNPoints</enum></property>
+  </widget>
+  <widget class="caStripPlot" name="strip_group">
+   <property name="geometry"><rect><x>10</x><y>450</y><width>400</width><height>200</height></rect></property>
+   <property name="channels"><string>$(NAME):A</string></property>
+   <property name="XaxisEnabled"><bool>true</bool></property>
+   <property name="XaxisSyncGroup" stdset="0"><number>3</number></property>
+  </widget>
+ </widget>
+</ui>

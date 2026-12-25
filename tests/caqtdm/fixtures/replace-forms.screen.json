@@ -1,0 +1,168 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "replace-forms",
+  "metadata": {
+    "title": "replace-forms",
+    "source": {
+      "type": "caqtdm-converter",
+      "sourceFile": "replace-forms.ui"
+    },
+    "size": {
+      "width": 420,
+      "height": 200
+    },
+    "colorMode": "light"
+  },
+  "localChannels": [
+    "loc://indexNumeric?type=float&init=0.0&precision=3",
+    "loc://valueEdit?type=str&init=hello%20again&precision=3",
+    "loc://nameEdit?type=str&init=&precision=3"
+  ],
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 420,
+      "height": 200
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 420,
+      "height": 200
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "macro-chooser",
+        "props": {
+          "macroName": "NAME",
+          "entry": "list",
+          "choices": [
+            "",
+            "hello",
+            "hello again",
+            "hello once more",
+            "ok"
+          ],
+          "reloadOnChange": true,
+          "addsMissingMacro": false,
+          "valueChannel": "loc://valueEdit",
+          "indexChannel": "loc://indexNumeric"
+        },
+        "geometry": {
+          "x": 10,
+          "y": 10,
+          "width": 180,
+          "height": 25
+        }
+      },
+      {
+        "id": "w-003",
+        "type": "macro-chooser",
+        "props": {
+          "pv": "CHOOSER:mode",
+          "macroName": "MODE",
+          "entry": "channel",
+          "reloadOnChange": true,
+          "addsMissingMacro": true,
+          "nameChannel": "loc://nameEdit",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 50,
+          "width": 180,
+          "height": 25
+        }
+      },
+      {
+        "id": "w-004",
+        "type": "macro-chooser",
+        "props": {
+          "macroName": "DEV",
+          "entry": "typed",
+          "reloadOnChange": true,
+          "addsMissingMacro": false
+        },
+        "geometry": {
+          "x": 10,
+          "y": 90,
+          "width": 180,
+          "height": 25
+        }
+      },
+      {
+        "id": "w-005",
+        "type": "pv-spinbox",
+        "props": {
+          "pv": "loc://indexNumeric",
+          "minValue": -100000.0,
+          "maxValue": 100000.0,
+          "limitsFromPV": true,
+          "digitStepping": "per-digit",
+          "writeOn": "step",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 220,
+          "y": 10,
+          "width": 120,
+          "height": 40
+        }
+      },
+      {
+        "id": "w-006",
+        "type": "pv-text-input",
+        "props": {
+          "pv": "loc://valueEdit",
+          "writeOnEnter": true,
+          "backgroundColor": "#ffffff",
+          "fontSize": 13
+        },
+        "geometry": {
+          "x": 220,
+          "y": 60,
+          "width": 180,
+          "height": 25
+        }
+      },
+      {
+        "id": "w-007",
+        "type": "pv-text-input",
+        "props": {
+          "pv": "loc://nameEdit",
+          "writeOnEnter": true,
+          "backgroundColor": "#ffffff",
+          "fontSize": 13
+        },
+        "geometry": {
+          "x": 220,
+          "y": 100,
+          "width": 180,
+          "height": 25
+        }
+      },
+      {
+        "id": "w-008",
+        "type": "text-label",
+        "props": {
+          "text": "not wired",
+          "backgroundColor": "#ffffff",
+          "fontSize": 13
+        },
+        "geometry": {
+          "x": 220,
+          "y": 140,
+          "width": 180,
+          "height": 25
+        },
+        "warnings": [
+          "staticEdit: QLineEdit is shown as static text; it takes no input"
+        ]
+      }
+    ]
+  },
+  "macros": []
+}

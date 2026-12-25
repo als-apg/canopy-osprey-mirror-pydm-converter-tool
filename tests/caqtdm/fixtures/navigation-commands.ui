@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Form</class>
+ <widget class="QWidget" name="Form">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>300</width><height>120</height></rect></property>
+  <property name="windowTitle"><string>Navigation commands</string></property>
+  <widget class="caShellCommand" name="shell">
+   <property name="geometry"><rect><x>10</x><y>10</y><width>120</width><height>28</height></rect></property>
+   <property name="label"><string>Tools</string></property>
+   <property name="labels"><string>Terminal;Probe</string></property>
+   <property name="files"><string>xterm;caget</string></property>
+   <property name="args"><string>-e top;$(P):STAT</string></property>
+  </widget>
+  <widget class="caScriptButton" name="script">
+   <property name="geometry"><rect><x>10</x><y>50</y><width>120</width><height>28</height></rect></property>
+   <property name="label"><string>Restart</string></property>
+   <property name="scriptCommand"><string>restart.sh</string></property>
+   <property name="scriptParameter"><string>$(IOC)</string></property>
+  </widget>
+ </widget>
+</ui>

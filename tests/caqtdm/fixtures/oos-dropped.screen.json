@@ -1,0 +1,58 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "oos-dropped",
+  "metadata": {
+    "title": "oos-dropped",
+    "source": {
+      "type": "caqtdm-converter",
+      "sourceFile": "oos-dropped.ui"
+    },
+    "size": {
+      "width": 400,
+      "height": 300
+    },
+    "colorMode": "light"
+  },
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 400,
+      "height": 300
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 400,
+      "height": 300
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "pv-label",
+        "props": {
+          "pv": "SR:a",
+          "showUnits": false,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#a0a0a4",
+          "fontSize": 15,
+          "fitText": true,
+          "fontFace": "fixed-width",
+          "outlineColor": "#000000",
+          "outlineStyle": "outset",
+          "outlineWidth": 2,
+          "arrayText": "first",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 10,
+          "width": 200,
+          "height": 20
+        }
+      }
+    ]
+  },
+  "macros": []
+}

@@ -1,0 +1,64 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "images-scan",
+  "metadata": {
+    "title": "images-scan",
+    "source": {
+      "type": "caqtdm-converter",
+      "sourceFile": "images-scan.ui"
+    },
+    "size": {
+      "width": 420,
+      "height": 320
+    },
+    "colorMode": "light"
+  },
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 420,
+      "height": 320
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 420,
+      "height": 320
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "live-image",
+        "props": {
+          "pv": "TEST:scan1.D03DA",
+          "widthChannel": "TEST:scan1.NPTS",
+          "heightChannel": "TEST:scan2.NPTS",
+          "colorMap": "wavelength",
+          "levels": "fixed",
+          "minLevel": 0,
+          "maxLevel": 65535,
+          "fit": true,
+          "roiReadChannels": [
+            "roi:x",
+            "roi:y",
+            "roi:w",
+            "roi:h"
+          ],
+          "roiReadType": "center-size",
+          "rowChannel": "TEST:scan2.CPT",
+          "newScanChannel": "TEST:scan2.DATA",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 10,
+          "width": 400,
+          "height": 300
+        }
+      }
+    ]
+  },
+  "macros": []
+}

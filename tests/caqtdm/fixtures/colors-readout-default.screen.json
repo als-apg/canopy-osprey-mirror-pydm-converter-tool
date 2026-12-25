@@ -1,0 +1,60 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "colors-readout-default",
+  "metadata": {
+    "title": "colors-readout-default",
+    "source": {
+      "type": "caqtdm-converter",
+      "sourceFile": "colors-readout-default.ui"
+    },
+    "size": {
+      "width": 320,
+      "height": 80
+    },
+    "colorMode": "light"
+  },
+  "macros": [
+    {
+      "name": "P",
+      "default": "${P}"
+    }
+  ],
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 320,
+      "height": 80
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 320,
+      "height": 80
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "pv-label",
+        "props": {
+          "pv": "${P}:CURRENT",
+          "showUnits": false,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#ffffff",
+          "fontSize": 18,
+          "fitText": true,
+          "fontFace": "fixed-width",
+          "arrayText": "first",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 10,
+          "width": 140,
+          "height": 24
+        }
+      }
+    ]
+  }
+}

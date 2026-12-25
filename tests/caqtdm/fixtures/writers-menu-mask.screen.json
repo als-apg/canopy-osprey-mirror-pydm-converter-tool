@@ -1,0 +1,51 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "writers-menu-mask",
+  "metadata": {
+    "title": "writers-menu-mask",
+    "source": {
+      "type": "caqtdm-converter",
+      "sourceFile": "writers-menu-mask.ui"
+    },
+    "size": {
+      "width": 260,
+      "height": 60
+    },
+    "colorMode": "light"
+  },
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 260,
+      "height": 60
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 260,
+      "height": 60
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "pv-enum-combobox",
+        "props": {
+          "pv": "TEST:WRITERS:MENU",
+          "foregroundColor": "#000000",
+          "backgroundColor": "#ffffff",
+          "offeredStatesChannel": "TEST:WRITERS:MASK",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 10,
+          "width": 160,
+          "height": 25
+        }
+      }
+    ]
+  },
+  "macros": []
+}

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+<class>Form</class>
+<widget class="QWidget" name="Form">
+<property name="geometry"><rect><x>0</x><y>0</y><width>400</width><height>300</height></rect></property>
+<widget class="caCalc" name="soft"><property name="geometry"><rect><x>0</x><y>0</y><width>0</width><height>0</height></rect></property><property name="variable"><string>sum</string></property><property name="calc"><string>A+1</string></property><property name="channel"><string>SR:a</string></property><property name="visibility"><enum>caCalc::StaticV</enum></property></widget>
+<widget class="caCalc" name="mem_calc"><property name="geometry"><rect><x>0</x><y>0</y><width>0</width><height>0</height></rect></property><property name="variable"><string>mem</string></property><property name="initialValue"><string>3</string></property><property name="visibility"><enum>caCalc::StaticV</enum></property></widget>
+<widget class="caMessageButton" name="computed"><property name="geometry"><rect><x>5</x><y>5</y><width>80</width><height>30</height></rect></property><property name="colorMode"><enum>caMessageButton::Static</enum></property><property name="channel"><string>sum</string></property><property name="label"><string>Go</string></property><property name="pressMessage"><string>1</string></property></widget>
+<widget class="caMessageButton" name="plugin"><property name="geometry"><rect><x>5</x><y>5</y><width>80</width><height>30</height></rect></property><property name="colorMode"><enum>caMessageButton::Static</enum></property><property name="channel"><string>modbus://plc/reg1</string></property><property name="label"><string>Go</string></property><property name="pressMessage"><string>1</string></property></widget>
+<widget class="caMessageButton" name="local"><property name="geometry"><rect><x>5</x><y>5</y><width>80</width><height>30</height></rect></property><property name="colorMode"><enum>caMessageButton::Static</enum></property><property name="channel"><string>mem</string></property><property name="label"><string>Go</string></property><property name="pressMessage"><string>1</string></property></widget>
+<widget class="caTextEntry" name="epics"><property name="geometry"><rect><x>5</x><y>40</y><width>80</width><height>30</height></rect></property><property name="colorMode"><enum>caLineEdit::Static</enum></property><property name="channel"><string>SR:val</string></property></widget>
+</widget>
+</ui>

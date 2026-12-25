@@ -1,0 +1,109 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "inputs-qt-plain",
+  "metadata": {
+    "title": "inputs-qt-plain",
+    "source": {
+      "type": "caqtdm-converter",
+      "sourceFile": "inputs-qt-plain.ui"
+    },
+    "size": {
+      "width": 240,
+      "height": 160
+    },
+    "colorMode": "light"
+  },
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 240,
+      "height": 160
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 240,
+      "height": 160
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "text-label",
+        "props": {
+          "text": "caQtDM",
+          "align": "center",
+          "foregroundColor": "#000000",
+          "fontSize": 15
+        },
+        "geometry": {
+          "x": 10,
+          "y": 130,
+          "width": 100,
+          "height": 20
+        }
+      },
+      {
+        "id": "w-003",
+        "type": "pv-checkbox",
+        "props": {
+          "label": "CheckBox",
+          "foregroundColor": "#000000",
+          "backgroundColor": "#ffffff"
+        },
+        "geometry": {
+          "x": 10,
+          "y": 10,
+          "width": 102,
+          "height": 22
+        },
+        "warnings": [
+          "checkBox_3: plain QCheckBox has no channel; shown as a check box whose click steps its own mark and writes nothing; its checked state is not carried"
+        ]
+      },
+      {
+        "id": "w-004",
+        "type": "pv-radio-group",
+        "props": {
+          "orientation": "vertical",
+          "items": [
+            "RadioButton"
+          ],
+          "itemsFromPV": false,
+          "foregroundColor": "#000000"
+        },
+        "geometry": {
+          "x": 10,
+          "y": 40,
+          "width": 102,
+          "height": 22
+        },
+        "warnings": [
+          "radioButton_4: plain QRadioButton has no channel; shown as an unconnected one-item radio group; its checked state and its exclusive group with sibling radio buttons are not carried"
+        ]
+      },
+      {
+        "id": "w-005",
+        "type": "text-label",
+        "props": {
+          "text": "first\nsecond",
+          "align": "left",
+          "verticalAlign": "top",
+          "outlineColor": "#b8b8b8",
+          "outlineWidth": 1
+        },
+        "geometry": {
+          "x": 120,
+          "y": 10,
+          "width": 110,
+          "height": 80
+        },
+        "warnings": [
+          "listWidget: plain QListWidget has no channel; the IR has no list node, so its items are shown as static text, one per line; selection and scrolling are not carried"
+        ]
+      }
+    ]
+  },
+  "macros": []
+}

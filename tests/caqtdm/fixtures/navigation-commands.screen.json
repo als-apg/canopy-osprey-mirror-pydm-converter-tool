@@ -1,0 +1,87 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "navigation-commands",
+  "metadata": {
+    "title": "navigation-commands",
+    "source": {
+      "type": "caqtdm-converter",
+      "sourceFile": "navigation-commands.ui"
+    },
+    "size": {
+      "width": 300,
+      "height": 120
+    },
+    "colorMode": "light"
+  },
+  "macros": [
+    {
+      "name": "IOC",
+      "default": "${IOC}"
+    }
+  ],
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 300,
+      "height": 120
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 300,
+      "height": 120
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "shell-command-button",
+        "props": {
+          "command": "xterm -e top",
+          "label": "Tools",
+          "showIcon": true,
+          "fontSize": 18,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#a0a0a4",
+          "outlineColor": "#6b6b6d",
+          "outlineWidth": 2,
+          "outlineStyle": "outset"
+        },
+        "geometry": {
+          "x": 10,
+          "y": 10,
+          "width": 120,
+          "height": 28
+        },
+        "warnings": [
+          "shell: only the first command is carried; not carried: 'caget ${P}:STAT'",
+          "shell: shell command carried; the web runtime does not run shell commands"
+        ]
+      },
+      {
+        "id": "w-003",
+        "type": "shell-command-button",
+        "props": {
+          "command": "restart.sh \"${IOC}\"",
+          "label": "Restart",
+          "fontSize": 20,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#efefef",
+          "outlineColor": "#777777",
+          "outlineWidth": 1
+        },
+        "geometry": {
+          "x": 10,
+          "y": 50,
+          "width": 120,
+          "height": 28
+        },
+        "warnings": [
+          "script: the 'display output' checkbox beside the button (unchecked) is not drawn; the shell-command-button target has no such part",
+          "script: shell command carried; the web runtime does not run shell commands"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Form</class>
+ <widget class="QWidget" name="Form">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>400</width><height>300</height></rect></property>
+  <property name="windowTitle"><string>Include positions</string></property>
+  <widget class="caInclude" name="placed">
+   <property name="geometry"><rect><x>20</x><y>20</y><width>300</width><height>200</height></rect></property>
+   <property name="filename"><string>$(DIR)/cell.adl</string></property>
+   <property name="macro"><string>[10,20],N=1;[30,0],N=2;[MOVE_X,MOVE_Y],N=3</string></property>
+   <property name="stacking"><enum>caInclude::Positions</enum></property>
+   <property name="xCorrectionFactor"><double>2.000000000000000</double></property>
+   <property name="yCorrectionFactor"><double>1.500000000000000</double></property>
+   <property name="frameShape"><enum>QFrame::Box</enum></property>
+   <property name="frameLineWidth"><number>2</number></property>
+  </widget>
+ </widget>
+</ui>

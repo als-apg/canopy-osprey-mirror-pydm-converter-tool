@@ -1,0 +1,80 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "oos-layout",
+  "metadata": {
+    "title": "oos-layout",
+    "source": {
+      "type": "caqtdm-converter",
+      "sourceFile": "oos-layout.ui"
+    },
+    "size": {
+      "width": 400,
+      "height": 300
+    },
+    "colorMode": "light"
+  },
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 400,
+      "height": 300
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 400,
+      "height": 300
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "qwidget-container",
+        "props": {},
+        "geometry": {
+          "x": 10,
+          "y": 10,
+          "width": 200,
+          "height": 100
+        },
+        "children": [
+          {
+            "id": "w-003",
+            "type": "text-label",
+            "props": {
+              "text": "In layout",
+              "align": "center",
+              "foregroundColor": "#000000",
+              "fontSize": 30
+            },
+            "geometry": {
+              "x": 19,
+              "y": 19,
+              "width": 182,
+              "height": 38
+            },
+            "warnings": [
+              "inlayout is placed by a Qt layout; its geometry is approximated from the layout's rect (equal split, size hints and stretch not modelled)"
+            ]
+          },
+          {
+            "id": "w-004",
+            "type": "live-image",
+            "props": {},
+            "geometry": {
+              "x": 19,
+              "y": 63,
+              "width": 182,
+              "height": 38
+            },
+            "warnings": [
+              "cam is placed by a Qt layout; its geometry is approximated from the layout's rect (equal split, size hints and stretch not modelled)"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "macros": []
+}

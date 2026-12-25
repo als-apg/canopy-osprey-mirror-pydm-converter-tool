@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Form</class>
+ <widget class="QWidget" name="Form">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>420</width>
+    <height>200</height>
+   </rect>
+  </property>
+  <widget class="replaceMacro" name="listChooser">
+   <property name="geometry">
+    <rect>
+     <x>10</x>
+     <y>10</y>
+     <width>180</width>
+     <height>25</height>
+    </rect>
+   </property>
+   <property name="reloadOnChange">
+    <bool>true</bool>
+   </property>
+   <property name="defineInexistentMacro" stdset="0">
+    <bool>false</bool>
+   </property>
+   <property name="displayMode" stdset="0">
+    <enum>replaceMacro::Form::List</enum>
+   </property>
+   <property name="macroKey">
+    <string notr="true">NAME</string>
+   </property>
+   <property name="macroValues">
+    <string>;hello;hello again;hello once more;ok</string>
+   </property>
+  </widget>
+  <widget class="replaceMacro" name="channelChooser">
+   <property name="geometry">
+    <rect>
+     <x>10</x>
+     <y>50</y>
+     <width>180</width>
+     <height>25</height>
+    </rect>
+   </property>
+   <property name="reloadOnChange">
+    <bool>true</bool>
+   </property>
+   <property name="defineInexistentMacro" stdset="0">
+    <bool>true</bool>
+   </property>
+   <property name="displayMode" stdset="0">
+    <enum>replaceMacro::Form::Channel</enum>
+   </property>
+   <property name="macroKey">
+    <string notr="true">MODE</string>
+   </property>
+   <property name="enumChannel" stdset="0">
+    <string>CHOOSER:mode</string>
+   </property>
+  </widget>
+  <widget class="replaceMacro" name="valueChooser">
+   <property name="geometry">
+    <rect>
+     <x>10</x>
+     <y>90</y>
+     <width>180</width>
+     <height>25</height>
+    </rect>
+   </property>
+   <property name="reloadOnChange">
+    <bool>true</bool>
+   </property>
+   <property name="defineInexistentMacro" stdset="0">
+    <bool>false</bool>
+   </property>
+   <property name="displayMode" stdset="0">
+    <enum>replaceMacro::Form::Value</enum>
+   </property>
+   <property name="macroKey">
+    <string notr="true">DEV</string>
+   </property>
+  </widget>
+  <widget class="caNumeric" name="indexNumeric">
+   <property name="geometry">
+    <rect>
+     <x>220</x>
+     <y>10</y>
+     <width>120</width>
+     <height>40</height>
+    </rect>
+   </property>
+  </widget>
+  <widget class="QLineEdit" name="valueEdit">
+   <property name="geometry">
+    <rect>
+     <x>220</x>
+     <y>60</y>
+     <width>180</width>
+     <height>25</height>
+    </rect>
+   </property>
+   <property name="text">
+    <string>hello again</string>
+   </property>
+  </widget>
+  <widget class="QLineEdit" name="nameEdit">
+   <property name="geometry">
+    <rect>
+     <x>220</x>
+     <y>100</y>
+     <width>180</width>
+     <height>25</height>
+    </rect>
+   </property>
+  </widget>
+  <widget class="QLineEdit" name="staticEdit">
+   <property name="geometry">
+    <rect>
+     <x>220</x>
+     <y>140</y>
+     <width>180</width>
+     <height>25</height>
+    </rect>
+   </property>
+   <property name="text">
+    <string>not wired</string>
+   </property>
+  </widget>
+ </widget>
+ <connections>
+  <connection>
+   <sender>indexNumeric</sender>
+   <signal>valueChanged(double)</signal>
+   <receiver>listChooser</receiver>
+   <slot>setIndex(double)</slot>
+  </connection>
+  <connection>
+   <sender>valueEdit</sender>
+   <signal>textChanged(QString)</signal>
+   <receiver>listChooser</receiver>
+   <slot>setMacrovalue(QString)</slot>
+  </connection>
+  <connection>
+   <sender>nameEdit</sender>
+   <signal>textChanged(QString)</signal>
+   <receiver>channelChooser</receiver>
+   <slot>setMacroname(QString)</slot>
+  </connection>
+ </connections>
+</ui>

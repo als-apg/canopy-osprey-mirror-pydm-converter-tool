@@ -1,0 +1,57 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "writers-entry-channel",
+  "metadata": {
+    "title": "writers-entry-channel",
+    "source": {
+      "type": "caqtdm-converter",
+      "sourceFile": "writers-entry-channel.ui"
+    },
+    "size": {
+      "width": 260,
+      "height": 60
+    },
+    "colorMode": "light"
+  },
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 260,
+      "height": 60
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 260,
+      "height": 60
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "pv-text-input",
+        "props": {
+          "pv": "TEST:WRITERS:ENTRY",
+          "writeOnEnter": true,
+          "limitsFromPV": true,
+          "format": "decimal",
+          "showUnits": false,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#a0a0a4",
+          "fontSize": 23,
+          "fontFace": "fixed-width",
+          "fitText": true,
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 10,
+          "width": 160,
+          "height": 30
+        }
+      }
+    ]
+  },
+  "macros": []
+}

@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Form</class>
+ <widget class="QWidget" name="Form">
+  <property name="geometry">
+   <rect><x>0</x><y>0</y><width>560</width><height>330</height></rect>
+  </property>
+  <property name="windowTitle">
+   <string>Gauge formats</string>
+  </property>
+  <widget class="caCalc" name="fxpos_calc">
+   <property name="geometry"><rect><x>0</x><y>0</y><width>0</width><height>0</height></rect></property>
+   <property name="variable"><string>fxpos</string></property>
+   <property name="initialValue"><double>12345.600000000000364</double></property>
+  </widget>
+  <widget class="caCalc" name="fxneg_calc">
+   <property name="geometry"><rect><x>0</x><y>0</y><width>0</width><height>0</height></rect></property>
+   <property name="variable"><string>fxneg</string></property>
+   <property name="initialValue"><double>-0.001230000000000</double></property>
+  </widget>
+  <widget class="caCircularGauge" name="eng_positive">
+   <property name="geometry"><rect><x>10</x><y>10</y><width>160</width><height>160</height></rect></property>
+   <property name="channel"><string>fxpos</string></property>
+   <property name="displayLimits"><enum>caCircularGauge::User_Limits</enum></property>
+   <property name="minValue"><double>0.000000000000000</double></property>
+   <property name="maxValue"><double>20000.000000000000000</double></property>
+   <property name="valueFormat"><string>%.2eng</string></property>
+  </widget>
+  <widget class="caCircularGauge" name="eng_negative">
+   <property name="geometry"><rect><x>190</x><y>10</y><width>160</width><height>160</height></rect></property>
+   <property name="channel"><string>fxneg</string></property>
+   <property name="displayLimits"><enum>caCircularGauge::User_Limits</enum></property>
+   <property name="minValue"><double>-0.002000000000000</double></property>
+   <property name="maxValue"><double>0.002000000000000</double></property>
+   <property name="valueFormat"><string>%6.1eng</string></property>
+   <property name="numMajorTicks"><number>5</number></property>
+   <property name="numMinorTicks"><number>2</number></property>
+   <property name="referenceEnabled"><bool>false</bool></property>
+  </widget>
+  <widget class="caCircularGauge" name="literal_dial">
+   <property name="geometry"><rect><x>370</x><y>10</y><width>160</width><height>160</height></rect></property>
+   <property name="channel"><string>fxpos</string></property>
+   <property name="displayLimits"><enum>caCircularGauge::User_Limits</enum></property>
+   <property name="minValue"><double>0.000000000000000</double></property>
+   <property name="maxValue"><double>20000.000000000000000</double></property>
+   <property name="valueFormat"><string>abc</string></property>
+  </widget>
+  <widget class="caLinearGauge" name="eng_bar">
+   <property name="geometry"><rect><x>10</x><y>190</y><width>250</width><height>60</height></rect></property>
+   <property name="channel"><string>fxneg</string></property>
+   <property name="orientation"><enum>Qt::Horizontal</enum></property>
+   <property name="displayLimits"><enum>caLinearGauge::User_Limits</enum></property>
+   <property name="minValue"><double>-0.002000000000000</double></property>
+   <property name="maxValue"><double>0.002000000000000</double></property>
+   <property name="fillMode"><enum>caLinearGauge::FROM_REF</enum></property>
+   <property name="reference"><double>0.000000000000000</double></property>
+   <property name="valueFormat"><string>%.2eng</string></property>
+   <property name="numMajorTicks"><number>3</number></property>
+   <property name="numMinorTicks"><number>4</number></property>
+  </widget>
+  <widget class="caLinearGauge" name="literal_bar">
+   <property name="geometry"><rect><x>10</x><y>260</y><width>250</width><height>60</height></rect></property>
+   <property name="channel"><string>fxpos</string></property>
+   <property name="orientation"><enum>Qt::Horizontal</enum></property>
+   <property name="displayLimits"><enum>caLinearGauge::User_Limits</enum></property>
+   <property name="minValue"><double>0.000000000000000</double></property>
+   <property name="maxValue"><double>20000.000000000000000</double></property>
+   <property name="valueFormat"><string>abc</string></property>
+  </widget>
+  <widget class="caLinearGauge" name="vertical_bar">
+   <property name="geometry"><rect><x>290</x><y>190</y><width>70</width><height>130</height></rect></property>
+   <property name="channel"><string>fxpos</string></property>
+   <property name="orientation"><enum>Qt::Vertical</enum></property>
+   <property name="displayLimits"><enum>caLinearGauge::User_Limits</enum></property>
+   <property name="minValue"><double>-20000.000000000000000</double></property>
+   <property name="maxValue"><double>20000.000000000000000</double></property>
+   <property name="colorMode"><enum>caLinearGauge::SINGLECOLOR</enum></property>
+   <property name="valueFormat"><string>%.3g</string></property>
+  </widget>
+ </widget>
+</ui>

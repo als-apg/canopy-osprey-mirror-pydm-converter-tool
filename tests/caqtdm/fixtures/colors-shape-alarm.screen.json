@@ -1,0 +1,175 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "colors-shape-alarm",
+  "metadata": {
+    "title": "colors-shape-alarm",
+    "source": {
+      "type": "caqtdm-converter",
+      "sourceFile": "colors-shape-alarm.ui"
+    },
+    "size": {
+      "width": 320,
+      "height": 120
+    },
+    "colorMode": "light"
+  },
+  "macros": [
+    {
+      "name": "P",
+      "default": "${P}"
+    }
+  ],
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 320,
+      "height": 120
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 320,
+      "height": 120
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "rectangle",
+        "props": {
+          "lineColor": "#000000",
+          "lineStyle": "solid",
+          "fill": true,
+          "fillColor": "#0000ff",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 10,
+          "width": 140,
+          "height": 24
+        },
+        "rules": [
+          {
+            "id": "r-001",
+            "name": "alarm color",
+            "targetProperty": "fillColor",
+            "pvs": [
+              {
+                "name": "${P}:STATE",
+                "trigger": true
+              }
+            ],
+            "conditions": [
+              {
+                "expression": "severity({0})==0",
+                "value": "#00cd00"
+              },
+              {
+                "expression": "severity({0})==1",
+                "value": "#ffff00"
+              },
+              {
+                "expression": "severity({0})==2",
+                "value": "#ff0000"
+              },
+              {
+                "expression": "severity({0})==3",
+                "value": "#ffffff"
+              }
+            ],
+            "default": "#0000ff"
+          },
+          {
+            "id": "r-002",
+            "name": "alarm color",
+            "targetProperty": "lineColor",
+            "pvs": [
+              {
+                "name": "${P}:STATE",
+                "trigger": true
+              }
+            ],
+            "conditions": [
+              {
+                "expression": "severity({0})==0",
+                "value": "#00cd00"
+              },
+              {
+                "expression": "severity({0})==1",
+                "value": "#ffff00"
+              },
+              {
+                "expression": "severity({0})==2",
+                "value": "#ff0000"
+              },
+              {
+                "expression": "severity({0})==3",
+                "value": "#ffffff"
+              }
+            ],
+            "default": "#000000"
+          }
+        ]
+      },
+      {
+        "id": "w-003",
+        "type": "line",
+        "props": {
+          "lineColor": "#0a141e",
+          "lineStyle": "solid",
+          "points": [
+            {
+              "x": 0.0,
+              "y": 0.0
+            },
+            {
+              "x": 100.0,
+              "y": 20.0
+            }
+          ],
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 50,
+          "width": 140,
+          "height": 24
+        },
+        "rules": [
+          {
+            "id": "r-003",
+            "name": "alarm color",
+            "targetProperty": "lineColor",
+            "pvs": [
+              {
+                "name": "${P}:STATE",
+                "trigger": true
+              }
+            ],
+            "conditions": [
+              {
+                "expression": "severity({0})==0",
+                "value": "#00cd00"
+              },
+              {
+                "expression": "severity({0})==1",
+                "value": "#ffff00"
+              },
+              {
+                "expression": "severity({0})==2",
+                "value": "#ff0000"
+              },
+              {
+                "expression": "severity({0})==3",
+                "value": "#ffffff"
+              }
+            ],
+            "default": "#0a141e"
+          }
+        ]
+      }
+    ]
+  }
+}

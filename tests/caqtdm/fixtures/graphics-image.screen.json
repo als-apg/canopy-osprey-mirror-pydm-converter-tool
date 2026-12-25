@@ -1,0 +1,87 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "graphics-image",
+  "metadata": {
+    "title": "graphics-image",
+    "source": {
+      "type": "caqtdm-converter",
+      "sourceFile": "graphics-image.ui"
+    },
+    "size": {
+      "width": 220,
+      "height": 90
+    },
+    "colorMode": "light"
+  },
+  "formulas": [
+    {
+      "name": "f-001",
+      "kind": "scalar",
+      "expression": "{0}",
+      "bindings": {
+        "0": "DEV:STATE"
+      }
+    }
+  ],
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 220,
+      "height": 90
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 220,
+      "height": 90
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "image-view",
+        "props": {
+          "src": "icons/valve.gif",
+          "framePeriodMs": 500
+        },
+        "geometry": {
+          "x": 10,
+          "y": 10,
+          "width": 64,
+          "height": 64
+        }
+      },
+      {
+        "id": "w-003",
+        "type": "image-view",
+        "props": {
+          "src": "icons/state.gif",
+          "frameChannel": "formula://f-001",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 80,
+          "y": 10,
+          "width": 64,
+          "height": 64
+        }
+      },
+      {
+        "id": "w-004",
+        "type": "image-view",
+        "props": {},
+        "geometry": {
+          "x": 150,
+          "y": 10,
+          "width": 64,
+          "height": 64
+        },
+        "warnings": [
+          "bad: filename 'http://host/x.png' is not a file path; dropped"
+        ]
+      }
+    ]
+  },
+  "macros": []
+}

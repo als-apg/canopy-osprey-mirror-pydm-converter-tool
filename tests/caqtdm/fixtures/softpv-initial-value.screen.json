@@ -1,0 +1,87 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "softpv-initial-value",
+  "metadata": {
+    "title": "softpv-initial-value",
+    "source": {
+      "type": "caqtdm-converter",
+      "sourceFile": "softpv-initial-value.ui"
+    },
+    "size": {
+      "width": 300,
+      "height": 100
+    },
+    "colorMode": "light"
+  },
+  "formulas": [
+    {
+      "name": "seeded",
+      "kind": "scalar",
+      "expression": "{0}",
+      "bindings": {
+        "0": "CANOPY:TEST:NEVER_CONNECTS"
+      },
+      "initialValue": 5.0
+    }
+  ],
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 300,
+      "height": 100
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 300,
+      "height": 100
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "pv-label",
+        "props": {
+          "pv": "formula://seeded",
+          "precision": 1,
+          "precisionFromPV": false,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#c0c0c0",
+          "fontSize": 18,
+          "align": "center",
+          "fitText": true,
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 10,
+          "width": 120,
+          "height": 24
+        }
+      },
+      {
+        "id": "w-003",
+        "type": "pv-label",
+        "props": {
+          "pv": "formula://seeded",
+          "showUnits": false,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#a0a0a4",
+          "fontSize": 18,
+          "fitText": true,
+          "fontFace": "fixed-width",
+          "arrayText": "first",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 50,
+          "width": 120,
+          "height": 24
+        }
+      }
+    ]
+  },
+  "macros": []
+}

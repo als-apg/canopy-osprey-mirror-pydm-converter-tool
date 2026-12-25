@@ -1,0 +1,270 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "guards-hidden",
+  "metadata": {
+    "title": "guards-hidden",
+    "source": {
+      "type": "caqtdm-converter",
+      "sourceFile": "guards-hidden.ui"
+    },
+    "size": {
+      "width": 400,
+      "height": 300
+    },
+    "colorMode": "light"
+  },
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 400,
+      "height": 300
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 400,
+      "height": 300
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "frame",
+        "props": {
+          "shape": "no-frame",
+          "shadow": "plain",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 10,
+          "width": 200,
+          "height": 150
+        },
+        "children": [
+          {
+            "id": "w-003",
+            "type": "pv-button",
+            "props": {
+              "pv": "SR:set",
+              "pressValue": "1",
+              "label": "Go",
+              "buttonType": "push",
+              "fontSize": 18,
+              "foregroundColor": "#000000",
+              "backgroundColor": "#e8e8e8",
+              "hoverLabel": "Read-only: it sits in frame, whose hide condition is not carried",
+              "hoverLabelAlways": true,
+              "enabled": false,
+              "hoverShowsChannels": true,
+              "outlineColor": "#9b9b9b",
+              "outlineWidth": 3,
+              "outlineStyle": "outset"
+            },
+            "geometry": {
+              "x": 15,
+              "y": 15,
+              "width": 80,
+              "height": 30
+            }
+          },
+          {
+            "id": "w-004",
+            "type": "pv-text-input",
+            "props": {
+              "pv": "SR:val",
+              "writeOnEnter": true,
+              "limitsFromPV": true,
+              "format": "decimal",
+              "showUnits": false,
+              "foregroundColor": "#000000",
+              "backgroundColor": "#a0a0a4",
+              "fontSize": 23,
+              "fontFace": "fixed-width",
+              "fitText": true,
+              "hoverLabel": "Read-only: it sits in frame, whose hide condition is not carried",
+              "hoverLabelAlways": true,
+              "enabled": false,
+              "hoverShowsChannels": true
+            },
+            "geometry": {
+              "x": 15,
+              "y": 50,
+              "width": 80,
+              "height": 30
+            }
+          }
+        ],
+        "warnings": [
+          "frame: visibilityCalc 'A%2' is not carried; the widget stays visible",
+          "frame: its hide condition is not carried; the writers inside are made read-only: btn, entry"
+        ]
+      },
+      {
+        "id": "w-005",
+        "type": "pv-button",
+        "props": {
+          "pv": "SR:other",
+          "pressValue": "1",
+          "label": "Go",
+          "buttonType": "push",
+          "fontSize": 18,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#e8e8e8",
+          "hoverLabel": "Read-only: it receives a connection",
+          "hoverLabelAlways": true,
+          "enabled": false,
+          "hoverShowsChannels": true,
+          "outlineColor": "#9b9b9b",
+          "outlineWidth": 3,
+          "outlineStyle": "outset"
+        },
+        "geometry": {
+          "x": 5,
+          "y": 5,
+          "width": 80,
+          "height": 30
+        },
+        "warnings": [
+          "hidden_btn: receives the connection x.toggled(bool) -> hideObject(bool), which is not carried",
+          "hidden_btn: it receives a connection; made read-only"
+        ]
+      },
+      {
+        "id": "w-006",
+        "type": "tabs",
+        "props": {
+          "tabs": [
+            "",
+            ""
+          ],
+          "activeTab": 1,
+          "tabHeight": 0,
+          "tabDirection": "horizontal"
+        },
+        "geometry": {
+          "x": 220,
+          "y": 10,
+          "width": 150,
+          "height": 100
+        },
+        "children": [
+          {
+            "id": "w-007",
+            "type": "qwidget-container",
+            "props": {},
+            "geometry": {
+              "x": 220,
+              "y": 10,
+              "width": 150,
+              "height": 100
+            },
+            "children": [
+              {
+                "id": "w-008",
+                "type": "pv-button",
+                "props": {
+                  "pv": "SR:set",
+                  "pressValue": "1",
+                  "label": "Go",
+                  "buttonType": "push",
+                  "fontSize": 18,
+                  "foregroundColor": "#000000",
+                  "backgroundColor": "#e8e8e8",
+                  "hoverLabel": "Read-only: it sits on page 0 of stack, which is not its current page 1",
+                  "hoverLabelAlways": true,
+                  "enabled": false,
+                  "hoverShowsChannels": true,
+                  "outlineColor": "#9b9b9b",
+                  "outlineWidth": 3,
+                  "outlineStyle": "outset"
+                },
+                "geometry": {
+                  "x": 225,
+                  "y": 15,
+                  "width": 80,
+                  "height": 30
+                }
+              }
+            ]
+          },
+          {
+            "id": "w-009",
+            "type": "qwidget-container",
+            "props": {},
+            "geometry": {
+              "x": 220,
+              "y": 10,
+              "width": 150,
+              "height": 100
+            },
+            "children": [
+              {
+                "id": "w-010",
+                "type": "pv-text-input",
+                "props": {
+                  "pv": "SR:val",
+                  "writeOnEnter": true,
+                  "limitsFromPV": true,
+                  "format": "decimal",
+                  "showUnits": false,
+                  "foregroundColor": "#000000",
+                  "backgroundColor": "#a0a0a4",
+                  "fontSize": 23,
+                  "fontFace": "fixed-width",
+                  "fitText": true,
+                  "hoverShowsChannels": true
+                },
+                "geometry": {
+                  "x": 225,
+                  "y": 50,
+                  "width": 80,
+                  "height": 30
+                }
+              }
+            ]
+          }
+        ],
+        "warnings": [
+          "stack: page 0 is not its current page 1; the writers inside are made read-only: first"
+        ]
+      },
+      {
+        "id": "w-011",
+        "type": "group",
+        "props": {
+          "layoutMode": "absolute",
+          "visible": false
+        },
+        "geometry": {
+          "x": 10,
+          "y": 170,
+          "width": 100,
+          "height": 60
+        },
+        "children": [
+          {
+            "id": "w-012",
+            "type": "embedded-display",
+            "props": {
+              "file": "sub.screen.json"
+            },
+            "geometry": {
+              "x": 10,
+              "y": 170,
+              "width": 100,
+              "height": 60
+            }
+          }
+        ],
+        "warnings": [
+          "inc: instance size derived from the caInclude's saved size over 1 x 1 cells; the included file is not read, so adjustSizeToContents is not applied",
+          "inc: receives the connection x.toggled(bool) -> hideObject(bool), which is not carried",
+          "inc: it receives a connection; hidden, since its writers live in another file and cannot be guarded"
+        ]
+      }
+    ]
+  },
+  "macros": []
+}

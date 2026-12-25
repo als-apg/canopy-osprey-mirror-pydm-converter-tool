@@ -1,0 +1,182 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "window-commands",
+  "metadata": {
+    "title": "window-commands",
+    "source": {
+      "type": "caqtdm-converter",
+      "sourceFile": "window-commands.ui"
+    },
+    "size": {
+      "width": 400,
+      "height": 200
+    },
+    "colorMode": "light"
+  },
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 400,
+      "height": 200
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 400,
+      "height": 200
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "text-label",
+        "props": {
+          "text": "wmSignals",
+          "align": "center",
+          "foregroundColor": "#000000",
+          "backgroundColor": "#c0c0c0",
+          "fontSize": 13
+        },
+        "geometry": {
+          "x": 300,
+          "y": 10,
+          "width": 70,
+          "height": 20
+        },
+        "warnings": [
+          "wmsignalpropagator: the connection actionPrint.triggered() -> wmsignalpropagator.printwindow() is not carried: actionPrint is a menu action, and the window's menu bar is not drawn (window chrome)"
+        ]
+      },
+      {
+        "id": "w-003",
+        "type": "text-label",
+        "props": {
+          "text": "wmSignals",
+          "align": "center",
+          "foregroundColor": "#000000",
+          "backgroundColor": "#c0c0c0",
+          "fontSize": 13
+        },
+        "geometry": {
+          "x": 300,
+          "y": 110,
+          "width": 70,
+          "height": 20
+        }
+      },
+      {
+        "id": "w-004",
+        "type": "regular-button",
+        "props": {
+          "label": "Exit",
+          "foregroundColor": "#000000",
+          "backgroundColor": "#efefef",
+          "actions": [
+            {
+              "type": "close_display"
+            }
+          ],
+          "outlineColor": "#777777",
+          "outlineWidth": 1
+        },
+        "geometry": {
+          "x": 10,
+          "y": 10,
+          "width": 84,
+          "height": 26
+        }
+      },
+      {
+        "id": "w-005",
+        "type": "regular-button",
+        "props": {
+          "label": "Reload",
+          "foregroundColor": "#000000",
+          "backgroundColor": "#efefef",
+          "actions": [
+            {
+              "type": "reload_display"
+            }
+          ],
+          "outlineColor": "#777777",
+          "outlineWidth": 1
+        },
+        "geometry": {
+          "x": 10,
+          "y": 50,
+          "width": 84,
+          "height": 26
+        }
+      },
+      {
+        "id": "w-006",
+        "type": "regular-button",
+        "props": {
+          "label": "Print",
+          "foregroundColor": "#000000",
+          "backgroundColor": "#efefef",
+          "actions": [
+            {
+              "type": "print_display"
+            }
+          ],
+          "outlineColor": "#777777",
+          "outlineWidth": 1
+        },
+        "geometry": {
+          "x": 10,
+          "y": 90,
+          "width": 84,
+          "height": 26
+        }
+      },
+      {
+        "id": "w-007",
+        "type": "regular-button",
+        "props": {
+          "label": "Maximize",
+          "foregroundColor": "#000000",
+          "backgroundColor": "#efefef",
+          "actions": [
+            {
+              "type": "maximize_display"
+            }
+          ],
+          "outlineColor": "#777777",
+          "outlineWidth": 1
+        },
+        "geometry": {
+          "x": 110,
+          "y": 10,
+          "width": 84,
+          "height": 26
+        }
+      },
+      {
+        "id": "w-008",
+        "type": "regular-button",
+        "props": {
+          "label": "Full screen",
+          "foregroundColor": "#000000",
+          "backgroundColor": "#efefef",
+          "actions": [
+            {
+              "type": "maximize_display",
+              "fullScreen": true
+            }
+          ],
+          "outlineColor": "#777777",
+          "outlineWidth": 1
+        },
+        "geometry": {
+          "x": 110,
+          "y": 50,
+          "width": 84,
+          "height": 26
+        }
+      }
+    ]
+  },
+  "macros": []
+}

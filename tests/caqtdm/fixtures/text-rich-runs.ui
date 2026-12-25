@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Form</class>
+ <widget class="QWidget" name="Form">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>320</width><height>150</height></rect></property>
+  <property name="windowTitle"><string>caLabel rich text as runs</string></property>
+  <widget class="caLabel" name="camera">
+   <property name="geometry"><rect><x>10</x><y>10</y><width>300</width><height>50</height></rect></property>
+   <property name="text"><string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:10pt;&quot;&gt;Camera: SR-CAM&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot; font-size:10pt;&quot;&gt;IOC-TYP:&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string></property>
+  </widget>
+  <widget class="caLabel" name="styled">
+   <property name="geometry"><rect><x>10</x><y>70</y><width>300</width><height>30</height></rect></property>
+   <property name="text"><string>&lt;p style=&quot;margin-top:0px; margin-bottom:0px;&quot;&gt;&lt;b&gt;Beam&lt;/b&gt; &lt;i&gt;on&lt;/i&gt; &lt;u&gt;now&lt;/u&gt; &lt;span style=&quot; color:#ff0000;&quot;&gt;alarm&lt;/span&gt;&lt;/p&gt;</string></property>
+  </widget>
+  <widget class="caLabel" name="struck">
+   <property name="geometry"><rect><x>10</x><y>110</y><width>300</width><height>30</height></rect></property>
+   <property name="text"><string>&lt;p style=&quot;margin-top:0px; margin-bottom:0px;&quot;&gt;&lt;s&gt;old&lt;/s&gt; &lt;b&gt;new&lt;/b&gt;&lt;/p&gt;</string></property>
+  </widget>
+ </widget>
+</ui>

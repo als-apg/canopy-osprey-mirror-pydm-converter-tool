@@ -1,0 +1,106 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "buttons-message",
+  "metadata": {
+    "title": "buttons-message",
+    "source": {
+      "type": "caqtdm-converter",
+      "sourceFile": "buttons-message.ui"
+    },
+    "size": {
+      "width": 200,
+      "height": 120
+    },
+    "colorMode": "light"
+  },
+  "macros": [
+    {
+      "name": "P",
+      "default": "${P}"
+    }
+  ],
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 200,
+      "height": 120
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 200,
+      "height": 120
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "pv-button",
+        "props": {
+          "pv": "${P}:CMD",
+          "pressValue": "1",
+          "releaseValue": "0",
+          "label": "Start",
+          "buttonType": "push",
+          "fontSize": 13,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#73dfff",
+          "hoverShowsChannels": true,
+          "outlineColor": "#4d95aa",
+          "outlineWidth": 3,
+          "outlineStyle": "outset"
+        },
+        "geometry": {
+          "x": 10,
+          "y": 10,
+          "width": 90,
+          "height": 24
+        },
+        "rules": [
+          {
+            "id": "r-001",
+            "name": "disableChannel",
+            "targetProperty": "enabled",
+            "pvs": [
+              {
+                "name": "${P}:BUSY",
+                "trigger": true
+              }
+            ],
+            "conditions": [
+              {
+                "expression": "{0} == 0",
+                "value": true
+              }
+            ],
+            "default": false
+          }
+        ]
+      },
+      {
+        "id": "w-003",
+        "type": "pv-button",
+        "props": {
+          "pv": "${P}:MODE",
+          "pressValue": "AUTO",
+          "label": "Auto",
+          "buttonType": "push",
+          "fontSize": 13,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#e8e8e8",
+          "hoverShowsChannels": true,
+          "outlineColor": "#9b9b9b",
+          "outlineWidth": 3,
+          "outlineStyle": "outset"
+        },
+        "geometry": {
+          "x": 10,
+          "y": 50,
+          "width": 90,
+          "height": 24
+        }
+      }
+    ]
+  }
+}

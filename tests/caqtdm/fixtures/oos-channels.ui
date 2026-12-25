@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+<class>Form</class>
+<widget class="QWidget" name="Form">
+<property name="geometry"><rect><x>0</x><y>0</y><width>400</width><height>300</height></rect></property>
+<property name="windowTitle"><string>Channels</string></property>
+<widget class="caLineEdit" name="ch_modbus"><property name="geometry"><rect><x>10</x><y>5</y><width>200</width><height>20</height></rect></property><property name="channel"><string>modbus://plc/reg1</string></property><property name="colorMode"><enum>caLineEdit::Static</enum></property></widget>
+<widget class="caLineEdit" name="ch_bsread"><property name="geometry"><rect><x>10</x><y>30</y><width>200</width><height>20</height></rect></property><property name="channel"><string>bsread://SR:beam</string></property><property name="colorMode"><enum>caLineEdit::Static</enum></property></widget>
+<widget class="caLineEdit" name="ch_opcua"><property name="geometry"><rect><x>10</x><y>55</y><width>200</width><height>20</height></rect></property><property name="channel"><string>opcua://srv/node</string></property><property name="colorMode"><enum>caLineEdit::Static</enum></property></widget>
+<widget class="caLineEdit" name="ch_archive"><property name="geometry"><rect><x>10</x><y>80</y><width>200</width><height>20</height></rect></property><property name="channel"><string>archiveHTTP://SR:a</string></property><property name="colorMode"><enum>caLineEdit::Static</enum></property></widget>
+<widget class="caLineEdit" name="ch_http"><property name="geometry"><rect><x>10</x><y>105</y><width>200</width><height>20</height></rect></property><property name="channel"><string>http://host/value</string></property><property name="colorMode"><enum>caLineEdit::Static</enum></property></widget>
+<widget class="caLineEdit" name="ch_https"><property name="geometry"><rect><x>10</x><y>130</y><width>200</width><height>20</height></rect></property><property name="channel"><string>https://host/value</string></property><property name="colorMode"><enum>caLineEdit::Static</enum></property></widget>
+<widget class="caLineEdit" name="ch_file"><property name="geometry"><rect><x>10</x><y>155</y><width>200</width><height>20</height></rect></property><property name="channel"><string>file:///data/v.txt</string></property><property name="colorMode"><enum>caLineEdit::Static</enum></property></widget>
+<widget class="caLineEdit" name="ch_filter"><property name="geometry"><rect><x>10</x><y>180</y><width>200</width><height>20</height></rect></property><property name="channel"><string>SR:a.{&quot;dbnd&quot;:{&quot;abs&quot;:1}}</string></property><property name="colorMode"><enum>caLineEdit::Static</enum></property></widget>
+<widget class="caLineEdit" name="ch_monitor"><property name="geometry"><rect><x>10</x><y>205</y><width>200</width><height>20</height></rect></property><property name="channel"><string>SR:b.{&quot;caqtdm_monitor&quot;:{&quot;maxdisplayrate&quot;:5}}</string></property><property name="colorMode"><enum>caLineEdit::Static</enum></property></widget>
+<widget class="caLineEdit" name="ch_othersoft"><property name="geometry"><rect><x>10</x><y>230</y><width>200</width><height>20</height></rect></property><property name="channel"><string>elsewhere</string></property><property name="colorMode"><enum>caLineEdit::Static</enum></property></widget>
+<widget class="caLineEdit" name="ch_intern"><property name="geometry"><rect><x>10</x><y>255</y><width>200</width><height>20</height></rect></property><property name="channel"><string>internal://local1</string></property><property name="colorMode"><enum>caLineEdit::Static</enum></property></widget>
+</widget>
+</ui>

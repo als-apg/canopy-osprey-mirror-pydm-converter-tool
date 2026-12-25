@@ -1,0 +1,134 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "colors-meter-alarm",
+  "metadata": {
+    "title": "colors-meter-alarm",
+    "source": {
+      "type": "caqtdm-converter",
+      "sourceFile": "colors-meter-alarm.ui"
+    },
+    "size": {
+      "width": 320,
+      "height": 160
+    },
+    "colorMode": "light"
+  },
+  "macros": [
+    {
+      "name": "P",
+      "default": "${P}"
+    }
+  ],
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 320,
+      "height": 160
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 320,
+      "height": 160
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "pv-meter",
+        "props": {
+          "pv": "${P}:CURRENT",
+          "min": 0.0,
+          "max": 1000.0,
+          "foregroundColor": "#ffffff",
+          "needleColor": "#ff0000",
+          "knobColor": "#d0d0d5",
+          "fontSize": 8,
+          "alarmSensitive": true,
+          "format": "decimal",
+          "sweepAngle": 270,
+          "scaleVisible": true,
+          "valueColor": "#ffffff",
+          "faceFill": "circle",
+          "limitsFromPV": true,
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 10,
+          "width": 140,
+          "height": 80
+        }
+      },
+      {
+        "id": "w-003",
+        "type": "pv-tank",
+        "props": {
+          "pv": "${P}:LEVEL",
+          "limitsFromPV": true,
+          "fillColor": "#0000ff",
+          "emptyColor": "#cccca0",
+          "foregroundColor": "#000000",
+          "backgroundColor": "#ffffc8",
+          "fontSize": 27,
+          "alarmSensitive": true,
+          "format": "decimal",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 100,
+          "width": 140,
+          "height": 24
+        }
+      },
+      {
+        "id": "w-004",
+        "type": "pv-tank",
+        "props": {
+          "pv": "${P}:LEVEL",
+          "minValue": 0.0,
+          "maxValue": 10.0,
+          "limitsFromPV": false,
+          "fillColor": "#0000ff",
+          "emptyColor": "#cccca0",
+          "foregroundColor": "#000000",
+          "backgroundColor": "#ffffc8",
+          "fontSize": 27,
+          "format": "decimal",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 140,
+          "width": 140,
+          "height": 24
+        },
+        "rules": [
+          {
+            "id": "r-001",
+            "name": "alarm color (user limits)",
+            "targetProperty": "fillColor",
+            "pvs": [
+              {
+                "name": "${P}:LEVEL",
+                "trigger": true
+              }
+            ],
+            "conditions": [
+              {
+                "expression": "({0} < 0) or ({0} > 10)",
+                "value": "#ff0000"
+              }
+            ],
+            "default": "#00cd00"
+          }
+        ],
+        "warnings": [
+          "userbar overhangs its parent's (or the window's) rect; Qt clips the part outside"
+        ]
+      }
+    ]
+  }
+}

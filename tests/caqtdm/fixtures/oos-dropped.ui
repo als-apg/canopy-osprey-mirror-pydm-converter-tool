@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+<class>Form</class>
+<widget class="QWidget" name="Form">
+<property name="geometry"><rect><x>0</x><y>0</y><width>400</width><height>300</height></rect></property>
+<property name="windowTitle"><string>Dropped</string></property>
+<widget class="caLineEdit" name="framed"><property name="geometry"><rect><x>10</x><y>10</y><width>200</width><height>20</height></rect></property><property name="channel"><string>SR:a</string></property><property name="colorMode"><enum>caLineEdit::Static</enum></property><property name="framePresent"><bool>true</bool></property><property name="frameLineWidth"><number>2</number></property></widget>
+</widget>
+</ui>

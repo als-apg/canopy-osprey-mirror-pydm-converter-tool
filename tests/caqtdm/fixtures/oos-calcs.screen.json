@@ -1,0 +1,166 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "oos-calcs",
+  "metadata": {
+    "title": "oos-calcs",
+    "source": {
+      "type": "caqtdm-converter",
+      "sourceFile": "oos-calcs.ui"
+    },
+    "size": {
+      "width": 400,
+      "height": 300
+    },
+    "colorMode": "light"
+  },
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 400,
+      "height": 300
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 400,
+      "height": 300
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "text-label",
+        "props": {
+          "text": "regex",
+          "align": "center",
+          "foregroundColor": "#000000",
+          "fontSize": 15,
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 10,
+          "width": 100,
+          "height": 20
+        },
+        "warnings": [
+          "vis_regex: visibilityCalc '%/^ON$/' is not carried; the widget stays visible"
+        ]
+      },
+      {
+        "id": "w-003",
+        "type": "unknown-widget",
+        "props": {
+          "originalClass": "caCalc",
+          "originalProps": {
+            "variable": "soft_regex",
+            "calc": "%/^ON$/",
+            "channel": "SR:a",
+            "visibility": "StaticV"
+          },
+          "hoverLabel": "Not converted: caCalc 'soft_regex': its calc cannot be carried: it needs a regex function the Formula Engine does not have",
+          "hoverLabelAlways": true
+        },
+        "geometry": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "warnings": [
+          "calc_regex: caCalc 'soft_regex' is not converted: its calc '%/^ON$/' cannot be carried: it needs a regex function the Formula Engine does not have. No value is shown, where caQtDM shows the value it computes"
+        ]
+      },
+      {
+        "id": "w-004",
+        "type": "text-label",
+        "props": {
+          "text": "qrect",
+          "align": "center",
+          "foregroundColor": "#000000",
+          "fontSize": 15,
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 40,
+          "width": 100,
+          "height": 20
+        },
+        "warnings": [
+          "vis_qrect: visibilityCalc '%QRect(A,B,C,D)' is not carried; the widget stays visible"
+        ]
+      },
+      {
+        "id": "w-005",
+        "type": "unknown-widget",
+        "props": {
+          "originalClass": "caCalc",
+          "originalProps": {
+            "variable": "soft_qrect",
+            "calc": "%QRect(A,B,C,D)",
+            "channel": "SR:a",
+            "visibility": "StaticV"
+          },
+          "hoverLabel": "Not converted: caCalc 'soft_qrect': its calc cannot be carried: the special form %QRect sets geometry, which has no counterpart",
+          "hoverLabelAlways": true
+        },
+        "geometry": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "warnings": [
+          "calc_qrect: caCalc 'soft_qrect' is not converted: its calc '%QRect(A,B,C,D)' cannot be carried: the special form %QRect sets geometry, which has no counterpart. No value is shown, where caQtDM shows the value it computes"
+        ]
+      },
+      {
+        "id": "w-006",
+        "type": "text-label",
+        "props": {
+          "text": "python",
+          "align": "center",
+          "foregroundColor": "#000000",
+          "fontSize": 15,
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 70,
+          "width": 100,
+          "height": 20
+        },
+        "warnings": [
+          "vis_python: visibilityCalc '%P/A+1/' is not carried; the widget stays visible"
+        ]
+      },
+      {
+        "id": "w-007",
+        "type": "unknown-widget",
+        "props": {
+          "originalClass": "caCalc",
+          "originalProps": {
+            "variable": "soft_python",
+            "calc": "%P/A+1/",
+            "channel": "SR:a",
+            "visibility": "StaticV"
+          },
+          "hoverLabel": "Not converted: caCalc 'soft_python': its calc cannot be carried: the special form %P runs a Python body the converter does not lower",
+          "hoverLabelAlways": true
+        },
+        "geometry": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "warnings": [
+          "calc_python: caCalc 'soft_python' is not converted: its calc '%P/A+1/' cannot be carried: the special form %P runs a Python body the converter does not lower. No value is shown, where caQtDM shows the value it computes"
+        ]
+      }
+    ]
+  },
+  "macros": []
+}

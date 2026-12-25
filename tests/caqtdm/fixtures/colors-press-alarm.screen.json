@@ -1,0 +1,147 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "colors-press-alarm",
+  "metadata": {
+    "title": "colors-press-alarm",
+    "source": {
+      "type": "caqtdm-converter",
+      "sourceFile": "colors-press-alarm.ui"
+    },
+    "size": {
+      "width": 320,
+      "height": 120
+    },
+    "colorMode": "light"
+  },
+  "macros": [
+    {
+      "name": "P",
+      "default": "${P}"
+    }
+  ],
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 320,
+      "height": 120
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 320,
+      "height": 120
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "pv-button",
+        "props": {
+          "pv": "${P}:CMD",
+          "pressValue": "1",
+          "label": "Go",
+          "buttonType": "push",
+          "fontSize": 13,
+          "foregroundColor": "#0000ff",
+          "backgroundColor": "#ffffc8",
+          "hoverShowsChannels": true,
+          "outlineColor": "#aaaa85",
+          "outlineWidth": 3,
+          "outlineStyle": "outset"
+        },
+        "geometry": {
+          "x": 10,
+          "y": 10,
+          "width": 140,
+          "height": 24
+        },
+        "rules": [
+          {
+            "id": "r-001",
+            "name": "alarm color",
+            "targetProperty": "backgroundColor",
+            "pvs": [
+              {
+                "name": "${P}:CMD",
+                "trigger": true
+              }
+            ],
+            "conditions": [
+              {
+                "expression": "severity({0})==0",
+                "value": "#00cd00"
+              },
+              {
+                "expression": "severity({0})==1",
+                "value": "#ffff00"
+              },
+              {
+                "expression": "severity({0})==2",
+                "value": "#ff0000"
+              },
+              {
+                "expression": "severity({0})==3",
+                "value": "#ffffff"
+              }
+            ],
+            "default": "#ffffc8"
+          }
+        ]
+      },
+      {
+        "id": "w-003",
+        "type": "pv-checkbox",
+        "props": {
+          "pv": "${P}:ON",
+          "label": "On",
+          "foregroundColor": "#0000ff",
+          "fontSize": 18,
+          "onValue": 1,
+          "offValue": 0,
+          "backgroundColor": "#ffffc8",
+          "disconnectedStyle": "toggle",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 50,
+          "width": 140,
+          "height": 24
+        },
+        "rules": [
+          {
+            "id": "r-002",
+            "name": "alarm color",
+            "targetProperty": "foregroundColor",
+            "pvs": [
+              {
+                "name": "${P}:ON",
+                "trigger": true
+              }
+            ],
+            "conditions": [
+              {
+                "expression": "severity({0})==0",
+                "value": "#00cd00"
+              },
+              {
+                "expression": "severity({0})==1",
+                "value": "#ffff00"
+              },
+              {
+                "expression": "severity({0})==2",
+                "value": "#ff0000"
+              },
+              {
+                "expression": "severity({0})==3",
+                "value": "#ffffff"
+              }
+            ],
+            "default": "#0000ff"
+          }
+        ]
+      }
+    ]
+  }
+}

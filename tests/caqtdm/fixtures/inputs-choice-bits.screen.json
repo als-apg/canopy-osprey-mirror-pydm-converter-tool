@@ -1,0 +1,73 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "inputs-choice-bits",
+  "metadata": {
+    "title": "inputs-choice-bits",
+    "source": {
+      "type": "caqtdm-converter",
+      "sourceFile": "inputs-choice-bits.ui"
+    },
+    "size": {
+      "width": 240,
+      "height": 120
+    },
+    "colorMode": "light"
+  },
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 240,
+      "height": 120
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 240,
+      "height": 120
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "pv-radio-group",
+        "props": {
+          "pv": "SR:MODE",
+          "orientation": "vertical",
+          "variant": "buttons",
+          "firstState": 1,
+          "lastState": 3,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#9bffff",
+          "fontSize": 10,
+          "buttonBorderColor": "#0000b0",
+          "fitText": true,
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 10,
+          "width": 160,
+          "height": 30
+        }
+      },
+      {
+        "id": "w-003",
+        "type": "pv-enum-combobox",
+        "props": {
+          "pv": "SR:MODE",
+          "foregroundColor": "#000000",
+          "backgroundColor": "#e6e6e6",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 60,
+          "width": 160,
+          "height": 30
+        }
+      }
+    ]
+  },
+  "macros": []
+}

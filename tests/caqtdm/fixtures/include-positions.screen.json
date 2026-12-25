@@ -1,0 +1,123 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "include-positions",
+  "metadata": {
+    "title": "include-positions",
+    "source": {
+      "type": "caqtdm-converter",
+      "sourceFile": "include-positions.ui"
+    },
+    "size": {
+      "width": 400,
+      "height": 300
+    },
+    "colorMode": "light"
+  },
+  "macros": [
+    {
+      "name": "DIR",
+      "default": "${DIR}"
+    }
+  ],
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 400,
+      "height": 300
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 400,
+      "height": 300
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "group",
+        "props": {
+          "layoutMode": "absolute"
+        },
+        "geometry": {
+          "x": 20,
+          "y": 20,
+          "width": 300,
+          "height": 200
+        },
+        "children": [
+          {
+            "id": "w-003",
+            "type": "frame",
+            "props": {
+              "shape": "box",
+              "shadow": "plain",
+              "lineWidth": 2,
+              "lineColor": "#a0a0a4"
+            },
+            "geometry": {
+              "x": 20,
+              "y": 20,
+              "width": 300,
+              "height": 200
+            }
+          },
+          {
+            "id": "w-004",
+            "type": "embedded-display",
+            "props": {
+              "file": "${DIR}/cell.screen.json",
+              "macros": {
+                "N": "1"
+              }
+            },
+            "geometry": {
+              "x": 44,
+              "y": 54,
+              "width": 272,
+              "height": 162
+            }
+          },
+          {
+            "id": "w-005",
+            "type": "embedded-display",
+            "props": {
+              "file": "${DIR}/cell.screen.json",
+              "macros": {
+                "N": "2"
+              }
+            },
+            "geometry": {
+              "x": 84,
+              "y": 24,
+              "width": 232,
+              "height": 192
+            }
+          },
+          {
+            "id": "w-006",
+            "type": "embedded-display",
+            "props": {
+              "file": "${DIR}/cell.screen.json",
+              "macros": {
+                "N": "3"
+              }
+            },
+            "geometry": {
+              "x": 24,
+              "y": 24,
+              "width": 292,
+              "height": 192
+            }
+          }
+        ],
+        "warnings": [
+          "placed: include file '$(DIR)/cell.adl' is a MEDM file; the sub-screen itself is not converted",
+          "placed: instance 3 position [MOVE_X,MOVE_Y] names channels caQtDM monitors; placed at the origin",
+          "placed: instance size derived from the caInclude's saved size, up to its far edges; the included file is not read, so adjustSizeToContents is not applied"
+        ]
+      }
+    ]
+  }
+}

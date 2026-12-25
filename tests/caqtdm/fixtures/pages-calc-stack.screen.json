@@ -1,0 +1,143 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "pages-calc-stack",
+  "metadata": {
+    "title": "pages-calc-stack",
+    "source": {
+      "type": "caqtdm-converter",
+      "sourceFile": "pages-calc-stack.ui"
+    },
+    "size": {
+      "width": 360,
+      "height": 220
+    },
+    "colorMode": "light"
+  },
+  "formulas": [
+    {
+      "name": "page",
+      "kind": "scalar",
+      "expression": "{0}",
+      "bindings": {
+        "0": "TEST:CALC:A"
+      },
+      "initialValue": 0.0
+    }
+  ],
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 360,
+      "height": 220
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 360,
+      "height": 220
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "pv-label",
+        "props": {
+          "pv": "formula://page",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        }
+      },
+      {
+        "id": "w-003",
+        "type": "tabs",
+        "props": {
+          "tabs": [
+            "",
+            ""
+          ],
+          "activeTab": 0,
+          "tabHeight": 0,
+          "tabDirection": "horizontal",
+          "pageChannel": {
+            "channel": "formula://page",
+            "trigger": "change",
+            "initialValue": 0
+          }
+        },
+        "geometry": {
+          "x": 10,
+          "y": 10,
+          "width": 340,
+          "height": 200
+        },
+        "children": [
+          {
+            "id": "w-004",
+            "type": "qwidget-container",
+            "props": {},
+            "geometry": {
+              "x": 10,
+              "y": 10,
+              "width": 340,
+              "height": 200
+            },
+            "children": [
+              {
+                "id": "w-005",
+                "type": "text-label",
+                "props": {
+                  "text": "Stack page 0",
+                  "align": "center",
+                  "foregroundColor": "#000000",
+                  "fontSize": 15
+                },
+                "geometry": {
+                  "x": 20,
+                  "y": 20,
+                  "width": 160,
+                  "height": 20
+                }
+              }
+            ]
+          },
+          {
+            "id": "w-006",
+            "type": "qwidget-container",
+            "props": {},
+            "geometry": {
+              "x": 10,
+              "y": 10,
+              "width": 340,
+              "height": 200
+            },
+            "children": [
+              {
+                "id": "w-007",
+                "type": "text-label",
+                "props": {
+                  "text": "Stack page 1",
+                  "align": "center",
+                  "foregroundColor": "#000000",
+                  "fontSize": 15
+                },
+                "geometry": {
+                  "x": 20,
+                  "y": 20,
+                  "width": 160,
+                  "height": 20
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "macros": []
+}

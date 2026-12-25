@@ -1,0 +1,194 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "tables-clock-bitnames",
+  "metadata": {
+    "title": "tables-clock-bitnames",
+    "source": {
+      "type": "caqtdm-converter",
+      "sourceFile": "tables-clock-bitnames.ui"
+    },
+    "size": {
+      "width": 640,
+      "height": 330
+    },
+    "colorMode": "light"
+  },
+  "localChannels": [
+    "loc://fxsoft?type=float&init=2.5&precision=3"
+  ],
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 640,
+      "height": 330
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 640,
+      "height": 330
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "pv-label",
+        "props": {
+          "pv": "loc://fxsoft?type=float&init=2.5&precision=3",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        }
+      },
+      {
+        "id": "w-003",
+        "type": "pv-table",
+        "props": {
+          "channels": [
+            "FX:TABLE:VALUE",
+            "FX:TABLE:STATE",
+            "loc://fxsoft"
+          ],
+          "names": [
+            "FX:TABLE:VALUE",
+            "FX:TABLE:STATE",
+            "fxsoft"
+          ],
+          "alarmSensitive": true,
+          "minValue": 0.0,
+          "maxValue": 10.0,
+          "columnWidths": [
+            160,
+            120,
+            60
+          ],
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 10,
+          "width": 360,
+          "height": 140
+        }
+      },
+      {
+        "id": "w-004",
+        "type": "analog-clock",
+        "props": {
+          "pv": "FX:CLOCK",
+          "timeSource": "receive",
+          "baseColor": "#a0a0a4",
+          "alarmSensitive": true,
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 380,
+          "y": 10,
+          "width": 120,
+          "height": 120
+        }
+      },
+      {
+        "id": "w-005",
+        "type": "analog-clock",
+        "props": {
+          "timeSource": "local",
+          "baseColor": "#a0a0a4",
+          "alarmSensitive": true
+        },
+        "geometry": {
+          "x": 510,
+          "y": 10,
+          "width": 120,
+          "height": 120
+        }
+      },
+      {
+        "id": "w-006",
+        "type": "pv-byte-led",
+        "props": {
+          "pv": "FX:BITS",
+          "numBits": 8,
+          "shift": 2,
+          "orientation": "vertical",
+          "onColor": "#0000ff",
+          "offColor": "#a0a0a4",
+          "square": true,
+          "labelsChannel": "FX:BITS:NAMES",
+          "cellStyle": "sunken",
+          "labelAlignment": "left",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 160,
+          "width": 160,
+          "height": 160
+        }
+      },
+      {
+        "id": "w-007",
+        "type": "regular-button",
+        "props": {
+          "label": "Help",
+          "actions": [
+            {
+              "type": "open_webpage",
+              "url": "https://example.org/help.html",
+              "description": "1"
+            },
+            {
+              "type": "open_file",
+              "file": "help.html",
+              "description": "2"
+            }
+          ],
+          "actionsAsMenu": true,
+          "fontSize": 19,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#a0a0a4",
+          "icon": "mime-icon.png"
+        },
+        "geometry": {
+          "x": 200,
+          "y": 160,
+          "width": 160,
+          "height": 25
+        },
+        "warnings": [
+          "mime_menu: file 'help.html' is opened by caQtDM's desktop handler; the viewer does not open it"
+        ]
+      },
+      {
+        "id": "w-008",
+        "type": "regular-button",
+        "props": {
+          "label": "Web",
+          "actions": [
+            {
+              "type": "open_webpage",
+              "url": "https://example.org/",
+              "description": "Web"
+            }
+          ],
+          "fontSize": 19,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#a0a0a4",
+          "icon": "mime-icon.png"
+        },
+        "geometry": {
+          "x": 200,
+          "y": 195,
+          "width": 160,
+          "height": 25
+        }
+      }
+    ]
+  },
+  "macros": []
+}

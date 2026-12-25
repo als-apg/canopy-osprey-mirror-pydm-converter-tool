@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Form</class>
+ <widget class="QWidget" name="Form">
+  <property name="geometry">
+   <rect><x>0</x><y>0</y><width>400</width><height>340</height></rect>
+  </property>
+  <property name="windowTitle">
+   <string>Alarm table on channel limits</string>
+  </property>
+  <widget class="caTable" name="table_alarm_channel">
+   <property name="geometry"><rect><x>10</x><y>10</y><width>380</width><height>320</height></rect></property>
+   <property name="channels"><string>$(P):TBL:NO_ALARM:1;$(P):TBL:MINOR:1;$(P):TBL:MAJOR:1;$(P):TBL:INVALID:1;$(P):TBL:LOST:1;$(P):TBL:NO_ALARM:2;$(P):TBL:MINOR:2;$(P):TBL:MAJOR:2;$(P):TBL:INVALID:2;$(P):TBL:LOST:2</string></property>
+   <property name="columnSizes"><string>200;120;60</string></property>
+   <property name="colorMode"><enum>caTable::colMode::Alarm</enum></property>
+   <property name="limitsMode"><enum>caTable::SourceMode::Channel</enum></property>
+  </widget>
+ </widget>
+</ui>

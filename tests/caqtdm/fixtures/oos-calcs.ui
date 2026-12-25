@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+<class>Form</class>
+<widget class="QWidget" name="Form">
+<property name="geometry"><rect><x>0</x><y>0</y><width>400</width><height>300</height></rect></property>
+<property name="windowTitle"><string>Calcs</string></property>
+<widget class="caLabel" name="vis_regex"><property name="geometry"><rect><x>10</x><y>10</y><width>100</width><height>20</height></rect></property><property name="colorMode"><enum>caLabel::Static</enum></property><property name="visibility"><enum>caLabel::Calc</enum></property><property name="channel"><string>SR:a</string></property><property name="visibilityCalc"><string>%/^ON$/</string></property><property name="text"><string>regex</string></property></widget>
+<widget class="caCalc" name="calc_regex"><property name="geometry"><rect><x>0</x><y>0</y><width>0</width><height>0</height></rect></property><property name="variable"><string>soft_regex</string></property><property name="calc"><string>%/^ON$/</string></property><property name="channel"><string>SR:a</string></property><property name="visibility"><enum>caCalc::StaticV</enum></property></widget>
+<widget class="caLabel" name="vis_qrect"><property name="geometry"><rect><x>10</x><y>40</y><width>100</width><height>20</height></rect></property><property name="colorMode"><enum>caLabel::Static</enum></property><property name="visibility"><enum>caLabel::Calc</enum></property><property name="channel"><string>SR:a</string></property><property name="visibilityCalc"><string>%QRect(A,B,C,D)</string></property><property name="text"><string>qrect</string></property></widget>
+<widget class="caCalc" name="calc_qrect"><property name="geometry"><rect><x>0</x><y>0</y><width>0</width><height>0</height></rect></property><property name="variable"><string>soft_qrect</string></property><property name="calc"><string>%QRect(A,B,C,D)</string></property><property name="channel"><string>SR:a</string></property><property name="visibility"><enum>caCalc::StaticV</enum></property></widget>
+<widget class="caLabel" name="vis_python"><property name="geometry"><rect><x>10</x><y>70</y><width>100</width><height>20</height></rect></property><property name="colorMode"><enum>caLabel::Static</enum></property><property name="visibility"><enum>caLabel::Calc</enum></property><property name="channel"><string>SR:a</string></property><property name="visibilityCalc"><string>%P/A+1/</string></property><property name="text"><string>python</string></property></widget>
+<widget class="caCalc" name="calc_python"><property name="geometry"><rect><x>0</x><y>0</y><width>0</width><height>0</height></rect></property><property name="variable"><string>soft_python</string></property><property name="calc"><string>%P/A+1/</string></property><property name="channel"><string>SR:a</string></property><property name="visibility"><enum>caCalc::StaticV</enum></property></widget>
+</widget>
+</ui>

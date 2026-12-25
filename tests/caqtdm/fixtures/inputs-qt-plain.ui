@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Form</class>
+ <widget class="QWidget" name="Form">
+  <property name="geometry">
+   <rect><x>0</x><y>0</y><width>240</width><height>160</height></rect>
+  </property>
+  <property name="windowTitle">
+   <string>Plain Qt inputs</string>
+  </property>
+  <widget class="caLabel" name="marker">
+   <property name="geometry"><rect><x>10</x><y>130</y><width>100</width><height>20</height></rect></property>
+   <property name="text"><string>caQtDM</string></property>
+  </widget>
+  <widget class="QCheckBox" name="checkBox_3">
+   <property name="geometry"><rect><x>10</x><y>10</y><width>102</width><height>22</height></rect></property>
+   <property name="text"><string>CheckBox</string></property>
+   <property name="checked"><bool>true</bool></property>
+  </widget>
+  <widget class="QRadioButton" name="radioButton_4">
+   <property name="geometry"><rect><x>10</x><y>40</y><width>102</width><height>22</height></rect></property>
+   <property name="text"><string>RadioButton</string></property>
+  </widget>
+  <widget class="QListWidget" name="listWidget">
+   <property name="geometry"><rect><x>120</x><y>10</y><width>110</width><height>80</height></rect></property>
+   <item><property name="text"><string>first</string></property></item>
+   <item><property name="text"><string>second</string></property></item>
+  </widget>
+ </widget>
+</ui>

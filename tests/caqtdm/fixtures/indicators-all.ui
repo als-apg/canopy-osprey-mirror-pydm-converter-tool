@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Form</class>
+ <widget class="QWidget" name="Form">
+   <property name="geometry"><rect><x>0</x><y>0</y><width>420</width><height>260</height></rect></property>
+   <property name="windowTitle"><string>Indicators</string></property>
+  <widget class="caLed" name="led">
+   <property name="geometry"><rect><x>10</x><y>10</y><width>20</width><height>20</height></rect></property>
+   <property name="channel"><string>DEV:LED</string></property>
+   <property name="colorMode"><enum>caLed::Static</enum></property>
+   <property name="trueValue"><string>2</string></property>
+   <property name="falseValue"><string>0</string></property>
+   <property name="trueColor"><color><red>0</red><green>255</green><blue>0</blue></color></property>
+  </widget>
+  <widget class="caLed" name="ledText">
+   <property name="geometry"><rect><x>40</x><y>10</y><width>20</width><height>20</height></rect></property>
+   <property name="channel"><string>DEV:MODE</string></property>
+   <property name="colorMode"><enum>caLed::Static</enum></property>
+   <property name="trueValue"><string>ON</string></property>
+   <property name="falseValue"><string>OFF</string></property>
+  </widget>
+  <widget class="caByte" name="byte">
+   <property name="geometry"><rect><x>70</x><y>10</y><width>160</width><height>20</height></rect></property>
+   <property name="channel"><string>DEV:WORD</string></property>
+   <property name="colorMode"><enum>caByte::Static</enum></property>
+   <property name="startBit"><number>4</number></property>
+   <property name="endBit"><number>11</number></property>
+   <property name="direction"><enum>caByte::Right</enum></property>
+  </widget>
+  <widget class="caByteController" name="byteCtl">
+   <property name="geometry"><rect><x>240</x><y>10</y><width>20</width><height>160</height></rect></property>
+   <property name="channel"><string>DEV:CTL</string></property>
+   <property name="colorMode"><enum>caByteController::Static</enum></property>
+   <property name="startBit"><number>0</number></property>
+   <property name="endBit"><number>7</number></property>
+   <property name="direction"><enum>caByteController::Down</enum></property>
+  </widget>
+  <widget class="caThermo" name="thermo">
+   <property name="geometry"><rect><x>10</x><y>40</y><width>40</width><height>160</height></rect></property>
+   <property name="channel"><string>DEV:TEMP</string></property>
+   <property name="colorMode"><enum>caThermo::Static</enum></property>
+   <property name="limitsMode"><enum>caThermo::User</enum></property>
+   <property name="minValue"><double>0.000000000000000</double></property>
+   <property name="maxValue"><double>100.000000000000000</double></property>
+   <property name="direction"><enum>caThermo::Up</enum></property>
+   <property name="foreground"><color><red>255</red><green>0</green><blue>0</blue></color></property>
+  </widget>
+  <widget class="caLinearGauge" name="linear">
+   <property name="geometry"><rect><x>60</x><y>40</y><width>160</width><height>40</height></rect></property>
+   <property name="channel"><string>DEV:LEVEL</string></property>
+   <property name="orientation"><enum>Qt::Horizontal</enum></property>
+  </widget>
+  <widget class="caCircularGauge" name="circular">
+   <property name="geometry"><rect><x>60</x><y>90</y><width>120</width><height>120</height></rect></property>
+   <property name="channel"><string>DEV:PRESS</string></property>
+   <property name="displayLimits"><enum>caCircularGauge::User_Limits</enum></property>
+   <property name="minValue"><double>0.000000000000000</double></property>
+   <property name="maxValue"><double>10.000000000000000</double></property>
+  </widget>
+  <widget class="caMeter" name="meter">
+   <property name="geometry"><rect><x>270</x><y>40</y><width>140</width><height>120</height></rect></property>
+   <property name="channel"><string>DEV:FLOW</string></property>
+   <property name="colorMode"><enum>caMeter::Static</enum></property>
+  </widget>
+ </widget>
+</ui>

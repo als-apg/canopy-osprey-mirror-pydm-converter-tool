@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Form</class>
+ <widget class="QWidget" name="Form">
+  <property name="geometry">
+   <rect><x>0</x><y>0</y><width>320</width><height>160</height></rect>
+  </property>
+  <property name="windowTitle">
+   <string>Meter and thermo alarm mode</string>
+  </property>
+  <widget class="caMeter" name="dial">
+   <property name="geometry">
+    <rect><x>10</x><y>10</y><width>140</width><height>80</height></rect>
+   </property>
+   <property name="channel" stdset="0">
+    <string>$(P):CURRENT</string>
+   </property>
+   <property name="colorMode" stdset="0">
+    <enum>caMeter::Alarm</enum>
+   </property>
+  </widget>
+  <widget class="caThermo" name="bar">
+   <property name="geometry">
+    <rect><x>10</x><y>100</y><width>140</width><height>24</height></rect>
+   </property>
+   <property name="channel" stdset="0">
+    <string>$(P):LEVEL</string>
+   </property>
+   <property name="colorMode" stdset="0">
+    <enum>caThermo::Alarm_Static</enum>
+   </property>
+   <property name="foreground">
+    <color><red>0</red><green>0</green><blue>255</blue></color>
+   </property>
+   <property name="background">
+    <color><red>255</red><green>255</green><blue>200</blue></color>
+   </property>
+  </widget>
+  <widget class="caThermo" name="userbar">
+   <property name="geometry">
+    <rect><x>10</x><y>140</y><width>140</width><height>24</height></rect>
+   </property>
+   <property name="channel" stdset="0">
+    <string>$(P):LEVEL</string>
+   </property>
+   <property name="colorMode" stdset="0">
+    <enum>caThermo::Alarm_Static</enum>
+   </property>
+   <property name="limitsMode" stdset="0">
+    <enum>caThermo::User</enum>
+   </property>
+   <property name="minValue" stdset="0">
+    <double>0.0</double>
+   </property>
+   <property name="maxValue" stdset="0">
+    <double>10.0</double>
+   </property>
+   <property name="foreground">
+    <color><red>0</red><green>0</green><blue>255</blue></color>
+   </property>
+   <property name="background">
+    <color><red>255</red><green>255</green><blue>200</blue></color>
+   </property>
+  </widget>
+ </widget>
+</ui>

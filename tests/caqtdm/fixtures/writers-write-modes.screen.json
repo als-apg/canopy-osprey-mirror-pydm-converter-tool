@@ -1,0 +1,1149 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "writers-write-modes",
+  "metadata": {
+    "title": "writers-write-modes",
+    "source": {
+      "type": "caqtdm-converter",
+      "sourceFile": "writers-write-modes.ui"
+    },
+    "size": {
+      "width": 520,
+      "height": 340
+    },
+    "colorMode": "light"
+  },
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 520,
+      "height": 340
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 520,
+      "height": 340
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "pv-text-input",
+        "props": {
+          "pv": "FX:ENTRY:OCT",
+          "writeOnEnter": true,
+          "limitsFromPV": true,
+          "format": "octal",
+          "showUnits": false,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#ffffff",
+          "fontSize": 18,
+          "fontFace": "fixed-width",
+          "entryBase": "octal",
+          "fitText": true,
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 10,
+          "width": 160,
+          "height": 24
+        }
+      },
+      {
+        "id": "w-003",
+        "type": "pv-text-input",
+        "props": {
+          "pv": "FX:ENTRY:HEX",
+          "writeOnEnter": true,
+          "limitsFromPV": true,
+          "format": "hex",
+          "showUnits": false,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#ffffff",
+          "fontSize": 18,
+          "fontFace": "fixed-width",
+          "entryBase": "hex",
+          "fitText": true,
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 40,
+          "width": 160,
+          "height": 24
+        }
+      },
+      {
+        "id": "w-004",
+        "type": "pv-spinbox",
+        "props": {
+          "pv": "FX:NUM:FIXED",
+          "precision": 2,
+          "precisionFromPV": false,
+          "minValue": -999.99,
+          "maxValue": 999.99,
+          "limitsFromPV": true,
+          "digitStepping": "per-digit",
+          "integerDigits": 3,
+          "decimalDigits": 2,
+          "writeOn": "step",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 70,
+          "width": 160,
+          "height": 30
+        }
+      },
+      {
+        "id": "w-005",
+        "type": "pv-spinbox",
+        "props": {
+          "pv": "FX:NUM:CHANNEL",
+          "minValue": -100000.0,
+          "maxValue": 100000.0,
+          "limitsFromPV": true,
+          "digitStepping": "per-digit",
+          "writeOn": "step",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 105,
+          "width": 160,
+          "height": 30
+        }
+      },
+      {
+        "id": "w-006",
+        "type": "pv-spinbox",
+        "props": {
+          "pv": "FX:NUM:USER",
+          "precision": 3,
+          "precisionFromPV": false,
+          "minValue": -100000.0,
+          "maxValue": 100000.0,
+          "limitsFromPV": true,
+          "digitStepping": "per-digit",
+          "decimalDigits": 3,
+          "writeOn": "step",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 140,
+          "width": 160,
+          "height": 30
+        }
+      },
+      {
+        "id": "w-007",
+        "type": "pv-spinbox",
+        "props": {
+          "pv": "FX:SPIN",
+          "minValue": -100000.0,
+          "maxValue": 100000.0,
+          "limitsFromPV": true,
+          "digitStepping": "selected-digit",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 175,
+          "width": 160,
+          "height": 30
+        }
+      },
+      {
+        "id": "w-008",
+        "type": "pv-spinbox",
+        "props": {
+          "pv": "FX:APPLY",
+          "minValue": -100000.0,
+          "maxValue": 100000.0,
+          "limitsFromPV": true,
+          "digitStepping": "per-digit",
+          "writeOn": "apply",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 210,
+          "width": 160,
+          "height": 50
+        }
+      },
+      {
+        "id": "w-009",
+        "type": "pv-spinbox",
+        "props": {
+          "pv": "FX:APPLY:HIDDEN",
+          "minValue": -100000.0,
+          "maxValue": 100000.0,
+          "limitsFromPV": true,
+          "digitStepping": "per-digit",
+          "enabled": false,
+          "hoverLabel": "Read-only: its apply button is hidden; caQtDM then writes only when a connection calls its applyValue slot, which is not carried",
+          "hoverLabelAlways": true,
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 265,
+          "width": 160,
+          "height": 50
+        },
+        "warnings": [
+          "apply_hidden: buttonVisible is false: the apply button is hidden, and caQtDM then writes only when a connection calls its applyValue slot, which is not carried; made read-only"
+        ]
+      },
+      {
+        "id": "w-010",
+        "type": "pv-checkbox",
+        "props": {
+          "pv": "FX:TOGGLE:BIN",
+          "label": "on/off",
+          "foregroundColor": "#000000",
+          "fontSize": 16,
+          "onValue": 1,
+          "offValue": 0,
+          "backgroundColor": "#ffffff",
+          "disconnectedStyle": "plain",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 200,
+          "y": 10,
+          "width": 160,
+          "height": 22
+        }
+      },
+      {
+        "id": "w-011",
+        "type": "pv-checkbox",
+        "props": {
+          "pv": "FX:TOGGLE:53",
+          "label": "five/three",
+          "foregroundColor": "#000000",
+          "fontSize": 16,
+          "onValue": 5,
+          "offValue": 3,
+          "backgroundColor": "#ffffff",
+          "disconnectedStyle": "plain",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 200,
+          "y": 40,
+          "width": 160,
+          "height": 22
+        }
+      },
+      {
+        "id": "w-012",
+        "type": "pv-slider",
+        "props": {
+          "pv": "FX:SLIDER",
+          "min": -50.0,
+          "max": 50.0,
+          "minSource": "channel",
+          "maxSource": "channel",
+          "orientation": "horizontal",
+          "increment": 0.5,
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 200,
+          "y": 70,
+          "width": 160,
+          "height": 40
+        }
+      },
+      {
+        "id": "w-013",
+        "type": "pv-button",
+        "props": {
+          "pv": "FX:MSG:REL",
+          "releaseValue": "0",
+          "label": "release only",
+          "buttonType": "push",
+          "fontSize": 13,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#e8e8e8",
+          "writesOnPress": false,
+          "hoverShowsChannels": true,
+          "outlineColor": "#9b9b9b",
+          "outlineWidth": 3,
+          "outlineStyle": "outset"
+        },
+        "geometry": {
+          "x": 200,
+          "y": 120,
+          "width": 160,
+          "height": 24
+        }
+      },
+      {
+        "id": "w-014",
+        "type": "pv-button",
+        "props": {
+          "pv": "FX:MSG:NONE",
+          "label": "no message",
+          "buttonType": "push",
+          "fontSize": 13,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#e8e8e8",
+          "writesOnPress": false,
+          "hoverShowsChannels": true,
+          "outlineColor": "#9b9b9b",
+          "outlineWidth": 3,
+          "outlineStyle": "outset"
+        },
+        "geometry": {
+          "x": 200,
+          "y": 150,
+          "width": 160,
+          "height": 24
+        }
+      },
+      {
+        "id": "w-015",
+        "type": "frame",
+        "props": {
+          "shape": "no-frame",
+          "shadow": "plain"
+        },
+        "geometry": {
+          "x": 200,
+          "y": 180,
+          "width": 170,
+          "height": 34
+        },
+        "children": [
+          {
+            "id": "w-016",
+            "type": "pv-button",
+            "props": {
+              "pv": "FX:MSG:MACRO",
+              "releaseValue": "1",
+              "label": "macro empty",
+              "buttonType": "push",
+              "fontSize": 13,
+              "foregroundColor": "#000000",
+              "backgroundColor": "#e8e8e8",
+              "writesOnPress": false,
+              "hoverShowsChannels": true,
+              "outlineColor": "#9b9b9b",
+              "outlineWidth": 3,
+              "outlineStyle": "outset"
+            },
+            "geometry": {
+              "x": 205,
+              "y": 185,
+              "width": 160,
+              "height": 24
+            }
+          }
+        ]
+      },
+      {
+        "id": "w-017",
+        "type": "group",
+        "props": {
+          "layoutMode": "absolute",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 400,
+          "y": 10,
+          "width": 40,
+          "height": 320
+        },
+        "children": [
+          {
+            "id": "w-018",
+            "type": "pv-button",
+            "props": {
+              "pv": "FX:WORD",
+              "readbackPV": "FX:WORD",
+              "bit": 0,
+              "label": "0",
+              "buttonType": "toggle",
+              "fontSize": 8,
+              "onColor": "#0000ff",
+              "offColor": "#a0a0a4",
+              "foregroundColor": "#000000"
+            },
+            "geometry": {
+              "x": 400,
+              "y": 10,
+              "width": 40,
+              "height": 10
+            }
+          },
+          {
+            "id": "w-019",
+            "type": "pv-button",
+            "props": {
+              "pv": "FX:WORD",
+              "readbackPV": "FX:WORD",
+              "bit": 1,
+              "label": "1",
+              "buttonType": "toggle",
+              "fontSize": 8,
+              "onColor": "#0000ff",
+              "offColor": "#a0a0a4",
+              "foregroundColor": "#000000"
+            },
+            "geometry": {
+              "x": 400,
+              "y": 20,
+              "width": 40,
+              "height": 10
+            }
+          },
+          {
+            "id": "w-020",
+            "type": "pv-button",
+            "props": {
+              "pv": "FX:WORD",
+              "readbackPV": "FX:WORD",
+              "bit": 2,
+              "label": "2",
+              "buttonType": "toggle",
+              "fontSize": 8,
+              "onColor": "#0000ff",
+              "offColor": "#a0a0a4",
+              "foregroundColor": "#000000"
+            },
+            "geometry": {
+              "x": 400,
+              "y": 30,
+              "width": 40,
+              "height": 10
+            }
+          },
+          {
+            "id": "w-021",
+            "type": "pv-button",
+            "props": {
+              "pv": "FX:WORD",
+              "readbackPV": "FX:WORD",
+              "bit": 3,
+              "label": "3",
+              "buttonType": "toggle",
+              "fontSize": 8,
+              "onColor": "#0000ff",
+              "offColor": "#a0a0a4",
+              "foregroundColor": "#000000"
+            },
+            "geometry": {
+              "x": 400,
+              "y": 40,
+              "width": 40,
+              "height": 10
+            }
+          },
+          {
+            "id": "w-022",
+            "type": "pv-button",
+            "props": {
+              "pv": "FX:WORD",
+              "readbackPV": "FX:WORD",
+              "bit": 4,
+              "label": "4",
+              "buttonType": "toggle",
+              "fontSize": 8,
+              "onColor": "#0000ff",
+              "offColor": "#a0a0a4",
+              "foregroundColor": "#000000"
+            },
+            "geometry": {
+              "x": 400,
+              "y": 50,
+              "width": 40,
+              "height": 10
+            }
+          },
+          {
+            "id": "w-023",
+            "type": "pv-button",
+            "props": {
+              "pv": "FX:WORD",
+              "readbackPV": "FX:WORD",
+              "bit": 5,
+              "label": "5",
+              "buttonType": "toggle",
+              "fontSize": 8,
+              "onColor": "#0000ff",
+              "offColor": "#a0a0a4",
+              "foregroundColor": "#000000"
+            },
+            "geometry": {
+              "x": 400,
+              "y": 60,
+              "width": 40,
+              "height": 10
+            }
+          },
+          {
+            "id": "w-024",
+            "type": "pv-button",
+            "props": {
+              "pv": "FX:WORD",
+              "readbackPV": "FX:WORD",
+              "bit": 6,
+              "label": "6",
+              "buttonType": "toggle",
+              "fontSize": 8,
+              "onColor": "#0000ff",
+              "offColor": "#a0a0a4",
+              "foregroundColor": "#000000"
+            },
+            "geometry": {
+              "x": 400,
+              "y": 70,
+              "width": 40,
+              "height": 10
+            }
+          },
+          {
+            "id": "w-025",
+            "type": "pv-button",
+            "props": {
+              "pv": "FX:WORD",
+              "readbackPV": "FX:WORD",
+              "bit": 7,
+              "label": "7",
+              "buttonType": "toggle",
+              "fontSize": 8,
+              "onColor": "#0000ff",
+              "offColor": "#a0a0a4",
+              "foregroundColor": "#000000"
+            },
+            "geometry": {
+              "x": 400,
+              "y": 80,
+              "width": 40,
+              "height": 10
+            }
+          },
+          {
+            "id": "w-026",
+            "type": "pv-button",
+            "props": {
+              "pv": "FX:WORD",
+              "readbackPV": "FX:WORD",
+              "bit": 8,
+              "label": "8",
+              "buttonType": "toggle",
+              "fontSize": 8,
+              "onColor": "#0000ff",
+              "offColor": "#a0a0a4",
+              "foregroundColor": "#000000"
+            },
+            "geometry": {
+              "x": 400,
+              "y": 90,
+              "width": 40,
+              "height": 10
+            }
+          },
+          {
+            "id": "w-027",
+            "type": "pv-button",
+            "props": {
+              "pv": "FX:WORD",
+              "readbackPV": "FX:WORD",
+              "bit": 9,
+              "label": "9",
+              "buttonType": "toggle",
+              "fontSize": 8,
+              "onColor": "#0000ff",
+              "offColor": "#a0a0a4",
+              "foregroundColor": "#000000"
+            },
+            "geometry": {
+              "x": 400,
+              "y": 100,
+              "width": 40,
+              "height": 10
+            }
+          },
+          {
+            "id": "w-028",
+            "type": "pv-button",
+            "props": {
+              "pv": "FX:WORD",
+              "readbackPV": "FX:WORD",
+              "bit": 10,
+              "label": "10",
+              "buttonType": "toggle",
+              "fontSize": 8,
+              "onColor": "#0000ff",
+              "offColor": "#a0a0a4",
+              "foregroundColor": "#000000"
+            },
+            "geometry": {
+              "x": 400,
+              "y": 110,
+              "width": 40,
+              "height": 10
+            }
+          },
+          {
+            "id": "w-029",
+            "type": "pv-button",
+            "props": {
+              "pv": "FX:WORD",
+              "readbackPV": "FX:WORD",
+              "bit": 11,
+              "label": "11",
+              "buttonType": "toggle",
+              "fontSize": 8,
+              "onColor": "#0000ff",
+              "offColor": "#a0a0a4",
+              "foregroundColor": "#000000"
+            },
+            "geometry": {
+              "x": 400,
+              "y": 120,
+              "width": 40,
+              "height": 10
+            }
+          },
+          {
+            "id": "w-030",
+            "type": "pv-button",
+            "props": {
+              "pv": "FX:WORD",
+              "readbackPV": "FX:WORD",
+              "bit": 12,
+              "label": "12",
+              "buttonType": "toggle",
+              "fontSize": 8,
+              "onColor": "#0000ff",
+              "offColor": "#a0a0a4",
+              "foregroundColor": "#000000"
+            },
+            "geometry": {
+              "x": 400,
+              "y": 130,
+              "width": 40,
+              "height": 10
+            }
+          },
+          {
+            "id": "w-031",
+            "type": "pv-button",
+            "props": {
+              "pv": "FX:WORD",
+              "readbackPV": "FX:WORD",
+              "bit": 13,
+              "label": "13",
+              "buttonType": "toggle",
+              "fontSize": 8,
+              "onColor": "#0000ff",
+              "offColor": "#a0a0a4",
+              "foregroundColor": "#000000"
+            },
+            "geometry": {
+              "x": 400,
+              "y": 140,
+              "width": 40,
+              "height": 10
+            }
+          },
+          {
+            "id": "w-032",
+            "type": "pv-button",
+            "props": {
+              "pv": "FX:WORD",
+              "readbackPV": "FX:WORD",
+              "bit": 14,
+              "label": "14",
+              "buttonType": "toggle",
+              "fontSize": 8,
+              "onColor": "#0000ff",
+              "offColor": "#a0a0a4",
+              "foregroundColor": "#000000"
+            },
+            "geometry": {
+              "x": 400,
+              "y": 150,
+              "width": 40,
+              "height": 10
+            }
+          },
+          {
+            "id": "w-033",
+            "type": "pv-button",
+            "props": {
+              "pv": "FX:WORD",
+              "readbackPV": "FX:WORD",
+              "bit": 15,
+              "label": "15",
+              "buttonType": "toggle",
+              "fontSize": 8,
+              "onColor": "#0000ff",
+              "offColor": "#a0a0a4",
+              "foregroundColor": "#000000"
+            },
+            "geometry": {
+              "x": 400,
+              "y": 160,
+              "width": 40,
+              "height": 10
+            }
+          },
+          {
+            "id": "w-034",
+            "type": "pv-button",
+            "props": {
+              "pv": "FX:WORD",
+              "readbackPV": "FX:WORD",
+              "bit": 16,
+              "label": "16",
+              "buttonType": "toggle",
+              "fontSize": 8,
+              "onColor": "#0000ff",
+              "offColor": "#a0a0a4",
+              "foregroundColor": "#000000"
+            },
+            "geometry": {
+              "x": 400,
+              "y": 170,
+              "width": 40,
+              "height": 10
+            }
+          },
+          {
+            "id": "w-035",
+            "type": "pv-button",
+            "props": {
+              "pv": "FX:WORD",
+              "readbackPV": "FX:WORD",
+              "bit": 17,
+              "label": "17",
+              "buttonType": "toggle",
+              "fontSize": 8,
+              "onColor": "#0000ff",
+              "offColor": "#a0a0a4",
+              "foregroundColor": "#000000"
+            },
+            "geometry": {
+              "x": 400,
+              "y": 180,
+              "width": 40,
+              "height": 10
+            }
+          },
+          {
+            "id": "w-036",
+            "type": "pv-button",
+            "props": {
+              "pv": "FX:WORD",
+              "readbackPV": "FX:WORD",
+              "bit": 18,
+              "label": "18",
+              "buttonType": "toggle",
+              "fontSize": 8,
+              "onColor": "#0000ff",
+              "offColor": "#a0a0a4",
+              "foregroundColor": "#000000"
+            },
+            "geometry": {
+              "x": 400,
+              "y": 190,
+              "width": 40,
+              "height": 10
+            }
+          },
+          {
+            "id": "w-037",
+            "type": "pv-button",
+            "props": {
+              "pv": "FX:WORD",
+              "readbackPV": "FX:WORD",
+              "bit": 19,
+              "label": "19",
+              "buttonType": "toggle",
+              "fontSize": 8,
+              "onColor": "#0000ff",
+              "offColor": "#a0a0a4",
+              "foregroundColor": "#000000"
+            },
+            "geometry": {
+              "x": 400,
+              "y": 200,
+              "width": 40,
+              "height": 10
+            }
+          },
+          {
+            "id": "w-038",
+            "type": "pv-button",
+            "props": {
+              "pv": "FX:WORD",
+              "readbackPV": "FX:WORD",
+              "bit": 20,
+              "label": "20",
+              "buttonType": "toggle",
+              "fontSize": 8,
+              "onColor": "#0000ff",
+              "offColor": "#a0a0a4",
+              "foregroundColor": "#000000"
+            },
+            "geometry": {
+              "x": 400,
+              "y": 210,
+              "width": 40,
+              "height": 10
+            }
+          },
+          {
+            "id": "w-039",
+            "type": "pv-button",
+            "props": {
+              "pv": "FX:WORD",
+              "readbackPV": "FX:WORD",
+              "bit": 21,
+              "label": "21",
+              "buttonType": "toggle",
+              "fontSize": 8,
+              "onColor": "#0000ff",
+              "offColor": "#a0a0a4",
+              "foregroundColor": "#000000"
+            },
+            "geometry": {
+              "x": 400,
+              "y": 220,
+              "width": 40,
+              "height": 10
+            }
+          },
+          {
+            "id": "w-040",
+            "type": "pv-button",
+            "props": {
+              "pv": "FX:WORD",
+              "readbackPV": "FX:WORD",
+              "bit": 22,
+              "label": "22",
+              "buttonType": "toggle",
+              "fontSize": 8,
+              "onColor": "#0000ff",
+              "offColor": "#a0a0a4",
+              "foregroundColor": "#000000"
+            },
+            "geometry": {
+              "x": 400,
+              "y": 230,
+              "width": 40,
+              "height": 10
+            }
+          },
+          {
+            "id": "w-041",
+            "type": "pv-button",
+            "props": {
+              "pv": "FX:WORD",
+              "readbackPV": "FX:WORD",
+              "bit": 23,
+              "label": "23",
+              "buttonType": "toggle",
+              "fontSize": 8,
+              "onColor": "#0000ff",
+              "offColor": "#a0a0a4",
+              "foregroundColor": "#000000"
+            },
+            "geometry": {
+              "x": 400,
+              "y": 240,
+              "width": 40,
+              "height": 10
+            }
+          },
+          {
+            "id": "w-042",
+            "type": "pv-button",
+            "props": {
+              "pv": "FX:WORD",
+              "readbackPV": "FX:WORD",
+              "bit": 24,
+              "label": "24",
+              "buttonType": "toggle",
+              "fontSize": 8,
+              "onColor": "#0000ff",
+              "offColor": "#a0a0a4",
+              "foregroundColor": "#000000"
+            },
+            "geometry": {
+              "x": 400,
+              "y": 250,
+              "width": 40,
+              "height": 10
+            }
+          },
+          {
+            "id": "w-043",
+            "type": "pv-button",
+            "props": {
+              "pv": "FX:WORD",
+              "readbackPV": "FX:WORD",
+              "bit": 25,
+              "label": "25",
+              "buttonType": "toggle",
+              "fontSize": 8,
+              "onColor": "#0000ff",
+              "offColor": "#a0a0a4",
+              "foregroundColor": "#000000"
+            },
+            "geometry": {
+              "x": 400,
+              "y": 260,
+              "width": 40,
+              "height": 10
+            }
+          },
+          {
+            "id": "w-044",
+            "type": "pv-button",
+            "props": {
+              "pv": "FX:WORD",
+              "readbackPV": "FX:WORD",
+              "bit": 26,
+              "label": "26",
+              "buttonType": "toggle",
+              "fontSize": 8,
+              "onColor": "#0000ff",
+              "offColor": "#a0a0a4",
+              "foregroundColor": "#000000"
+            },
+            "geometry": {
+              "x": 400,
+              "y": 270,
+              "width": 40,
+              "height": 10
+            }
+          },
+          {
+            "id": "w-045",
+            "type": "pv-button",
+            "props": {
+              "pv": "FX:WORD",
+              "readbackPV": "FX:WORD",
+              "bit": 27,
+              "label": "27",
+              "buttonType": "toggle",
+              "fontSize": 8,
+              "onColor": "#0000ff",
+              "offColor": "#a0a0a4",
+              "foregroundColor": "#000000"
+            },
+            "geometry": {
+              "x": 400,
+              "y": 280,
+              "width": 40,
+              "height": 10
+            }
+          },
+          {
+            "id": "w-046",
+            "type": "pv-button",
+            "props": {
+              "pv": "FX:WORD",
+              "readbackPV": "FX:WORD",
+              "bit": 28,
+              "label": "28",
+              "buttonType": "toggle",
+              "fontSize": 8,
+              "onColor": "#0000ff",
+              "offColor": "#a0a0a4",
+              "foregroundColor": "#000000"
+            },
+            "geometry": {
+              "x": 400,
+              "y": 290,
+              "width": 40,
+              "height": 10
+            }
+          },
+          {
+            "id": "w-047",
+            "type": "pv-button",
+            "props": {
+              "pv": "FX:WORD",
+              "readbackPV": "FX:WORD",
+              "bit": 29,
+              "label": "29",
+              "buttonType": "toggle",
+              "fontSize": 8,
+              "onColor": "#0000ff",
+              "offColor": "#a0a0a4",
+              "foregroundColor": "#000000"
+            },
+            "geometry": {
+              "x": 400,
+              "y": 300,
+              "width": 40,
+              "height": 10
+            }
+          },
+          {
+            "id": "w-048",
+            "type": "pv-button",
+            "props": {
+              "pv": "FX:WORD",
+              "readbackPV": "FX:WORD",
+              "bit": 30,
+              "label": "30",
+              "buttonType": "toggle",
+              "fontSize": 8,
+              "onColor": "#0000ff",
+              "offColor": "#a0a0a4",
+              "foregroundColor": "#000000"
+            },
+            "geometry": {
+              "x": 400,
+              "y": 310,
+              "width": 40,
+              "height": 10
+            }
+          },
+          {
+            "id": "w-049",
+            "type": "pv-button",
+            "props": {
+              "pv": "FX:WORD",
+              "readbackPV": "FX:WORD",
+              "bit": 31,
+              "label": "31",
+              "buttonType": "toggle",
+              "fontSize": 8,
+              "onColor": "#0000ff",
+              "offColor": "#a0a0a4",
+              "foregroundColor": "#000000",
+              "signedWord": true
+            },
+            "geometry": {
+              "x": 400,
+              "y": 320,
+              "width": 40,
+              "height": 10
+            }
+          }
+        ]
+      },
+      {
+        "id": "w-050",
+        "type": "group",
+        "props": {
+          "layoutMode": "absolute",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 450,
+          "y": 10,
+          "width": 40,
+          "height": 120
+        },
+        "children": [
+          {
+            "id": "w-051",
+            "type": "pv-button",
+            "props": {
+              "pv": "FX:WORD:OVER",
+              "readbackPV": "FX:WORD:OVER",
+              "bit": 28,
+              "label": "28",
+              "buttonType": "toggle",
+              "fontSize": 10,
+              "onColor": "#0000ff",
+              "offColor": "#a0a0a4",
+              "foregroundColor": "#000000"
+            },
+            "geometry": {
+              "x": 450,
+              "y": 10,
+              "width": 40,
+              "height": 15
+            }
+          },
+          {
+            "id": "w-052",
+            "type": "pv-button",
+            "props": {
+              "pv": "FX:WORD:OVER",
+              "readbackPV": "FX:WORD:OVER",
+              "bit": 29,
+              "label": "29",
+              "buttonType": "toggle",
+              "fontSize": 10,
+              "onColor": "#0000ff",
+              "offColor": "#a0a0a4",
+              "foregroundColor": "#000000"
+            },
+            "geometry": {
+              "x": 450,
+              "y": 25,
+              "width": 40,
+              "height": 15
+            }
+          },
+          {
+            "id": "w-053",
+            "type": "pv-button",
+            "props": {
+              "pv": "FX:WORD:OVER",
+              "readbackPV": "FX:WORD:OVER",
+              "bit": 30,
+              "label": "30",
+              "buttonType": "toggle",
+              "fontSize": 10,
+              "onColor": "#0000ff",
+              "offColor": "#a0a0a4",
+              "foregroundColor": "#000000"
+            },
+            "geometry": {
+              "x": 450,
+              "y": 40,
+              "width": 40,
+              "height": 15
+            }
+          },
+          {
+            "id": "w-054",
+            "type": "pv-button",
+            "props": {
+              "pv": "FX:WORD:OVER",
+              "readbackPV": "FX:WORD:OVER",
+              "bit": 31,
+              "label": "31",
+              "buttonType": "toggle",
+              "fontSize": 10,
+              "onColor": "#0000ff",
+              "offColor": "#a0a0a4",
+              "foregroundColor": "#000000",
+              "signedWord": true
+            },
+            "geometry": {
+              "x": 450,
+              "y": 55,
+              "width": 40,
+              "height": 15
+            }
+          }
+        ],
+        "warnings": [
+          "byte_over: the cells 32, 33, 34, 35 write bits 32, 33, 34, 35, outside the 32-bit word caQtDM writes; no cell is drawn for them"
+        ]
+      }
+    ]
+  },
+  "macros": []
+}

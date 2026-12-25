@@ -1,0 +1,170 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "text-qt",
+  "metadata": {
+    "title": "text-qt",
+    "source": {
+      "type": "caqtdm-converter",
+      "sourceFile": "text-qt.ui"
+    },
+    "size": {
+      "width": 400,
+      "height": 260
+    },
+    "colorMode": "light"
+  },
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 400,
+      "height": 260
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 400,
+      "height": 260
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "text-label",
+        "props": {
+          "text": "caLed:\n\n• led is used for bits display with two\nstates or for alarm display\n• circular or rectangular",
+          "verticalAlign": "top",
+          "backgroundColor": "#ffffff",
+          "fontSize": 13,
+          "padding": 4,
+          "outlineColor": "#b8b8b8",
+          "outlineWidth": 1
+        },
+        "geometry": {
+          "x": 10,
+          "y": 10,
+          "width": 250,
+          "height": 100
+        },
+        "warnings": [
+          "help: rich text formatting (fonts, colours, bold, lists) is dropped; the text is shown plain"
+        ]
+      },
+      {
+        "id": "w-003",
+        "type": "text-label",
+        "props": {
+          "text": "",
+          "backgroundColor": "#ffffff",
+          "fontSize": 13
+        },
+        "geometry": {
+          "x": 270,
+          "y": 10,
+          "width": 113,
+          "height": 26
+        },
+        "warnings": [
+          "entry: QLineEdit is shown as static text; it takes no input"
+        ]
+      },
+      {
+        "id": "w-004",
+        "type": "text-label",
+        "props": {
+          "text": "defined soft channels (can be calculated with real channels)",
+          "align": "center",
+          "foregroundColor": "#000000",
+          "fontSize": 21
+        },
+        "geometry": {
+          "x": 10,
+          "y": 120,
+          "width": 380,
+          "height": 28
+        },
+        "warnings": [
+          "rich: fontScaleMode Height fits the font to the box height only; at 21px the text is wider than its box and is clipped, as in caQtDM"
+        ]
+      },
+      {
+        "id": "w-005",
+        "type": "text-label",
+        "props": {
+          "text": "$(NAME)",
+          "align": "center",
+          "foregroundColor": "#000000",
+          "fontSize": 20
+        },
+        "geometry": {
+          "x": 10,
+          "y": 160,
+          "width": 90,
+          "height": 28
+        },
+        "warnings": [
+          "text macro $(NAME) is kept as written: it shows as $(NAME) unless the caller passes NAME (as in caQtDM)"
+        ]
+      },
+      {
+        "id": "w-006",
+        "type": "text-label",
+        "props": {
+          "text": "Counter",
+          "fontSize": 13
+        },
+        "geometry": {
+          "x": 110,
+          "y": 165,
+          "width": 47,
+          "height": 13
+        }
+      },
+      {
+        "id": "w-007",
+        "type": "pv-label",
+        "props": {
+          "pv": "ACM:COUNT:1",
+          "showUnits": false,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#ffffff",
+          "fontSize": 19,
+          "align": "center",
+          "fitText": true,
+          "fontFace": "fixed-width",
+          "textDirection": "up",
+          "arrayText": "first",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 170,
+          "y": 150,
+          "width": 25,
+          "height": 100
+        }
+      },
+      {
+        "id": "w-008",
+        "type": "pv-label",
+        "props": {
+          "pv": "ACM:TEST:AO",
+          "showUnits": false,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#ffffff",
+          "fontSize": 9,
+          "fitText": true,
+          "fontFace": "fixed-width",
+          "arrayText": "first",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 210,
+          "y": 160,
+          "width": 31,
+          "height": 20
+        }
+      }
+    ]
+  },
+  "macros": []
+}

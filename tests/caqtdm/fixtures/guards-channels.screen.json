@@ -1,0 +1,181 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "guards-channels",
+  "metadata": {
+    "title": "guards-channels",
+    "source": {
+      "type": "caqtdm-converter",
+      "sourceFile": "guards-channels.ui"
+    },
+    "size": {
+      "width": 400,
+      "height": 300
+    },
+    "colorMode": "light"
+  },
+  "formulas": [
+    {
+      "name": "sum",
+      "kind": "scalar",
+      "expression": "{0} + 1",
+      "bindings": {
+        "0": "SR:a"
+      },
+      "initialValue": 0.0
+    }
+  ],
+  "localChannels": [
+    "loc://mem?type=float&init=3.0&precision=3"
+  ],
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 400,
+      "height": 300
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 400,
+      "height": 300
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "pv-label",
+        "props": {
+          "pv": "formula://sum",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        }
+      },
+      {
+        "id": "w-003",
+        "type": "pv-label",
+        "props": {
+          "pv": "loc://mem?type=float&init=3.0&precision=3",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        }
+      },
+      {
+        "id": "w-004",
+        "type": "pv-button",
+        "props": {
+          "pv": "formula://sum",
+          "pressValue": "1",
+          "label": "Go",
+          "buttonType": "push",
+          "fontSize": 18,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#e8e8e8",
+          "hoverLabel": "Read-only: it writes sum, a computed soft channel",
+          "hoverLabelAlways": true,
+          "enabled": false,
+          "hoverShowsChannels": true,
+          "outlineColor": "#9b9b9b",
+          "outlineWidth": 3,
+          "outlineStyle": "outset"
+        },
+        "geometry": {
+          "x": 5,
+          "y": 5,
+          "width": 80,
+          "height": 30
+        },
+        "warnings": [
+          "computed: it writes sum, a computed soft channel; made read-only"
+        ]
+      },
+      {
+        "id": "w-005",
+        "type": "pv-button",
+        "props": {
+          "pv": "modbus://plc/reg1",
+          "pressValue": "1",
+          "label": "Go",
+          "buttonType": "push",
+          "fontSize": 18,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#e8e8e8",
+          "hoverLabel": "Read-only: it writes modbus://plc/reg1, a channel with the prefix 'modbus', which CANOPY does not serve",
+          "hoverLabelAlways": true,
+          "enabled": false,
+          "hoverShowsChannels": true,
+          "outlineColor": "#9b9b9b",
+          "outlineWidth": 3,
+          "outlineStyle": "outset"
+        },
+        "geometry": {
+          "x": 5,
+          "y": 5,
+          "width": 80,
+          "height": 30
+        },
+        "warnings": [
+          "caQtDM channel 'modbus://plc/reg1' has the prefix 'modbus', which CANOPY does not serve; text kept as written",
+          "plugin: it writes modbus://plc/reg1, a channel with the prefix 'modbus', which CANOPY does not serve; made read-only"
+        ]
+      },
+      {
+        "id": "w-006",
+        "type": "pv-button",
+        "props": {
+          "pv": "loc://mem",
+          "pressValue": "1",
+          "label": "Go",
+          "buttonType": "push",
+          "fontSize": 18,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#e8e8e8",
+          "hoverShowsChannels": true,
+          "outlineColor": "#9b9b9b",
+          "outlineWidth": 3,
+          "outlineStyle": "outset"
+        },
+        "geometry": {
+          "x": 5,
+          "y": 5,
+          "width": 80,
+          "height": 30
+        }
+      },
+      {
+        "id": "w-007",
+        "type": "pv-text-input",
+        "props": {
+          "pv": "SR:val",
+          "writeOnEnter": true,
+          "limitsFromPV": true,
+          "format": "decimal",
+          "showUnits": false,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#a0a0a4",
+          "fontSize": 23,
+          "fontFace": "fixed-width",
+          "fitText": true,
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 5,
+          "y": 40,
+          "width": 80,
+          "height": 30
+        }
+      }
+    ]
+  },
+  "macros": []
+}

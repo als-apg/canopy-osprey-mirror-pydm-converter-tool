@@ -1,0 +1,292 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "oos-channels",
+  "metadata": {
+    "title": "oos-channels",
+    "source": {
+      "type": "caqtdm-converter",
+      "sourceFile": "oos-channels.ui"
+    },
+    "size": {
+      "width": 400,
+      "height": 300
+    },
+    "colorMode": "light"
+  },
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 400,
+      "height": 300
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 400,
+      "height": 300
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "pv-label",
+        "props": {
+          "pv": "modbus://plc/reg1",
+          "showUnits": false,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#a0a0a4",
+          "fontSize": 15,
+          "fitText": true,
+          "fontFace": "fixed-width",
+          "arrayText": "first",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 5,
+          "width": 200,
+          "height": 20
+        },
+        "warnings": [
+          "caQtDM channel 'modbus://plc/reg1' has the prefix 'modbus', which CANOPY does not serve; text kept as written"
+        ]
+      },
+      {
+        "id": "w-003",
+        "type": "pv-label",
+        "props": {
+          "pv": "bsread://SR:beam",
+          "showUnits": false,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#a0a0a4",
+          "fontSize": 15,
+          "fitText": true,
+          "fontFace": "fixed-width",
+          "arrayText": "first",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 30,
+          "width": 200,
+          "height": 20
+        },
+        "warnings": [
+          "caQtDM channel 'bsread://SR:beam' has the prefix 'bsread', which CANOPY does not serve; text kept as written"
+        ]
+      },
+      {
+        "id": "w-004",
+        "type": "pv-label",
+        "props": {
+          "pv": "opcua://srv/node",
+          "showUnits": false,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#a0a0a4",
+          "fontSize": 15,
+          "fitText": true,
+          "fontFace": "fixed-width",
+          "arrayText": "first",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 55,
+          "width": 200,
+          "height": 20
+        },
+        "warnings": [
+          "caQtDM channel 'opcua://srv/node' has the prefix 'opcua', which CANOPY does not serve; text kept as written"
+        ]
+      },
+      {
+        "id": "w-005",
+        "type": "pv-label",
+        "props": {
+          "pv": "archiveHTTP://SR:a",
+          "showUnits": false,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#a0a0a4",
+          "fontSize": 15,
+          "fitText": true,
+          "fontFace": "fixed-width",
+          "arrayText": "first",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 80,
+          "width": 200,
+          "height": 20
+        },
+        "warnings": [
+          "caQtDM channel 'archiveHTTP://SR:a' has the prefix 'archiveHTTP', which CANOPY does not serve; text kept as written"
+        ]
+      },
+      {
+        "id": "w-006",
+        "type": "pv-label",
+        "props": {
+          "pv": "http://host/value",
+          "showUnits": false,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#a0a0a4",
+          "fontSize": 15,
+          "fitText": true,
+          "fontFace": "fixed-width",
+          "arrayText": "first",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 105,
+          "width": 200,
+          "height": 20
+        },
+        "warnings": [
+          "caQtDM channel 'http://host/value' has the prefix 'http', which CANOPY does not serve; text kept as written"
+        ]
+      },
+      {
+        "id": "w-007",
+        "type": "pv-label",
+        "props": {
+          "pv": "https://host/value",
+          "showUnits": false,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#a0a0a4",
+          "fontSize": 15,
+          "fitText": true,
+          "fontFace": "fixed-width",
+          "arrayText": "first",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 130,
+          "width": 200,
+          "height": 20
+        },
+        "warnings": [
+          "caQtDM channel 'https://host/value' has the prefix 'https', which CANOPY does not serve; text kept as written"
+        ]
+      },
+      {
+        "id": "w-008",
+        "type": "pv-label",
+        "props": {
+          "pv": "file:///data/v.txt",
+          "showUnits": false,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#a0a0a4",
+          "fontSize": 15,
+          "fitText": true,
+          "fontFace": "fixed-width",
+          "arrayText": "first",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 155,
+          "width": 200,
+          "height": 20
+        },
+        "warnings": [
+          "caQtDM channel 'file:///data/v.txt' has the prefix 'file', which CANOPY does not serve; text kept as written"
+        ]
+      },
+      {
+        "id": "w-009",
+        "type": "pv-label",
+        "props": {
+          "pv": "SR:a",
+          "showUnits": false,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#a0a0a4",
+          "fontSize": 15,
+          "fitText": true,
+          "fontFace": "fixed-width",
+          "arrayText": "first",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 180,
+          "width": 200,
+          "height": 20
+        },
+        "warnings": [
+          "caQtDM channel 'SR:a.{\"dbnd\":{\"abs\":1}}' carries the channel filter '{\"dbnd\":{\"abs\":1}}', which a CANOPY address cannot carry; removed"
+        ]
+      },
+      {
+        "id": "w-010",
+        "type": "pv-label",
+        "props": {
+          "pv": "SR:b",
+          "showUnits": false,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#a0a0a4",
+          "fontSize": 15,
+          "fitText": true,
+          "fontFace": "fixed-width",
+          "arrayText": "first",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 205,
+          "width": 200,
+          "height": 20
+        }
+      },
+      {
+        "id": "w-011",
+        "type": "pv-label",
+        "props": {
+          "pv": "elsewhere",
+          "showUnits": false,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#a0a0a4",
+          "fontSize": 15,
+          "fitText": true,
+          "fontFace": "fixed-width",
+          "arrayText": "first",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 230,
+          "width": 200,
+          "height": 20
+        }
+      },
+      {
+        "id": "w-012",
+        "type": "pv-label",
+        "props": {
+          "pv": "loc://local1",
+          "showUnits": false,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#a0a0a4",
+          "fontSize": 15,
+          "fitText": true,
+          "fontFace": "fixed-width",
+          "arrayText": "first",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 255,
+          "width": 200,
+          "height": 20
+        },
+        "warnings": [
+          "caQtDM channel 'internal://local1' of the internal plugin is a local channel here: no genSoftPV on this screen defines it, so it has no value until a widget writes one"
+        ]
+      }
+    ]
+  },
+  "macros": []
+}

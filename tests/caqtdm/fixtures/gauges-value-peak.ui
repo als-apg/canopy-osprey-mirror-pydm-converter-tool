@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Form</class>
+ <widget class="QWidget" name="Form">
+  <property name="geometry">
+   <rect><x>0</x><y>0</y><width>620</width><height>350</height></rect>
+  </property>
+  <property name="windowTitle">
+   <string>Gauge audit fields</string>
+  </property>
+  <widget class="caCalc" name="fxlevel_calc">
+   <property name="geometry"><rect><x>0</x><y>0</y><width>0</width><height>0</height></rect></property>
+   <property name="variable"><string>fxlevel</string></property>
+   <property name="initialValue"><double>60.000000000000000</double></property>
+  </widget>
+  <widget class="caThermo" name="value_shown">
+   <property name="geometry"><rect><x>10</x><y>10</y><width>45</width><height>150</height></rect></property>
+   <property name="channel"><string>fxlevel</string></property>
+   <property name="limitsMode"><enum>caThermo::User</enum></property>
+   <property name="minValue"><double>0.000000000000000</double></property>
+   <property name="maxValue"><double>100.000000000000000</double></property>
+   <property name="scaleValueEnabled"><bool>true</bool></property>
+  </widget>
+  <widget class="caThermo" name="value_hidden">
+   <property name="geometry"><rect><x>65</x><y>10</y><width>45</width><height>150</height></rect></property>
+   <property name="channel"><string>fxlevel</string></property>
+   <property name="limitsMode"><enum>caThermo::User</enum></property>
+   <property name="minValue"><double>0.000000000000000</double></property>
+   <property name="maxValue"><double>100.000000000000000</double></property>
+   <property name="scaleValueEnabled"><bool>false</bool></property>
+  </widget>
+  <widget class="caThermo" name="value_silent">
+   <property name="geometry"><rect><x>120</x><y>10</y><width>45</width><height>150</height></rect></property>
+   <property name="channel"><string>fxlevel</string></property>
+   <property name="limitsMode"><enum>caThermo::User</enum></property>
+   <property name="minValue"><double>0.000000000000000</double></property>
+   <property name="maxValue"><double>100.000000000000000</double></property>
+  </widget>
+  <widget class="caThermo" name="peak_default">
+   <property name="geometry"><rect><x>175</x><y>10</y><width>45</width><height>150</height></rect></property>
+   <property name="channel"><string>fxlevel</string></property>
+   <property name="limitsMode"><enum>caThermo::User</enum></property>
+   <property name="minValue"><double>0.000000000000000</double></property>
+   <property name="maxValue"><double>100.000000000000000</double></property>
+   <property name="decayOption"><bool>true</bool></property>
+   <property name="direction"><enum>caThermo::Up</enum></property>
+  </widget>
+  <widget class="caThermo" name="peak_half">
+   <property name="geometry"><rect><x>230</x><y>10</y><width>45</width><height>150</height></rect></property>
+   <property name="channel"><string>fxlevel</string></property>
+   <property name="limitsMode"><enum>caThermo::User</enum></property>
+   <property name="minValue"><double>0.000000000000000</double></property>
+   <property name="maxValue"><double>100.000000000000000</double></property>
+   <property name="decayOption"><bool>true</bool></property>
+   <property name="decayTime"><double>0.500000000000000</double></property>
+   <property name="direction"><enum>caThermo::Down</enum></property>
+  </widget>
+  <widget class="caThermo" name="peak_horizontal">
+   <property name="geometry"><rect><x>285</x><y>10</y><width>45</width><height>150</height></rect></property>
+   <property name="channel"><string>fxlevel</string></property>
+   <property name="limitsMode"><enum>caThermo::User</enum></property>
+   <property name="minValue"><double>0.000000000000000</double></property>
+   <property name="maxValue"><double>100.000000000000000</double></property>
+   <property name="decayOption"><bool>true</bool></property>
+   <property name="direction"><enum>caThermo::Right</enum></property>
+  </widget>
+  <widget class="caThermo" name="peak_marker">
+   <property name="geometry"><rect><x>340</x><y>10</y><width>45</width><height>150</height></rect></property>
+   <property name="channel"><string>fxlevel</string></property>
+   <property name="limitsMode"><enum>caThermo::User</enum></property>
+   <property name="minValue"><double>0.000000000000000</double></property>
+   <property name="maxValue"><double>100.000000000000000</double></property>
+   <property name="decayOption"><bool>true</bool></property>
+   <property name="type"><enum>caThermo::Marker</enum></property>
+  </widget>
+  <widget class="caThermo" name="peak_center">
+   <property name="geometry"><rect><x>395</x><y>10</y><width>45</width><height>150</height></rect></property>
+   <property name="channel"><string>fxlevel</string></property>
+   <property name="limitsMode"><enum>caThermo::User</enum></property>
+   <property name="minValue"><double>0.000000000000000</double></property>
+   <property name="maxValue"><double>100.000000000000000</double></property>
+   <property name="decayOption"><bool>true</bool></property>
+   <property name="type"><enum>caThermo::PipeFromCenter</enum></property>
+  </widget>
+  <widget class="caThermo" name="peak_zero">
+   <property name="geometry"><rect><x>450</x><y>10</y><width>45</width><height>150</height></rect></property>
+   <property name="channel"><string>fxlevel</string></property>
+   <property name="limitsMode"><enum>caThermo::User</enum></property>
+   <property name="minValue"><double>0.000000000000000</double></property>
+   <property name="maxValue"><double>100.000000000000000</double></property>
+   <property name="decayOption"><bool>true</bool></property>
+   <property name="decayTime"><double>0.000000000000000</double></property>
+  </widget>
+  <widget class="caThermo" name="peak_negative">
+   <property name="geometry"><rect><x>505</x><y>10</y><width>45</width><height>150</height></rect></property>
+   <property name="channel"><string>fxlevel</string></property>
+   <property name="limitsMode"><enum>caThermo::User</enum></property>
+   <property name="minValue"><double>0.000000000000000</double></property>
+   <property name="maxValue"><double>100.000000000000000</double></property>
+   <property name="decayOption"><bool>true</bool></property>
+   <property name="decayTime"><double>-1.000000000000000</double></property>
+  </widget>
+  <widget class="caThermo" name="decay_off">
+   <property name="geometry"><rect><x>560</x><y>10</y><width>45</width><height>150</height></rect></property>
+   <property name="channel"><string>fxlevel</string></property>
+   <property name="limitsMode"><enum>caThermo::User</enum></property>
+   <property name="minValue"><double>0.000000000000000</double></property>
+   <property name="maxValue"><double>100.000000000000000</double></property>
+   <property name="decayOption"><bool>false</bool></property>
+   <property name="decayTime"><double>0.500000000000000</double></property>
+  </widget>
+  <widget class="caCircularGauge" name="dial_outside">
+   <property name="geometry"><rect><x>10</x><y>180</y><width>140</width><height>140</height></rect></property>
+   <property name="channel"><string>fxlevel</string></property>
+   <property name="displayLimits"><enum>caCircularGauge::User_Limits</enum></property>
+   <property name="minValue"><double>0.000000000000000</double></property>
+   <property name="maxValue"><double>100.000000000000000</double></property>
+   <property name="externalScale"><bool>true</bool></property>
+  </widget>
+  <widget class="caCircularGauge" name="dial_inside">
+   <property name="geometry"><rect><x>160</x><y>180</y><width>140</width><height>140</height></rect></property>
+   <property name="channel"><string>fxlevel</string></property>
+   <property name="displayLimits"><enum>caCircularGauge::User_Limits</enum></property>
+   <property name="minValue"><double>0.000000000000000</double></property>
+   <property name="maxValue"><double>100.000000000000000</double></property>
+   <property name="externalScale"><bool>false</bool></property>
+  </widget>
+  <widget class="caCircularGauge" name="dial_silent">
+   <property name="geometry"><rect><x>310</x><y>180</y><width>140</width><height>140</height></rect></property>
+   <property name="channel"><string>fxlevel</string></property>
+   <property name="displayLimits"><enum>caCircularGauge::User_Limits</enum></property>
+   <property name="minValue"><double>0.000000000000000</double></property>
+   <property name="maxValue"><double>100.000000000000000</double></property>
+  </widget>
+  <widget class="caLinearGauge" name="bar_external">
+   <property name="geometry"><rect><x>460</x><y>180</y><width>140</width><height>50</height></rect></property>
+   <property name="channel"><string>fxlevel</string></property>
+   <property name="displayLimits"><enum>caLinearGauge::User_Limits</enum></property>
+   <property name="minValue"><double>0.000000000000000</double></property>
+   <property name="maxValue"><double>100.000000000000000</double></property>
+   <property name="orientation"><enum>Qt::Horizontal</enum></property>
+   <property name="externalScale"><bool>true</bool></property>
+  </widget>
+ </widget>
+</ui>

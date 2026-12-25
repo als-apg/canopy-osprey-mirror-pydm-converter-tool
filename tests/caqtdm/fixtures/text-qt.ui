@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Form</class>
+ <widget class="QWidget" name="Form">
+  <property name="geometry">
+   <rect><x>0</x><y>0</y><width>400</width><height>260</height></rect>
+  </property>
+  <property name="windowTitle">
+   <string>Plain Qt text</string>
+  </property>
+  <widget class="QTextEdit" name="help">
+   <property name="geometry">
+    <rect><x>10</x><y>10</y><width>250</width><height>100</height></rect>
+   </property>
+   <property name="html">
+    <string>&lt;!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0//EN" "http://www.w3.org/TR/REC-html40/strict.dtd"&gt;
+&lt;html&gt;&lt;head&gt;&lt;meta name="qrichtext" content="1" /&gt;&lt;style type="text/css"&gt;
+p, li { white-space: pre-wrap; }
+&lt;/style&gt;&lt;/head&gt;&lt;body style=" font-family:'Sans Serif'; font-size:9pt;"&gt;
+&lt;p&gt;&lt;span style=" font-weight:600;"&gt;caLed:&lt;/span&gt;&lt;/p&gt;
+&lt;p style="-qt-paragraph-type:empty;"&gt;&lt;br /&gt;&lt;/p&gt;
+&lt;ul&gt;&lt;li&gt;led is used for bits display with two states or for alarm display&lt;/li&gt;
+&lt;li&gt;circular or rectangular&lt;/li&gt;&lt;/ul&gt;&lt;/body&gt;&lt;/html&gt;</string>
+   </property>
+  </widget>
+  <widget class="QLineEdit" name="entry">
+   <property name="geometry">
+    <rect><x>270</x><y>10</y><width>113</width><height>26</height></rect>
+   </property>
+  </widget>
+  <widget class="caLabel" name="rich">
+   <property name="geometry">
+    <rect><x>10</x><y>120</y><width>380</width><height>28</height></rect>
+   </property>
+   <property name="text">
+    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;defined soft channels (can be calculated with real channels)&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+   </property>
+   <property name="fontScaleMode">
+    <enum>ESimpleLabel::ScaleMode::Height</enum>
+   </property>
+  </widget>
+  <widget class="caLabel" name="unresolved">
+   <property name="geometry">
+    <rect><x>10</x><y>160</y><width>90</width><height>28</height></rect>
+   </property>
+   <property name="text">
+    <string>$(NAME)</string>
+   </property>
+  </widget>
+  <widget class="QLabel" name="counter">
+   <property name="geometry">
+    <rect><x>110</x><y>165</y><width>47</width><height>13</height></rect>
+   </property>
+   <property name="text">
+    <string>Counter</string>
+   </property>
+  </widget>
+  <widget class="caLineDraw" name="vertical">
+   <property name="geometry">
+    <rect><x>170</x><y>150</y><width>25</width><height>100</height></rect>
+   </property>
+   <property name="channel">
+    <string>ACM:COUNT:1</string>
+   </property>
+   <property name="direction">
+    <enum>caLineDraw::Up</enum>
+   </property>
+  </widget>
+  <widget class="caLineEdit" name="narrow">
+   <property name="geometry">
+    <rect><x>210</x><y>160</y><width>31</width><height>20</height></rect>
+   </property>
+   <property name="channel">
+    <string>ACM:TEST:AO</string>
+   </property>
+  </widget>
+ </widget>
+</ui>

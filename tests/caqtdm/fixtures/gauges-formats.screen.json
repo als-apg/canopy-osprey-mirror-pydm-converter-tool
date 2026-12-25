@@ -1,0 +1,258 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "gauges-formats",
+  "metadata": {
+    "title": "gauges-formats",
+    "source": {
+      "type": "caqtdm-converter",
+      "sourceFile": "gauges-formats.ui"
+    },
+    "size": {
+      "width": 560,
+      "height": 330
+    },
+    "colorMode": "light"
+  },
+  "localChannels": [
+    "loc://fxpos?type=float&init=12345.6&precision=3",
+    "loc://fxneg?type=float&init=-0.00123&precision=3"
+  ],
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 560,
+      "height": 330
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 560,
+      "height": 330
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "pv-label",
+        "props": {
+          "pv": "loc://fxpos?type=float&init=12345.6&precision=3",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        }
+      },
+      {
+        "id": "w-003",
+        "type": "pv-label",
+        "props": {
+          "pv": "loc://fxneg?type=float&init=-0.00123&precision=3",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        }
+      },
+      {
+        "id": "w-004",
+        "type": "pv-meter",
+        "props": {
+          "pv": "loc://fxpos",
+          "min": 0.0,
+          "max": 20000.0,
+          "foregroundColor": "#000000",
+          "fontSize": 12,
+          "zones": "bands",
+          "zoneLimitsFrom": "channel",
+          "normalZoneColor": "#00ff00",
+          "warningZoneColor": "#f3ba07",
+          "alarmZoneColor": "#ff0000",
+          "sweepAngle": 300,
+          "scaleVisible": true,
+          "faceColor": "#efefef",
+          "scaleDivisions": 10,
+          "scaleMinorDivisions": 5,
+          "showReferenceMarker": true,
+          "reference": 3,
+          "faceFill": "circle",
+          "gaugeFormat": "%.2eng",
+          "scalePlacement": "inside",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 10,
+          "width": 160,
+          "height": 160
+        }
+      },
+      {
+        "id": "w-005",
+        "type": "pv-meter",
+        "props": {
+          "pv": "loc://fxneg",
+          "min": -0.002,
+          "max": 0.002,
+          "foregroundColor": "#000000",
+          "fontSize": 12,
+          "zones": "bands",
+          "zoneLimitsFrom": "channel",
+          "normalZoneColor": "#00ff00",
+          "warningZoneColor": "#f3ba07",
+          "alarmZoneColor": "#ff0000",
+          "sweepAngle": 300,
+          "scaleVisible": true,
+          "faceColor": "#efefef",
+          "scaleDivisions": 4,
+          "scaleMinorDivisions": 2,
+          "showReferenceMarker": false,
+          "reference": 3,
+          "faceFill": "circle",
+          "gaugeFormat": "%6.1eng",
+          "scalePlacement": "inside",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 190,
+          "y": 10,
+          "width": 160,
+          "height": 160
+        }
+      },
+      {
+        "id": "w-006",
+        "type": "pv-meter",
+        "props": {
+          "pv": "loc://fxpos",
+          "min": 0.0,
+          "max": 20000.0,
+          "foregroundColor": "#000000",
+          "fontSize": 12,
+          "zones": "bands",
+          "zoneLimitsFrom": "channel",
+          "normalZoneColor": "#00ff00",
+          "warningZoneColor": "#f3ba07",
+          "alarmZoneColor": "#ff0000",
+          "sweepAngle": 300,
+          "scaleVisible": true,
+          "faceColor": "#efefef",
+          "scaleDivisions": 10,
+          "scaleMinorDivisions": 5,
+          "showReferenceMarker": true,
+          "reference": 3,
+          "faceFill": "circle",
+          "gaugeFormat": "abc",
+          "scalePlacement": "inside",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 370,
+          "y": 10,
+          "width": 160,
+          "height": 160
+        }
+      },
+      {
+        "id": "w-007",
+        "type": "pv-tank",
+        "props": {
+          "pv": "loc://fxneg",
+          "minValue": -0.002,
+          "maxValue": 0.002,
+          "limitsFromPV": false,
+          "orientation": "horizontal",
+          "foregroundColor": "#000000",
+          "zones": "bands",
+          "zoneLimitsFrom": "channel",
+          "normalZoneColor": "#00ff00",
+          "warningZoneColor": "#f3ba07",
+          "alarmZoneColor": "#ff0000",
+          "fillMode": "reference",
+          "reference": 0.0,
+          "scaleDivisions": 2,
+          "scaleMinorDivisions": 4,
+          "barOutlineColor": "#000000",
+          "showReferenceMarker": true,
+          "gaugeFormat": "%.2eng",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 190,
+          "width": 250,
+          "height": 60
+        }
+      },
+      {
+        "id": "w-008",
+        "type": "pv-tank",
+        "props": {
+          "pv": "loc://fxpos",
+          "minValue": 0.0,
+          "maxValue": 20000.0,
+          "limitsFromPV": false,
+          "orientation": "horizontal",
+          "foregroundColor": "#000000",
+          "zones": "bands",
+          "zoneLimitsFrom": "channel",
+          "normalZoneColor": "#00ff00",
+          "warningZoneColor": "#f3ba07",
+          "alarmZoneColor": "#ff0000",
+          "fillMode": "whole",
+          "reference": 3,
+          "scaleDivisions": 5,
+          "scaleMinorDivisions": 5,
+          "barOutlineColor": "#000000",
+          "showReferenceMarker": true,
+          "gaugeFormat": "abc",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 260,
+          "width": 250,
+          "height": 60
+        }
+      },
+      {
+        "id": "w-009",
+        "type": "pv-tank",
+        "props": {
+          "pv": "loc://fxpos",
+          "minValue": -20000.0,
+          "maxValue": 20000.0,
+          "limitsFromPV": false,
+          "orientation": "vertical",
+          "foregroundColor": "#000000",
+          "zones": "value",
+          "zoneLimitsFrom": "channel",
+          "normalZoneColor": "#00ff00",
+          "warningZoneColor": "#f3ba07",
+          "alarmZoneColor": "#ff0000",
+          "fillMode": "whole",
+          "reference": 3,
+          "scaleDivisions": 5,
+          "scaleMinorDivisions": 5,
+          "barOutlineColor": "#000000",
+          "showReferenceMarker": true,
+          "gaugeFormat": "%.3g",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 290,
+          "y": 190,
+          "width": 70,
+          "height": 130
+        }
+      }
+    ]
+  },
+  "macros": []
+}

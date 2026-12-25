@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Form</class>
+ <widget class="QWidget" name="Form">
+  <property name="geometry">
+   <rect><x>0</x><y>0</y><width>320</width><height>80</height></rect>
+  </property>
+  <property name="windowTitle">
+   <string>Shape saved colours</string>
+  </property>
+  <widget class="caGraphics" name="box">
+   <property name="geometry">
+    <rect><x>10</x><y>10</y><width>140</width><height>24</height></rect>
+   </property>
+   <property name="channel" stdset="0">
+    <string>$(P):STATE</string>
+   </property>
+   <property name="form" stdset="0">
+    <enum>caGraphics::Rectangle</enum>
+   </property>
+   <property name="fillstyle" stdset="0">
+    <enum>caGraphics::Filled</enum>
+   </property>
+   <property name="foreground">
+    <color><red>0</red><green>0</green><blue>255</blue></color>
+   </property>
+   <property name="lineColor">
+    <color><red>0</red><green>0</green><blue>0</blue></color>
+   </property>
+  </widget>
+ </widget>
+</ui>

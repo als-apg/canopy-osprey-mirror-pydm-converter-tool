@@ -1,0 +1,516 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "plots-trigger-erase",
+  "metadata": {
+    "title": "plots-trigger-erase",
+    "source": {
+      "type": "caqtdm-converter",
+      "sourceFile": "plots-trigger-erase.ui"
+    },
+    "size": {
+      "width": 840,
+      "height": 1090
+    },
+    "colorMode": "light"
+  },
+  "macros": [
+    {
+      "name": "P",
+      "default": "${P}"
+    }
+  ],
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 840,
+      "height": 1090
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 840,
+      "height": 1090
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "xy-plot",
+        "props": {
+          "title": "Align group 1: narrow Y labels",
+          "curves": [
+            {
+              "name": " / ${P}:WAVE",
+              "y_channel": "${P}:WAVE",
+              "color": "#ffffff",
+              "traceType": "line",
+              "lineStyle": 1,
+              "lineWidth": 3,
+              "symbol": "none",
+              "yAxisName": "y0"
+            }
+          ],
+          "xAxis": {
+            "name": "x",
+            "label": "",
+            "minRange": 0.0,
+            "maxRange": 100.0,
+            "autoRange": true,
+            "logMode": false,
+            "grid": true,
+            "visible": true,
+            "ticks": 5
+          },
+          "yAxes": [
+            {
+              "name": "y0",
+              "label": "",
+              "minRange": 0.0,
+              "maxRange": 1.0,
+              "autoRange": false,
+              "logMode": false,
+              "grid": true,
+              "visible": true
+            }
+          ],
+          "showLegend": false,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#000000",
+          "surroundColor": "#ffffff",
+          "gridColor": "#a0a0a4",
+          "alignGroup": 1,
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 10,
+          "width": 400,
+          "height": 200
+        }
+      },
+      {
+        "id": "w-003",
+        "type": "group",
+        "props": {
+          "layoutMode": "absolute"
+        },
+        "geometry": {
+          "x": 420,
+          "y": 10,
+          "width": 410,
+          "height": 210
+        },
+        "children": [
+          {
+            "id": "w-004",
+            "type": "embedded-display",
+            "props": {
+              "file": "plots-trigger-erase-sub.screen.json"
+            },
+            "geometry": {
+              "x": 420,
+              "y": 10,
+              "width": 410,
+              "height": 210
+            }
+          }
+        ]
+      },
+      {
+        "id": "w-005",
+        "type": "xy-plot",
+        "props": {
+          "title": "Scalar X/Y, count 20, PlotNPointsAndStop",
+          "curves": [
+            {
+              "name": "${P}:SX / ${P}:SY",
+              "x_channel": "${P}:SX",
+              "y_channel": "${P}:SY",
+              "color": "#ffffff",
+              "traceType": "none",
+              "lineStyle": 1,
+              "lineWidth": 1,
+              "symbol": "circle",
+              "symbolSize": 4,
+              "yAxisName": "y0"
+            }
+          ],
+          "xAxis": {
+            "name": "x",
+            "label": "",
+            "minRange": 0.0,
+            "maxRange": 100.0,
+            "autoRange": true,
+            "logMode": false,
+            "grid": true,
+            "visible": true,
+            "ticks": 5
+          },
+          "yAxes": [
+            {
+              "name": "y0",
+              "label": "",
+              "minRange": 0.0,
+              "maxRange": 100.0,
+              "autoRange": true,
+              "logMode": false,
+              "grid": true,
+              "visible": true
+            }
+          ],
+          "showLegend": false,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#000000",
+          "surroundColor": "#ffffff",
+          "gridColor": "#a0a0a4",
+          "count": 20,
+          "plotMode": "stopAtCount",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 230,
+          "width": 400,
+          "height": 200
+        }
+      },
+      {
+        "id": "w-006",
+        "type": "xy-plot",
+        "props": {
+          "title": "Scalar X/Y, count 20, PlotLastNPoints",
+          "curves": [
+            {
+              "name": "${P}:SX / ${P}:SY",
+              "x_channel": "${P}:SX",
+              "y_channel": "${P}:SY",
+              "color": "#ffffff",
+              "traceType": "none",
+              "lineStyle": 1,
+              "lineWidth": 1,
+              "symbol": "circle",
+              "symbolSize": 4,
+              "yAxisName": "y0"
+            }
+          ],
+          "xAxis": {
+            "name": "x",
+            "label": "",
+            "minRange": 0.0,
+            "maxRange": 100.0,
+            "autoRange": true,
+            "logMode": false,
+            "grid": true,
+            "visible": true,
+            "ticks": 5
+          },
+          "yAxes": [
+            {
+              "name": "y0",
+              "label": "",
+              "minRange": 0.0,
+              "maxRange": 100.0,
+              "autoRange": true,
+              "logMode": false,
+              "grid": true,
+              "visible": true
+            }
+          ],
+          "showLegend": false,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#000000",
+          "surroundColor": "#ffffff",
+          "gridColor": "#a0a0a4",
+          "count": 20,
+          "plotMode": "lastCount",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 420,
+          "y": 230,
+          "width": 400,
+          "height": 200
+        }
+      },
+      {
+        "id": "w-007",
+        "type": "xy-plot",
+        "props": {
+          "title": "Scalar X/Y, count 20, plotMode silent",
+          "curves": [
+            {
+              "name": "${P}:SX / ${P}:SY",
+              "x_channel": "${P}:SX",
+              "y_channel": "${P}:SY",
+              "color": "#ffffff",
+              "traceType": "none",
+              "lineStyle": 1,
+              "lineWidth": 1,
+              "symbol": "circle",
+              "symbolSize": 4,
+              "yAxisName": "y0"
+            }
+          ],
+          "xAxis": {
+            "name": "x",
+            "label": "",
+            "minRange": 0.0,
+            "maxRange": 100.0,
+            "autoRange": true,
+            "logMode": false,
+            "grid": true,
+            "visible": true,
+            "ticks": 5
+          },
+          "yAxes": [
+            {
+              "name": "y0",
+              "label": "",
+              "minRange": 0.0,
+              "maxRange": 100.0,
+              "autoRange": true,
+              "logMode": false,
+              "grid": true,
+              "visible": true
+            }
+          ],
+          "showLegend": false,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#000000",
+          "surroundColor": "#ffffff",
+          "gridColor": "#a0a0a4",
+          "count": 20,
+          "plotMode": "stopAtCount",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 450,
+          "width": 400,
+          "height": 200
+        }
+      },
+      {
+        "id": "w-008",
+        "type": "xy-plot",
+        "props": {
+          "title": "Array curve, count 20 of a longer array",
+          "curves": [
+            {
+              "name": " / ${P}:WAVE",
+              "y_channel": "${P}:WAVE",
+              "color": "#ffffff",
+              "traceType": "line",
+              "lineStyle": 1,
+              "lineWidth": 3,
+              "symbol": "none",
+              "yAxisName": "y0"
+            }
+          ],
+          "xAxis": {
+            "name": "x",
+            "label": "",
+            "minRange": 0.0,
+            "maxRange": 100.0,
+            "autoRange": true,
+            "logMode": false,
+            "grid": true,
+            "visible": true,
+            "ticks": 5
+          },
+          "yAxes": [
+            {
+              "name": "y0",
+              "label": "",
+              "minRange": 0.0,
+              "maxRange": 100.0,
+              "autoRange": true,
+              "logMode": false,
+              "grid": true,
+              "visible": true
+            }
+          ],
+          "showLegend": false,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#000000",
+          "surroundColor": "#ffffff",
+          "gridColor": "#a0a0a4",
+          "count": 20,
+          "plotMode": "stopAtCount",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 420,
+          "y": 450,
+          "width": 400,
+          "height": 200
+        }
+      },
+      {
+        "id": "w-009",
+        "type": "xy-plot",
+        "props": {
+          "title": "Erase channel, ifzero",
+          "curves": [
+            {
+              "name": "${P}:SX / ${P}:SY",
+              "x_channel": "${P}:SX",
+              "y_channel": "${P}:SY",
+              "color": "#ffffff",
+              "traceType": "none",
+              "lineStyle": 1,
+              "lineWidth": 1,
+              "symbol": "circle",
+              "symbolSize": 4,
+              "yAxisName": "y0"
+            }
+          ],
+          "xAxis": {
+            "name": "x",
+            "label": "",
+            "minRange": 0.0,
+            "maxRange": 100.0,
+            "autoRange": true,
+            "logMode": false,
+            "grid": true,
+            "visible": true,
+            "ticks": 5
+          },
+          "yAxes": [
+            {
+              "name": "y0",
+              "label": "",
+              "minRange": 0.0,
+              "maxRange": 100.0,
+              "autoRange": true,
+              "logMode": false,
+              "grid": true,
+              "visible": true
+            }
+          ],
+          "showLegend": false,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#000000",
+          "surroundColor": "#ffffff",
+          "gridColor": "#a0a0a4",
+          "eraseChannel": "${P}:ERASE",
+          "eraseMode": "ifZero",
+          "count": 100,
+          "plotMode": "lastCount",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 670,
+          "width": 400,
+          "height": 200
+        }
+      },
+      {
+        "id": "w-010",
+        "type": "xy-plot",
+        "props": {
+          "title": "Trigger channel, count channel",
+          "curves": [
+            {
+              "name": " / ${P}:WAVE",
+              "y_channel": "${P}:WAVE",
+              "color": "#ffffff",
+              "traceType": "line",
+              "lineStyle": 1,
+              "lineWidth": 3,
+              "symbol": "none",
+              "yAxisName": "y0"
+            }
+          ],
+          "xAxis": {
+            "name": "x",
+            "label": "",
+            "minRange": 0.0,
+            "maxRange": 100.0,
+            "autoRange": true,
+            "logMode": false,
+            "grid": true,
+            "visible": true,
+            "ticks": 5
+          },
+          "yAxes": [
+            {
+              "name": "y0",
+              "label": "",
+              "minRange": 0.0,
+              "maxRange": 100.0,
+              "autoRange": true,
+              "logMode": false,
+              "grid": true,
+              "visible": true
+            }
+          ],
+          "showLegend": false,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#000000",
+          "surroundColor": "#ffffff",
+          "gridColor": "#a0a0a4",
+          "triggerChannel": "${P}:TRIG",
+          "countChannel": "${P}:COUNT",
+          "plotMode": "stopAtCount",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 420,
+          "y": 670,
+          "width": 400,
+          "height": 200
+        }
+      },
+      {
+        "id": "w-011",
+        "type": "strip-chart",
+        "props": {
+          "title": "Strip plot, XaxisEnabled false",
+          "timeRange": 60.0,
+          "traces": [
+            {
+              "pv": "${P}:SY",
+              "name": "${P}:SY",
+              "axis": 0,
+              "traceType": "line",
+              "lineWidth": 1,
+              "color": "#ffffff"
+            }
+          ],
+          "yAxes": [
+            {
+              "title": "",
+              "autoscale": false,
+              "logScale": false,
+              "minimum": 0.0,
+              "maximum": 100.0,
+              "grid": true,
+              "visible": true,
+              "minSource": "channel",
+              "maxSource": "channel"
+            }
+          ],
+          "showLegend": true,
+          "showGrid": true,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#000000",
+          "surroundColor": "#85bee8",
+          "gridColor": "#a0a0a4",
+          "timeAxis": "clock",
+          "xTicks": 6,
+          "showXAxis": false,
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 890,
+          "width": 400,
+          "height": 190
+        }
+      }
+    ]
+  }
+}

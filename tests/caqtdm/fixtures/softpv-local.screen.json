@@ -1,0 +1,174 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "softpv-local",
+  "metadata": {
+    "title": "softpv-local",
+    "source": {
+      "type": "caqtdm-converter",
+      "sourceFile": "softpv-local.ui"
+    },
+    "size": {
+      "width": 400,
+      "height": 300
+    },
+    "colorMode": "light"
+  },
+  "formulas": [
+    {
+      "name": "count",
+      "kind": "scalar",
+      "expression": "{prev} + 1",
+      "bindings": {},
+      "initialValue": 0.0,
+      "periodMs": 400
+    }
+  ],
+  "localChannels": [
+    "loc://gain?type=float&init=1.5&precision=3"
+  ],
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 400,
+      "height": 300
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 400,
+      "height": 300
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "pv-label",
+        "props": {
+          "pv": "loc://gain?type=float&init=1.5&precision=3",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        }
+      },
+      {
+        "id": "w-003",
+        "type": "pv-label",
+        "props": {
+          "pv": "formula://count",
+          "precision": 2,
+          "precisionFromPV": false,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#c0c0c0",
+          "fontSize": 15,
+          "align": "center",
+          "fitText": true,
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 10,
+          "width": 100,
+          "height": 20
+        }
+      },
+      {
+        "id": "w-004",
+        "type": "unknown-widget",
+        "props": {
+          "originalClass": "caCalc",
+          "originalProps": {
+            "variable": "fed",
+            "calc": "A*2",
+            "channel": "SR:a",
+            "visibility": "StaticV"
+          },
+          "hoverLabel": "Not converted: caCalc 'fed': it receives the connection count.emitSignal(double) -> setValue(double), which is not carried",
+          "hoverLabelAlways": true
+        },
+        "geometry": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "warnings": [
+          "fed: caCalc 'fed' is not converted: it receives the connection count.emitSignal(double) -> setValue(double), which is not carried. No value is shown, where caQtDM shows the value it computes"
+        ]
+      },
+      {
+        "id": "w-005",
+        "type": "pv-label",
+        "props": {
+          "pv": "loc://gain",
+          "showUnits": false,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#a0a0a4",
+          "fontSize": 15,
+          "fitText": true,
+          "fontFace": "fixed-width",
+          "arrayText": "first",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 0,
+          "y": 40,
+          "width": 120,
+          "height": 20
+        }
+      },
+      {
+        "id": "w-006",
+        "type": "pv-label",
+        "props": {
+          "pv": "formula://count",
+          "showUnits": false,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#a0a0a4",
+          "fontSize": 15,
+          "fitText": true,
+          "fontFace": "fixed-width",
+          "arrayText": "first",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 0,
+          "y": 70,
+          "width": 120,
+          "height": 20
+        }
+      },
+      {
+        "id": "w-007",
+        "type": "pv-label",
+        "props": {
+          "pv": "loc://fed",
+          "showUnits": false,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#a0a0a4",
+          "fontSize": 15,
+          "fitText": true,
+          "fontFace": "fixed-width",
+          "arrayText": "first",
+          "hoverLabel": "No value: caQtDM computes fed in caCalc fed, which is not converted",
+          "hoverLabelAlways": true,
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 0,
+          "y": 100,
+          "width": 120,
+          "height": 20
+        },
+        "warnings": [
+          "rfed: loc://fed is the value of caCalc fed, which is not converted (it receives the connection count.emitSignal(double) -> setValue(double), which is not carried); nothing here computes it, so this shows no value unless a widget writes one, where caQtDM shows the computed value"
+        ]
+      }
+    ]
+  },
+  "macros": []
+}

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+<class>Form</class>
+<widget class="QWidget" name="Form">
+<property name="geometry"><rect><x>0</x><y>0</y><width>400</width><height>200</height></rect></property>
+<property name="windowTitle"><string>Window commands</string></property>
+<widget class="wmSignalPropagator" name="wmsignalpropagator"><property name="geometry"><rect><x>300</x><y>10</y><width>70</width><height>20</height></rect></property></widget>
+<widget class="wmSignalPropagator" name="wmsignalpropagator_2"><property name="geometry"><rect><x>300</x><y>110</y><width>70</width><height>20</height></rect></property></widget>
+<widget class="QPushButton" name="pushButton"><property name="geometry"><rect><x>10</x><y>10</y><width>84</width><height>26</height></rect></property><property name="text"><string>Exit</string></property></widget>
+<widget class="QPushButton" name="pushButton_2"><property name="geometry"><rect><x>10</x><y>50</y><width>84</width><height>26</height></rect></property><property name="text"><string>Reload</string></property></widget>
+<widget class="QPushButton" name="pushButton_3"><property name="geometry"><rect><x>10</x><y>90</y><width>84</width><height>26</height></rect></property><property name="text"><string>Print</string></property></widget>
+<widget class="QPushButton" name="pushButton_4"><property name="geometry"><rect><x>110</x><y>10</y><width>84</width><height>26</height></rect></property><property name="text"><string>Maximize</string></property></widget>
+<widget class="QPushButton" name="pushButton_5"><property name="geometry"><rect><x>110</x><y>50</y><width>84</width><height>26</height></rect></property><property name="text"><string>Full screen</string></property></widget>
+<action name="actionPrint"><property name="text"><string>Print</string></property></action>
+</widget>
+<connections>
+<connection><sender>pushButton</sender><signal>clicked()</signal><receiver>wmsignalpropagator</receiver><slot>closewindow()</slot></connection>
+<connection><sender>pushButton_2</sender><signal>clicked()</signal><receiver>wmsignalpropagator</receiver><slot>reloadwindow()</slot></connection>
+<connection><sender>pushButton_3</sender><signal>clicked()</signal><receiver>wmsignalpropagator</receiver><slot>printwindow()</slot></connection>
+<connection><sender>pushButton_4</sender><signal>clicked()</signal><receiver>wmsignalpropagator_2</receiver><slot>showmaximized()</slot></connection>
+<connection><sender>wmsignalpropagator_2</sender><signal>wmShowMaximized()</signal><receiver>Form</receiver><slot>showMaximized()</slot></connection>
+<connection><sender>pushButton_5</sender><signal>clicked()</signal><receiver>wmsignalpropagator_2</receiver><slot>showfullscreen()</slot></connection>
+<connection><sender>actionPrint</sender><signal>triggered()</signal><receiver>wmsignalpropagator</receiver><slot>printwindow()</slot></connection>
+</connections>
+</ui>

@@ -1,0 +1,452 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "gauges-value-peak",
+  "metadata": {
+    "title": "gauges-value-peak",
+    "source": {
+      "type": "caqtdm-converter",
+      "sourceFile": "gauges-value-peak.ui"
+    },
+    "size": {
+      "width": 620,
+      "height": 350
+    },
+    "colorMode": "light"
+  },
+  "localChannels": [
+    "loc://fxlevel?type=float&init=60.0&precision=3"
+  ],
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 620,
+      "height": 350
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 620,
+      "height": 350
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "pv-label",
+        "props": {
+          "pv": "loc://fxlevel?type=float&init=60.0&precision=3",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        }
+      },
+      {
+        "id": "w-003",
+        "type": "pv-tank",
+        "props": {
+          "pv": "loc://fxlevel",
+          "minValue": 0.0,
+          "maxValue": 100.0,
+          "limitsFromPV": false,
+          "fillColor": "#000000",
+          "emptyColor": "#b3b3b3",
+          "foregroundColor": "#000000",
+          "backgroundColor": "#e0e0e0",
+          "fontSize": 8,
+          "format": "decimal",
+          "showValue": true,
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 10,
+          "width": 45,
+          "height": 150
+        }
+      },
+      {
+        "id": "w-004",
+        "type": "pv-tank",
+        "props": {
+          "pv": "loc://fxlevel",
+          "minValue": 0.0,
+          "maxValue": 100.0,
+          "limitsFromPV": false,
+          "fillColor": "#000000",
+          "emptyColor": "#b3b3b3",
+          "foregroundColor": "#000000",
+          "backgroundColor": "#e0e0e0",
+          "fontSize": 8,
+          "format": "decimal",
+          "showValue": false,
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 65,
+          "y": 10,
+          "width": 45,
+          "height": 150
+        }
+      },
+      {
+        "id": "w-005",
+        "type": "pv-tank",
+        "props": {
+          "pv": "loc://fxlevel",
+          "minValue": 0.0,
+          "maxValue": 100.0,
+          "limitsFromPV": false,
+          "fillColor": "#000000",
+          "emptyColor": "#b3b3b3",
+          "foregroundColor": "#000000",
+          "backgroundColor": "#e0e0e0",
+          "fontSize": 8,
+          "format": "decimal",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 120,
+          "y": 10,
+          "width": 45,
+          "height": 150
+        }
+      },
+      {
+        "id": "w-006",
+        "type": "pv-tank",
+        "props": {
+          "pv": "loc://fxlevel",
+          "minValue": 0.0,
+          "maxValue": 100.0,
+          "limitsFromPV": false,
+          "fillColor": "#000000",
+          "emptyColor": "#b3b3b3",
+          "orientation": "vertical",
+          "foregroundColor": "#000000",
+          "backgroundColor": "#e0e0e0",
+          "fontSize": 8,
+          "format": "decimal",
+          "peakDecayTime": 1.0,
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 175,
+          "y": 10,
+          "width": 45,
+          "height": 150
+        }
+      },
+      {
+        "id": "w-007",
+        "type": "pv-tank",
+        "props": {
+          "pv": "loc://fxlevel",
+          "minValue": 0.0,
+          "maxValue": 100.0,
+          "limitsFromPV": false,
+          "fillColor": "#000000",
+          "emptyColor": "#b3b3b3",
+          "orientation": "vertical",
+          "foregroundColor": "#000000",
+          "backgroundColor": "#e0e0e0",
+          "fontSize": 8,
+          "format": "decimal",
+          "fillReversed": true,
+          "peakDecayTime": 0.5,
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 230,
+          "y": 10,
+          "width": 45,
+          "height": 150
+        }
+      },
+      {
+        "id": "w-008",
+        "type": "pv-tank",
+        "props": {
+          "pv": "loc://fxlevel",
+          "minValue": 0.0,
+          "maxValue": 100.0,
+          "limitsFromPV": false,
+          "fillColor": "#000000",
+          "emptyColor": "#b3b3b3",
+          "scaleVisible": false,
+          "oppositeScaleVisible": true,
+          "orientation": "horizontal",
+          "foregroundColor": "#000000",
+          "backgroundColor": "#e0e0e0",
+          "fontSize": 27,
+          "format": "decimal",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 285,
+          "y": 10,
+          "width": 45,
+          "height": 150
+        }
+      },
+      {
+        "id": "w-009",
+        "type": "pv-tank",
+        "props": {
+          "pv": "loc://fxlevel",
+          "minValue": 0.0,
+          "maxValue": 100.0,
+          "limitsFromPV": false,
+          "fillColor": "#000000",
+          "emptyColor": "#b3b3b3",
+          "foregroundColor": "#000000",
+          "backgroundColor": "#e0e0e0",
+          "fontSize": 8,
+          "format": "decimal",
+          "fillMode": "marker",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 340,
+          "y": 10,
+          "width": 45,
+          "height": 150
+        }
+      },
+      {
+        "id": "w-010",
+        "type": "pv-tank",
+        "props": {
+          "pv": "loc://fxlevel",
+          "minValue": 0.0,
+          "maxValue": 100.0,
+          "limitsFromPV": false,
+          "fillColor": "#000000",
+          "emptyColor": "#b3b3b3",
+          "foregroundColor": "#000000",
+          "backgroundColor": "#e0e0e0",
+          "fontSize": 8,
+          "format": "decimal",
+          "fillMode": "center",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 395,
+          "y": 10,
+          "width": 45,
+          "height": 150
+        }
+      },
+      {
+        "id": "w-011",
+        "type": "pv-tank",
+        "props": {
+          "pv": "loc://fxlevel",
+          "minValue": 0.0,
+          "maxValue": 100.0,
+          "limitsFromPV": false,
+          "fillColor": "#000000",
+          "emptyColor": "#b3b3b3",
+          "foregroundColor": "#000000",
+          "backgroundColor": "#e0e0e0",
+          "fontSize": 8,
+          "format": "decimal",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 450,
+          "y": 10,
+          "width": 45,
+          "height": 150
+        },
+        "warnings": [
+          "peak_zero: decayTime 0 is not carried; caQtDM divides by it, so its peak line is undefined; no peak line is drawn"
+        ]
+      },
+      {
+        "id": "w-012",
+        "type": "pv-tank",
+        "props": {
+          "pv": "loc://fxlevel",
+          "minValue": 0.0,
+          "maxValue": 100.0,
+          "limitsFromPV": false,
+          "fillColor": "#000000",
+          "emptyColor": "#b3b3b3",
+          "foregroundColor": "#000000",
+          "backgroundColor": "#e0e0e0",
+          "fontSize": 8,
+          "format": "decimal",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 505,
+          "y": 10,
+          "width": 45,
+          "height": 150
+        },
+        "warnings": [
+          "peak_negative: decayTime -1 is not carried; caQtDM divides by it, so its peak line is undefined; no peak line is drawn"
+        ]
+      },
+      {
+        "id": "w-013",
+        "type": "pv-tank",
+        "props": {
+          "pv": "loc://fxlevel",
+          "minValue": 0.0,
+          "maxValue": 100.0,
+          "limitsFromPV": false,
+          "fillColor": "#000000",
+          "emptyColor": "#b3b3b3",
+          "foregroundColor": "#000000",
+          "backgroundColor": "#e0e0e0",
+          "fontSize": 8,
+          "format": "decimal",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 560,
+          "y": 10,
+          "width": 45,
+          "height": 150
+        }
+      },
+      {
+        "id": "w-014",
+        "type": "pv-meter",
+        "props": {
+          "pv": "loc://fxlevel",
+          "min": 0.0,
+          "max": 100.0,
+          "foregroundColor": "#000000",
+          "fontSize": 10,
+          "zones": "bands",
+          "zoneLimitsFrom": "channel",
+          "normalZoneColor": "#00ff00",
+          "warningZoneColor": "#f3ba07",
+          "alarmZoneColor": "#ff0000",
+          "sweepAngle": 300,
+          "scaleVisible": true,
+          "faceColor": "#efefef",
+          "scaleDivisions": 10,
+          "scaleMinorDivisions": 5,
+          "showReferenceMarker": true,
+          "reference": 3,
+          "faceFill": "circle",
+          "gaugeFormat": "%.1f",
+          "scalePlacement": "outside",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 180,
+          "width": 140,
+          "height": 140
+        }
+      },
+      {
+        "id": "w-015",
+        "type": "pv-meter",
+        "props": {
+          "pv": "loc://fxlevel",
+          "min": 0.0,
+          "max": 100.0,
+          "foregroundColor": "#000000",
+          "fontSize": 10,
+          "zones": "bands",
+          "zoneLimitsFrom": "channel",
+          "normalZoneColor": "#00ff00",
+          "warningZoneColor": "#f3ba07",
+          "alarmZoneColor": "#ff0000",
+          "sweepAngle": 300,
+          "scaleVisible": true,
+          "faceColor": "#efefef",
+          "scaleDivisions": 10,
+          "scaleMinorDivisions": 5,
+          "showReferenceMarker": true,
+          "reference": 3,
+          "faceFill": "circle",
+          "gaugeFormat": "%.1f",
+          "scalePlacement": "inside",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 160,
+          "y": 180,
+          "width": 140,
+          "height": 140
+        }
+      },
+      {
+        "id": "w-016",
+        "type": "pv-meter",
+        "props": {
+          "pv": "loc://fxlevel",
+          "min": 0.0,
+          "max": 100.0,
+          "foregroundColor": "#000000",
+          "fontSize": 10,
+          "zones": "bands",
+          "zoneLimitsFrom": "channel",
+          "normalZoneColor": "#00ff00",
+          "warningZoneColor": "#f3ba07",
+          "alarmZoneColor": "#ff0000",
+          "sweepAngle": 300,
+          "scaleVisible": true,
+          "faceColor": "#efefef",
+          "scaleDivisions": 10,
+          "scaleMinorDivisions": 5,
+          "showReferenceMarker": true,
+          "reference": 3,
+          "faceFill": "circle",
+          "gaugeFormat": "%.1f",
+          "scalePlacement": "inside",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 310,
+          "y": 180,
+          "width": 140,
+          "height": 140
+        }
+      },
+      {
+        "id": "w-017",
+        "type": "pv-tank",
+        "props": {
+          "pv": "loc://fxlevel",
+          "minValue": 0.0,
+          "maxValue": 100.0,
+          "limitsFromPV": false,
+          "orientation": "horizontal",
+          "foregroundColor": "#000000",
+          "zones": "bands",
+          "zoneLimitsFrom": "channel",
+          "normalZoneColor": "#00ff00",
+          "warningZoneColor": "#f3ba07",
+          "alarmZoneColor": "#ff0000",
+          "fillMode": "whole",
+          "reference": 3,
+          "scaleDivisions": 5,
+          "scaleMinorDivisions": 5,
+          "barOutlineColor": "#000000",
+          "showReferenceMarker": true,
+          "gaugeFormat": "%.1f",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 460,
+          "y": 180,
+          "width": 140,
+          "height": 50
+        }
+      }
+    ]
+  },
+  "macros": []
+}

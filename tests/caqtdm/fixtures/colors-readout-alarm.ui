@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Form</class>
+ <widget class="QWidget" name="Form">
+  <property name="geometry">
+   <rect><x>0</x><y>0</y><width>320</width><height>200</height></rect>
+  </property>
+  <property name="windowTitle">
+   <string>Readout alarm modes</string>
+  </property>
+  <widget class="caLineEdit" name="fore">
+   <property name="geometry">
+    <rect><x>10</x><y>10</y><width>140</width><height>24</height></rect>
+   </property>
+   <property name="channel" stdset="0">
+    <string>$(P):CURRENT</string>
+   </property>
+   <property name="colorMode" stdset="0">
+    <enum>caLineEdit::Alarm_Static</enum>
+   </property>
+   <property name="foreground">
+    <color><red>0</red><green>0</green><blue>255</blue></color>
+   </property>
+   <property name="background">
+    <color><red>255</red><green>255</green><blue>200</blue></color>
+   </property>
+  </widget>
+  <widget class="caLineDraw" name="back">
+   <property name="geometry">
+    <rect><x>10</x><y>50</y><width>140</width><height>24</height></rect>
+   </property>
+   <property name="channel" stdset="0">
+    <string>$(P):VOLTS</string>
+   </property>
+   <property name="colorMode" stdset="0">
+    <enum>caLineDraw::Alarm_Default</enum>
+   </property>
+   <property name="alarmHandling" stdset="0">
+    <enum>caLineDraw::onBackground</enum>
+   </property>
+  </widget>
+  <widget class="caMultiLineString" name="limits">
+   <property name="geometry">
+    <rect><x>10</x><y>90</y><width>140</width><height>24</height></rect>
+   </property>
+   <property name="channel" stdset="0">
+    <string>$(P):TEMP</string>
+   </property>
+   <property name="colorMode" stdset="0">
+    <enum>caMultiLineString::Alarm_Static</enum>
+   </property>
+   <property name="limitsMode" stdset="0">
+    <enum>caMultiLineString::User</enum>
+   </property>
+   <property name="minValue" stdset="0">
+    <double>-5.0</double>
+   </property>
+   <property name="maxValue" stdset="0">
+    <double>42.5</double>
+   </property>
+   <property name="foreground">
+    <color><red>0</red><green>0</green><blue>255</blue></color>
+   </property>
+   <property name="background">
+    <color><red>255</red><green>255</green><blue>200</blue></color>
+   </property>
+  </widget>
+  <widget class="caTextEntry" name="entry">
+   <property name="geometry">
+    <rect><x>10</x><y>130</y><width>140</width><height>24</height></rect>
+   </property>
+   <property name="channel" stdset="0">
+    <string>$(P):SET</string>
+   </property>
+   <property name="colorMode" stdset="0">
+    <enum>caLineEdit::Alarm_Default</enum>
+   </property>
+  </widget>
+ </widget>
+</ui>

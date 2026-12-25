@@ -1,0 +1,57 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "inputs-numeric-apply",
+  "metadata": {
+    "title": "inputs-numeric-apply",
+    "source": {
+      "type": "caqtdm-converter",
+      "sourceFile": "inputs-numeric-apply.ui"
+    },
+    "size": {
+      "width": 240,
+      "height": 120
+    },
+    "colorMode": "light"
+  },
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 240,
+      "height": 120
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 240,
+      "height": 120
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "pv-spinbox",
+        "props": {
+          "pv": "SR:CURRENT:SET",
+          "precision": 1,
+          "precisionFromPV": false,
+          "minValue": 0.0,
+          "maxValue": 500.0,
+          "limitsFromPV": false,
+          "digitStepping": "per-digit",
+          "integerDigits": 3,
+          "decimalDigits": 1,
+          "writeOn": "apply",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 10,
+          "width": 160,
+          "height": 30
+        }
+      }
+    ]
+  },
+  "macros": []
+}

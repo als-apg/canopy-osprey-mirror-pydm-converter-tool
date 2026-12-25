@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Form</class>
+ <widget class="QWidget" name="Form">
+  <property name="geometry">
+   <rect><x>0</x><y>0</y><width>320</width><height>120</height></rect>
+  </property>
+  <property name="windowTitle">
+   <string>Menu and choice alarm mode</string>
+  </property>
+  <widget class="caMenu" name="menu">
+   <property name="geometry">
+    <rect><x>10</x><y>10</y><width>140</width><height>24</height></rect>
+   </property>
+   <property name="channel" stdset="0">
+    <string>$(P):MODE</string>
+   </property>
+   <property name="colorMode" stdset="0">
+    <enum>caMenu::Alarm</enum>
+   </property>
+   <property name="foreground">
+    <color><red>0</red><green>0</green><blue>255</blue></color>
+   </property>
+   <property name="background">
+    <color><red>255</red><green>255</green><blue>200</blue></color>
+   </property>
+  </widget>
+  <widget class="caChoice" name="choice">
+   <property name="geometry">
+    <rect><x>10</x><y>50</y><width>140</width><height>24</height></rect>
+   </property>
+   <property name="channel" stdset="0">
+    <string>$(P):MODE</string>
+   </property>
+   <property name="colorMode" stdset="0">
+    <enum>caChoice::Alarm</enum>
+   </property>
+   <property name="foreground">
+    <color><red>0</red><green>0</green><blue>255</blue></color>
+   </property>
+   <property name="background">
+    <color><red>255</red><green>255</green><blue>200</blue></color>
+   </property>
+  </widget>
+ </widget>
+</ui>
