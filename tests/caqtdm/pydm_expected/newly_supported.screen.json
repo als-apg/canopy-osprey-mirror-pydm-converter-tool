@@ -1,0 +1,102 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "newly_supported",
+  "metadata": {
+    "title": "newly_supported",
+    "source": {
+      "type": "ui-converter"
+    },
+    "size": {
+      "width": 500,
+      "height": 400
+    }
+  },
+  "macros": [
+    {
+      "name": "PREFIX",
+      "default": ""
+    }
+  ],
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 500,
+      "height": 400
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 500,
+      "height": 400
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "qwidget-container",
+        "props": {},
+        "geometry": {
+          "x": 10,
+          "y": 10,
+          "width": 200,
+          "height": 120
+        },
+        "children": [
+          {
+            "id": "w-003",
+            "type": "pv-label",
+            "props": {
+              "pv": "${PREFIX}:RBV"
+            },
+            "geometry": {
+              "x": 20,
+              "y": 20,
+              "width": 100,
+              "height": 18
+            }
+          }
+        ]
+      },
+      {
+        "id": "w-004",
+        "type": "shell-command-button",
+        "props": {
+          "command": "probe ${PREFIX}",
+          "label": "Probe...",
+          "showIcon": false,
+          "alarmBorder": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 150,
+          "width": 120,
+          "height": 24
+        }
+      },
+      {
+        "id": "w-005",
+        "type": "waveform-plot",
+        "props": {
+          "title": "Temps",
+          "curves": [
+            {
+              "y_channel": "${PREFIX}:TEMP",
+              "color": "#e00000",
+              "lineWidth": 1
+            }
+          ],
+          "xLabels": [
+            "Time"
+          ]
+        },
+        "geometry": {
+          "x": 220,
+          "y": 10,
+          "width": 260,
+          "height": 200
+        }
+      }
+    ]
+  }
+}

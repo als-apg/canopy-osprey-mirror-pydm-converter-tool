@@ -1,0 +1,136 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "byte_and_related",
+  "metadata": {
+    "title": "byte_and_related",
+    "source": {
+      "type": "ui-converter"
+    },
+    "size": {
+      "width": 320,
+      "height": 220
+    }
+  },
+  "macros": [
+    {
+      "name": "P",
+      "default": ""
+    }
+  ],
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 320,
+      "height": 220
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 320,
+      "height": 220
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "pv-byte-led",
+        "props": {
+          "pv": "${P}:BITS",
+          "numBits": 8
+        },
+        "geometry": {
+          "x": 10,
+          "y": 10,
+          "width": 100,
+          "height": 20
+        }
+      },
+      {
+        "id": "w-003",
+        "type": "pv-checkbox",
+        "props": {
+          "pv": "${P}:EN",
+          "label": "Enable"
+        },
+        "geometry": {
+          "x": 10,
+          "y": 40,
+          "width": 100,
+          "height": 20
+        }
+      },
+      {
+        "id": "w-004",
+        "type": "related-display-button",
+        "props": {
+          "file": "sub.screen.json",
+          "label": "Open"
+        },
+        "geometry": {
+          "x": 10,
+          "y": 70,
+          "width": 100,
+          "height": 20
+        }
+      },
+      {
+        "id": "w-005",
+        "type": "frame",
+        "props": {
+          "shape": "box",
+          "shadow": "sunken"
+        },
+        "geometry": {
+          "x": 10,
+          "y": 100,
+          "width": 100,
+          "height": 40
+        }
+      },
+      {
+        "id": "w-006",
+        "type": "pv-progress-bar",
+        "props": {
+          "pv": "${P}:LVL",
+          "min": 0.0,
+          "max": 100.0
+        },
+        "geometry": {
+          "x": 10,
+          "y": 150,
+          "width": 100,
+          "height": 20
+        }
+      },
+      {
+        "id": "w-007",
+        "type": "group-box",
+        "props": {
+          "title": "Group"
+        },
+        "geometry": {
+          "x": 160,
+          "y": 10,
+          "width": 150,
+          "height": 100
+        },
+        "children": [
+          {
+            "id": "w-008",
+            "type": "pv-label",
+            "props": {
+              "pv": "${P}:V"
+            },
+            "geometry": {
+              "x": 5,
+              "y": 20,
+              "width": 120,
+              "height": 18
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
