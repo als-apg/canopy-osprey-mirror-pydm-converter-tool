@@ -3,6 +3,10 @@
   "qtMapping": { "class": "QFrame", "extends": "QWidget" },
   "qtPropMap": {
     "frameShape": { "to": "shape", "transform": "qtFrameShape" },
-    "frameShadow": { "to": "shadow", "transform": "qtFrameShadow" }
+    "frameShadow": { "to": "shadow", "transform": "qtFrameShadow" },
+    "caFrameLineWidth": { "to": "lineWidth" },
+    "caFrameMidLineWidth": { "to": "midLineWidth" },
+    "caFrameForeground": { "to": "lineColor" },
+    "caFrameBackground": { "to": "backgroundColor" }
   }
 }

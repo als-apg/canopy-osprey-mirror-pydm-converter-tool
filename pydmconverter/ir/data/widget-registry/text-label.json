@@ -10,6 +10,12 @@
     "backgroundColor": { "to": "backgroundColor" },
     "fontSize": { "to": "fontSize" },
     "fontWeight": { "to": "fontWeight" },
-    "fontStyle": { "to": "fontStyle" }
+    "fontStyle": { "to": "fontStyle" },
+    "caOutlineColor": { "to": "outlineColor" },
+    "caOutlineStyle": { "to": "outlineStyle" },
+    "caOutlineWidth": { "to": "outlineWidth" },
+    "caTextDirection": { "to": "textDirection" },
+    "caRuns": { "to": "runs" },
+    "caPadding": { "to": "padding" }
   }
 }

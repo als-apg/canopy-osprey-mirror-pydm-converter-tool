@@ -1,0 +1,13 @@
+{
+  "id": "pv-table",
+  "qtPropMap": {
+    "caChannels": { "to": "channels" },
+    "caNames": { "to": "names" },
+    "caPrecision": { "to": "precision" },
+    "caPrecisionFromPV": { "to": "precisionFromPV" },
+    "caAlarmSensitive": { "to": "alarmSensitive" },
+    "caMinValue": { "to": "minValue" },
+    "caMaxValue": { "to": "maxValue" },
+    "caColumnWidths": { "to": "columnWidths" }
+  }
+}

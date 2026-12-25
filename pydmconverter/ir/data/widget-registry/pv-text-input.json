@@ -6,6 +6,9 @@
     "writeOnPress": { "to": "writeOnEnter" },
     "precision": { "to": "precision" },
     "precisionFromPV": { "to": "precisionFromPV", "transform": "falseOnly" },
+    "userMinimum": { "to": "minValue" },
+    "userMaximum": { "to": "maxValue" },
+    "limitsFromPV": { "to": "limitsFromPV" },
     "displayFormat": { "to": "format" },
     "entryShowUnits": { "to": "showUnits" },
     "placeholderText": { "to": "placeholder" },
@@ -14,6 +17,9 @@
     "backgroundColor": { "to": "backgroundColor" },
     "fontSize": { "to": "fontSize" },
     "fontWeight": { "to": "fontWeight" },
-    "fontStyle": { "to": "fontStyle" }
+    "fontStyle": { "to": "fontStyle" },
+    "caFontFace": { "to": "fontFace" },
+    "caEntryBase": { "to": "entryBase" },
+    "caFitText": { "to": "fitText" }
   }
 }

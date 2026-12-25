@@ -21,6 +21,9 @@
     "backgroundColor": { "to": "backgroundColor" },
     "flat": { "to": "transparent" },
     "onImage": { "to": "onImage" },
-    "offImage": { "to": "offImage" }
+    "offImage": { "to": "offImage" },
+    "selectsPage": { "to": "selectsPage" },
+    "caWritesOnPress": { "to": "writesOnPress" },
+    "caSignedWord": { "to": "signedWord" }
   }
 }

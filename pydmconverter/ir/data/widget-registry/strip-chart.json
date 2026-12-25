@@ -8,6 +8,13 @@
     "showLegend": { "to": "showLegend" },
     "showGrid": { "to": "showGrid" },
     "foregroundColor": { "to": "foregroundColor" },
-    "backgroundColor": { "to": "backgroundColor" }
+    "backgroundColor": { "to": "backgroundColor" },
+    "caSurroundColor": { "to": "surroundColor" },
+    "caGridColor": { "to": "gridColor" },
+    "caXTitle": { "to": "xTitle" },
+    "caTimeAxis": { "to": "timeAxis" },
+    "caElapsedUnit": { "to": "elapsedUnit" },
+    "caXTicks": { "to": "xTicks" },
+    "caShowXAxis": { "to": "showXAxis" }
   }
 }

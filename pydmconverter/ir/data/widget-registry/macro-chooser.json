@@ -1,0 +1,14 @@
+{
+  "id": "macro-chooser",
+  "qtPropMap": {
+    "channel": { "to": "pv", "transform": "stripProtocol" },
+    "caMacroName": { "to": "macroName" },
+    "caEntry": { "to": "entry" },
+    "caChoices": { "to": "choices" },
+    "caReloadOnChange": { "to": "reloadOnChange" },
+    "caAddsMissingMacro": { "to": "addsMissingMacro" },
+    "caNameChannel": { "to": "nameChannel", "transform": "stripProtocol" },
+    "caValueChannel": { "to": "valueChannel", "transform": "stripProtocol" },
+    "caIndexChannel": { "to": "indexChannel", "transform": "stripProtocol" }
+  }
+}

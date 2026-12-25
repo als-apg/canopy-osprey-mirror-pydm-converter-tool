@@ -26,10 +26,12 @@ import re
 import threading
 from collections.abc import Callable
 
+from pydmconverter.ir.formula import _CALC_TO_FORMULA_FUNCTIONS
 from pydmconverter.ir.macros import LITERAL_BRACE, LITERAL_PAREN, normalize_macro_syntax
 from pydmconverter.ir.transforms import screen_ref
 
 __all__ = [
+    "CALC_FUNCTIONS",
     "FILE_REFERENCE_WARNING",
     "MAX_EXPRESSION_CHARS",
     "MAX_SCRIPT_CHARS",
@@ -154,6 +156,19 @@ _ALLOWED_NODES: tuple[type, ...] = (
     ast.GtE,
 )
 _ALLOWED_FUNCTIONS = frozenset({"abs", "floor"})
+#: The functions of the runtime's expression evaluator (``FUNCTIONS`` in canopy-screen-runtime's
+#: ``packages/runtime/src/rules/pyExpr.ts``), mirrored here: the browser evaluates rule conditions
+#: with it, so a function it lacks would leave a rule with no answer.
+PYEXPR_FUNCTIONS = frozenset(
+    {"max", "min", "abs", "sqrt", "floor", "ceil", "round", "exp", "log", "log10", "pow"}
+    | {"sin", "cos", "tan", "asin", "acos", "atan", "atan2"}
+)
+#: The functions a caQtDM calc may use (``expression_allowed(..., functions=CALC_FUNCTIONS)``): the
+#: grammar both evaluators share, with one authority -- the Formula Engine namespace names the EPICS
+#: calc functions map to (:mod:`pydmconverter.ir.formula`), intersected with :data:`PYEXPR_FUNCTIONS`.
+#: ``round`` and ``pow`` are not Formula Engine names (and ``round`` differs between JS and Python).
+#: Phoebus and EDM expressions keep the narrower default.
+CALC_FUNCTIONS = frozenset(_CALC_TO_FORMULA_FUNCTIONS.values()) & PYEXPR_FUNCTIONS
 # Calls a rule condition may apply to one ``{N}`` binding that is a plain channel: the
 # channel's alarm severity (0 to 3) and whether it is connected (the runtime's rule
 # language; a formula expression has neither).
@@ -191,8 +206,10 @@ def has_macro(text: str) -> bool:
     return replace_macros(text, "") != text
 
 
-def _allowed_tree(tree: ast.AST, names: set[str], status_calls: bool = False) -> bool:
-    functions = _ALLOWED_FUNCTIONS | STATUS_FUNCTIONS if status_calls else _ALLOWED_FUNCTIONS
+def _allowed_tree(
+    tree: ast.AST, names: set[str], status_calls: bool = False, allowed: frozenset[str] = _ALLOWED_FUNCTIONS
+) -> bool:
+    functions = allowed | STATUS_FUNCTIONS if status_calls else allowed
     callees: set[int] = set()
     for node in ast.walk(tree):
         if not isinstance(node, _ALLOWED_NODES):
@@ -215,13 +232,20 @@ def _allowed_tree(tree: ast.AST, names: set[str], status_calls: bool = False) ->
     )
 
 
-def expression_allowed(expression: str, binding_count: int | None = None, *, status_calls: bool = False) -> bool:
+def expression_allowed(
+    expression: str,
+    binding_count: int | None = None,
+    *,
+    status_calls: bool = False,
+    functions: frozenset[str] = _ALLOWED_FUNCTIONS,
+) -> bool:
     """Whether ``expression`` stays inside the subset the Formula Engine evaluates.
 
     Arithmetic, comparisons, ``and``/``or``/``not``, conditional expressions, number,
     string and bool constants, ``abs``/``floor`` calls (positional arguments) and
     ``{N}`` bindings; no attributes, subscripts, other names or calls. With
-    ``status_calls`` (a rule condition) also ``severity({N})`` and ``connected({N})``. A macro anywhere
+    ``status_calls`` (a rule condition) also ``severity({N})`` and ``connected({N})``. ``functions``
+    widens the calls allowed: a caQtDM calc passes :data:`CALC_FUNCTIONS`. A macro anywhere
     fails: the check would see its name, while a consumer that substitutes it could
     run its value as code (in code position, or after closing a string literal).
     ``binding_count`` limits the bindings to ``{0}``..``{binding_count - 1}``; ``None``
@@ -237,7 +261,7 @@ def expression_allowed(expression: str, binding_count: int | None = None, *, sta
         tree = parse_python(text.strip(), mode="eval")
     except PARSE_ERRORS:
         return False
-    return _allowed_tree(tree, {f"_pv{n}" for n in indices}, status_calls)
+    return _allowed_tree(tree, {f"_pv{n}" for n in indices}, status_calls, functions)
 
 
 # --- references --------------------------------------------------------------------------

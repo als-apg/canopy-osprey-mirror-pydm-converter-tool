@@ -23,6 +23,7 @@ as they are.
 import os
 import posixpath
 import re
+from pathlib import Path
 from typing import Iterable
 
 from pydmconverter.edm.parser import EDMGroup, EDMObject
@@ -62,6 +63,18 @@ def resolve_display_roots(display_roots: SearchPaths = None) -> tuple[str, ...]:
         if not root.startswith("/") or not root.strip("/"):
             raise ValueError(f"{source}: a display root must be an absolute directory other than /, not {root!r}")
     return tuple(roots)
+
+
+def path_below_root(path: Path, roots: Iterable[str]) -> str | None:
+    """The file ``path`` relative to the first of ``roots`` that holds it on this machine, with
+    forward slashes; None when none does."""
+    resolved = path.resolve()
+    for root in roots:
+        try:
+            return resolved.relative_to(Path(root).resolve()).as_posix()
+        except ValueError:
+            continue
+    return None
 
 
 def root_relative(name: str, roots: Iterable[str]) -> str:

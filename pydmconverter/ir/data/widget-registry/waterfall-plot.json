@@ -1,0 +1,23 @@
+{
+  "id": "waterfall-plot",
+  "qtPropMap": {
+    "channel": { "to": "pv", "transform": "stripProtocol" },
+    "caCountChannel": { "to": "countChannel", "transform": "stripProtocol" },
+    "caCount": { "to": "count" },
+    "caRows": { "to": "rows" },
+    "caUpdateMode": { "to": "updateMode" },
+    "caPeriodMs": { "to": "periodMs" },
+    "caColorMap": { "to": "colorMap" },
+    "caCustomColors": { "to": "customColors" },
+    "caDiscreteCustomColors": { "to": "discreteCustomColors" },
+    "caIntensityMin": { "to": "intensityMin" },
+    "caIntensityMax": { "to": "intensityMax" },
+    "caIntensityFromPV": { "to": "intensityFromPV" },
+    "caTitle": { "to": "title" },
+    "caXTitle": { "to": "xTitle" },
+    "caYTitle": { "to": "yTitle" },
+    "caShowGrid": { "to": "showGrid" },
+    "caShowXAxis": { "to": "showXAxis" },
+    "caShowYAxis": { "to": "showYAxis" }
+  }
+}

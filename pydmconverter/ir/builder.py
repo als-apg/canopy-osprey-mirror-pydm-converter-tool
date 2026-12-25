@@ -21,7 +21,7 @@ import re
 from dataclasses import replace
 from typing import Any
 
-from pydmconverter.ir.formula import parse_calc_url
+from pydmconverter.ir.formula import parse_calc
 from pydmconverter.ir.ids import FormulaPool, IdAllocator
 from pydmconverter.ir.macros import (
     LITERAL_BRACE,
@@ -31,6 +31,8 @@ from pydmconverter.ir.macros import (
     valid_macro_name,
 )
 from pydmconverter.ir.model import (
+    LOCAL_CHANNEL_PREFIX,
+    ColorMode,
     Geometry,
     MacroDeclaration,
     Metadata,
@@ -67,6 +69,16 @@ class IRBuilder:
         self.ids = IdAllocator()
         self.formulas = FormulaPool(self.ids)
         self.root_type = root_type
+        self._local_channels: list[str] = []
+
+    def add_local_channel(self, address: str) -> None:
+        """Declare a ``loc://`` channel in the screen's ``localChannels``, so the viewer
+        declares it (with its initial value) when the screen starts. The one emitter every
+        front end appends to; a repeated address is kept once, in first-sight order."""
+        if not address.startswith(LOCAL_CHANNEL_PREFIX):
+            raise ValueError(f"local channel {address!r} is not a {LOCAL_CHANNEL_PREFIX} address")
+        if address not in self._local_channels:
+            self._local_channels.append(address)
 
     def build_screen(
         self,
@@ -82,6 +94,9 @@ class IRBuilder:
         warnings: list[str] | None = None,
         macro_defaults: dict[str, str] | None = None,
         literal_braces: bool = True,
+        source_file: str | None = None,
+        color_mode: ColorMode | None = None,
+        local_channels: list[str] | None = None,
     ) -> ScreenIR:
         """Assemble a screen: an ``absolute-canvas`` root wrapping the top-level nodes.
 
@@ -115,8 +130,14 @@ class IRBuilder:
         collected (``macros`` not supplied), a name it gives that nothing references is
         appended as a declaration; such a name the IR rejects is skipped with a root
         warning (no reference to rename, so no caller can pass it).
+
+        ``source_file`` and ``color_mode`` go into the metadata (``source.sourceFile``,
+        ``colorMode``). ``local_channels`` are appended through :meth:`add_local_channel`
+        after those already added; their macros are declared and renamed as the props' are.
         """
         width, height = size
+        for address in local_channels or []:
+            self.add_local_channel(address)
         # Allocate the root id before children so the canvas stays w-001.
         root_id = self.ids.widget()
         children = [self._build_node(node) for node in top_level]
@@ -173,11 +194,13 @@ class IRBuilder:
             kind="screen",
             metadata=Metadata(
                 title=title,
-                source=Source(type=source_type),
+                source=Source(type=source_type, source_file=source_file),
                 size=Size(width=width, height=height),
+                color_mode=color_mode,
             ),
             macros=declared,
             formulas=self.formulas.declarations,
+            local_channels=list(self._local_channels),
             root=root,
         )
 
@@ -268,13 +291,30 @@ class IRBuilder:
         return props
 
     def _hoist_formulas(self, props: dict[str, Any]) -> dict[str, Any]:
-        """Lower any ``calc://`` channel value to a screen-level formula + ``formula://`` ref."""
+        """Lower any ``calc://`` channel value to a screen-level formula + ``formula://`` ref.
+
+        A dict-valued prop (a ``tabs`` node's ``pageChannel``) is searched too, so a channel nested
+        in it is interned like a top-level one, and so are the string items of a list (a
+        ``waveform-table``'s ``elementChannels``) and the dict items of a list (a ``strip-chart``'s
+        ``traces[].pv``).
+        """
         for key, value in props.items():
             if isinstance(value, str) and value.startswith("calc://"):
-                parsed = parse_calc_url(value)
-                if parsed:
-                    expression, bindings = parsed
-                    props[key] = f"formula://{self.formulas.intern(expression, bindings)}"
+                reference = self._formula_reference(value)
+                if reference:
+                    props[key] = reference
+            elif isinstance(value, dict):
+                props[key] = self._hoist_formulas(dict(value))
+            elif isinstance(value, list) and any(_is_calc(item) or isinstance(item, dict) for item in value):
+                # A waveform-table's elementChannels: a computed member is a list item; a trace is a dict item.
+                props[key] = [
+                    (self._formula_reference(item) or item)
+                    if _is_calc(item)
+                    else self._hoist_formulas(dict(item))
+                    if isinstance(item, dict)
+                    else item
+                    for item in value
+                ]
         return props
 
     def _unknown_node(self, node: SourceNode) -> WidgetNode:
@@ -320,11 +360,25 @@ class IRBuilder:
     def _hoist_pv(self, name: str) -> str:
         """Lower a ``calc://`` PV reference to its ``formula://`` ref."""
         if isinstance(name, str) and name.startswith("calc://"):
-            parsed = parse_calc_url(name)
-            if parsed:
-                expression, bindings = parsed
-                return f"formula://{self.formulas.intern(expression, bindings)}"
+            return self._formula_reference(name) or name
         return name
+
+    def _formula_reference(self, url: str) -> str | None:
+        """Intern a ``calc://`` URL's formula, with the initial value and name hint its
+        reserved keys carry, and return its ``formula://`` reference (``None``: not a calc)."""
+        parsed = parse_calc(url)
+        if parsed is None:
+            return None
+        # A binding that is itself a calc (a formula reading another formula's answer) names that formula.
+        bindings = {key: self._formula_reference(value) or value for key, value in parsed.bindings.items()}
+        name = self.formulas.intern(
+            parsed.expression,
+            bindings,
+            initial_value=parsed.initial_value,
+            name=parsed.name,
+            period_ms=parsed.period_ms,
+        )
+        return f"formula://{name}"
 
     @staticmethod
     def _content_extent(nodes: list[WidgetNode], page: tuple[Number, Number]) -> tuple[Number, Number]:
@@ -454,6 +508,8 @@ class IRBuilder:
         for formula in self.formulas.declarations:
             formula.expression = fix(formula.expression)
             formula.bindings = {key: fix(binding) for key, binding in formula.bindings.items()}
+            formula.initial_value = fix(formula.initial_value)
+        self._local_channels = [fix(address) for address in self._local_channels]
         sharing: dict[str, set[str]] = {}
         for old, new in renamed.items():
             sharing.setdefault(new, set()).add(old)
@@ -503,6 +559,8 @@ class IRBuilder:
         for formula in self.formulas.declarations:
             formula.expression = fix(formula.expression)
             formula.bindings = fix(formula.bindings)
+            formula.initial_value = fix(formula.initial_value)
+        self._local_channels = [fix(address) for address in self._local_channels]
 
     def _collect_macros(self, root: WidgetNode) -> list[MacroDeclaration]:
         """Declare every ``${VAR}`` referenced in any string prop, default ``""``.
@@ -542,4 +600,13 @@ class IRBuilder:
         for formula in self.formulas.declarations:
             for binding in formula.bindings.values():
                 note(binding)
+            note(formula.initial_value)
+        # And in the local channels the viewer declares up front.
+        for address in self._local_channels:
+            note(address)
         return [MacroDeclaration(name=name, default="") for name in sorted(names)]
+
+
+def _is_calc(value: Any) -> bool:
+    """A ``calc://`` channel string."""
+    return isinstance(value, str) and value.startswith("calc://")

@@ -107,18 +107,50 @@ def test_unmapped_qt_prop_is_recorded_as_dropped(tmp_path):
       <property name="geometry"><rect><x>0</x><y>0</y><width>100</width><height>100</height></rect></property>
       <widget class="PyDMLineEdit" name="setpoint">
         <property name="geometry"><rect><x>5</x><y>5</y><width>80</width><height>20</height></rect></property>
-        <property name="toolTip"><string>Setpoint</string></property>
+        <property name="whatsThis"><string>Setpoint</string></property>
         <property name="channel" stdset="0"><string>ca://${PREFIX}:SETPOINT</string></property>
       </widget>
     </widget></ui>"""
-    path = tmp_path / "tooltip.ui"
+    path = tmp_path / "unmapped.ui"
     path.write_text(ui, encoding="utf-8")
     screen = ui_file_to_ir(path)
     text_input = screen.root.children[0]
     assert text_input.type == "pv-text-input"
     assert text_input.props == {"pv": "${PREFIX}:SETPOINT"}
-    assert text_input.dropped_props == ["toolTip"]
+    assert text_input.dropped_props == ["whatsThis"]
+    assert "whatsThis" not in to_json(screen)
+
+
+def _tooltip_screen(tmp_path, tooltip: str):
+    ui = f"""<?xml version="1.0"?>
+    <ui version="4.0"><widget class="QWidget" name="screen">
+      <property name="geometry"><rect><x>0</x><y>0</y><width>100</width><height>100</height></rect></property>
+      <widget class="PyDMLineEdit" name="setpoint">
+        <property name="geometry"><rect><x>5</x><y>5</y><width>80</width><height>20</height></rect></property>
+        <property name="toolTip"><string>{tooltip}</string></property>
+        <property name="channel" stdset="0"><string>ca://${{PREFIX}}:SETPOINT</string></property>
+      </widget>
+    </widget></ui>"""
+    path = tmp_path / "tooltip.ui"
+    path.write_text(ui, encoding="utf-8")
+    return ui_file_to_ir(path)
+
+
+def test_pydm_tooltip_becomes_hover_text(tmp_path):
+    """A PyDM .ui toolTip is the node's hoverText (PyDM expands macros in the whole file, so a ${NAME} in it
+    is a screen macro); it is no longer a dropped prop, and PyDM shows no channel names on hover."""
+    screen = _tooltip_screen(tmp_path, "Setpoint of ${PREFIX}")
+    text_input = screen.root.children[0]
+    assert text_input.props == {"pv": "${PREFIX}:SETPOINT", "hoverText": "Setpoint of ${PREFIX}"}
+    assert text_input.dropped_props == []
     assert "toolTip" not in to_json(screen)
+    assert [m.name for m in screen.macros] == ["PREFIX"]
+
+
+def test_pydm_blank_tooltip_is_not_carried(tmp_path):
+    text_input = _tooltip_screen(tmp_path, "   ").root.children[0]
+    assert "hoverText" not in text_input.props
+    assert text_input.dropped_props == []
 
 
 def test_irregular_polygon_maps_to_polygon_with_points(tmp_path):

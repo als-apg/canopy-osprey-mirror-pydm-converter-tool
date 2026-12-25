@@ -8,6 +8,7 @@
     "points": { "to": "points", "transform": "parsePoints" },
     "arrowStartPoint": { "to": "arrowStart" },
     "arrowEndPoint": { "to": "arrowEnd" },
-    "opacity": { "to": "opacity" }
+    "opacity": { "to": "opacity" },
+    "caContentRotation": { "to": "contentRotation" }
   }
 }

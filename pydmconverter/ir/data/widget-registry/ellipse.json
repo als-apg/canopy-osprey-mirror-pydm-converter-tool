@@ -7,6 +7,7 @@
     "penStyle": { "to": "lineStyle", "transform": "edmLineStyle" },
     "brushFill": { "to": "fill" },
     "brushColor": { "to": "fillColor" },
-    "opacity": { "to": "opacity" }
+    "opacity": { "to": "opacity" },
+    "caContentRotation": { "to": "contentRotation" }
   }
 }

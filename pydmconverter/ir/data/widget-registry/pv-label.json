@@ -15,6 +15,16 @@
     "fontSize": { "to": "fontSize" },
     "fontWeight": { "to": "fontWeight" },
     "fontStyle": { "to": "fontStyle" },
-    "alignment": { "to": "align", "transform": "qtAlignment" }
+    "alignment": { "to": "align", "transform": "qtAlignment" },
+    "caExponentForm": { "to": "exponentForm" },
+    "caFitText": { "to": "fitText" },
+    "caFontFace": { "to": "fontFace" },
+    "caFormatTemplate": { "to": "formatTemplate" },
+    "caOutlineColor": { "to": "outlineColor" },
+    "caOutlineStyle": { "to": "outlineStyle" },
+    "caOutlineWidth": { "to": "outlineWidth" },
+    "caTextDirection": { "to": "textDirection" },
+    "caVerticalAlign": { "to": "verticalAlign" },
+    "caArrayText": { "to": "arrayText" }
   }
 }

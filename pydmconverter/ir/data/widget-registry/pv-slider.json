@@ -5,9 +5,17 @@
     "channel": { "to": "pv", "transform": "stripProtocol" },
     "userMinimum": { "to": "min" },
     "userMaximum": { "to": "max" },
+    "minSource": { "to": "minSource" },
+    "maxSource": { "to": "maxSource" },
     "showValueLabel": { "to": "showValue" },
     "orientation": { "to": "orientation", "transform": "qtOrientation" },
     "foregroundColor": { "to": "foregroundColor" },
-    "backgroundColor": { "to": "backgroundColor" }
+    "backgroundColor": { "to": "backgroundColor" },
+    "caIncrement": { "to": "increment" },
+    "caScalePosition": { "to": "scalePosition" },
+    "caValueColor": { "to": "valueColor" },
+    "caFormat": { "to": "format" },
+    "caPrecision": { "to": "precision" },
+    "caPrecisionFromPV": { "to": "precisionFromPV" }
   }
 }

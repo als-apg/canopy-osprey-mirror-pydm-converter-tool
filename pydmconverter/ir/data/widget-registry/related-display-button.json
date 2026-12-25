@@ -8,6 +8,9 @@
     "openInNewWindow": { "to": "openInNewWindow" },
     "fontSize": { "to": "fontSize" },
     "fontWeight": { "to": "fontWeight" },
-    "fontStyle": { "to": "fontStyle" }
+    "fontStyle": { "to": "fontStyle" },
+    "caButtonForeground": { "to": "foregroundColor" },
+    "caButtonBackground": { "to": "backgroundColor" },
+    "caShowIcon": { "to": "showIcon" }
   }
 }

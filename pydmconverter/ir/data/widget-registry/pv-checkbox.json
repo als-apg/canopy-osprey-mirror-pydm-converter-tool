@@ -9,6 +9,10 @@
     "foregroundColor": { "to": "foregroundColor" },
     "fontSize": { "to": "fontSize" },
     "fontWeight": { "to": "fontWeight" },
-    "fontStyle": { "to": "fontStyle" }
+    "fontStyle": { "to": "fontStyle" },
+    "caOnValue": { "to": "onValue" },
+    "caOffValue": { "to": "offValue" },
+    "caBackgroundColor": { "to": "backgroundColor" },
+    "caDisconnectedStyle": { "to": "disconnectedStyle" }
   }
 }

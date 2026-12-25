@@ -11,9 +11,12 @@
     "bigEndian": { "to": "bigEndian" },
     "square": { "to": "square" },
     "labels": { "to": "labels" },
+    "caLabelsChannel": { "to": "labelsChannel", "transform": "stripProtocol" },
     "foregroundColor": { "to": "foregroundColor" },
     "fontSize": { "to": "fontSize" },
     "fontWeight": { "to": "fontWeight" },
-    "fontStyle": { "to": "fontStyle" }
+    "fontStyle": { "to": "fontStyle" },
+    "caCellStyle": { "to": "cellStyle" },
+    "caLabelAlignment": { "to": "labelAlignment" }
   }
 }
