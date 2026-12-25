@@ -1,0 +1,226 @@
+{
+  "id": "pv-multi-state-led",
+  "version": "1.1.0",
+  "description": "LED that shows the state its channel's value selects, each state with its own colour and label.",
+  "supportsPv": true,
+  "supportsRules": true,
+  "supportsChildren": false,
+  "propSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "pv": {
+        "type": "string",
+        "format": "pv-channel"
+      },
+      "severity_channels": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "pv-channel"
+        },
+        "description": "Without pv: the LED shows the highest alarm severity of these channels. See the README."
+      },
+      "states": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string",
+                  "pattern": "\\$[({]"
+                }
+              ]
+            },
+            "label": {
+              "type": "string"
+            },
+            "color": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "$role",
+                    "fallback"
+                  ],
+                  "properties": {
+                    "$role": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "fallback": {
+                      "type": "string",
+                      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+                    },
+                    "fallbackDark": {
+                      "type": "string",
+                      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "description": "The value each state matches, its label and its colour. The first state whose value equals the integer part of the channel's value is shown."
+      },
+      "fallbackLabel": {
+        "type": "string",
+        "default": "Err",
+        "description": "The label when the value matches no state."
+      },
+      "fallbackColor": {
+        "description": "The colour when the value matches no state.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ],
+        "default": "#ff00ff"
+      },
+      "square": {
+        "type": "boolean",
+        "description": "A square LED; otherwise round."
+      },
+      "lineColor": {
+        "description": "The LED's outline.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
+      },
+      "gradient": {
+        "type": "boolean",
+        "description": "true shades the LED with a highlight. Absent or false, it is one flat colour."
+      },
+      "gradientStyle": {
+        "type": "string",
+        "enum": [
+          "radial",
+          "linear"
+        ],
+        "default": "radial",
+        "description": "How gradient true shades the LED: radial, a highlight from the centre; linear, from the top-left corner to the bottom-right, as caQtDM's caLed with linearGradient. Without gradient true it changes nothing. See the README."
+      },
+      "foregroundColor": {
+        "description": "The label's colour.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ],
+        "default": "#000000"
+      },
+      "fontSize": {
+        "title": "Font Size (px)",
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
+      },
+      "fontWeight": {
+        "type": "string",
+        "enum": [
+          "normal",
+          "bold"
+        ],
+        "default": "normal",
+        "title": "Font Weight"
+      },
+      "fontStyle": {
+        "type": "string",
+        "enum": [
+          "normal",
+          "italic"
+        ],
+        "default": "normal",
+        "title": "Font Style"
+      }
+    }
+  }
+}

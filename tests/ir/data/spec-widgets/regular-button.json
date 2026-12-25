@@ -1,0 +1,154 @@
+{
+  "id": "regular-button",
+  "version": "1.3.0",
+  "description": "Action button: a click runs its actions. Its optional readbackPV is a state channel it never writes.",
+  "supportsPv": true,
+  "supportsRules": true,
+  "supportsChildren": false,
+  "propSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "label": {
+        "type": "string"
+      },
+      "icon": {
+        "type": "string",
+        "description": "An image drawn on the button, resolved as an image-view src."
+      },
+      "readbackPV": {
+        "type": "string",
+        "format": "pv-channel",
+        "description": "The button's state channel: its alarm border, its disconnected cue and its right-click channel menu follow it. A click never writes it."
+      },
+      "kind": {
+        "type": "string",
+        "enum": [
+          "primary",
+          "secondary",
+          "tertiary",
+          "danger",
+          "ghost"
+        ],
+        "default": "secondary"
+      },
+      "iconOnly": {
+        "type": "boolean",
+        "default": false
+      },
+      "actions": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": true
+        },
+        "description": "The reserved action list that runs on click (open_display, write_pv, execute, open_webpage, open_file, close_display); see Props every widget accepts in the canopy-spec README."
+      },
+      "fontSize": {
+        "title": "Font Size (px)",
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
+      },
+      "fontWeight": {
+        "type": "string",
+        "enum": [
+          "normal",
+          "bold"
+        ],
+        "default": "normal",
+        "title": "Font Weight"
+      },
+      "fontStyle": {
+        "type": "string",
+        "enum": [
+          "normal",
+          "italic"
+        ],
+        "default": "normal",
+        "title": "Font Style"
+      },
+      "transparent": {
+        "type": "boolean",
+        "default": false,
+        "description": "Draws no button face, only the label."
+      },
+      "foregroundColor": {
+        "description": "The label's colour.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
+      },
+      "backgroundColor": {
+        "description": "The face's colour.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

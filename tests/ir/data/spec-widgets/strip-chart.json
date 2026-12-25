@@ -1,0 +1,398 @@
+{
+  "id": "strip-chart",
+  "version": "1.1.0",
+  "description": "A time plot of the live values of one or more PVs over a moving window.",
+  "supportsPv": false,
+  "supportsRules": true,
+  "supportsChildren": false,
+  "propSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string"
+      },
+      "xTitle": {
+        "type": "string",
+        "description": "The time axis's title."
+      },
+      "timeRange": {
+        "description": "The window shown, in seconds, ending now.",
+        "anyOf": [
+          {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ],
+        "default": 60
+      },
+      "timeAxis": {
+        "type": "string",
+        "enum": [
+          "clock",
+          "clockFixed",
+          "elapsed"
+        ],
+        "description": "How the time axis is labelled and ticked. See the README."
+      },
+      "elapsedUnit": {
+        "type": "string",
+        "enum": [
+          "millisecond",
+          "second",
+          "minute"
+        ],
+        "description": "With timeAxis elapsed: the unit its labels count in."
+      },
+      "xTicks": {
+        "description": "Steps of the time axis. See the README.",
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 1
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
+      },
+      "traces": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "pv"
+          ],
+          "properties": {
+            "pv": {
+              "type": "string",
+              "format": "pv-channel"
+            },
+            "name": {
+              "type": "string",
+              "description": "The trace's legend name."
+            },
+            "axis": {
+              "description": "The index into yAxes of the axis the trace is drawn against.",
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "string",
+                  "pattern": "\\$[({]"
+                }
+              ],
+              "default": 0
+            },
+            "traceType": {
+              "type": "string",
+              "enum": [
+                "line",
+                "step",
+                "none",
+                "fill"
+              ],
+              "default": "line",
+              "description": "step holds each value until the next; none draws the samples without a line between them."
+            },
+            "lineWidth": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "string",
+                  "pattern": "\\$[({]"
+                }
+              ],
+              "default": 2
+            },
+            "color": {
+              "description": "The trace's colour.",
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "$role",
+                    "fallback"
+                  ],
+                  "properties": {
+                    "$role": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "fallback": {
+                      "type": "string",
+                      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+                    },
+                    "fallbackDark": {
+                      "type": "string",
+                      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+                    }
+                  }
+                }
+              ]
+            },
+            "visible": {
+              "type": "boolean",
+              "default": true
+            }
+          }
+        }
+      },
+      "yAxes": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "autoscale": {
+              "type": "boolean",
+              "default": false
+            },
+            "minimum": {
+              "description": "The low end of an axis that does not autoscale. Absent: 0, or with logScale true a thousandth of the high end; where that would be equal to or above the high end, the low end follows the data instead. See the README.",
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string",
+                  "pattern": "\\$[({]"
+                }
+              ],
+              "default": 0
+            },
+            "maximum": {
+              "description": "The high end of an axis that does not autoscale. Absent: 100; where that would be equal to or below the low end, the high end follows the data instead. See the README.",
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string",
+                  "pattern": "\\$[({]"
+                }
+              ],
+              "default": 100
+            },
+            "logScale": {
+              "type": "boolean",
+              "default": false
+            },
+            "grid": {
+              "type": "boolean",
+              "default": false,
+              "description": "Draws grid lines on this axis."
+            },
+            "visible": {
+              "type": "boolean",
+              "default": true
+            },
+            "color": {
+              "description": "The axis, its labels and its title.",
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "$role",
+                    "fallback"
+                  ],
+                  "properties": {
+                    "$role": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "fallback": {
+                      "type": "string",
+                      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+                    },
+                    "fallbackDark": {
+                      "type": "string",
+                      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+                    }
+                  }
+                }
+              ]
+            },
+            "minSource": {
+              "type": "string",
+              "enum": [
+                "channel",
+                "stated"
+              ],
+              "description": "Where the axis's low end comes from. See the README."
+            },
+            "maxSource": {
+              "type": "string",
+              "enum": [
+                "channel",
+                "stated"
+              ],
+              "description": "Where the axis's high end comes from. See the README."
+            }
+          }
+        },
+        "description": "The value axes; a trace's axis is an index into this list."
+      },
+      "showLegend": {
+        "type": "boolean",
+        "default": false
+      },
+      "showGrid": {
+        "type": "boolean",
+        "default": false,
+        "description": "Draws grid lines on the time axis and every value axis."
+      },
+      "showXAxis": {
+        "type": "boolean",
+        "default": true,
+        "description": "false hides the time axis, its labels and its title."
+      },
+      "foregroundColor": {
+        "description": "The axes and their labels, except an axis with its own color.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
+      },
+      "backgroundColor": {
+        "description": "The plot area. Without surroundColor it also fills the band around it.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
+      },
+      "surroundColor": {
+        "description": "The band around the plot area, behind the axes and title. Absent: the band takes backgroundColor.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
+      },
+      "gridColor": {
+        "description": "The grid lines, dashed. Absent, they take the axes' colour.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

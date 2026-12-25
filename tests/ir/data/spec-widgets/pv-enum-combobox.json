@@ -1,0 +1,181 @@
+{
+  "id": "pv-enum-combobox",
+  "version": "1.5.0",
+  "description": "Dropdown selector for a PV with enum_strings.",
+  "supportsPv": true,
+  "supportsRules": true,
+  "supportsChildren": false,
+  "propSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "pv": {
+        "type": "string",
+        "format": "pv-channel"
+      },
+      "customItems": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "The items offered, in order, in place of the channel's own states; choosing one writes its text. Absent or empty: the channel's states. Without pv the field shows the first item. See the README."
+      },
+      "labelItem": {
+        "type": "string",
+        "description": "A fixed first item, always shown in the field, as caQtDM's caMenu with labelDisplay. Choosing it writes nothing and selects no page; after any choice the field shows it again. Macros in it are expanded. Absent: no such item. See the README."
+      },
+      "searchable": {
+        "type": "boolean",
+        "default": false
+      },
+      "alarmSensitive": {
+        "type": "boolean",
+        "default": false
+      },
+      "fontSize": {
+        "title": "Font Size (px)",
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
+      },
+      "fontWeight": {
+        "type": "string",
+        "enum": [
+          "normal",
+          "bold"
+        ],
+        "default": "normal",
+        "title": "Font Weight"
+      },
+      "fontStyle": {
+        "type": "string",
+        "enum": [
+          "normal",
+          "italic"
+        ],
+        "default": "normal",
+        "title": "Font Style"
+      },
+      "foregroundColor": {
+        "description": "The text's colour.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
+      },
+      "backgroundColor": {
+        "description": "The field's colour.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
+      },
+      "selectsPage": {
+        "type": "object",
+        "description": "The page is page when stated, else the chosen position plus offset: the number of offered states before the chosen one, counting states with an empty label though the dropdown does not show them. Every operator activation (click or choice, including re-choosing the current item) selects a page of the tabs node target, synchronously at the act and before any write, confirmation or password step, whatever the write's outcome, including with writes off or refused. A channel that denies writes doesn't stop the selection. Not selected when the widget is disabled (enabled false) or when its stated channel is not connected.",
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "The id of a tabs node on the same screen."
+          },
+          "axis": {
+            "type": "string",
+            "enum": [
+              "page",
+              "row",
+              "column"
+            ],
+            "description": "What the selection sets: the page (absent or page), or, on a tabs node with pageGrid, its row or column."
+          },
+          "offset": {
+            "description": "Added to the state index or position. Default 0.",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "pattern": "\\$[({]"
+              }
+            ]
+          },
+          "page": {
+            "description": "The page every activation selects, in place of the index.",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "pattern": "\\$[({]"
+              }
+            ]
+          }
+        }
+      },
+      "offeredStatesChannel": {
+        "type": "string",
+        "format": "pv-channel",
+        "description": "Bit i of this channel's integer value offers state i. Until the channel has a value, the states offered are those offered without it. A current state that is not offered shows blank."
+      }
+    }
+  }
+}

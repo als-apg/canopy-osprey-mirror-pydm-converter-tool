@@ -1,0 +1,573 @@
+{
+  "id": "pv-meter",
+  "version": "1.4.0",
+  "description": "Analog meter indicator for a numeric PV between configured limits.",
+  "supportsPv": true,
+  "supportsRules": true,
+  "supportsChildren": false,
+  "propSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "pv": {
+        "type": "string",
+        "format": "pv-channel"
+      },
+      "min": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ],
+        "default": 0
+      },
+      "max": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ],
+        "default": 100
+      },
+      "limitsFromPV": {
+        "type": "boolean",
+        "description": "true: the range is the channel's display limits when its lower limit is below its upper limit, else min to max. false: min to max. Absent: a stated min or max wins, and an end left out takes the channel's limit. See the README."
+      },
+      "label": {
+        "type": "string"
+      },
+      "showValue": {
+        "type": "boolean",
+        "default": true
+      },
+      "units": {
+        "type": "string"
+      },
+      "foregroundColor": {
+        "description": "The colour of the scale and the text.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
+      },
+      "backgroundColor": {
+        "description": "Fills the box, the surround around the dial.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
+      },
+      "needleColor": {
+        "description": "The needle's colour.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
+      },
+      "knobColor": {
+        "description": "The colour of the knob the needle turns on.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
+      },
+      "fontSize": {
+        "title": "Font Size (px)",
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
+      },
+      "fontWeight": {
+        "type": "string",
+        "enum": [
+          "normal",
+          "bold"
+        ],
+        "default": "normal",
+        "title": "Font Weight"
+      },
+      "fontStyle": {
+        "type": "string",
+        "enum": [
+          "normal",
+          "italic"
+        ],
+        "default": "normal",
+        "title": "Font Style"
+      },
+      "sweepAngle": {
+        "description": "Degrees of the dial's arc, centred on the top.",
+        "anyOf": [
+          {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 360
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ],
+        "default": 180
+      },
+      "scaleVisible": {
+        "type": "boolean",
+        "description": "true draws ticks with numeric labels in foregroundColor; false draws no ticks or labels. Absent: unlabelled ticks."
+      },
+      "faceColor": {
+        "description": "The dial face.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
+      },
+      "valueColor": {
+        "description": "The value and label text. Absent: foregroundColor.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "default",
+          "decimal",
+          "exponential",
+          "engineering",
+          "compact",
+          "significant",
+          "hex",
+          "binary",
+          "string"
+        ],
+        "default": "default",
+        "description": "How the value text is written, as on pv-label; see the README."
+      },
+      "precision": {
+        "oneOf": [
+          {
+            "type": "number",
+            "minimum": 0
+          },
+          {
+            "type": "string",
+            "enum": [
+              "fromPV"
+            ]
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ],
+        "default": "fromPV"
+      },
+      "precisionFromPV": {
+        "type": "boolean",
+        "default": true,
+        "description": "false: the widget's own precision wins over the channel's."
+      },
+      "formatTemplate": {
+        "type": "string",
+        "description": "A C-style template with exactly one conversion for the value text; overrides format and precision. See the README."
+      },
+      "exponentForm": {
+        "type": "string",
+        "enum": [
+          "short",
+          "printf"
+        ],
+        "description": "short prints 1.23E3; printf prints 1.23e+03 as C printf and caQtDM do. See the README."
+      },
+      "gaugeFormat": {
+        "type": "string",
+        "description": "caQtDM's gauge template, for the scale labels and the value text, printed as caQtDM's reference build prints it. Absent, formatTemplate applies, else format and precision. See the README."
+      },
+      "alarmSensitive": {
+        "type": "boolean",
+        "default": false,
+        "description": "The face takes the channel's alarm severity colour, and white while disconnected; the surround is that colour darkened 150%."
+      },
+      "zones": {
+        "type": "string",
+        "enum": [
+          "none",
+          "bands",
+          "blend",
+          "value"
+        ],
+        "default": "none",
+        "description": "How the alarm and warning zones colour the scale; see the README."
+      },
+      "zoneLimitsFrom": {
+        "type": "string",
+        "enum": [
+          "channel",
+          "stated",
+          "none"
+        ],
+        "description": "Where the zone limits come from: the channel's alarm limits, zoneLimits, or none (the whole range is normal). Absent means channel."
+      },
+      "zoneLimits": {
+        "type": "object",
+        "properties": {
+          "lowAlarm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string",
+                "pattern": "\\$[({]"
+              }
+            ]
+          },
+          "lowWarning": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string",
+                "pattern": "\\$[({]"
+              }
+            ]
+          },
+          "highWarning": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string",
+                "pattern": "\\$[({]"
+              }
+            ]
+          },
+          "highAlarm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string",
+                "pattern": "\\$[({]"
+              }
+            ]
+          }
+        },
+        "description": "The stated zone limits, used with zoneLimitsFrom stated."
+      },
+      "normalZoneColor": {
+        "description": "The normal zone. Absent: the viewer's alarm palette.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
+      },
+      "warningZoneColor": {
+        "description": "The warning zones. Absent: the viewer's alarm palette.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
+      },
+      "alarmZoneColor": {
+        "description": "The alarm zones. Absent: the viewer's alarm palette.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
+      },
+      "scaleDivisions": {
+        "description": "Major steps of the scale: scaleDivisions + 1 major ticks. Absent, the viewer picks the ticks.",
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 1
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
+      },
+      "scaleMinorDivisions": {
+        "description": "Minor steps in each major step.",
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 1
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
+      },
+      "showReferenceMarker": {
+        "type": "boolean",
+        "description": "Draws a marker at reference."
+      },
+      "reference": {
+        "description": "The value showReferenceMarker marks.",
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
+      },
+      "faceFill": {
+        "type": "string",
+        "enum": [
+          "sweep",
+          "circle"
+        ],
+        "description": "sweep: the face fills the arc's sector; circle: the whole dial circle. Absent, the sector, as sweep."
+      },
+      "scalePlacement": {
+        "type": "string",
+        "enum": [
+          "inside",
+          "outside"
+        ],
+        "description": "outside: the ticks and labels sit outside a smaller ring, as caQtDM's caCircularGauge externalScale. inside: the ticks point inward from the ring. Absent: the same, or with faceFill circle the whole scale sits inside the face."
+      }
+    }
+  }
+}

@@ -1,0 +1,152 @@
+{
+  "id": "line",
+  "version": "1.2.0",
+  "description": "Polyline with optional arrowheads. Vertices are relative to the widget's top-left corner.",
+  "supportsPv": false,
+  "supportsRules": true,
+  "supportsChildren": false,
+  "propSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "lineColor": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ],
+        "default": "#6f6f6f"
+      },
+      "lineWidth": {
+        "anyOf": [
+          {
+            "type": "number",
+            "minimum": 0
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ],
+        "default": 2
+      },
+      "lineStyle": {
+        "type": "string",
+        "enum": [
+          "solid",
+          "dashed",
+          "dotted"
+        ],
+        "default": "solid"
+      },
+      "points": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "x",
+            "y"
+          ],
+          "properties": {
+            "x": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string",
+                  "pattern": "\\$[({]"
+                }
+              ]
+            },
+            "y": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string",
+                  "pattern": "\\$[({]"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "description": "Vertices relative to the widget's top-left corner."
+      },
+      "arrowStart": {
+        "type": "boolean",
+        "default": false
+      },
+      "arrowEnd": {
+        "type": "boolean",
+        "default": false
+      },
+      "arrowSize": {
+        "anyOf": [
+          {
+            "type": "number",
+            "minimum": 1
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ],
+        "default": 10
+      },
+      "opacity": {
+        "description": "Transparency percent; 100 = fully transparent (carries EDM's 'invisible' flag). A value outside 0 to 100 is clamped.",
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ],
+        "default": 0
+      },
+      "contentRotation": {
+        "description": "Degrees clockwise. The outline turns inside the unchanged box, scaled down to fit it and centred in it. See the README.",
+        "anyOf": [
+          {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 360
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ],
+        "default": 0
+      }
+    }
+  }
+}

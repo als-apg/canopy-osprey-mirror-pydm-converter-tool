@@ -1,0 +1,91 @@
+{
+  "id": "pv-table",
+  "version": "1.1.0",
+  "description": "A read-only table of channels, one row per channel with its name, value and units, as caQtDM's caTable does.",
+  "supportsPv": false,
+  "supportsRules": true,
+  "supportsChildren": false,
+  "propSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "channels": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "pv-channel"
+        },
+        "description": "The channels shown, one row each, in order."
+      },
+      "names": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "The name-column text of each row, the i-th entry for channels[i]. A row without an entry shows its channel as given."
+      },
+      "precision": {
+        "description": "Digits after the decimal point of a double row when precisionFromPV is false, capped at 17; a negative precision writes the value in exponential form. See the README.",
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
+      },
+      "precisionFromPV": {
+        "type": "boolean",
+        "default": true,
+        "description": "true: a double row takes its channel's precision at connect; false: precision."
+      },
+      "alarmSensitive": {
+        "type": "boolean",
+        "default": false,
+        "description": "true: the value and units cells take the row's alarm colour; false: no row is coloured. See the README."
+      },
+      "minValue": {
+        "description": "With maxValue, the User limits a numeric row is coloured by: major outside minValue to maxValue, NO_ALARM inside.",
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
+      },
+      "maxValue": {
+        "description": "With minValue, the User limits a numeric row is coloured by.",
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
+      },
+      "columnWidths": {
+        "type": "array",
+        "items": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "string",
+              "pattern": "\\$[({]"
+            }
+          ]
+        },
+        "description": "Widths in px of the name, value and units columns, in that order. A column without an entry takes the table's default width."
+      }
+    }
+  }
+}

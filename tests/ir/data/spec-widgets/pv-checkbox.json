@@ -1,0 +1,162 @@
+{
+  "id": "pv-checkbox",
+  "version": "1.3.0",
+  "description": "Toggle bound to a boolean or integer PV.",
+  "supportsPv": true,
+  "supportsRules": true,
+  "supportsChildren": false,
+  "propSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "pv": {
+        "type": "string",
+        "format": "pv-channel"
+      },
+      "label": {
+        "type": "string"
+      },
+      "kind": {
+        "type": "string",
+        "enum": [
+          "standard",
+          "tri-state",
+          "toggle"
+        ],
+        "default": "standard"
+      },
+      "alarmSensitive": {
+        "type": "boolean",
+        "default": false
+      },
+      "bit": {
+        "description": "The bit of the channel's integer value the widget shows (and, for a control, the only bit it writes). -1: the whole value.",
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": -1,
+            "maximum": 31
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
+      },
+      "foregroundColor": {
+        "description": "The label's colour.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
+      },
+      "backgroundColor": {
+        "description": "Fills the whole widget, behind the box and its label.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
+      },
+      "fontSize": {
+        "title": "Font Size (px)",
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
+      },
+      "fontWeight": {
+        "type": "string",
+        "enum": [
+          "normal",
+          "bold"
+        ],
+        "default": "normal",
+        "title": "Font Weight"
+      },
+      "fontStyle": {
+        "type": "string",
+        "enum": [
+          "normal",
+          "italic"
+        ],
+        "default": "normal",
+        "title": "Font Style"
+      },
+      "onValue": {
+        "type": [
+          "number",
+          "string"
+        ],
+        "description": "With offValue: the box is a three-state toggle; a click from unchecked or partly checked writes onValue. See the README."
+      },
+      "offValue": {
+        "type": [
+          "number",
+          "string"
+        ],
+        "description": "With onValue: a click from checked writes offValue. See the README."
+      },
+      "disconnectedStyle": {
+        "type": "string",
+        "enum": [
+          "toggle",
+          "plain"
+        ],
+        "description": "How the box is drawn while its channel is disconnected. See the README."
+      }
+    }
+  }
+}

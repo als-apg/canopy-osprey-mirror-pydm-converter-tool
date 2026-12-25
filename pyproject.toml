@@ -88,10 +88,11 @@ extend-select = ["TID252"] # Defaults + check imports
 line-length = 120
 
 [tool.pytest.ini_options]
-addopts = "--cov=. -m 'not phoebus_oracle'"
+addopts = "--cov=. -m 'not phoebus_oracle and not caqtdm_corpus'"
 log_cli_level = "info"
 log_level = "debug"
 testpaths = ["tests"]
 markers = [
     "phoebus_oracle: compares conversions with Phoebus itself; needs a one-time setup, run with -m phoebus_oracle",
+    "caqtdm_corpus: converts every .ui file of a caQtDM checkout; needs CAQTDM_REPO, run with -m caqtdm_corpus",
 ]

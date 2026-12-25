@@ -1,0 +1,641 @@
+{
+  "id": "xy-plot",
+  "version": "1.1.0",
+  "description": "Plot of curves, each a Y channel against an X channel or the sample index.",
+  "supportsPv": false,
+  "supportsRules": true,
+  "supportsChildren": false,
+  "propSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string"
+      },
+      "curves": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "y_channel": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "pv-channel"
+            },
+            "x_channel": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "pv-channel",
+              "description": "Absent or null: the curve is plotted against the sample index."
+            },
+            "yElementChannels": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "pv-channel"
+              },
+              "description": "The viewer composes y_channel's array from these channels, as a waveform-table's elementChannels. See the README."
+            },
+            "xElementChannels": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "pv-channel"
+              },
+              "description": "The viewer composes x_channel's array from these channels, as a waveform-table's elementChannels. See the README."
+            },
+            "name": {
+              "type": "string",
+              "description": "The curve's name in the legend."
+            },
+            "color": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "$role",
+                    "fallback"
+                  ],
+                  "properties": {
+                    "$role": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "fallback": {
+                      "type": "string",
+                      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+                    },
+                    "fallbackDark": {
+                      "type": "string",
+                      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+                    }
+                  }
+                }
+              ]
+            },
+            "traceType": {
+              "type": "string",
+              "enum": [
+                "line",
+                "none",
+                "sticks",
+                "horizontalSticks",
+                "step",
+                "fill"
+              ],
+              "description": "Absent: a line, unless lineStyle is 0. See the README."
+            },
+            "lineStyle": {
+              "description": "A Qt pen style: 0 none, 1 solid, 2 dash, 3 dot, 4 dash-dot, 5 dash-dot-dot.",
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "string",
+                  "pattern": "\\$[({]"
+                }
+              ]
+            },
+            "lineWidth": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "string",
+                  "pattern": "\\$[({]"
+                }
+              ],
+              "default": 1
+            },
+            "symbol": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "The marker drawn at each point; null or none draws none. See the README."
+            },
+            "symbolSize": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "string",
+                  "pattern": "\\$[({]"
+                }
+              ]
+            },
+            "yAxisName": {
+              "type": "string",
+              "description": "The name of the Y axis in yAxes the curve is drawn against."
+            },
+            "barWidth": {
+              "anyOf": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": "string",
+                  "pattern": "\\$[({]"
+                }
+              ]
+            },
+            "upperThreshold": {
+              "anyOf": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": "string",
+                  "pattern": "\\$[({]"
+                }
+              ]
+            },
+            "lowerThreshold": {
+              "anyOf": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": "string",
+                  "pattern": "\\$[({]"
+                }
+              ]
+            },
+            "thresholdColor": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "$role",
+                    "fallback"
+                  ],
+                  "properties": {
+                    "$role": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "fallback": {
+                      "type": "string",
+                      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+                    },
+                    "fallbackDark": {
+                      "type": "string",
+                      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+                    }
+                  }
+                }
+              ]
+            },
+            "redraw_mode": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string",
+                  "pattern": "\\$[({]"
+                }
+              ]
+            },
+            "buffer_size": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string",
+                  "pattern": "\\$[({]"
+                }
+              ]
+            },
+            "bufferSizeChannelAddress": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "pv-channel"
+            }
+          }
+        },
+        "description": "The curves. Items are open: a converter passes a PyDM curve's own keys through."
+      },
+      "xAxis": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The axis's name."
+          },
+          "orientation": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "label": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The axis title."
+          },
+          "minRange": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string",
+                "pattern": "\\$[({]"
+              }
+            ]
+          },
+          "maxRange": {
+            "description": "With minRange: the range shown when the axis doesn't autoscale. minRange above maxRange inverts the axis.",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string",
+                "pattern": "\\$[({]"
+              }
+            ]
+          },
+          "autoRange": {
+            "type": "boolean"
+          },
+          "logMode": {
+            "type": "boolean",
+            "default": false
+          },
+          "grid": {
+            "type": "boolean"
+          },
+          "visible": {
+            "type": "boolean"
+          },
+          "rangeFromChannel": {
+            "type": "boolean",
+            "description": "The axis takes curves[0]'s display limits at its first connect. See the README."
+          },
+          "minChannel": {
+            "type": "string",
+            "format": "pv-channel",
+            "description": "Its value sets the axis's low end. See the README."
+          },
+          "maxChannel": {
+            "type": "string",
+            "format": "pv-channel",
+            "description": "Its value sets the axis's high end. See the README."
+          },
+          "timeScale": {
+            "type": "boolean",
+            "description": "The X values are milliseconds since the epoch, labelled as local time. See the README."
+          },
+          "ticks": {
+            "description": "A time axis is cut into this many equal parts; a linear axis is ticked at the whole multiples of its range / ticks. Absent, the viewer picks the ticks. See the README.",
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "string",
+                "pattern": "\\$[({]"
+              }
+            ]
+          }
+        }
+      },
+      "yAxes": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "The axis's name; a curve's yAxisName picks a Y axis by it."
+            },
+            "orientation": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "label": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "The axis title."
+            },
+            "minRange": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string",
+                  "pattern": "\\$[({]"
+                }
+              ]
+            },
+            "maxRange": {
+              "description": "With minRange: the range shown when the axis doesn't autoscale. minRange above maxRange inverts the axis.",
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string",
+                  "pattern": "\\$[({]"
+                }
+              ]
+            },
+            "autoRange": {
+              "type": "boolean"
+            },
+            "logMode": {
+              "type": "boolean",
+              "default": false
+            },
+            "grid": {
+              "type": "boolean"
+            },
+            "visible": {
+              "type": "boolean"
+            },
+            "color": {
+              "description": "The axis, its labels and its grid.",
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "$role",
+                    "fallback"
+                  ],
+                  "properties": {
+                    "$role": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "fallback": {
+                      "type": "string",
+                      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+                    },
+                    "fallbackDark": {
+                      "type": "string",
+                      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+                    }
+                  }
+                }
+              ]
+            },
+            "rangeFromChannel": {
+              "type": "boolean",
+              "description": "The axis takes curves[0]'s display limits at its first connect. See the README."
+            },
+            "minChannel": {
+              "type": "string",
+              "format": "pv-channel",
+              "description": "Its value sets the axis's low end. See the README."
+            },
+            "maxChannel": {
+              "type": "string",
+              "format": "pv-channel",
+              "description": "Its value sets the axis's high end. See the README."
+            }
+          }
+        }
+      },
+      "showLegend": {
+        "type": "boolean",
+        "default": false
+      },
+      "foregroundColor": {
+        "description": "The axes and their labels, and a fill curve's outline.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
+      },
+      "backgroundColor": {
+        "description": "The plot area, inside the axes.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
+      },
+      "surroundColor": {
+        "description": "The band around the plot area, behind the axes and the title. Absent, it is drawn in backgroundColor.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
+      },
+      "gridColor": {
+        "description": "The grid lines, dashed. Absent, they take the axes' colour.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
+      },
+      "triggerChannel": {
+        "type": "string",
+        "format": "pv-channel",
+        "description": "The curves are redrawn only when this channel updates. See the README."
+      },
+      "eraseChannel": {
+        "type": "string",
+        "format": "pv-channel",
+        "description": "Clears the plotted points. See the README."
+      },
+      "eraseMode": {
+        "type": "string",
+        "enum": [
+          "ifNotZero",
+          "ifZero"
+        ],
+        "description": "Which eraseChannel values clear the points; absent, ifNotZero. See the README."
+      },
+      "count": {
+        "description": "Caps the points plotted per curve. See the README.",
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 1
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
+      },
+      "countChannel": {
+        "type": "string",
+        "format": "pv-channel",
+        "description": "Its value is the cap, in place of count. See the README."
+      },
+      "plotMode": {
+        "type": "string",
+        "enum": [
+          "stopAtCount",
+          "lastCount"
+        ],
+        "description": "For scalar curves: what happens once count points have been plotted. See the README."
+      },
+      "alignGroup": {
+        "description": "The xy-plots of one window that share this number line up their plot areas. See the README.",
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 1
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
+      }
+    }
+  }
+}

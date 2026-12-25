@@ -1,0 +1,76 @@
+{
+  "id": "image-view",
+  "version": "1.2.0",
+  "description": "Facility / synoptic image, optionally multi-frame, its frame picked by a channel or cycled at a period. Not for live camera data; use pv-image-view (P2) for that.",
+  "supportsPv": true,
+  "supportsRules": true,
+  "supportsChildren": false,
+  "propSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "src": {
+        "type": "string",
+        "description": "URL or path to the image asset."
+      },
+      "fit": {
+        "description": "Older than stretchMode, which a viewer reads instead; no converter writes it.",
+        "type": "string",
+        "enum": [
+          "fill",
+          "contain",
+          "cover",
+          "none"
+        ],
+        "default": "contain"
+      },
+      "stretchMode": {
+        "type": "string",
+        "enum": [
+          "none",
+          "fit",
+          "fill",
+          "stretch"
+        ],
+        "default": "fit",
+        "description": "How the image fills its box: none, at its own size; fit, scaled to fit, keeping its aspect; fill, scaled to cover the box, keeping its aspect, cut at the box; stretch, scaled to fill the box, each axis on its own. The Phoebus front end writes stretch for a picture that does not keep its aspect. A viewer draws a value it doesn't recognize as fit. See the README."
+      },
+      "alt": {
+        "type": "string"
+      },
+      "frameChannel": {
+        "type": "string",
+        "format": "pv-channel",
+        "description": "Picks the shown frame of a multi-frame image: the value rounded to the nearest integer. A formula:// channel carries a calc. When present, framePeriodMs is ignored. See the README."
+      },
+      "framePeriodMs": {
+        "description": "With a value above 0 the frames cycle, one per period, wrapping after the last. 0 shows the first frame only. Absent: the file plays at its own timing.",
+        "anyOf": [
+          {
+            "type": "number",
+            "minimum": 0
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
+      },
+      "contentRotation": {
+        "description": "Degrees clockwise. The image turns inside the unchanged box about caQtDM's pivot and is clipped to the box. See the README.",
+        "anyOf": [
+          {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 360
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ],
+        "default": 0
+      }
+    }
+  }
+}

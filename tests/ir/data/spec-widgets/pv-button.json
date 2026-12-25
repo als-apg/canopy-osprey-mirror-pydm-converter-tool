@@ -1,0 +1,311 @@
+{
+  "id": "pv-button",
+  "version": "1.6.0",
+  "description": "Action button that writes press/release values to a PV.",
+  "supportsPv": true,
+  "supportsRules": true,
+  "supportsChildren": false,
+  "propSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "pv": {
+        "type": "string",
+        "format": "pv-channel",
+        "description": "The write channel. Absent: the button writes nothing, and a selectsPage still selects its page at press."
+      },
+      "readbackPV": {
+        "type": "string",
+        "format": "pv-channel",
+        "description": "State source for toggle/on-off labeling (EDM indicatorPv); pv stays the write channel."
+      },
+      "label": {
+        "type": "string"
+      },
+      "onLabel": {
+        "type": "string"
+      },
+      "offLabel": {
+        "type": "string"
+      },
+      "buttonType": {
+        "type": "string",
+        "enum": [
+          "push",
+          "toggle"
+        ],
+        "default": "push"
+      },
+      "kind": {
+        "type": "string",
+        "enum": [
+          "primary",
+          "secondary",
+          "tertiary",
+          "danger",
+          "ghost"
+        ],
+        "default": "primary"
+      },
+      "iconOnly": {
+        "type": "boolean",
+        "default": false
+      },
+      "pressValue": {
+        "type": [
+          "number",
+          "string"
+        ]
+      },
+      "releaseValue": {
+        "type": [
+          "number",
+          "string"
+        ]
+      },
+      "writesOnPress": {
+        "type": "boolean",
+        "default": true,
+        "description": "false: a press writes nothing; a pointer press arms the release, which writes releaseValue when it is stated. See the README."
+      },
+      "fontSize": {
+        "title": "Font Size (px)",
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
+      },
+      "fontWeight": {
+        "type": "string",
+        "enum": [
+          "normal",
+          "bold"
+        ],
+        "default": "normal",
+        "title": "Font Weight"
+      },
+      "fontStyle": {
+        "type": "string",
+        "enum": [
+          "normal",
+          "italic"
+        ],
+        "default": "normal",
+        "title": "Font Style"
+      },
+      "labelType": {
+        "type": "string",
+        "enum": [
+          "literal",
+          "pvState"
+        ],
+        "default": "literal",
+        "description": "pvState renders the readback PV's current enum string as the face text (EDM menu-button behavior)."
+      },
+      "onColor": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
+      },
+      "offColor": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
+      },
+      "foregroundColor": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
+      },
+      "backgroundColor": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
+      },
+      "bit": {
+        "description": "The bit of the channel's integer value the widget shows (and, for a control, the only bit it writes). -1: the whole value.",
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": -1,
+            "maximum": 31
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
+      },
+      "signedWord": {
+        "type": "boolean",
+        "default": false,
+        "description": "With bit, on a scalar channel: the write sends the word as a signed 32-bit value (bit 31 set is negative)."
+      },
+      "onImage": {
+        "type": "string",
+        "description": "An image drawn as the face while the readback is on."
+      },
+      "offImage": {
+        "type": "string",
+        "description": "An image drawn as the face while the readback is off or not connected."
+      },
+      "transparent": {
+        "type": "boolean",
+        "default": false,
+        "description": "Draws no button face, only the label or image."
+      },
+      "selectsPage": {
+        "type": "object",
+        "description": "The page is page, selected at press, as the README defines press; a pv-button without page selects nothing (offset is unused). A pv-button with no channel stated selects its page at press. Every operator activation (click or choice, including re-choosing the current item) selects a page of the tabs node target, synchronously at the act and before any write, confirmation or password step, whatever the write's outcome, including with writes off or refused. A channel that denies writes doesn't stop the selection. Not selected when the widget is disabled (enabled false) or when its stated channel is not connected.",
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "The id of a tabs node on the same screen."
+          },
+          "axis": {
+            "type": "string",
+            "enum": [
+              "page",
+              "row",
+              "column"
+            ],
+            "description": "What the selection sets: the page (absent or page), or, on a tabs node with pageGrid, its row or column."
+          },
+          "offset": {
+            "description": "Unused on a pv-button, which has no index.",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "pattern": "\\$[({]"
+              }
+            ]
+          },
+          "page": {
+            "description": "The page a press selects. Absent: the button selects nothing.",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "pattern": "\\$[({]"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

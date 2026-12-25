@@ -1,0 +1,284 @@
+{
+  "id": "pv-radio-group",
+  "version": "1.5.0",
+  "description": "Mutually exclusive enum selector for a PV with enum_strings. Authored in the Screen Builder; converter does not auto-translate clusters of QRadioButtons (use a pv-enum-combobox for migrated screens).",
+  "supportsPv": true,
+  "supportsRules": true,
+  "supportsChildren": false,
+  "propSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "pv": {
+        "type": "string",
+        "format": "pv-channel"
+      },
+      "orientation": {
+        "type": "string",
+        "enum": [
+          "horizontal",
+          "vertical"
+        ],
+        "default": "vertical"
+      },
+      "itemsReversed": {
+        "type": "boolean",
+        "default": false,
+        "description": "true: the items are laid out last first, the first item at the bottom of a column or the right end of a row, as caQtDM's caChoice RowInverse. What an item selects and writes doesn't change. See the README."
+      },
+      "alarmSensitive": {
+        "type": "boolean",
+        "default": false
+      },
+      "fontSize": {
+        "title": "Font Size (px)",
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
+      },
+      "fontWeight": {
+        "type": "string",
+        "enum": [
+          "normal",
+          "bold"
+        ],
+        "default": "normal",
+        "title": "Font Weight"
+      },
+      "fontStyle": {
+        "type": "string",
+        "enum": [
+          "normal",
+          "italic"
+        ],
+        "default": "normal",
+        "title": "Font Style"
+      },
+      "fitText": {
+        "type": "boolean",
+        "description": "Each button's label starts at fontSize and shrinks until it fits its button. See the README."
+      },
+      "variant": {
+        "type": "string",
+        "enum": [
+          "buttons",
+          "radio"
+        ],
+        "description": "buttons: a row or column of push buttons, the selected one in selectedColor. radio: radio buttons. Absent: the viewer's own look."
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "The items offered, in order, when itemsFromPV is false or the channel has no states."
+      },
+      "itemsFromPV": {
+        "type": "boolean",
+        "default": true,
+        "description": "true: the channel's states are the items when it has them."
+      },
+      "selectedColor": {
+        "description": "The face of the selected button (variant buttons).",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
+      },
+      "foregroundColor": {
+        "description": "The text's colour.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
+      },
+      "backgroundColor": {
+        "description": "The face of the buttons that are not selected, or the box behind the radio buttons.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
+      },
+      "buttonBorderColor": {
+        "description": "Each button's border, in place of the viewer's fixed button border.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
+      },
+      "selectsPage": {
+        "type": "object",
+        "description": "The page is page when stated, else the clicked state index plus offset. Every operator activation (click or choice, including re-choosing the current item) selects a page of the tabs node target, synchronously at the act and before any write, confirmation or password step, whatever the write's outcome, including with writes off or refused. A channel that denies writes doesn't stop the selection. Not selected when the widget is disabled (enabled false) or when its stated channel is not connected.",
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "The id of a tabs node on the same screen."
+          },
+          "axis": {
+            "type": "string",
+            "enum": [
+              "page",
+              "row",
+              "column"
+            ],
+            "description": "What the selection sets: the page (absent or page), or, on a tabs node with pageGrid, its row or column."
+          },
+          "offset": {
+            "description": "Added to the state index or position. Default 0.",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "pattern": "\\$[({]"
+              }
+            ]
+          },
+          "page": {
+            "description": "The page every activation selects, in place of the index.",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "pattern": "\\$[({]"
+              }
+            ]
+          }
+        }
+      },
+      "firstState": {
+        "description": "The lowest channel state offered and written. Only channel states firstState..lastState are offered and written, and a channel state outside the range selects no item. Absent: no lower bound.",
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
+      },
+      "lastState": {
+        "description": "The highest channel state offered and written. Only channel states firstState..lastState are offered and written, and a channel state outside the range selects no item. Absent: no upper bound.",
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
+      }
+    }
+  }
+}

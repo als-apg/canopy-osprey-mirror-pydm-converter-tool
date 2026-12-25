@@ -1,0 +1,230 @@
+{
+  "id": "pv-label",
+  "version": "1.5.0",
+  "description": "Displays a PV value as text with optional units, formatting, and alarm coloring.",
+  "supportsPv": true,
+  "supportsRules": true,
+  "supportsChildren": false,
+  "propSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "required": [],
+    "properties": {
+      "pv": {
+        "type": "string",
+        "title": "PV Channel",
+        "description": "EPICS PV name (supports ${MACRO} substitution)",
+        "format": "pv-channel"
+      },
+      "text": {
+        "type": "string",
+        "title": "Static Text",
+        "description": "Static fallback text shown when no PV is bound (channel-less PyDMLabel)."
+      },
+      "precision": {
+        "oneOf": [
+          {
+            "type": "number",
+            "minimum": 0
+          },
+          {
+            "type": "string",
+            "enum": [
+              "fromPV"
+            ]
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ],
+        "default": "fromPV"
+      },
+      "showUnits": {
+        "type": "boolean",
+        "default": false
+      },
+      "alarmSensitive": {
+        "type": "boolean",
+        "default": false
+      },
+      "alarmBorder": {
+        "type": "boolean",
+        "default": false
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "default",
+          "decimal",
+          "exponential",
+          "engineering",
+          "compact",
+          "significant",
+          "hex",
+          "binary",
+          "string"
+        ],
+        "default": "default",
+        "description": "How a number is written; see the README. default and string leave the text to the channel."
+      },
+      "arrayText": {
+        "type": "string",
+        "enum": [
+          "lines",
+          "first"
+        ],
+        "default": "lines",
+        "description": "How an array of strings is shown: lines, each string on its own line; first, only the first string, as caQtDM's caLineEdit. A value that is not an array of strings ignores it. See the README."
+      },
+      "formatTemplate": {
+        "type": "string",
+        "description": "A C-style template with exactly one conversion for the value text; overrides format and precision. See the README."
+      },
+      "exponentForm": {
+        "type": "string",
+        "enum": [
+          "short",
+          "printf"
+        ],
+        "description": "short prints 1.23E3; printf prints 1.23e+03 as C printf and caQtDM do. See the README."
+      },
+      "foregroundColor": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
+      },
+      "backgroundColor": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
+      },
+      "fontSize": {
+        "title": "Font Size (px)",
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
+      },
+      "fontWeight": {
+        "type": "string",
+        "enum": [
+          "normal",
+          "bold"
+        ],
+        "default": "normal",
+        "title": "Font Weight"
+      },
+      "fontStyle": {
+        "type": "string",
+        "enum": [
+          "normal",
+          "italic"
+        ],
+        "default": "normal",
+        "title": "Font Style"
+      },
+      "fitText": {
+        "type": "boolean",
+        "description": "The text starts at fontSize and shrinks until it fits the box. See the README."
+      },
+      "fontFace": {
+        "type": "string",
+        "enum": [
+          "proportional",
+          "fixed-width"
+        ],
+        "default": "proportional",
+        "description": "The kind of face the viewer picks: proportional or fixed-width. A screen names no font family; see the README."
+      },
+      "align": {
+        "type": "string",
+        "enum": [
+          "left",
+          "center",
+          "right"
+        ],
+        "default": "left"
+      },
+      "verticalAlign": {
+        "type": "string",
+        "enum": [
+          "top",
+          "middle",
+          "bottom"
+        ],
+        "description": "Where the text block sits in the label's box. Absent keeps the viewer's placement."
+      },
+      "textDirection": {
+        "type": "string",
+        "enum": [
+          "horizontal",
+          "up",
+          "down"
+        ],
+        "default": "horizontal",
+        "description": "Which way the text reads: horizontal, up (bottom to top) or down (top to bottom). The text turns inside the box, and align runs along the text."
+      },
+      "precisionFromPV": {
+        "type": "boolean",
+        "default": true,
+        "description": "false: the widget's own precision wins over the channel's."
+      }
+    }
+  }
+}
