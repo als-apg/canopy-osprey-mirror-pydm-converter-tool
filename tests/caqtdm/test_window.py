@@ -315,3 +315,31 @@ def test_window_commands_fixture_carries_every_command():
     }
     assert len(_labels(wire)) == 2
     assert _not_carried(wire) == []
+
+
+def _calc(x: int, signal: str = "TriggerZeroToOne") -> str:
+    return (
+        f'<widget class="caCalc" name="restart">{_geom(x, 10, 60, 20)}{_str("variable", "restart")}'
+        f"{_str('calc', 'A>3')}{_str('channel', 'SR:a')}{_enum('eventSignal', f'caCalc::{signal}')}</widget>"
+    )
+
+
+def _outside(inner: str = "") -> str:
+    place = _geom(900, 30, 70, 20)
+    if inner:
+        return f'<widget class="caFrame" name="parked">{_geom(900, 0, 200, 100)}{inner}</widget>'
+    return f'<widget class="wmSignalPropagator" name="wmsignalpropagator">{place}</widget>'
+
+
+@pytest.mark.parametrize("slot", ["reloadwindow", "showfullscreen"])
+@pytest.mark.parametrize("place", ["inside", "outside", "in a frame outside"])
+def test_a_window_command_a_calc_starts_warns_wherever_the_propagator_lies(tmp_path, slot, place):
+    """The viewer takes a window command from a button only, so this one is lost. Screens often park the calc and
+    the propagator outside the window, where they are not drawn and caQtDM still runs them."""
+    propagator = {"inside": _propagator(), "outside": _outside(), "in a frame outside": _outside(_propagator())}[place]
+    connection = _connection("restart", "emitSignal(int)", "wmsignalpropagator", f"{slot}()")
+    wire = _convert(tmp_path, _calc(10 if place == "inside" else 900) + propagator, connection)
+    expected = f"wmsignalpropagator: receives the connection restart.emitSignal(int) -> {slot}(), which is not carried"
+    found = [w for node in [wire["root"], *_nodes(wire)] for w in node.get("warnings", [])]
+    assert len([w for w in found if expected in str(w)]) == 1
+    assert "reload_display" not in str(wire) and "maximize_display" not in str(wire)

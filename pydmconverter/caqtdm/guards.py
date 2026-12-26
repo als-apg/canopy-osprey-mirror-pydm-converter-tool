@@ -327,12 +327,12 @@ def _receivers(ctx: Context, widgets: list[CaWidget]) -> set[int]:
             # A wmSignalPropagator connection is carried onto its button, or warned with its reason, by
             # widgets/window.py.
             if node is not None and widget.cls != "caCalc" and not _handled(connection, ctx):
-                _warn(
-                    node,
-                    CONNECTION_WARNING.format(
-                        widget=widget.name, sender=connection.sender, signal=connection.signal, slot=connection.slot
-                    ),
+                message = CONNECTION_WARNING.format(
+                    widget=widget.name, sender=connection.sender, signal=connection.signal, slot=connection.slot
                 )
+                _warn(node, message)
+                if widget.cls == "wmSignalPropagator":
+                    ctx.lost_commands.setdefault(id(node), []).append(message)
                 # caQtDM shows the value the sender emits (a caCalc's result, typically); here the
                 # widget shows only its own channel, so say where the operator sees it.
                 if _slot_name(connection.slot) in VALUE_SLOTS:

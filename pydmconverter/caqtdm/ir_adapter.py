@@ -274,6 +274,9 @@ class Context:
     # a widget found in either and checks every address in both.
     multi_writers: dict[int, list[str]] = field(default_factory=dict)
     uncarried_hide: set[int] = field(default_factory=set)
+    # id(SourceNode) of a wmSignalPropagator -> its warnings about window commands that are not carried;
+    # :func:`_clip` keeps them when the propagator lies outside the window.
+    lost_commands: dict[int, list[str]] = field(default_factory=dict)
     # id(CaWidget) of a widget whose hide rule is carried for display only (it reads such a channel).
     display_only_hide: set[int] = field(default_factory=set)
     # Strings the frame-macro pre-pass left with a macro the enclosing caFrame does not define:
@@ -433,7 +436,7 @@ def _screen_to_ir(
     canvas = (0, 0, root.geometry[2], root.geometry[3]) if root.geometry else None
     widget_labels = {id(widget): widget.label for widget in _walk(root)}
     labels = {id(node): widget_labels[key] for key, node in ctx.nodes.items() if key in widget_labels}
-    _clip(top_level, canvas, warnings, labels)
+    _clip(top_level, canvas, warnings, labels, ctx.lost_commands)
     shell_only = _shell_only_macros(top_level)
     # caQtDM leaves a macro it has no value for as written: every name defaults to itself;
     # a hosted built-in or a derived regex macro takes the default its text gave it.
@@ -1370,11 +1373,13 @@ def _clip(
     clip: tuple | None,
     parent_warnings: list[str],
     labels: dict[int, str],
+    lost_commands: dict[int, list[str]],
     scrolled: bool = False,
 ) -> None:
     """Qt clips a widget to its parent (and the window): drop a node lying wholly outside its
     clipping rect, with a warning on its parent (the screen at the top level), and warn on one
-    that overhangs it. Absolute geometry; a zero-size node clips nothing and is kept.
+    that overhangs it. A dropped node's ``lost_commands`` go to that parent too: caQtDM runs a
+    ``wmSignalPropagator`` it does not show. Absolute geometry; a zero-size node clips nothing and is kept.
 
     A ``QScrollArea``'s content widget is not clipped to the scroll area: the
     viewport scrolls over it (QScrollArea::setWidget, qscrollarea.cpp), so ``scrolled`` keeps
@@ -1387,21 +1392,29 @@ def _clip(
         scroll_area = node.qt_class == "QScrollArea" or node.registry_id == "scroll-area"
         if width <= 0 or height <= 0 or clip is None:
             kept.append(node)
-            _clip(node.children, None if scrolled else clip, node.warnings, labels, scroll_area)
+            _clip(node.children, None if scrolled else clip, node.warnings, labels, lost_commands, scroll_area)
             continue
         if scrolled:
             kept.append(node)
-            _clip(node.children, (x, y, width, height), node.warnings, labels, scroll_area)
+            _clip(node.children, (x, y, width, height), node.warnings, labels, lost_commands, scroll_area)
             continue
         inside = _intersect((x, y, width, height), clip)
         if inside is None:
             parent_warnings.append(CLIPPED_WARNING.format(name=label))
+            parent_warnings.extend(_dropped_commands(node, lost_commands))
             continue
         if inside != (x, y, width, height):
             node.warnings.append(OVERHANG_WARNING.format(name=label))
         kept.append(node)
-        _clip(node.children, inside, node.warnings, labels, scroll_area)
+        _clip(node.children, inside, node.warnings, labels, lost_commands, scroll_area)
     nodes[:] = kept
+
+
+def _dropped_commands(node: SourceNode, lost_commands: dict[int, list[str]]) -> list[str]:
+    found = list(lost_commands.get(id(node), []))
+    for child in node.children:
+        found += _dropped_commands(child, lost_commands)
+    return found
 
 
 def _absolute(nodes: list[SourceNode], origin_x: float, origin_y: float) -> None:
