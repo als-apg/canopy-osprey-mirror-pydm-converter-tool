@@ -339,8 +339,7 @@ the viewer have (`abs`, `acos`, `asin`, `atan`, `ceil`, `cos`, `exp`, `floor`, `
   with empty operands** (`parserEDM` `graphics.ui` `caGraphics_2`, `keep.ui` `caGraphics_11`): not
   carried ([ND-37]).
 
-- **Forms EPICS and the shared grammar read differently**: `%` (modulo), `&&` mixed with `||` in one
-  group, chained comparisons, a sign on a power and a power of a power; **`>?`, `<?` and `:=`**; and
+- **Forms EPICS and the shared grammar read differently**: `%` (modulo), chained comparisons, a sign on a power and a power of a power; **`>?`, `<?` and `:=`**; and
   **the operands `E` to `L`**, except `J` (channel A's severity) in a visibility calc: not carried
   ([ND-37]).
 
@@ -385,7 +384,7 @@ A writer is made read-only when:
 - a parent's hide condition is not carried, so the writer would stay usable where caQtDM hides
   it (a `caFrame` in `Background` mode hides nothing, so it does not count) ([ND-69]);
 - a parent's hide condition is carried for display only: it reads a `caCalc` with an `eventSignal`
-  that is not carried. The parent hides as in caQtDM, and the writers in it stay read-only. A
+  that is not carried, or rests on a calc that mixes `&&` with `||` without parentheses. The parent hides as in caQtDM, and the writers in it stay read-only. A
   `caInclude` there is shown and hidden the same way, with its writers read-only ([ND-69]);
 - it, or a parent, receives a signal/slot connection to a slot that can hide or disable it:
   `hideObject`, `hide`, `close`, `setHidden`, `setVisible`, `setEnabled` or `setDisabled`. Any
@@ -396,7 +395,8 @@ A writer is made read-only when:
   switch](#page-switches) drives (by design: the converted stack shows only its current page and
   draws no tab bar, so nobody can see a writer on another one). The current page is `currentIndex`,
   or the page a `caCalc` selects once at open. In a stack that a page switch drives, caQtDM can show
-  the other pages too, so their writers stay writable;
+  the other pages too, so their writers stay writable, unless the switch rests on a calc that mixes
+  `&&` with `||` without parentheses;
 - it writes a computed soft channel ([ND-60]);
 - it writes a channel of a caQtDM plugin CANOPY has no counterpart for ([ND-73]), or an
   `environment://` channel (by design: caQtDM writes nothing to it either);

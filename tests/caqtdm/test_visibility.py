@@ -280,6 +280,14 @@ def test_soft_operand_with_an_event_signal_is_carried(converted, signal):
     assert ctx.uncarried_hide == set()
 
 
+def test_calc_mixing_and_with_or_is_a_rule(converted):
+    props = _str("channel", "SR:a") + _str("channelB", "SR:b") + _str("visibilityCalc", "A=1||B=1&&A#2")
+    wire, ctx = converted(_widget("caLabel", "Calc", props + _str("text", "x"), name="w"))
+    (rule,) = _visible_rules(_node(wire, "w"))
+    assert _pv_names(rule) == ["SR:a", "SR:b"]
+    assert _warnings(_node(wire, "w")) == [] and ctx.uncarried_hide == set()
+
+
 # --------------------------------------------------------------------------
 # %/regex/ and bitwise calcs (caQtDM_Lib.cpp:4993-5070; EPICS postfix.c precedence)
 # --------------------------------------------------------------------------

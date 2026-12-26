@@ -44,11 +44,11 @@ mutexKnobData.cpp:208-213):
   receiving a ``<connection>`` that is not carried become a local channel.
 - An ``eventSignal`` other than Never does not touch the value: caQtDM stores the value first and then
   only emits a Qt signal (cacalc.cpp:69-125). Its readers are carried. :data:`EVENT_SIGNAL_WARNING` says
-  that the signal is lost, only when an ``emitSignal`` or ``reduced_emitSignal`` connection listens to it and the orchestrator's
-  page-switch step does not carry every one of them as a ``pageChannel`` (``ctx.signal_carried``). The
-  channel of a caCalc whose signal no step carries is in ``ctx.soft_display_only``: :mod:`guards` does
-  not let it unlock a writer. :func:`page_source` gives the page-switch step the caCalc's channel, its
-  ``eventSignal`` and its ``initialValue``.
+  that the signal is lost, only when an ``emitSignal`` or ``reduced_emitSignal`` connection listens to it
+  and the orchestrator's page-switch step does not carry it as a ``pageChannel`` (``ctx.signal_carried``).
+  :func:`page_source` gives that step the caCalc's channel, its ``eventSignal`` and its ``initialValue``.
+- The channel of a caCalc whose signal no step carries, or whose calc mixes ``&&`` with ``||`` in one
+  group, is in ``ctx.soft_display_only``: :mod:`guards` does not let it unlock a writer.
 
 the soft variable and an operand lose any ``.{...}`` JSON group before they are matched, as
 caQtDM names the channel without it (``mycalc.{"caqtdm_monitor":...}`` reads itself); a vector
@@ -86,7 +86,7 @@ from typing import TYPE_CHECKING, Any
 from urllib.parse import quote
 
 from pydmconverter.caqtdm import passes, reasons
-from pydmconverter.caqtdm.calc import translate_calc, untranslatable_reason
+from pydmconverter.caqtdm.calc import mixes_and_or, translate_calc, untranslatable_reason
 from pydmconverter.caqtdm.channels import (
     CHANNEL_FILTER_WARNING,
     MONITOR_KEY,
@@ -262,6 +262,8 @@ class _Soft:
     uncarried: bool = False
     # Its eventSignal is not carried: no page-switch step carries every emitSignal connection of it.
     signal_uncarried: bool = False
+    # Its calc, or one it reads, mixes && with || in one group: carried, but it unlocks no writer.
+    mixed: bool = False
     # (the local-channel warning, why) when a caCalc with operands has its value not carried.
     not_computed: tuple[str, str] | None = None
     # A vector caCalc's member channels, one per ``channels`` entry (None for an empty entry).
@@ -410,7 +412,7 @@ def collect(screen: CaScreen, ctx: Context) -> None:
         decision = _DECISIONS[widget]
         if decision.uncarried:
             ctx.soft_uncarried.add(ctx.soft[key])
-        elif decision.signal_uncarried:
+        elif decision.signal_uncarried or decision.mixed:
             ctx.soft_display_only.add(ctx.soft[key])
     return None
 
@@ -435,6 +437,13 @@ def page_source(widget: CaWidget) -> tuple[str, str | None, float, str | None] |
     signal = _text(widget, "eventSignal").split("::")[-1] or None
     why = decision.not_computed[1] if decision.not_computed is not None else None
     return address, signal, float(_initial_value(widget)), why
+
+
+def unlocks_no_writer(widget: CaWidget) -> bool:
+    """Whether a ``caCalc`` rests on a calc that mixes ``&&`` with ``||``: a page it selects shows, and a
+    writer on it stays as read-only as if nothing selected it."""
+    decision = _DECISIONS.get(widget)
+    return decision is not None and decision.mixed
 
 
 class _Resolver:
@@ -541,6 +550,7 @@ class _Resolver:
         if expression is None:
             why = f"its calc {calc!r} cannot be carried: {untranslatable_reason(calc, formula=True)}"
             return self._uncarried(decision, UNCARRIED_CALC_WARNING.format(widget=label, calc=calc, key=key), why)
+        decision.mixed = mixes_and_or(calc)
         used = sorted({int(index) for index in _PLACEHOLDER_RE.findall(expression)})
         for index in used:
             if not operands[index]:
@@ -569,6 +579,8 @@ class _Resolver:
                     f"not converted ({upstream.not_computed[1]})"
                 )
                 return self._uncarried(decision, message, why)
+            if source is not None and _DECISIONS[source].mixed:
+                decision.mixed = True
         return _compose(expression, parts)
 
     def _follow(

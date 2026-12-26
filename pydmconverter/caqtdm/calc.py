@@ -38,9 +38,11 @@ The bitwise ``&`` and ``|`` have the priority of ``&&`` and ``||`` in EPICS calc
 every ``&``/``|`` operand is a comparison or a logical result is carried as if it were written with
 ``&&``/``||``; any other operand (a number, a channel value) is not carried.
 
-Where EPICS and Python group or evaluate the same text differently the calc is not carried:
-``&&`` mixed with ``||`` in one group (EPICS gives them one priority), chained comparisons
-(EPICS compares left to right), a sign applied to a power or a power of a power (EPICS binds
+``&&`` binds tighter than ``||`` in both languages, so a calc that mixes them without parentheses is
+carried with the same grouping.
+
+Where EPICS and Python group or evaluate the same text differently the calc is not carried: chained
+comparisons (EPICS compares left to right), a sign applied to a power or a power of a power (EPICS binds
 unary minus tighter than ``^`` and groups ``^`` from the left), and ``%`` (EPICS truncates both
 operands to integers). Division by zero is not modelled (EPICS yields inf/NaN).
 
@@ -158,8 +160,6 @@ def translate_calc(calc: str, *, formula: bool = False, regex: bool = False) -> 
     bitwise = _BITWISE_RE.search(text) is not None
     if bitwise:
         text = _BITWISE_RE.sub(lambda match: match.group(0) * 2, text)
-    if _mixes_and_or(text):
-        return None
 
     python = to_formula_expression(reformat_calc_expression(text))
     python = _map_operands(python, formula)
@@ -208,7 +208,7 @@ def untranslatable_reason(calc: str, *, formula: bool = False) -> str:
     """Why :func:`translate_calc` returns ``None`` for ``calc``, as a clause for a warning.
 
     It retraces the steps of :func:`translate_calc` and names the first that refuses the calc: the
-    length limit, a special form, a token with no counterpart, ``&&`` mixed with ``||``, a function
+    length limit, a special form, a token with no counterpart, a function
     or operand that is not carried, or a grouping Python reads differently. Call it only for a calc
     :func:`translate_calc` refuses.
     """
@@ -228,8 +228,6 @@ def untranslatable_reason(calc: str, *, formula: bool = False) -> str:
     for token, reason in _TEXT_REASONS.items():
         if token in text:
             return reason
-    if _mixes_and_or(text):
-        return "it mixes && and || in one group, which EPICS and Python group differently"
     names: list[str] = []
     for match in _NAME_RE.finditer(text):
         name = match.group(0)
@@ -281,12 +279,13 @@ def _map_operands(python: str, formula: bool) -> str | None:
     return None if uncarried else mapped
 
 
-def _mixes_and_or(text: str) -> bool:
-    """Whether ``&&`` and ``||`` meet in one group, where EPICS and Python group them differently.
+def mixes_and_or(calc: str) -> bool:
+    """Whether ``&&`` and ``||`` (or the bitwise ``&`` and ``|`` carried as them) meet in one group.
 
-    A group is a parenthesis level between ``?``/``:``/``,`` separators: the conditional has the
-    lowest priority in both languages, and arguments are separate expressions.
+    A group is a parenthesis level between ``?``/``:``/``,`` separators. Such a calc is carried;
+    :mod:`guards` does not let a rule that rests on one unlock a writer.
     """
+    text = _BITWISE_RE.sub(lambda match: match.group(0) * 2, calc)
     seen: list[set[str]] = [set()]
     i = 0
     while i < len(text):

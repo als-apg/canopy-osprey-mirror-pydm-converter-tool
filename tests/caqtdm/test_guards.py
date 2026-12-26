@@ -384,6 +384,28 @@ def test_every_writing_class_behind_a_display_only_hide_is_read_only(tmp_path, c
     assert any("its hide condition is carried for display only" in w for w in _warnings(frame))
 
 
+MIXED = "A=1||A=2&&A#3"
+
+
+def test_writer_behind_a_mixed_and_or_hide_is_read_only(tmp_path):
+    """The rule is carried, whether the frame's own calc mixes && with ||, a caCalc it reads does, or a caCalc
+    that one reads does; the writer stays read-only in each."""
+    chain = _soft("first", MIXED, name="one") + _soft("flag", "A", channel="first", name="two")
+    for body in (
+        _frame(_entry(), _calc_frame(MIXED)),
+        _soft("flag", MIXED) + _frame(_entry(), _soft_frame("flag")),
+        chain + _frame(_entry(), _soft_frame("flag")),
+    ):
+        frame = _top(_convert(tmp_path, body))
+        assert [rule["targetProperty"] for rule in frame["rules"]] == ["visible"]
+        _assert_read_only(frame["children"][0], frame, "entry")
+
+
+def test_disable_channel_on_a_mixed_and_or_calc_is_read_only(tmp_path):
+    button = _top(_convert(tmp_path, _soft("busy", MIXED) + _button(extra=_str("disableChannel", "busy"))))
+    _assert_read_only(button)
+
+
 def test_include_behind_a_display_only_hide_is_shown_with_its_writers_disabled(tmp_path):
     body = _signal(_soft("flag", CARRIED))
     inside = _top(_convert(tmp_path, body + _frame(_include(), _soft_frame("flag"))))["children"][0]

@@ -864,6 +864,10 @@ def _emit_pages(ctx: Context) -> None:
                 # (caqtdm_lib.cpp:1439, 1623-1626), and onFirstChange emits that value once and never
                 # another (cacalc.cpp:83-89): the initialValue page is the only one caQtDM shows.
                 ctx.first_pages[id(target)] = int(initial)
+            elif softpv.unlocks_no_writer(sender):
+                # The stack page guard stays, with the page the calc opens on as the current one.
+                if trigger == "change" and 0 <= int(initial) < len(target.children):
+                    ctx.first_pages[id(target)] = int(initial)
             else:
                 ctx.switched.add(id(target))
             continue

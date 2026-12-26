@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import math
 
+import ast
+
 import pytest
 
 from pydmconverter.bob.gates import CALC_FUNCTIONS, PYEXPR_FUNCTIONS, expression_allowed
@@ -133,7 +135,6 @@ def test_unsupported_calcs_are_not_carried(calc: str) -> None:
 @pytest.mark.parametrize(
     "calc",
     [
-        "A||B&&C",  # EPICS && and || share a priority; Python binds and tighter
         "A<B<C",  # EPICS compares left to right; Python chains
         "A=B#C",
         "-A^2",  # EPICS unary minus binds tighter than ^
@@ -143,6 +144,41 @@ def test_unsupported_calcs_are_not_carried(calc: str) -> None:
 def test_precedence_differences_are_not_carried(calc: str) -> None:
     """Where EPICS and Python group operators differently, the calc is not carried."""
     assert translate_calc(calc) is None
+
+
+@pytest.mark.parametrize(
+    ("calc", "expected"),
+    [
+        ("A||B&&C", "{0} or ({1} and {2})"),
+        ("A&&B||C", "({0} and {1}) or {2}"),
+        ("A=1&&B#4||C=1&&D#4", "({0} == 1 and {1} != 4) or ({2} == 1 and {3} != 4)"),
+        ("A=1&B=2|C=3", "({0} == 1 and {1} == 2) or {2} == 3"),
+    ],
+)
+def test_and_binds_tighter_than_or(calc: str, expected: str) -> None:
+    """EPICS gives && priority 2 and || priority 1 (postfix.c), the grouping Python uses."""
+    result = translate_calc(calc)
+    assert result is not None
+    assert ast.dump(ast.parse(result.format(*"abcd"))) == ast.dump(ast.parse(expected.format(*"abcd")))
+
+
+#: Values EPICS base's own postfix() and calcPerform() give, for A, B, C, D = 0/1 counted in binary (A highest).
+#: Made by calling both through ctypes in the libCom that the pyepics wheel ships; not a test dependency.
+_EPICS_TRUTH = {
+    "A||B&&C": "0000001111111111",
+    "A&&B||C": "0011001100111111",
+    "A||B&&C||D": "0101011111111111",
+    "A&&B||C&&D": "0001000100011111",
+    "!A&&B||C": "0011111100110011",
+}
+
+
+@pytest.mark.parametrize(("calc", "truth"), _EPICS_TRUTH.items())
+def test_mixed_logic_gives_the_values_epics_gives(calc: str, truth: str) -> None:
+    result = translate_calc(calc, formula=True)
+    assert result is not None
+    values = [eval(result.format(*(n >> bit & 1 for bit in (3, 2, 1, 0)))) for n in range(16)]
+    assert "".join(str(value) for value in values) == truth
 
 
 @pytest.mark.parametrize(
@@ -185,7 +221,6 @@ def test_formula_values_are_numeric(calc: str, expected: str) -> None:
         ("SINH(A*3.1416/180)", "the function SINH has no counterpart in the formula language"),
         ("G+1", "operand G (channel A's element count) has no counterpart in the formula language"),
         ("A%2", "'%' (EPICS truncates both operands to integers) has no counterpart"),
-        ("A&&B||C", "it mixes && and || in one group"),
         ("A>B>C", "EPICS calc groups it differently from Python"),
         ("%QRect", "the special form %QRect sets geometry"),
         ("%/^ON$/", "needs a regex function the Formula Engine does not have"),

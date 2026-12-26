@@ -545,3 +545,19 @@ def test_sender_with_an_uncarried_soft_disable_channel_is_disabled_with_a_warnin
     assert button["props"]["enabled"] is False
     assert any("disableChannel" in w for w in _warnings(button))
     assert "writesBlockedReason" not in button["props"]
+
+
+@pytest.mark.parametrize("signal", ["onAnyChange", "TriggerZeroToOne"])
+def test_stack_a_mixed_and_or_calc_switches_keeps_its_other_pages_guarded(tmp_path, monkeypatch, signal):
+    """The page switch is carried; a writer on a page that is not shown at open stays read-only."""
+    entry = f'<widget class="caTextEntry" name="entry">{_geom(5, 5, 80, 20)}{_str("channel", "SR:set")}</widget>'
+    stack = (
+        f'<widget class="QStackedWidget" name="tabs">{_geom(0, 0, 200, 100)}'
+        f'<widget class="QWidget" name="p0"/><widget class="QWidget" name="p1">{entry}</widget></widget>'
+    )
+    for calc, writable in (("A=1", True), ("A=1||A=2&&A#3", False)):
+        body = _calc(variable="tab", signal=signal, calc=calc, channel="SR:a") + stack
+        wire, _ = _convert(tmp_path, body, _emit(), monkeypatch)
+        assert "pageChannel" in _tabs_node(wire)["props"]
+        (node,) = _named(wire, "pv-text-input")
+        assert (node["props"].get("enabled") is not False) is writable
