@@ -14,6 +14,7 @@ from pydmconverter.ir.emit import to_wire_dict
 from pydmconverter.ir.formula import (
     CALC_INITIAL_VALUE_KEY,
     CALC_NAME_KEY,
+    CALC_PERIOD_KEY,
     calc_url_keys,
     parse_calc,
     parse_calc_url,
@@ -207,7 +208,16 @@ def test_a_hint_without_a_name_behaves_as_before():
 
 
 def test_reserved_key_names():
-    assert (CALC_INITIAL_VALUE_KEY, CALC_NAME_KEY) == ("initialValue", "name")
+    assert (CALC_INITIAL_VALUE_KEY, CALC_NAME_KEY, CALC_PERIOD_KEY) == ("~initialValue", "name", "~periodMs")
+
+
+@pytest.mark.parametrize("variable", ["initialValue", "periodMs"])
+def test_a_pydm_variable_named_like_a_formula_field_is_an_input(variable):
+    """PyDM reserves only ``expr``, ``update`` and ``name``: a calc may call its variable either of these."""
+    parsed = parse_calc(f"calc://c?{variable}=ca://X&expr={variable}*2")
+    assert (parsed.expression, parsed.bindings) == (f"{variable}*2", {variable: "X"})
+    assert (parsed.initial_value, parsed.period_ms) == (None, None)
+    assert parse_calc_url(f"calc://c?{variable}=5&A=ca://X&expr=A*{variable}") == ("A*5", {"A": "X"})
 
 
 @pytest.mark.parametrize("initial", [0, 5, -1.5, "idle"])

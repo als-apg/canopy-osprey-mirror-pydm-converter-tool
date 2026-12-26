@@ -26,11 +26,12 @@ _CHANNEL_PREFIXES = ("channel://", "ca://", "pva://")
 
 #: Reserved ``calc://`` query keys, never a binding variable: the formula channel's value
 #: until its first answer (JSON, so a number and a string stay apart) and a hint for the
-#: formula's name (see :func:`pydmconverter.ir.ids.formula_name_from_hint`).
-CALC_INITIAL_VALUE_KEY = "initialValue"
+#: formula's name (see :func:`pydmconverter.ir.ids.formula_name_from_hint`). PyDM reserves
+#: ``name`` too; the ``~`` of the other keys keeps them apart from every variable a PyDM calc can use.
+CALC_INITIAL_VALUE_KEY = "~initialValue"
 CALC_NAME_KEY = "name"
 #: The formula's re-evaluation period in ms (a self-reading formula's ``periodMs``).
-CALC_PERIOD_KEY = "periodMs"
+CALC_PERIOD_KEY = "~periodMs"
 _RESERVED_KEYS = frozenset({CALC_INITIAL_VALUE_KEY, CALC_NAME_KEY, CALC_PERIOD_KEY})
 
 
