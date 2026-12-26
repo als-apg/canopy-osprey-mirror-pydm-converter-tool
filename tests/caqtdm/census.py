@@ -108,7 +108,10 @@ CENSUS: dict[str, tuple[str, str]] = {
     "colors.PALETTE_WARNING": (WANT, "a palette role the target has no prop for"),
     # guards.py
     "guards.READ_ONLY_WARNING": (BY_DESIGN, "the frame of a read-only writer; classified by the reason it names"),
-    "guards.READ_ONLY_WARNING (hide condition)": ("ND-69", "it, or a parent, has a hide condition not carried"),
+    "guards.READ_ONLY_WARNING (hide condition)": (
+        "ND-69",
+        "it, or a parent, has a hide condition not carried, or carried for display only",
+    ),
     "guards.READ_ONLY_WARNING (connection)": ("ND-69", "it, or a parent, receives a hiding connection (ND-33)"),
     "guards.READ_ONLY_WARNING (overlay)": ("ND-69", "a widget caQtDM keeps on top covers it (ND-33, ND-37)"),
     "guards.READ_ONLY_WARNING (stack page)": (
@@ -142,7 +145,10 @@ CENSUS: dict[str, tuple[str, str]] = {
         ),
     ),
     "guards.READ_ONLY_WARNING (enabled false)": (BY_DESIGN, "its Qt `enabled`, or a parent's, is false"),
-    "guards.READ_ONLY_WARNING (soft disableChannel)": ("ND-84", "its `disableChannel` is a soft channel not carried"),
+    "guards.READ_ONLY_WARNING (soft disableChannel)": (
+        "ND-84",
+        "its `disableChannel` is a soft channel not carried, or carried for display only",
+    ),
     "guards.INCLUDE_HIDDEN_WARNING": (BY_DESIGN, "the frame of a hidden include; classified by its reason"),
     "guards.CONNECTION_WARNING": ("ND-33", "a Qt connection not carried"),
     "guards.CONTAINER_READ_ONLY_WARNING": (BY_DESIGN, "the frame of a parent's guard; classified by its reason"),
@@ -228,7 +234,7 @@ CENSUS: dict[str, tuple[str, str]] = {
         "a reader other than a soft caWaveTable or a caCartesianPlot curve of a vector caCalc",
     ),
     "softpv.VECTOR_READER_LABEL": ("ND-76", "the hover of that reader"),
-    "softpv.EVENT_SIGNAL_WARNING": ("ND-33", "a caCalc's eventSignal is a Qt connection not carried"),
+    "softpv.EVENT_SIGNAL_WARNING": ("ND-33", "an emitSignal connection of a caCalc is not carried"),
     "softpv.CYCLE_WARNING": ("ND-37", "a calc reading its own result through another caCalc is a calc form kept out"),
     "softpv.CONNECTION_WARNING": ("ND-33", "a connection to a caCalc not carried"),
     "softpv.UPSTREAM_WARNING": ("ND-37", "a calc reading a caCalc that is not converted"),
@@ -533,7 +539,9 @@ def styles_only_others(rules: str, cls: str) -> bool:
 INLINE_REASONS: dict[str, re.Pattern[str]] = {
     key: re.compile(regex, re.DOTALL)
     for key, regex in {
-        "guards.READ_ONLY_WARNING (hide condition)": r"(?:its|it sits in .+, whose) hide condition is not carried",
+        "guards.READ_ONLY_WARNING (hide condition)": (
+            r"(?:its|it sits in .+, whose) hide condition is (?:not carried|carried for display only)"
+        ),
         "guards.READ_ONLY_WARNING (connection)": r"(?:it|it sits in .+, which) receives a connection",
         "guards.READ_ONLY_WARNING (overlay)": r"it lies under .+, which caQtDM keeps on top .+",
         "guards.READ_ONLY_WARNING (stack page)": (
@@ -552,7 +560,7 @@ INLINE_REASONS: dict[str, re.Pattern[str]] = {
         "guards.READ_ONLY_WARNING (non-EPICS plugin)": r"it writes .+, a channel with the prefix '[^']+', which CANOPY does not serve",
         "guards.READ_ONLY_WARNING (enabled false)": r"(?:its|it sits in .+, whose) Qt enabled property is false",
         "guards.READ_ONLY_WARNING (soft disableChannel)": (
-            r"its disableChannel .+ is a soft channel that is not carried"
+            r"its disableChannel .+ is (?:a soft channel that is not carried|carried for display only)"
         ),
     }.items()
 }

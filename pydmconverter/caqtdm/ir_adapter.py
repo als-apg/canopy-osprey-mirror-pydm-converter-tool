@@ -264,6 +264,8 @@ class Context:
     frame_macros: dict[int, dict[str, str]] = field(default_factory=dict)
     soft_computed: set[str] = field(default_factory=set)
     soft_uncarried: set[str] = field(default_factory=set)
+    # Soft channels shown with their value but not trusted to unlock a writer (:mod:`guards`).
+    soft_display_only: set[str] = field(default_factory=set)
     nodes: dict[int, SourceNode] = field(default_factory=dict)
     parent: dict[int, CaWidget] = field(default_factory=dict)
     writers: dict[int, str | None] = field(default_factory=dict)
@@ -272,6 +274,8 @@ class Context:
     # a widget found in either and checks every address in both.
     multi_writers: dict[int, list[str]] = field(default_factory=dict)
     uncarried_hide: set[int] = field(default_factory=set)
+    # id(CaWidget) of a widget whose hide rule is carried for display only (it reads such a channel).
+    display_only_hide: set[int] = field(default_factory=set)
     # Strings the frame-macro pre-pass left with a macro the enclosing caFrame does not define:
     # :meth:`channel` keeps them as written, so the macro never becomes a screen macro.
     frame_unresolved: set[str] = field(default_factory=set)

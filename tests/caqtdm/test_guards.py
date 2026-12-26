@@ -362,6 +362,53 @@ def test_disable_channel_on_uncarried_soft_channel_is_read_only(tmp_path):
     assert any("disableChannel" in w for w in _warnings(button))
 
 
+# --- rules carried for display only -----------------------------------------------------------------
+
+
+def _signal(calc: str) -> str:
+    return calc.replace("</widget>", _enum("eventSignal", "caCalc::onAnyChange") + "</widget>")
+
+
+def _soft_frame(variable: str) -> str:
+    return _enum("visibility", "caFrame::IfNotZero") + _str("channel", variable)
+
+
+@pytest.mark.parametrize("cls", sorted(WRITING_CLASSES))
+def test_every_writing_class_behind_a_display_only_hide_is_read_only(tmp_path, cls):
+    """The frame hides on a caCalc with an eventSignal: its rule is carried and does not unlock a writer."""
+    wire = _convert(tmp_path, _signal(_soft("flag", CARRIED)) + _frame(_writer(cls), _soft_frame("flag")))
+    frame = _top(wire)
+    assert [rule["targetProperty"] for rule in frame["rules"]] == ["visible"]
+    (node,) = frame["children"]
+    _assert_read_only(node, frame, "w")
+    assert any("its hide condition is carried for display only" in w for w in _warnings(frame))
+
+
+def test_include_behind_a_display_only_hide_is_shown_with_its_writers_disabled(tmp_path):
+    body = _signal(_soft("flag", CARRIED))
+    inside = _top(_convert(tmp_path, body + _frame(_include(), _soft_frame("flag"))))["children"][0]
+    own = _top(_convert(tmp_path, body + _include(extra=_soft_frame("flag").replace("caFrame", "caInclude"))))
+    for include in (inside, own):
+        assert include["props"]["enabled"] is False
+        assert include["props"].get("visible") is not False
+    assert [rule["targetProperty"] for rule in own["rules"]] == ["visible"]
+
+
+def test_disable_channel_carried_for_display_only_is_read_only(tmp_path):
+    body = _signal(_soft("busy", CARRIED)) + _button(extra=_str("disableChannel", "busy"))
+    button = _top(_convert(tmp_path, body))
+    _assert_read_only(button)
+    assert any("is carried for display only" in w for w in _warnings(button))
+
+
+def test_writer_under_an_overlay_with_a_display_only_hide_condition_is_read_only(tmp_path):
+    hide = _enum("visibility", "caGraphics::IfNotZero") + _str("channel", "flag")
+    body = _signal(_soft("flag", CARRIED)) + _page(_covered_entry() + _overlay(props=hide), [])
+    entry = _entry_node(_convert(tmp_path, body))
+    _assert_read_only(entry)
+    assert "until its hide condition, which is carried for display only, hides it" in entry["props"]["hoverLabel"]
+
+
 def test_disabled_ancestor_makes_writer_read_only(tmp_path):
     wire = _convert(tmp_path, _frame(_entry(), _bool("enabled", False)))
     (entry,) = _top(wire)["children"]

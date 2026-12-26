@@ -267,6 +267,19 @@ def test_soft_operand_not_carried(converted):
     assert id(_widget_named(ctx, "w")) in ctx.uncarried_hide
 
 
+@pytest.mark.parametrize("signal", ["onAnyChange", "onFirstChange", "TriggerZeroToOne", "TriggerOneToZero"])
+def test_soft_operand_with_an_event_signal_is_carried(converted, signal):
+    """A lamp that blinks on a caCalc: eventSignal only emits a Qt signal after the value is stored
+    (cacalc.cpp:69-125), so the lamp's rule reads the same value with and without it."""
+    lamp = _widget("caLabel", "IfNotZero", _str("channel", "flag") + _str("text", "x"), name="w")
+    plain, _ = converted(_calc_widget("flag", "A>2") + lamp)
+    calc = _calc_widget("flag", "A>2").replace("</widget>", _enum("eventSignal", f"caCalc::{signal}") + "</widget>")
+    wire, ctx = converted(calc + lamp)
+    assert _visible_rules(_node(wire, "w")) == _visible_rules(_node(plain, "w")) != []
+    assert _warnings(_node(wire, "w")) == []
+    assert ctx.uncarried_hide == set()
+
+
 # --------------------------------------------------------------------------
 # %/regex/ and bitwise calcs (caQtDM_Lib.cpp:4993-5070; EPICS postfix.c precedence)
 # --------------------------------------------------------------------------

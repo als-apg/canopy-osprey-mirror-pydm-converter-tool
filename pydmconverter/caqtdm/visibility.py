@@ -25,6 +25,9 @@ a condition reading a soft channel that was itself not carried (``ctx.soft_uncar
 widget then stays visible, its node gets a warning, and it is entered in ``ctx.uncarried_hide``,
 which the guards step reads.
 
+Carried for display only: a condition reading a channel of ``ctx.soft_display_only``. The widget gets its
+rule and is entered in ``ctx.display_only_hide``, so the guards keep the writers it hides read-only.
+
 ``caFrame`` with ``visibilityMode=Background`` toggles only its background (autoFillBackground,
 lib:4796-4840); its children stay visible. The rule goes on the target's background colour when it
 has one, else the node warns. Such a frame is never entered in ``uncarried_hide``.
@@ -173,3 +176,5 @@ def _apply(widget: CaWidget, node: SourceNode, ctx: Context, expression: str, ad
         node.rules.append(RuleSpec(target, _RULE_NAME, pvs, [(expression, colour)], "transparent"))
         return
     node.rules.append(RuleSpec("visible", _RULE_NAME, pvs, [(expression, True)], False))
+    if not ctx.soft_display_only.isdisjoint(addresses):
+        ctx.display_only_hide.add(id(widget))

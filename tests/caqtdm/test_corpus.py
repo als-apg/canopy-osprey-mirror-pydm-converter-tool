@@ -1427,6 +1427,8 @@ _WRITE_GUARD_REASONS: tuple[str, ...] = (
     # A parent's hide condition not carried; a hiding or disabling connection to it or a parent.
     "it sits in {container}, whose hide condition is not carried",
     "its hide condition is not carried",
+    "it sits in {container}, whose hide condition is carried for display only",
+    "its hide condition is carried for display only",
     "it receives a connection",
     "it sits in {container}, which receives a connection",
     # A QStackedWidget page other than the current one.
@@ -1442,6 +1444,7 @@ _WRITE_GUARD_REASONS: tuple[str, ...] = (
     "it sits in {container}, whose Qt enabled property is false",
     # A caMessageButton whose disableChannel is a soft channel not carried.
     "its disableChannel {address} is a soft channel that is not carried",
+    "its disableChannel {address} is carried for display only",
     # An overlay caQtDM keeps on top.
     "it lies under {overlay}, which caQtDM keeps on top {why}",
     # The writers' own guards.
@@ -1852,7 +1855,7 @@ _STILL_EMITTED: dict[str, str] = {
     "softpv.CYCLE_WARNING": "a calc reading its own result needs a last value, which a formula channel has not",
     "softpv.DUPLICATE_WARNING": "a second caCalc of one name: caQtDM keeps the first, and so does the converter",
     "softpv.EMPTY_CALC_WARNING": "operand channels with no calc compute nothing",
-    "softpv.EVENT_SIGNAL_WARNING": "a caCalc's eventSignal is a Qt connection the converter does not carry",
+    "softpv.EVENT_SIGNAL_WARNING": "an emitSignal connection of a caCalc that is not carried",
     "softpv.MISSING_OPERAND_WARNING": "a calc reading an operand that is not set, which caQtDM reads as 0",
     "softpv.NOT_COMPUTED_LABEL": "the hover of a reader of a caCalc that is not converted",
     "softpv.NOT_COMPUTED_READER_WARNING": "a reader of a caCalc that is not converted",

@@ -332,7 +332,8 @@ def test_calc_with_an_uncarried_emit_signal_keeps_its_warning(tmp_path, monkeypa
     connections = _emit() + _connection("calc", "emitSignal(int)", "lbl", "setText(QString)")
     wire, ctx = _convert(tmp_path, _calc() + _container() + label, connections, monkeypatch)
     assert any(EVENT in w for w in _all_warnings(wire))
-    assert "loc://page" in ctx.soft_uncarried
+    assert "loc://page" not in ctx.soft_uncarried
+    assert "loc://page" in ctx.soft_display_only
     assert "pageChannel" in _tabs_node(wire)["props"]
 
 
