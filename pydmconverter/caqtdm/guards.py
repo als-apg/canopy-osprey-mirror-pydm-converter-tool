@@ -12,11 +12,8 @@ It makes a writer read-only when the converted screen could let it write where c
   lifted for a stack a carried ``selectsPage`` or ``pageChannel`` switches (``ctx.switched``), whose pages caQtDM
   reaches too, for writers and includes alike; it is kept for a stack nothing switches. A stack a first-change
   caCalc sets once at open (``ctx.first_pages``) keeps it, with that page as the current one: caQtDM shows no other.
-  An ancestor whose hide rule is carried for display only (``ctx.display_only_hide``) hides as in caQtDM, but
-  the rule does not unlock a writer: the writers under it stay read-only.
 - **Overlays**. A widget whose hiding caQtDM decides by something not carried (it
-  receives a hiding or disabling connection, or its hide condition is in ``ctx.uncarried_hide`` or
-  ``ctx.display_only_hide``) stays on
+  receives a hiding or disabling connection, or its hide condition is in ``ctx.uncarried_hide``) stays on
   top in caQtDM until then, and Qt gives a click to the topmost widget under the pointer (caQtDM itself
   makes covering widgets mouse-transparent only to find a context menu, ``caqtdm_lib.cpp:9286-9335``). A
   writer it covers whole, painted earlier, cannot be reached in caQtDM while it shows; the converted
@@ -32,8 +29,7 @@ It makes a writer read-only when the converted screen could let it write where c
 - **Enabled**. An ancestor whose Qt ``enabled`` is false disables its children, and
   so does the writer's own (``caTextEntry``: ancestors only, caQtDM re-enables the entry itself). The window counts
   as an ancestor. A ``caInclude`` is disabled the same way: the viewer hands ``enabled`` false down to its screen.
-  A ``caMessageButton`` whose ``disableChannel`` is a soft channel that was not carried, or is carried for
-  display only (``ctx.soft_display_only``), is read-only.
+  A ``caMessageButton`` whose ``disableChannel`` is a soft channel that was not carried is read-only.
 
 A writer with no channel (``ctx.writers`` holds no address) writes nothing, so this step never guards it; its
 lowerer may still make it read-only for a setting of its own (``enabled`` false, a value or step that is not
@@ -69,8 +65,7 @@ is a reload writer first: hidden content and an overlay make it read-only too, w
 
 A ``caInclude`` in the hidden situation (its own condition in ``uncarried_hide``, a connection
 receiver, or under either, or on a non-current stack page) or under an overlay is hidden with a warning instead:
-its writers live in another file and cannot be guarded from here. Where the hide rule is carried for
-display only the include is shown and hidden by it, with ``enabled`` false.
+its writers live in another file and cannot be guarded from here.
 
 A reason that comes from a container (an ancestor whose hide condition is not carried, that receives
 a connection, that is disabled, or a non-current stack page) warns once, on the container's node,
@@ -170,9 +165,6 @@ VALUE_CONNECTION_LABEL = (
 
 _EPICS_SCHEMES = frozenset({"ca", "pva", "loc"})
 
-#: Why a hide rule or a disable channel that is carried still leaves its writers read-only.
-_DISPLAY_ONLY = "carried for display only"
-
 
 # A reason: (the container it comes from, or None for the widget's own; its text for the widget;
 # its text for the container's warning).
@@ -246,9 +238,8 @@ def _group(grouped: _Grouped, container: CaWidget, reason: str) -> _Group:
 
 
 def _guard_include_enabled(widget: CaWidget, node: SourceNode, ctx: Context, grouped: _Grouped) -> None:
-    """Disable an include Qt disables, or one a display-only rule hides: the viewer hands ``enabled`` false
-    down to the included screen's writers."""
-    for container, reason, container_reason in _enabled_reasons(widget, node, ctx) + _display_only_reasons(widget, ctx):
+    """Disable an include Qt disables: the viewer hands ``enabled`` false down to the included screen's writers."""
+    for container, reason, container_reason in _enabled_reasons(widget, node, ctx):
         if container is not None and ctx.nodes.get(id(container)) is not None:
             _read_only(widget, node, None, reason)
             _group(grouped, container, container_reason)[1].append(widget.name or widget.cls)
@@ -400,20 +391,6 @@ def _hidden_reasons(widget: CaWidget, ctx: Context, receivers: set[int]) -> list
                     )
                 )
         child = ancestor
-    if widget.cls != "caInclude":  # an include is disabled for it, not hidden
-        reasons += _display_only_reasons(widget, ctx)
-    return reasons
-
-
-def _display_only_reasons(widget: CaWidget, ctx: Context) -> list[_Reason]:
-    reasons: list[_Reason] = []
-    if id(widget) in ctx.display_only_hide:
-        reasons.append((None, f"its hide condition is {_DISPLAY_ONLY}", ""))
-    for ancestor in _ancestors(widget, ctx):
-        if id(ancestor) in ctx.display_only_hide:
-            label = ancestor.name or ancestor.cls
-            own = f"its hide condition is {_DISPLAY_ONLY}"
-            reasons.append((ancestor, f"it sits in {label}, whose hide condition is {_DISPLAY_ONLY}", own))
     return reasons
 
 
@@ -485,8 +462,6 @@ def _enabled_reasons(widget: CaWidget, node: SourceNode, ctx: Context) -> list[_
             address = ctx.channel(text, [])
             if address in ctx.soft_uncarried:
                 reasons.append((None, f"its disableChannel {address} is a soft channel that is not carried", ""))
-            elif address in ctx.soft_display_only:
-                reasons.append((None, f"its disableChannel {address} is {_DISPLAY_ONLY}", ""))
     return reasons
 
 
@@ -516,8 +491,6 @@ def _overlays(widgets: list[CaWidget], ctx: Context, receivers: set[int]) -> dic
             found[id(widget)] = f"until its {'/'.join(slots)} signal, which is not carried, hides it"
         elif id(widget) in ctx.uncarried_hide and not _background(widget):
             found[id(widget)] = "until its hide condition, which is not carried, hides it"
-        elif id(widget) in ctx.display_only_hide:
-            found[id(widget)] = f"until its hide condition, which is {_DISPLAY_ONLY}, hides it"
     return found
 
 

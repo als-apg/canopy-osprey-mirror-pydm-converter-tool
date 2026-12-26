@@ -150,11 +150,12 @@ screen, and its warnings say where it differs from caQtDM.
   `showfullscreen`, and the propagator's relay of it to its own window; a converted channel widget's
   `valueChanged` into an operand-less `caCalc`'s `setValue` (see [Soft channels](#soft-channels));
   and the [page switches](#page-switches). Every other connection is not carried and warns, naming
-  sender, signal and slot. The warning is on its receiving widget, with three exceptions: a receiver
+  sender, signal and slot. The warning is on its receiving widget, with four exceptions: a receiver
   that is drawn as no widget (the window itself, as for `clicked()` into `MainWindow.close()`) warns
   on the sender, or on the screen when the sender is not drawn either; a page switch from one of the
-  senders listed there warns on the sender, and a `wmSignalPropagator`'s relay of its window
-  geometry, or of a command with no browser meaning, warns on that propagator.
+  senders listed there warns on the sender; a `wmSignalPropagator`'s relay of its window
+  geometry, or of a command with no browser meaning, warns on that propagator; and a window command
+  into a propagator outside the window, which is not drawn, warns on its parent.
 - **Image files** a screen shows (`caImage`, a `QLabel` pixmap) are copied beside the written
   `.screen.json`, at the same relative path, by `convert_file`, `convert_folder` and the CLI.
   An image missing beside the source, or one outside the screen's folder, warns on its widget
@@ -339,8 +340,8 @@ the viewer have (`abs`, `acos`, `asin`, `atan`, `ceil`, `cos`, `exp`, `floor`, `
   with empty operands** (`parserEDM` `graphics.ui` `caGraphics_2`, `keep.ui` `caGraphics_11`): not
   carried ([ND-37]).
 
-- **Forms EPICS and the shared grammar read differently**: `%` (modulo), chained comparisons, a sign on a power and a power of a power; **`>?`, `<?` and `:=`**; and
-  **the operands `E` to `L`**, except `J` (channel A's severity) in a visibility calc: not carried
+- **Forms EPICS and the shared grammar read differently**: `%` (modulo), chained comparisons, a
+  sign on a power and a power of a power; **`>?`, `<?` and `:=`**; and **the operands `E` to `L`**, except `J` (channel A's severity) in a visibility calc: not carried
   ([ND-37]).
 
 Each calc kept out warns: a `caCalc` or an `imageCalc` with its reason, a visibility calc only that it
@@ -383,9 +384,6 @@ A writer is made read-only when:
 
 - a parent's hide condition is not carried, so the writer would stay usable where caQtDM hides
   it (a `caFrame` in `Background` mode hides nothing, so it does not count) ([ND-69]);
-- a parent's hide condition is carried for display only: it reads a `caCalc` with an `eventSignal`
-  that is not carried, or rests on a calc that mixes `&&` with `||` without parentheses. The parent hides as in caQtDM, and the writers in it stay read-only. A
-  `caInclude` there is shown and hidden the same way, with its writers read-only ([ND-69]);
 - it, or a parent, receives a signal/slot connection to a slot that can hide or disable it:
   `hideObject`, `hide`, `close`, `setHidden`, `setVisible`, `setEnabled` or `setDisabled`. Any
   other slot leaves the writer usable in caQtDM and does not count: a `setValue` or `applyValue`
@@ -395,8 +393,7 @@ A writer is made read-only when:
   switch](#page-switches) drives (by design: the converted stack shows only its current page and
   draws no tab bar, so nobody can see a writer on another one). The current page is `currentIndex`,
   or the page a `caCalc` selects once at open. In a stack that a page switch drives, caQtDM can show
-  the other pages too, so their writers stay writable, unless the switch rests on a calc that mixes
-  `&&` with `||` without parentheses;
+  the other pages too, so their writers stay writable;
 - it writes a computed soft channel ([ND-60]);
 - it writes a channel of a caQtDM plugin CANOPY has no counterpart for ([ND-73]), or an
   `environment://` channel (by design: caQtDM writes nothing to it either);
@@ -405,8 +402,7 @@ A writer is made read-only when:
   in before it writes ([ND-30]);
 - its own Qt `enabled`, or a parent's (the window's included), is false (`caTextEntry`: a parent's
   only; by design: caQtDM disables it too);
-- it is a `caMessageButton` whose `disableChannel` is a soft channel that was not carried, or is
-  carried for display only ([ND-84]);
+- it is a `caMessageButton` whose `disableChannel` is a soft channel that was not carried ([ND-84]);
 - a widget painted above it covers its whole rectangle, and that widget's hiding is not carried (a
   hide condition, or a hiding connection such as `hideObject`): caQtDM keeps the overlay on top, so
   no click reaches the writer until it hides. A `caInclude` counts with its whole rectangle, the
@@ -840,7 +836,7 @@ list as data, and `tests/caqtdm/test_census.py` fails when a constant has no lin
 - `colors.GRADIENT_WARNING`: **want-of-IR-field**. A styleSheet gradient: the Screen IR has no gradient fill, so its mean colour.
 - `colors.PALETTE_WARNING`: **want-of-IR-field**. A palette role the target has no prop for.
 - `guards.READ_ONLY_WARNING`: **by design**. The frame of a read-only writer; classified by the reason it names.
-- `guards.READ_ONLY_WARNING (hide condition)`: **ND-69**. It, or a parent, has a hide condition not carried, or carried for display only.
+- `guards.READ_ONLY_WARNING (hide condition)`: **ND-69**. It, or a parent, has a hide condition not carried.
 - `guards.READ_ONLY_WARNING (connection)`: **ND-69**. It, or a parent, receives a hiding connection (ND-33).
 - `guards.READ_ONLY_WARNING (overlay)`: **ND-69**. A widget caQtDM keeps on top covers it (ND-33, ND-37).
 - `guards.READ_ONLY_WARNING (stack page)`: **by design**. It sits on a page, other than the current one, of a QStackedWidget no carried page switch drives.
@@ -852,7 +848,7 @@ list as data, and `tests/caqtdm/test_census.py` fails when a constant has no lin
 - `guards.READ_ONLY_WARNING (non-EPICS environment)`: **by design**. It writes an `environment://` channel, which caQtDM writes nothing to (`environment_plugin.cpp:172-183`).
 - `guards.READ_ONLY_WARNING (non-EPICS plugin)`: **ND-73**. It writes a channel of another plugin CANOPY has no counterpart for (bsread, opcua, archive), or with a prefix caQtDM has no plugin for (http): the converted writer is read-only, where caQtDM writes the channel (not with an archive plugin or an unknown prefix); no corpus writer.
 - `guards.READ_ONLY_WARNING (enabled false)`: **by design**. Its Qt `enabled`, or a parent's, is false.
-- `guards.READ_ONLY_WARNING (soft disableChannel)`: **ND-84**. Its `disableChannel` is a soft channel not carried, or carried for display only.
+- `guards.READ_ONLY_WARNING (soft disableChannel)`: **ND-84**. Its `disableChannel` is a soft channel not carried.
 - `guards.INCLUDE_HIDDEN_WARNING`: **by design**. The frame of a hidden include; classified by its reason.
 - `guards.CONNECTION_WARNING`: **ND-33**. A Qt connection not carried.
 - `guards.CONTAINER_READ_ONLY_WARNING`: **by design**. The frame of a parent's guard; classified by its reason.

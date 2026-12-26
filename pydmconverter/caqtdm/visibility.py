@@ -25,10 +25,6 @@ a condition reading a soft channel that was itself not carried (``ctx.soft_uncar
 widget then stays visible, its node gets a warning, and it is entered in ``ctx.uncarried_hide``,
 which the guards step reads.
 
-Carried for display only: a condition reading a channel of ``ctx.soft_display_only``, or a calc
-that mixes ``&&`` with ``||`` in one group (:func:`~pydmconverter.caqtdm.calc.mixes_and_or`). The widget gets its
-rule and is entered in ``ctx.display_only_hide``, so the guards keep the writers it hides read-only.
-
 ``caFrame`` with ``visibilityMode=Background`` toggles only its background (autoFillBackground,
 lib:4796-4840); its children stay visible. The rule goes on the target's background colour when it
 has one, else the node warns. Such a frame is never entered in ``uncarried_hide``.
@@ -44,7 +40,7 @@ from __future__ import annotations
 import re
 from typing import TYPE_CHECKING
 
-from pydmconverter.caqtdm.calc import mixes_and_or, translate_calc
+from pydmconverter.caqtdm.calc import translate_calc
 from pydmconverter.caqtdm.colors import ir_prop_of
 from pydmconverter.caqtdm.parser import CaWidget
 from pydmconverter.caqtdm.passes import background_frame as _background
@@ -141,7 +137,7 @@ def _calc(widget: CaWidget, node: SourceNode, ctx: Context) -> None:
     if expression is None:
         _not_carried(widget, node, ctx, CALC_NOT_CARRIED_WARNING.format(widget=widget.name, calc=calc))
         return
-    _apply(widget, node, ctx, expression, addresses, display_only=mixes_and_or(calc))
+    _apply(widget, node, ctx, expression, addresses)
 
 
 def _bind(widget: CaWidget, node: SourceNode, ctx: Context, expression: str) -> tuple[str | None, list[str]]:
@@ -162,14 +158,7 @@ def _bind(widget: CaWidget, node: SourceNode, ctx: Context, expression: str) -> 
     return _PLACEHOLDER_RE.sub(lambda m: index[int(m.group(1))], expression), addresses
 
 
-def _apply(
-    widget: CaWidget,
-    node: SourceNode,
-    ctx: Context,
-    expression: str,
-    addresses: list[str],
-    display_only: bool = False,
-) -> None:
+def _apply(widget: CaWidget, node: SourceNode, ctx: Context, expression: str, addresses: list[str]) -> None:
     for address in addresses:
         if address in ctx.soft_uncarried:
             _not_carried(widget, node, ctx, SOFT_NOT_CARRIED_WARNING.format(widget=widget.name, channel=address))
@@ -184,5 +173,3 @@ def _apply(
         node.rules.append(RuleSpec(target, _RULE_NAME, pvs, [(expression, colour)], "transparent"))
         return
     node.rules.append(RuleSpec("visible", _RULE_NAME, pvs, [(expression, True)], False))
-    if display_only or not ctx.soft_display_only.isdisjoint(addresses):
-        ctx.display_only_hide.add(id(widget))

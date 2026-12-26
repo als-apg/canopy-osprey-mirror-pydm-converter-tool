@@ -362,73 +362,91 @@ def test_disable_channel_on_uncarried_soft_channel_is_read_only(tmp_path):
     assert any("disableChannel" in w for w in _warnings(button))
 
 
-# --- rules carried for display only -----------------------------------------------------------------
+# --- a calc with an eventSignal, or one that mixes && with || ------------------------------------------
 
 
 def _signal(calc: str) -> str:
     return calc.replace("</widget>", _enum("eventSignal", "caCalc::onAnyChange") + "</widget>")
 
 
-def _soft_frame(variable: str) -> str:
-    return _enum("visibility", "caFrame::IfNotZero") + _str("channel", variable)
-
-
-@pytest.mark.parametrize("cls", sorted(WRITING_CLASSES))
-def test_every_writing_class_behind_a_display_only_hide_is_read_only(tmp_path, cls):
-    """The frame hides on a caCalc with an eventSignal: its rule is carried and does not unlock a writer."""
-    wire = _convert(tmp_path, _signal(_soft("flag", CARRIED)) + _frame(_writer(cls), _soft_frame("flag")))
-    frame = _top(wire)
-    assert [rule["targetProperty"] for rule in frame["rules"]] == ["visible"]
-    (node,) = frame["children"]
-    _assert_read_only(node, frame, "w")
-    assert any("its hide condition is carried for display only" in w for w in _warnings(frame))
+def _soft_hide(variable: str, cls: str = "caFrame") -> str:
+    return _enum("visibility", f"{cls}::IfNotZero") + _str("channel", variable)
 
 
 MIXED = "A=1||A=2&&A#3"
+#: A caCalc on the soft variable ``flag`` whose value is carried, and the same one with a calc that is not.
+_CARRIED_CALCS = {
+    "eventSignal": _signal(_soft("flag", CARRIED)),
+    "mixed && and ||": _soft("flag", MIXED),
+    "reads a mixed one": _soft("first", MIXED, name="one") + _soft("flag", "A", channel="first", name="two"),
+}
+_UNCARRIED_CALCS = {
+    "eventSignal": _signal(_soft("flag", NOT_CARRIED)),
+    "mixed && and ||": _soft("flag", "A%2=1||A=2&&A#3"),
+    "reads a mixed one": _soft("first", "A%2=1||A=2&&A#3", name="one")
+    + _soft("flag", "A", channel="first", name="two"),
+}
 
 
-def test_writer_behind_a_mixed_and_or_hide_is_read_only(tmp_path):
-    """The rule is carried, whether the frame's own calc mixes && with ||, a caCalc it reads does, or a caCalc
-    that one reads does; the writer stays read-only in each."""
-    chain = _soft("first", MIXED, name="one") + _soft("flag", "A", channel="first", name="two")
-    for body in (
-        _frame(_entry(), _calc_frame(MIXED)),
-        _soft("flag", MIXED) + _frame(_entry(), _soft_frame("flag")),
-        chain + _frame(_entry(), _soft_frame("flag")),
-    ):
-        frame = _top(_convert(tmp_path, body))
-        assert [rule["targetProperty"] for rule in frame["rules"]] == ["visible"]
-        _assert_read_only(frame["children"][0], frame, "entry")
+def _targets(node: dict) -> list[str]:
+    return [rule["targetProperty"] for rule in node.get("rules", [])]
 
 
-def test_disable_channel_on_a_mixed_and_or_calc_is_read_only(tmp_path):
-    button = _top(_convert(tmp_path, _soft("busy", MIXED) + _button(extra=_str("disableChannel", "busy"))))
-    _assert_read_only(button)
+@pytest.mark.parametrize("calc", _CARRIED_CALCS.values(), ids=_CARRIED_CALCS)
+@pytest.mark.parametrize("cls", sorted(WRITING_CLASSES))
+def test_every_writing_class_behind_a_calc_that_is_carried_stays_writable(tmp_path, cls, calc):
+    frame = _top(_convert(tmp_path, calc + _frame(_writer(cls), _soft_hide("flag"))))
+    assert _targets(frame) == ["visible"]
+    (node,) = frame["children"]
+    _assert_unguarded(node)
 
 
-def test_include_behind_a_display_only_hide_is_shown_with_its_writers_disabled(tmp_path):
-    body = _signal(_soft("flag", CARRIED))
-    inside = _top(_convert(tmp_path, body + _frame(_include(), _soft_frame("flag"))))["children"][0]
-    own = _top(_convert(tmp_path, body + _include(extra=_soft_frame("flag").replace("caFrame", "caInclude"))))
-    for include in (inside, own):
-        assert include["props"]["enabled"] is False
-        assert include["props"].get("visible") is not False
-    assert [rule["targetProperty"] for rule in own["rules"]] == ["visible"]
+@pytest.mark.parametrize("calc", _UNCARRIED_CALCS.values(), ids=_UNCARRIED_CALCS)
+@pytest.mark.parametrize("cls", sorted(WRITING_CLASSES))
+def test_every_writing_class_behind_a_calc_that_is_not_carried_is_read_only(tmp_path, cls, calc):
+    frame = _top(_convert(tmp_path, calc + _frame(_writer(cls), _soft_hide("flag"))))
+    assert _targets(frame) == []
+    (node,) = frame["children"]
+    _assert_read_only(node, frame, "w")
 
 
-def test_disable_channel_carried_for_display_only_is_read_only(tmp_path):
-    body = _signal(_soft("busy", CARRIED)) + _button(extra=_str("disableChannel", "busy"))
-    button = _top(_convert(tmp_path, body))
-    _assert_read_only(button)
-    assert any("is carried for display only" in w for w in _warnings(button))
+def test_writer_behind_a_mixed_visibility_calc_stays_writable(tmp_path):
+    frame = _top(_convert(tmp_path, _frame(_entry(), _calc_frame(MIXED))))
+    assert _targets(frame) == ["visible"]
+    _assert_unguarded(frame["children"][0])
 
 
-def test_writer_under_an_overlay_with_a_display_only_hide_condition_is_read_only(tmp_path):
-    hide = _enum("visibility", "caGraphics::IfNotZero") + _str("channel", "flag")
-    body = _signal(_soft("flag", CARRIED)) + _page(_covered_entry() + _overlay(props=hide), [])
-    entry = _entry_node(_convert(tmp_path, body))
+@pytest.mark.parametrize("kind", _CARRIED_CALCS)
+def test_disable_channel_on_such_a_calc_is_a_rule_only_when_it_is_carried(tmp_path, kind):
+    button = _button(extra=_str("disableChannel", "flag"))
+    carried = _top(_convert(tmp_path, _CARRIED_CALCS[kind] + button))
+    _assert_writable(carried)
+    assert _targets(carried) == ["enabled"]
+    _assert_read_only(_top(_convert(tmp_path, _UNCARRIED_CALCS[kind] + button)))
+
+
+@pytest.mark.parametrize("kind", _CARRIED_CALCS)
+def test_writer_under_an_overlay_such_a_calc_hides_is_read_only_unless_it_is_carried(tmp_path, kind):
+    page = _page(_covered_entry() + _overlay(props=_soft_hide("flag", "caGraphics")), [])
+    _assert_unguarded(_entry_node(_convert(tmp_path, _CARRIED_CALCS[kind] + page)))
+    entry = _entry_node(_convert(tmp_path, _UNCARRIED_CALCS[kind] + page))
     _assert_read_only(entry)
-    assert "until its hide condition, which is carried for display only, hides it" in entry["props"]["hoverLabel"]
+    assert "until its hide condition, which is not carried, hides it" in entry["props"]["hoverLabel"]
+
+
+@pytest.mark.parametrize("kind", _CARRIED_CALCS)
+def test_include_such_a_calc_hides_is_shown_and_enabled_only_when_it_is_carried(tmp_path, kind):
+    own = _include(extra=_soft_hide("flag", "caInclude"))
+    inside = _frame(_include(), _soft_hide("flag"))
+    include = _top(_convert(tmp_path, _CARRIED_CALCS[kind] + own))
+    assert _targets(include) == ["visible"]
+    for node in (include, _top(_convert(tmp_path, _CARRIED_CALCS[kind] + inside))["children"][0]):
+        assert "enabled" not in node["props"] and node["props"].get("visible") is not False
+        assert not any("hidden" in w for w in _warnings(node))
+    hidden = _top(_convert(tmp_path, _UNCARRIED_CALCS[kind] + own))
+    assert any("its hide condition is not carried; hidden" in w for w in _warnings(hidden))
+    frame = _top(_convert(tmp_path, _UNCARRIED_CALCS[kind] + inside))
+    assert any("the includes inside are hidden" in w for w in _warnings(frame))
 
 
 def test_disabled_ancestor_makes_writer_read_only(tmp_path):

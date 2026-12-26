@@ -333,7 +333,6 @@ def test_calc_with_an_uncarried_emit_signal_keeps_its_warning(tmp_path, monkeypa
     wire, ctx = _convert(tmp_path, _calc() + _container() + label, connections, monkeypatch)
     assert any(EVENT in w for w in _all_warnings(wire))
     assert "loc://page" not in ctx.soft_uncarried
-    assert "loc://page" in ctx.soft_display_only
     assert "pageChannel" in _tabs_node(wire)["props"]
 
 
@@ -548,16 +547,17 @@ def test_sender_with_an_uncarried_soft_disable_channel_is_disabled_with_a_warnin
 
 
 @pytest.mark.parametrize("signal", ["onAnyChange", "TriggerZeroToOne"])
-def test_stack_a_mixed_and_or_calc_switches_keeps_its_other_pages_guarded(tmp_path, monkeypatch, signal):
-    """The page switch is carried; a writer on a page that is not shown at open stays read-only."""
+@pytest.mark.parametrize(("calc", "writable"), [("A=1", True), ("A=1||A=2&&A#3", True), ("A%2=1||A=2&&A#3", False)])
+def test_writer_on_a_stack_page_a_calc_selects_is_writable_when_the_calc_is_carried(
+    tmp_path, monkeypatch, signal, calc, writable
+):
     entry = f'<widget class="caTextEntry" name="entry">{_geom(5, 5, 80, 20)}{_str("channel", "SR:set")}</widget>'
     stack = (
         f'<widget class="QStackedWidget" name="tabs">{_geom(0, 0, 200, 100)}'
         f'<widget class="QWidget" name="p0"/><widget class="QWidget" name="p1">{entry}</widget></widget>'
     )
-    for calc, writable in (("A=1", True), ("A=1||A=2&&A#3", False)):
-        body = _calc(variable="tab", signal=signal, calc=calc, channel="SR:a") + stack
-        wire, _ = _convert(tmp_path, body, _emit(), monkeypatch)
-        assert "pageChannel" in _tabs_node(wire)["props"]
-        (node,) = _named(wire, "pv-text-input")
-        assert (node["props"].get("enabled") is not False) is writable
+    body = _calc(variable="tab", signal=signal, calc=calc, channel="SR:a") + stack
+    wire, _ = _convert(tmp_path, body, _emit(), monkeypatch)
+    assert ("pageChannel" in _tabs_node(wire)["props"]) is writable
+    (node,) = _named(wire, "pv-text-input")
+    assert (node["props"].get("enabled") is not False) is writable

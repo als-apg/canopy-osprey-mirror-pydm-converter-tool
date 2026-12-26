@@ -279,34 +279,6 @@ def _map_operands(python: str, formula: bool) -> str | None:
     return None if uncarried else mapped
 
 
-def mixes_and_or(calc: str) -> bool:
-    """Whether ``&&`` and ``||`` (or the bitwise ``&`` and ``|`` carried as them) meet in one group.
-
-    A group is a parenthesis level between ``?``/``:``/``,`` separators. Such a calc is carried;
-    :mod:`guards` does not let a rule that rests on one unlock a writer.
-    """
-    text = _BITWISE_RE.sub(lambda match: match.group(0) * 2, calc)
-    seen: list[set[str]] = [set()]
-    i = 0
-    while i < len(text):
-        pair = text[i : i + 2]
-        ch = text[i]
-        if pair in ("&&", "||"):
-            seen[-1].add(pair)
-            if len(seen[-1]) == 2:
-                return True
-            i += 2
-            continue
-        if ch == "(":
-            seen.append(set())
-        elif ch == ")" and len(seen) > 1:
-            seen.pop()
-        elif ch in "?:,":
-            seen[-1] = set()
-        i += 1
-    return False
-
-
 def _same_grouping(tree: ast.AST) -> bool:
     """Reject the shapes Python groups differently from EPICS calc (see module docstring)."""
     for node in ast.walk(tree):
