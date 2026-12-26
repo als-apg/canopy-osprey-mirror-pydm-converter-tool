@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+<class>Form</class>
+<widget class="QWidget" name="Form">
+<property name="geometry"><rect><x>0</x><y>0</y><width>400</width><height>300</height></rect></property>
+<property name="windowTitle"><string>Layout</string></property>
+<widget class="QWidget" name="box"><property name="geometry"><rect><x>10</x><y>10</y><width>200</width><height>100</height></rect></property><layout class="QVBoxLayout" name="vbox"><item><widget class="caLabel" name="inlayout"><property name="text"><string>In layout</string></property></widget></item><item><widget class="caCamera" name="cam"></widget></item></layout></widget>
+</widget>
+</ui>

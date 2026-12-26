@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Form</class>
+ <widget class="QWidget" name="Form">
+  <property name="geometry">
+   <rect><x>0</x><y>0</y><width>240</width><height>120</height></rect>
+  </property>
+  <property name="windowTitle">
+   <string>Inputs</string>
+  </property>
+  <widget class="caTextEntry" name="entry">
+   <property name="geometry"><rect><x>10</x><y>10</y><width>160</width><height>30</height></rect></property>
+   <property name="channel"><string>$(P):SETPOINT</string></property>
+   <property name="colorMode"><enum>caLineEdit::Static</enum></property>
+   <property name="limitsMode"><enum>caLineEdit::User</enum></property>
+   <property name="minValue"><double>-5.000000000000000</double></property>
+   <property name="maxValue"><double>5.000000000000000</double></property>
+   <property name="precisionMode"><enum>caLineEdit::User</enum></property>
+   <property name="precision"><number>2</number></property>
+  </widget>
+ </widget>
+</ui>

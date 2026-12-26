@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Form</class>
+ <widget class="QWidget" name="Form">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>840</width><height>1090</height></rect></property>
+  <property name="windowTitle"><string>Plot acquisition</string></property>
+  <widget class="caCartesianPlot" name="cart_align_narrow">
+   <property name="geometry"><rect><x>10</x><y>10</y><width>400</width><height>200</height></rect></property>
+   <property name="Title"><string>Align group 1: narrow Y labels</string></property>
+   <property name="channels_1"><string>;$(P):WAVE</string></property>
+   <property name="YaxisScaling"><enum>caCartesianPlot::User</enum></property>
+   <property name="YaxisLimits"><string>0;1</string></property>
+   <property name="XaxisSyncGroup" stdset="0"><number>1</number></property>
+  </widget>
+  <widget class="caInclude" name="align_include">
+   <property name="geometry"><rect><x>420</x><y>10</y><width>410</width><height>210</height></rect></property>
+   <property name="filename"><string>plots-trigger-erase-sub.ui</string></property>
+  </widget>
+  <widget class="caCartesianPlot" name="cart_stop_at_count">
+   <property name="geometry"><rect><x>10</x><y>230</y><width>400</width><height>200</height></rect></property>
+   <property name="Title"><string>Scalar X/Y, count 20, PlotNPointsAndStop</string></property>
+   <property name="channels_1"><string>$(P):SX;$(P):SY</string></property>
+   <property name="countNumOrChannel"><string>20</string></property>
+   <property name="plotMode"><enum>caCartesianPlot::PlotNPointsAndStop</enum></property>
+   <property name="Style_1"><enum>caCartesianPlot::Dots</enum></property>
+   <property name="symbol_1"><enum>caCartesianPlot::Ellipse</enum></property>
+  </widget>
+  <widget class="caCartesianPlot" name="cart_last_count">
+   <property name="geometry"><rect><x>420</x><y>230</y><width>400</width><height>200</height></rect></property>
+   <property name="Title"><string>Scalar X/Y, count 20, PlotLastNPoints</string></property>
+   <property name="channels_1"><string>$(P):SX;$(P):SY</string></property>
+   <property name="countNumOrChannel"><string>20</string></property>
+   <property name="plotMode"><enum>caCartesianPlot::plMode::PlotLastNPoints</enum></property>
+   <property name="Style_1"><enum>caCartesianPlot::Dots</enum></property>
+   <property name="symbol_1"><enum>caCartesianPlot::Ellipse</enum></property>
+  </widget>
+  <widget class="caCartesianPlot" name="cart_silent_mode">
+   <property name="geometry"><rect><x>10</x><y>450</y><width>400</width><height>200</height></rect></property>
+   <property name="Title"><string>Scalar X/Y, count 20, plotMode silent</string></property>
+   <property name="channels_1"><string>$(P):SX;$(P):SY</string></property>
+   <property name="countNumOrChannel"><string>20</string></property>
+   <property name="Style_1"><enum>caCartesianPlot::Dots</enum></property>
+   <property name="symbol_1"><enum>caCartesianPlot::Ellipse</enum></property>
+  </widget>
+  <widget class="caCartesianPlot" name="cart_array_count">
+   <property name="geometry"><rect><x>420</x><y>450</y><width>400</width><height>200</height></rect></property>
+   <property name="Title"><string>Array curve, count 20 of a longer array</string></property>
+   <property name="channels_1"><string>;$(P):WAVE</string></property>
+   <property name="countNumOrChannel"><string>20</string></property>
+  </widget>
+  <widget class="caCartesianPlot" name="cart_erase_if_zero">
+   <property name="geometry"><rect><x>10</x><y>670</y><width>400</width><height>200</height></rect></property>
+   <property name="Title"><string>Erase channel, ifzero</string></property>
+   <property name="channels_1"><string>$(P):SX;$(P):SY</string></property>
+   <property name="countNumOrChannel"><string>100</string></property>
+   <property name="plotMode"><enum>caCartesianPlot::PlotLastNPoints</enum></property>
+   <property name="eraseChannel"><string>$(P):ERASE</string></property>
+   <property name="eraseMode"><enum>caCartesianPlot::ifzero</enum></property>
+   <property name="Style_1"><enum>caCartesianPlot::Dots</enum></property>
+   <property name="symbol_1"><enum>caCartesianPlot::Ellipse</enum></property>
+  </widget>
+  <widget class="caCartesianPlot" name="cart_trigger">
+   <property name="geometry"><rect><x>420</x><y>670</y><width>400</width><height>200</height></rect></property>
+   <property name="Title"><string>Trigger channel, count channel</string></property>
+   <property name="channels_1"><string>;$(P):WAVE</string></property>
+   <property name="triggerChannel"><string>$(P):TRIG</string></property>
+   <property name="countNumOrChannel"><string>$(P):COUNT</string></property>
+  </widget>
+  <widget class="caStripPlot" name="strip_no_x_axis">
+   <property name="geometry"><rect><x>10</x><y>890</y><width>400</width><height>190</height></rect></property>
+   <property name="Title"><string>Strip plot, XaxisEnabled false</string></property>
+   <property name="channels"><string>$(P):SY</string></property>
+   <property name="XaxisEnabled"><bool>false</bool></property>
+  </widget>
+ </widget>
+</ui>

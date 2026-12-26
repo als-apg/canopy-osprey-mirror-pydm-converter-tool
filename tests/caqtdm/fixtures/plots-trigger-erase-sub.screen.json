@@ -1,0 +1,94 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "plots-trigger-erase-sub",
+  "metadata": {
+    "title": "plots-trigger-erase-sub",
+    "source": {
+      "type": "caqtdm-converter",
+      "sourceFile": "plots-trigger-erase-sub.ui"
+    },
+    "size": {
+      "width": 410,
+      "height": 210
+    },
+    "colorMode": "light"
+  },
+  "macros": [
+    {
+      "name": "P",
+      "default": "${P}"
+    }
+  ],
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 410,
+      "height": 210
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 410,
+      "height": 210
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "xy-plot",
+        "props": {
+          "title": "Align group 1: wide Y labels (included)",
+          "curves": [
+            {
+              "name": " / ${P}:WIDE",
+              "y_channel": "${P}:WIDE",
+              "color": "#ffffff",
+              "traceType": "line",
+              "lineStyle": 1,
+              "lineWidth": 3,
+              "symbol": "none",
+              "yAxisName": "y0"
+            }
+          ],
+          "xAxis": {
+            "name": "x",
+            "label": "",
+            "minRange": 0.0,
+            "maxRange": 100.0,
+            "autoRange": true,
+            "logMode": false,
+            "grid": true,
+            "visible": true,
+            "ticks": 5
+          },
+          "yAxes": [
+            {
+              "name": "y0",
+              "label": "",
+              "minRange": -100000.0,
+              "maxRange": 100000.0,
+              "autoRange": false,
+              "logMode": false,
+              "grid": true,
+              "visible": true
+            }
+          ],
+          "showLegend": false,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#000000",
+          "surroundColor": "#ffffff",
+          "gridColor": "#a0a0a4",
+          "alignGroup": 1,
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 5,
+          "y": 5,
+          "width": 400,
+          "height": 200
+        }
+      }
+    ]
+  }
+}

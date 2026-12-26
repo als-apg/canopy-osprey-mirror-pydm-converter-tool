@@ -1,0 +1,248 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "graphics-shapes",
+  "metadata": {
+    "title": "graphics-shapes",
+    "source": {
+      "type": "caqtdm-converter",
+      "sourceFile": "graphics-shapes.ui"
+    },
+    "size": {
+      "width": 300,
+      "height": 160
+    },
+    "colorMode": "light"
+  },
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 300,
+      "height": 160
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 300,
+      "height": 160
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "rectangle",
+        "props": {
+          "lineColor": "#000000",
+          "lineWidth": 2,
+          "lineStyle": "dotted",
+          "fill": true,
+          "fillColor": "#0080ff"
+        },
+        "geometry": {
+          "x": 10,
+          "y": 10,
+          "width": 80,
+          "height": 40
+        }
+      },
+      {
+        "id": "w-003",
+        "type": "ellipse",
+        "props": {
+          "lineColor": "#000000",
+          "lineWidth": 2,
+          "lineStyle": "solid",
+          "fill": false,
+          "fillColor": "#000000"
+        },
+        "geometry": {
+          "x": 100,
+          "y": 10,
+          "width": 40,
+          "height": 40
+        }
+      },
+      {
+        "id": "w-004",
+        "type": "arc",
+        "props": {
+          "lineColor": "#000000",
+          "lineWidth": 2,
+          "startAngle": 45.0,
+          "spanAngle": 180.0,
+          "fill": false,
+          "fillColor": "#000000"
+        },
+        "geometry": {
+          "x": 150,
+          "y": 10,
+          "width": 40,
+          "height": 40
+        }
+      },
+      {
+        "id": "w-005",
+        "type": "polygon",
+        "props": {
+          "lineColor": "#000000",
+          "lineWidth": 2,
+          "lineStyle": "solid",
+          "points": [
+            {
+              "x": 1.0,
+              "y": 39.0
+            },
+            {
+              "x": 30.0,
+              "y": 1.0
+            },
+            {
+              "x": 59.0,
+              "y": 39.0
+            }
+          ],
+          "closed": true,
+          "fill": true,
+          "fillColor": "#ff0000"
+        },
+        "geometry": {
+          "x": 200,
+          "y": 10,
+          "width": 60,
+          "height": 40
+        }
+      },
+      {
+        "id": "w-006",
+        "type": "line",
+        "props": {
+          "lineColor": "#000000",
+          "lineWidth": 2,
+          "lineStyle": "dashed",
+          "points": [
+            {
+              "x": 1.0,
+              "y": 10.0
+            },
+            {
+              "x": 99.0,
+              "y": 10.0
+            }
+          ]
+        },
+        "geometry": {
+          "x": 10,
+          "y": 60,
+          "width": 100,
+          "height": 20
+        }
+      },
+      {
+        "id": "w-007",
+        "type": "line",
+        "props": {
+          "lineColor": "#000000",
+          "lineWidth": 2,
+          "lineStyle": "solid",
+          "points": [
+            {
+              "x": 0.0,
+              "y": 10.0
+            },
+            {
+              "x": 100.0,
+              "y": 10.0
+            }
+          ],
+          "arrowStart": true,
+          "arrowEnd": true
+        },
+        "geometry": {
+          "x": 120,
+          "y": 60,
+          "width": 100,
+          "height": 20
+        }
+      },
+      {
+        "id": "w-008",
+        "type": "rectangle",
+        "props": {
+          "lineColor": "#000000",
+          "lineWidth": 2,
+          "lineStyle": "solid",
+          "fill": false,
+          "fillColor": "#000000",
+          "contentRotation": 30
+        },
+        "geometry": {
+          "x": 230,
+          "y": 60,
+          "width": 40,
+          "height": 40
+        }
+      },
+      {
+        "id": "w-009",
+        "type": "line",
+        "props": {
+          "lineColor": "#00a000",
+          "lineWidth": 1,
+          "lineStyle": "solid",
+          "points": [
+            {
+              "x": 0.0,
+              "y": 0.0
+            },
+            {
+              "x": 50.0,
+              "y": 40.0
+            },
+            {
+              "x": 100.0,
+              "y": 10.0
+            }
+          ]
+        },
+        "geometry": {
+          "x": 10,
+          "y": 100,
+          "width": 100,
+          "height": 50
+        }
+      },
+      {
+        "id": "w-010",
+        "type": "polygon",
+        "props": {
+          "lineColor": "#000000",
+          "lineStyle": "solid",
+          "points": [
+            {
+              "x": 0.0,
+              "y": 0.0
+            },
+            {
+              "x": 60.0,
+              "y": 0.0
+            },
+            {
+              "x": 30.0,
+              "y": 50.0
+            }
+          ],
+          "closed": true,
+          "fill": true,
+          "fillColor": "#c8c800"
+        },
+        "geometry": {
+          "x": 120,
+          "y": 100,
+          "width": 60,
+          "height": 50
+        }
+      }
+    ]
+  },
+  "macros": []
+}

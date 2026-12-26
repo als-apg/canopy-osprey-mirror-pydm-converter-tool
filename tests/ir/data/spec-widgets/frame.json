@@ -1,0 +1,126 @@
+{
+  "id": "frame",
+  "version": "1.2.0",
+  "description": "Border / visual section without a title. Holds absolute-positioned children.",
+  "supportsPv": false,
+  "supportsRules": true,
+  "supportsChildren": true,
+  "propSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "shape": {
+        "type": "string",
+        "enum": [
+          "box",
+          "panel",
+          "styled-panel",
+          "win-panel",
+          "horizontal-line",
+          "vertical-line",
+          "no-frame"
+        ],
+        "default": "panel"
+      },
+      "shadow": {
+        "type": "string",
+        "enum": [
+          "plain",
+          "raised",
+          "sunken"
+        ],
+        "default": "plain"
+      },
+      "lineWidth": {
+        "description": "Width of the frame's line in authored px.",
+        "anyOf": [
+          {
+            "type": "number",
+            "minimum": 0
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ],
+        "default": 1
+      },
+      "midLineWidth": {
+        "description": "Width of the middle line of a raised or sunken frame, between its light and dark lines, in authored px.",
+        "anyOf": [
+          {
+            "type": "number",
+            "minimum": 0
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ],
+        "default": 0
+      },
+      "lineColor": {
+        "description": "The edge colour. A plain shadow draws in it; raised and sunken shades derive from it. Absent keeps the viewer's bevels. See the README.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
+      },
+      "backgroundColor": {
+        "description": "Fills the whole box, line frames included.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

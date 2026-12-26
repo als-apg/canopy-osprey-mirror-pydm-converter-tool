@@ -1,0 +1,260 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "pages-write-denied",
+  "metadata": {
+    "title": "pages-write-denied",
+    "source": {
+      "type": "caqtdm-converter",
+      "sourceFile": "pages-write-denied.ui"
+    },
+    "size": {
+      "width": 520,
+      "height": 300
+    },
+    "colorMode": "light"
+  },
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 520,
+      "height": 300
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 520,
+      "height": 300
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "pv-enum-combobox",
+        "props": {
+          "pv": "TEST:DENIED:MENU",
+          "foregroundColor": "#000000",
+          "backgroundColor": "#ffffff",
+          "selectsPage": {
+            "target": "w-007"
+          },
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 10,
+          "width": 140,
+          "height": 25
+        }
+      },
+      {
+        "id": "w-003",
+        "type": "pv-button",
+        "props": {
+          "pv": "TEST:DENIED:BTN",
+          "pressValue": "2",
+          "label": "Denied page 2",
+          "buttonType": "push",
+          "fontSize": 18,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#e8e8e8",
+          "selectsPage": {
+            "target": "w-007",
+            "page": 2
+          },
+          "hoverShowsChannels": true,
+          "outlineColor": "#9b9b9b",
+          "outlineWidth": 3,
+          "outlineStyle": "outset"
+        },
+        "geometry": {
+          "x": 10,
+          "y": 45,
+          "width": 140,
+          "height": 30
+        }
+      },
+      {
+        "id": "w-004",
+        "type": "pv-radio-group",
+        "props": {
+          "pv": "TEST:DENIED:MENU",
+          "orientation": "vertical",
+          "variant": "buttons",
+          "firstState": 0,
+          "lastState": 15,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#efefef",
+          "fontSize": 30,
+          "selectsPage": {
+            "target": "w-007"
+          },
+          "fitText": true,
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 85,
+          "width": 140,
+          "height": 80
+        }
+      },
+      {
+        "id": "w-005",
+        "type": "pv-enum-combobox",
+        "props": {
+          "pv": "TEST:UNKNOWN:MENU",
+          "foregroundColor": "#000000",
+          "backgroundColor": "#ffffff",
+          "selectsPage": {
+            "target": "w-007"
+          },
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 175,
+          "width": 140,
+          "height": 25
+        }
+      },
+      {
+        "id": "w-006",
+        "type": "pv-button",
+        "props": {
+          "pv": "TEST:UNKNOWN:BTN",
+          "pressValue": "2",
+          "label": "Unknown page 2",
+          "buttonType": "push",
+          "fontSize": 17,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#e8e8e8",
+          "selectsPage": {
+            "target": "w-007",
+            "page": 2
+          },
+          "hoverShowsChannels": true,
+          "outlineColor": "#9b9b9b",
+          "outlineWidth": 3,
+          "outlineStyle": "outset"
+        },
+        "geometry": {
+          "x": 10,
+          "y": 210,
+          "width": 140,
+          "height": 30
+        }
+      },
+      {
+        "id": "w-007",
+        "type": "tabs",
+        "props": {
+          "tabs": [
+            "Zero",
+            "One",
+            "Two"
+          ],
+          "activeTab": 0,
+          "tabHeight": 24,
+          "tabDirection": "horizontal"
+        },
+        "geometry": {
+          "x": 160,
+          "y": 10,
+          "width": 350,
+          "height": 280
+        },
+        "children": [
+          {
+            "id": "w-008",
+            "type": "qwidget-container",
+            "props": {},
+            "geometry": {
+              "x": 160,
+              "y": 34,
+              "width": 350,
+              "height": 256
+            },
+            "children": [
+              {
+                "id": "w-009",
+                "type": "text-label",
+                "props": {
+                  "text": "Page 0",
+                  "align": "center",
+                  "foregroundColor": "#000000",
+                  "fontSize": 15
+                },
+                "geometry": {
+                  "x": 170,
+                  "y": 44,
+                  "width": 160,
+                  "height": 20
+                }
+              }
+            ]
+          },
+          {
+            "id": "w-010",
+            "type": "qwidget-container",
+            "props": {},
+            "geometry": {
+              "x": 160,
+              "y": 34,
+              "width": 350,
+              "height": 256
+            },
+            "children": [
+              {
+                "id": "w-011",
+                "type": "text-label",
+                "props": {
+                  "text": "Page 1",
+                  "align": "center",
+                  "foregroundColor": "#000000",
+                  "fontSize": 15
+                },
+                "geometry": {
+                  "x": 170,
+                  "y": 44,
+                  "width": 160,
+                  "height": 20
+                }
+              }
+            ]
+          },
+          {
+            "id": "w-012",
+            "type": "qwidget-container",
+            "props": {},
+            "geometry": {
+              "x": 160,
+              "y": 34,
+              "width": 350,
+              "height": 256
+            },
+            "children": [
+              {
+                "id": "w-013",
+                "type": "text-label",
+                "props": {
+                  "text": "Page 2",
+                  "align": "center",
+                  "foregroundColor": "#000000",
+                  "fontSize": 15
+                },
+                "geometry": {
+                  "x": 170,
+                  "y": 44,
+                  "width": 160,
+                  "height": 20
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "macros": []
+}

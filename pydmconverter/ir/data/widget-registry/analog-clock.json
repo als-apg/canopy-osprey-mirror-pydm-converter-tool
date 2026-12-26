@@ -1,0 +1,11 @@
+{
+  "id": "analog-clock",
+  "qtPropMap": {
+    "channel": { "to": "pv", "transform": "stripProtocol" },
+    "caTimeSource": { "to": "timeSource" },
+    "caFastUpdate": { "to": "fastUpdate" },
+    "caBaseColor": { "to": "baseColor" },
+    "caScaleColor": { "to": "scaleColor" },
+    "caAlarmSensitive": { "to": "alarmSensitive" }
+  }
+}

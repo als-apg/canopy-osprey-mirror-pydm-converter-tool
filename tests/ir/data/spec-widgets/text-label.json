@@ -1,0 +1,232 @@
+{
+  "id": "text-label",
+  "version": "1.4.0",
+  "description": "Static text label with no PV binding.",
+  "supportsPv": false,
+  "supportsRules": true,
+  "supportsChildren": false,
+  "propSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "required": [
+      "text"
+    ],
+    "properties": {
+      "text": {
+        "type": "string"
+      },
+      "runs": {
+        "type": "array",
+        "description": "Rich text: drawn in place of text, which holds the runs' plain text. See the README.",
+        "items": {
+          "type": "object",
+          "required": [
+            "text"
+          ],
+          "properties": {
+            "text": {
+              "type": "string"
+            },
+            "bold": {
+              "type": "boolean"
+            },
+            "italic": {
+              "type": "boolean"
+            },
+            "underline": {
+              "type": "boolean"
+            },
+            "color": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "$role",
+                    "fallback"
+                  ],
+                  "properties": {
+                    "$role": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "fallback": {
+                      "type": "string",
+                      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+                    },
+                    "fallbackDark": {
+                      "type": "string",
+                      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+                    }
+                  }
+                }
+              ]
+            },
+            "fontSize": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string",
+                  "pattern": "\\$[({]"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "variant": {
+        "type": "string",
+        "enum": [
+          "heading",
+          "subheading",
+          "body",
+          "caption"
+        ],
+        "default": "body"
+      },
+      "align": {
+        "type": "string",
+        "enum": [
+          "left",
+          "center",
+          "right"
+        ],
+        "default": "left"
+      },
+      "verticalAlign": {
+        "type": "string",
+        "enum": [
+          "top",
+          "middle",
+          "bottom"
+        ],
+        "default": "middle",
+        "description": "Where the text block sits in the label's box."
+      },
+      "padding": {
+        "description": "Insets the text from every edge of the box by this many authored px, or a macro string that expands to a number; align and verticalAlign apply inside the inset. Absent: the text sits where the viewer places it. See the README.",
+        "anyOf": [
+          {
+            "type": "number",
+            "minimum": 0
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
+      },
+      "textDirection": {
+        "type": "string",
+        "enum": [
+          "horizontal",
+          "up",
+          "down"
+        ],
+        "default": "horizontal",
+        "description": "Which way the text reads: horizontal, up (bottom to top) or down (top to bottom). The text turns inside the box, and align runs along the text."
+      },
+      "wordWrap": {
+        "type": "boolean",
+        "default": false,
+        "description": "true breaks lines at spaces to fit the box's width; false breaks only at authored line breaks."
+      },
+      "foregroundColor": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
+      },
+      "backgroundColor": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
+      },
+      "fontSize": {
+        "title": "Font Size (px)",
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
+      },
+      "fontWeight": {
+        "type": "string",
+        "enum": [
+          "normal",
+          "bold"
+        ],
+        "default": "normal",
+        "title": "Font Weight"
+      },
+      "fontStyle": {
+        "type": "string",
+        "enum": [
+          "normal",
+          "italic"
+        ],
+        "default": "normal",
+        "title": "Font Style"
+      }
+    }
+  }
+}

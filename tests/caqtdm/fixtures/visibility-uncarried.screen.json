@@ -1,0 +1,118 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "visibility-uncarried",
+  "metadata": {
+    "title": "visibility-uncarried",
+    "source": {
+      "type": "caqtdm-converter",
+      "sourceFile": "visibility-uncarried.ui"
+    },
+    "size": {
+      "width": 400,
+      "height": 300
+    },
+    "colorMode": "light"
+  },
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 400,
+      "height": 300
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 400,
+      "height": 300
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "unknown-widget",
+        "props": {
+          "originalClass": "caCalc",
+          "originalProps": {
+            "variable": "flag",
+            "calc": "A%2",
+            "channel": "SR:a",
+            "visibility": "StaticV"
+          },
+          "hoverLabel": "Not converted: caCalc 'flag': its calc cannot be carried: '%' (EPICS truncates both operands to integers) has no counterpart",
+          "hoverLabelAlways": true
+        },
+        "geometry": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "warnings": [
+          "flag: caCalc 'flag' is not converted: its calc 'A%2' cannot be carried: '%' (EPICS truncates both operands to integers) has no counterpart. No value is shown, where caQtDM shows the value it computes"
+        ]
+      },
+      {
+        "id": "w-003",
+        "type": "text-label",
+        "props": {
+          "text": "Soft",
+          "align": "center",
+          "foregroundColor": "#000000",
+          "fontSize": 15,
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 10,
+          "width": 100,
+          "height": 20
+        },
+        "warnings": [
+          "soft: visibility reads loc://flag, a soft channel that is not carried; the widget stays visible"
+        ]
+      },
+      {
+        "id": "w-004",
+        "type": "text-label",
+        "props": {
+          "text": "Calc",
+          "align": "center",
+          "foregroundColor": "#000000",
+          "fontSize": 15,
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 40,
+          "width": 100,
+          "height": 20
+        },
+        "warnings": [
+          "calc: visibilityCalc 'A%2' is not carried; the widget stays visible"
+        ]
+      },
+      {
+        "id": "w-005",
+        "type": "rectangle",
+        "props": {
+          "lineColor": "#000000",
+          "lineStyle": "solid",
+          "fill": false,
+          "fillColor": "#000000",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 70,
+          "width": 20,
+          "height": 20
+        },
+        "warnings": [
+          "both: visibility IfZero with channels B to D set is not carried (caQtDM follows whichever channel updated last); the widget stays visible"
+        ]
+      }
+    ]
+  },
+  "macros": []
+}

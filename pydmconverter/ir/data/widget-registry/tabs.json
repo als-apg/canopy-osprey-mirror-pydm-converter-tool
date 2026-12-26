@@ -11,6 +11,8 @@
     "selectedColor": { "to": "selectedColor" },
     "deselectedColor": { "to": "deselectedColor" },
     "fontSize": { "to": "fontSize" },
-    "backgroundColor": { "to": "backgroundColor" }
+    "backgroundColor": { "to": "backgroundColor" },
+    "pageChannel": { "to": "pageChannel" },
+    "pageGrid": { "to": "pageGrid" }
   }
 }

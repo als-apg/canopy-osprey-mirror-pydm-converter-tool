@@ -1,0 +1,54 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "writers-slider-mixed",
+  "metadata": {
+    "title": "writers-slider-mixed",
+    "source": {
+      "type": "caqtdm-converter",
+      "sourceFile": "writers-slider-mixed.ui"
+    },
+    "size": {
+      "width": 260,
+      "height": 80
+    },
+    "colorMode": "light"
+  },
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 260,
+      "height": 80
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 260,
+      "height": 80
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "pv-slider",
+        "props": {
+          "pv": "TEST:WRITERS:SLIDER",
+          "min": -10.0,
+          "max": 10.0,
+          "minSource": "stated",
+          "maxSource": "channel",
+          "orientation": "horizontal",
+          "increment": 1.0,
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 10,
+          "width": 240,
+          "height": 40
+        }
+      }
+    ]
+  },
+  "macros": []
+}

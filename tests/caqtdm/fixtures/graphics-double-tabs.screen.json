@@ -1,0 +1,103 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "graphics-double-tabs",
+  "metadata": {
+    "title": "graphics-double-tabs",
+    "source": {
+      "type": "caqtdm-converter",
+      "sourceFile": "graphics-double-tabs.ui"
+    },
+    "size": {
+      "width": 300,
+      "height": 200
+    },
+    "colorMode": "light"
+  },
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 300,
+      "height": 200
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 300,
+      "height": 200
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "tabs",
+        "props": {
+          "tabs": [
+            "Gun / Main",
+            "Gun / Expert",
+            "Linac / Main",
+            "Linac / Expert"
+          ],
+          "activeTab": 0,
+          "tabDirection": "horizontal"
+        },
+        "geometry": {
+          "x": 10,
+          "y": 10,
+          "width": 280,
+          "height": 180
+        },
+        "children": [
+          {
+            "id": "w-003",
+            "type": "qwidget-container",
+            "props": {},
+            "geometry": {
+              "x": 10,
+              "y": 40,
+              "width": 280,
+              "height": 150
+            }
+          },
+          {
+            "id": "w-004",
+            "type": "qwidget-container",
+            "props": {},
+            "geometry": {
+              "x": 10,
+              "y": 40,
+              "width": 280,
+              "height": 150
+            }
+          },
+          {
+            "id": "w-005",
+            "type": "qwidget-container",
+            "props": {},
+            "geometry": {
+              "x": 10,
+              "y": 40,
+              "width": 280,
+              "height": 150
+            }
+          },
+          {
+            "id": "w-006",
+            "type": "qwidget-container",
+            "props": {},
+            "geometry": {
+              "x": 10,
+              "y": 40,
+              "width": 280,
+              "height": 150
+            }
+          }
+        ],
+        "warnings": [
+          "tabs: the horizontal and vertical tab bars become one tab bar with combined names"
+        ]
+      }
+    ]
+  },
+  "macros": []
+}

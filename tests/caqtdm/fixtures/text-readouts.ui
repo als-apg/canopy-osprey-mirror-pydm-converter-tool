@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Form</class>
+ <widget class="QWidget" name="Form">
+  <property name="geometry">
+   <rect><x>0</x><y>0</y><width>300</width><height>160</height></rect>
+  </property>
+  <property name="windowTitle">
+   <string>Readouts</string>
+  </property>
+  <widget class="caLineEdit" name="current">
+   <property name="geometry">
+    <rect><x>10</x><y>10</y><width>140</width><height>24</height></rect>
+   </property>
+   <property name="channel" stdset="0">
+    <string>$(P):CURRENT</string>
+   </property>
+   <property name="colorMode" stdset="0">
+    <enum>caLineEdit::Static</enum>
+   </property>
+   <property name="foreground">
+    <color><red>0</red><green>0</green><blue>255</blue></color>
+   </property>
+   <property name="background">
+    <color alpha="0"><red>255</red><green>255</green><blue>255</blue></color>
+   </property>
+   <property name="precisionMode" stdset="0">
+    <enum>caLineEdit::User</enum>
+   </property>
+   <property name="precision" stdset="0">
+    <number>2</number>
+   </property>
+   <property name="formatType" stdset="0">
+    <enum>caLineEdit::engr_notation</enum>
+   </property>
+   <property name="unitsEnabled" stdset="0">
+    <bool>true</bool>
+   </property>
+   <property name="alignment">
+    <set>Qt::AlignRight|Qt::AlignVCenter</set>
+   </property>
+  </widget>
+  <widget class="caLineDraw" name="angle">
+   <property name="geometry">
+    <rect><x>10</x><y>50</y><width>140</width><height>24</height></rect>
+   </property>
+   <property name="channel" stdset="0">
+    <string>SR:ANGLE</string>
+   </property>
+   <property name="colorMode" stdset="0">
+    <enum>caLineDraw::Static</enum>
+   </property>
+   <property name="formatType" stdset="0">
+    <enum>caLineDraw::sexagesimal</enum>
+   </property>
+   <property name="direction" stdset="0">
+    <enum>caLineDraw::Up</enum>
+   </property>
+  </widget>
+  <widget class="caMultiLineString" name="message">
+   <property name="geometry">
+    <rect><x>10</x><y>90</y><width>280</width><height>60</height></rect>
+   </property>
+   <property name="channel" stdset="0">
+    <string>SR:MESSAGE</string>
+   </property>
+   <property name="colorMode" stdset="0">
+    <enum>caMultiLineString::Static</enum>
+   </property>
+   <property name="fontScaleMode" stdset="0">
+    <enum>caMultiLineString::None</enum>
+   </property>
+   <property name="font">
+    <font><pointsize>10</pointsize></font>
+   </property>
+  </widget>
+ </widget>
+</ui>

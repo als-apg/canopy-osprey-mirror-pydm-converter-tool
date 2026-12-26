@@ -1,0 +1,161 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "softpv-chain",
+  "metadata": {
+    "title": "softpv-chain",
+    "source": {
+      "type": "caqtdm-converter",
+      "sourceFile": "softpv-chain.ui"
+    },
+    "size": {
+      "width": 400,
+      "height": 300
+    },
+    "colorMode": "light"
+  },
+  "macros": [
+    {
+      "name": "P",
+      "default": "${P}"
+    }
+  ],
+  "formulas": [
+    {
+      "name": "f-001",
+      "kind": "scalar",
+      "expression": "({0} * 2) + {1}",
+      "bindings": {
+        "0": "SR:a",
+        "1": "SR:b"
+      },
+      "initialValue": 0.0
+    },
+    {
+      "name": "f-002",
+      "kind": "scalar",
+      "expression": "{0} * 2",
+      "bindings": {
+        "0": "SR:a"
+      },
+      "initialValue": 0.0
+    }
+  ],
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 400,
+      "height": 300
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 400,
+      "height": 300
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "pv-label",
+        "props": {
+          "pv": "formula://f-001",
+          "precision": 2,
+          "precisionFromPV": false,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#c0c0c0",
+          "fontSize": 15,
+          "align": "center",
+          "fitText": true,
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 10,
+          "width": 100,
+          "height": 20
+        }
+      },
+      {
+        "id": "w-003",
+        "type": "pv-label",
+        "props": {
+          "pv": "formula://f-002",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        }
+      },
+      {
+        "id": "w-004",
+        "type": "pv-label",
+        "props": {
+          "pv": "formula://f-001",
+          "showUnits": false,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#a0a0a4",
+          "fontSize": 15,
+          "fitText": true,
+          "fontFace": "fixed-width",
+          "arrayText": "first",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 0,
+          "y": 40,
+          "width": 120,
+          "height": 20
+        }
+      },
+      {
+        "id": "w-005",
+        "type": "pv-label",
+        "props": {
+          "pv": "${P}:total",
+          "showUnits": false,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#a0a0a4",
+          "fontSize": 15,
+          "fitText": true,
+          "fontFace": "fixed-width",
+          "arrayText": "first",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 0,
+          "y": 70,
+          "width": 120,
+          "height": 20
+        }
+      },
+      {
+        "id": "w-006",
+        "type": "pv-label",
+        "props": {
+          "pv": "loc://total",
+          "showUnits": false,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#a0a0a4",
+          "fontSize": 15,
+          "fitText": true,
+          "fontFace": "fixed-width",
+          "arrayText": "first",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 0,
+          "y": 100,
+          "width": 120,
+          "height": 20
+        },
+        "warnings": [
+          "caQtDM channel 'internal://total' of the internal plugin is a local channel here: no genSoftPV on this screen defines it, so it has no value until a widget writes one"
+        ]
+      }
+    ]
+  }
+}

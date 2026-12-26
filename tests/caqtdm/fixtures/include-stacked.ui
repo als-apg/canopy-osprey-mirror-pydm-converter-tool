@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Form</class>
+ <widget class="QWidget" name="Form">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>420</width><height>260</height></rect></property>
+  <property name="windowTitle"><string>Include stacked</string></property>
+  <widget class="caInclude" name="motors">
+   <property name="geometry"><rect><x>10</x><y>10</y><width>334</width><height>210</height></rect></property>
+   <property name="filename"><string>motor.ui</string></property>
+   <property name="macro"><string>M=MOT1;M=MOT2;M=MOT3;;M=MOT5</string></property>
+   <property name="stacking"><enum>caInclude::RowColumn</enum></property>
+   <property name="maximumLines"><number>2</number></property>
+   <property name="horizontalSpacing"><number>10</number></property>
+   <property name="verticalSpacing"><number>6</number></property>
+   <property name="frameShape"><enum>QFrame::Panel</enum></property>
+   <property name="frameLineWidth"><number>2</number></property>
+  </widget>
+ </widget>
+</ui>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Form</class>
+ <widget class="QWidget" name="Form">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>360</width><height>220</height></rect></property>
+  <property name="windowTitle"><string>Computed calc switching a stack</string></property>
+  <widget class="caCalc" name="pageCalc">
+   <property name="geometry"><rect><x>0</x><y>0</y><width>0</width><height>0</height></rect></property>
+   <property name="variable"><string>page</string></property>
+   <property name="calc"><string>A</string></property>
+   <property name="channel"><string>TEST:CALC:A</string></property>
+   <property name="eventSignal"><enum>caCalc::onAnyChange</enum></property>
+  </widget>
+  <widget class="QStackedWidget" name="stack">
+   <property name="geometry"><rect><x>10</x><y>10</y><width>340</width><height>200</height></rect></property>
+   <property name="currentIndex"><number>0</number></property>
+   <widget class="QWidget" name="stackPage0">
+    <widget class="caLabel" name="stackLabel0"><property name="geometry"><rect><x>10</x><y>10</y><width>160</width><height>20</height></rect></property><property name="text"><string>Stack page 0</string></property></widget>
+   </widget>
+   <widget class="QWidget" name="stackPage1">
+    <widget class="caLabel" name="stackLabel1"><property name="geometry"><rect><x>10</x><y>10</y><width>160</width><height>20</height></rect></property><property name="text"><string>Stack page 1</string></property></widget>
+   </widget>
+  </widget>
+ </widget>
+ <connections>
+  <connection><sender>pageCalc</sender><signal>emitSignal(int)</signal><receiver>stack</receiver><slot>setCurrentIndex(int)</slot></connection>
+ </connections>
+</ui>

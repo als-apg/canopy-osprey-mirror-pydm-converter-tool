@@ -36,7 +36,7 @@ dynamic = ["version"]
 include = ["pydmconverter", "pydmconverter.*", "app", "app.*"]
 
 [tool.setuptools.package-data]
-pydmconverter = ["launch_gui.sh", "ir/data/*.json", "ir/data/schemes/*.json", "ir/data/widget-registry/*.json"]
+pydmconverter = ["launch_gui.sh", "ir/data/*.json", "ir/data/schemes/*.json", "ir/data/widget-registry/*.json", "caqtdm/data/mime-icon.png", "caqtdm/data/mime-icon.NOTICE", "caqtdm/data/related-display-icon.svg", "caqtdm/data/related-display-icon.NOTICE"]
 
 [tool.setuptools_scm]
 
@@ -88,10 +88,11 @@ extend-select = ["TID252"] # Defaults + check imports
 line-length = 120
 
 [tool.pytest.ini_options]
-addopts = "--cov=. -m 'not phoebus_oracle'"
+addopts = "--cov=. -m 'not phoebus_oracle and not caqtdm_corpus'"
 log_cli_level = "info"
 log_level = "debug"
 testpaths = ["tests"]
 markers = [
     "phoebus_oracle: compares conversions with Phoebus itself; needs a one-time setup, run with -m phoebus_oracle",
+    "caqtdm_corpus: converts every .ui file of a caQtDM checkout; needs CAQTDM_REPO, run with -m caqtdm_corpus",
 ]

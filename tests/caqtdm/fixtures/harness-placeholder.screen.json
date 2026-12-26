@@ -1,0 +1,53 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "harness-placeholder",
+  "metadata": {
+    "title": "harness-placeholder",
+    "source": {
+      "type": "caqtdm-converter",
+      "sourceFile": "harness-placeholder.ui"
+    },
+    "size": {
+      "width": 200,
+      "height": 120
+    },
+    "colorMode": "light"
+  },
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 200,
+      "height": 120
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 200,
+      "height": 120
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "unknown-widget",
+        "props": {
+          "originalClass": "caAlarmTree",
+          "originalProps": {},
+          "hoverLabel": "Not converted: the Screen IR has no widget for caAlarmTree",
+          "hoverLabelAlways": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 10,
+          "width": 160,
+          "height": 90
+        },
+        "warnings": [
+          "No registry entry for caAlarmTree; rendering placeholder"
+        ]
+      }
+    ]
+  },
+  "macros": []
+}

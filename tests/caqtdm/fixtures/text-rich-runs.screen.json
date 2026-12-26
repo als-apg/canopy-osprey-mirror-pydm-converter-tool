@@ -1,0 +1,130 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "text-rich-runs",
+  "metadata": {
+    "title": "text-rich-runs",
+    "source": {
+      "type": "caqtdm-converter",
+      "sourceFile": "text-rich-runs.ui"
+    },
+    "size": {
+      "width": 320,
+      "height": 150
+    },
+    "colorMode": "light"
+  },
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 320,
+      "height": 150
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 320,
+      "height": 150
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "text-label",
+        "props": {
+          "text": "Camera: SR-CAM\nIOC-TYP:",
+          "align": "center",
+          "foregroundColor": "#000000",
+          "fontSize": 20,
+          "runs": [
+            {
+              "text": "Camera: SR-CAM\nIOC-TYP:",
+              "fontSize": 13
+            }
+          ]
+        },
+        "geometry": {
+          "x": 10,
+          "y": 10,
+          "width": 300,
+          "height": 50
+        },
+        "warnings": [
+          "camera: the rich text's paragraph spacing cannot be carried (a text-label run takes only bold, italic, underline, colour and font size); the text is drawn without it"
+        ]
+      },
+      {
+        "id": "w-003",
+        "type": "text-label",
+        "props": {
+          "text": "Beam on now alarm",
+          "align": "center",
+          "foregroundColor": "#000000",
+          "fontSize": 23,
+          "runs": [
+            {
+              "text": "Beam",
+              "bold": true
+            },
+            {
+              "text": " "
+            },
+            {
+              "text": "on",
+              "italic": true
+            },
+            {
+              "text": " "
+            },
+            {
+              "text": "now",
+              "underline": true
+            },
+            {
+              "text": " "
+            },
+            {
+              "text": "alarm",
+              "color": "#ff0000"
+            }
+          ]
+        },
+        "geometry": {
+          "x": 10,
+          "y": 70,
+          "width": 300,
+          "height": 30
+        }
+      },
+      {
+        "id": "w-004",
+        "type": "text-label",
+        "props": {
+          "text": "old new",
+          "align": "center",
+          "foregroundColor": "#000000",
+          "fontSize": 23,
+          "runs": [
+            {
+              "text": "old "
+            },
+            {
+              "text": "new",
+              "bold": true
+            }
+          ]
+        },
+        "geometry": {
+          "x": 10,
+          "y": 110,
+          "width": 300,
+          "height": 30
+        },
+        "warnings": [
+          "struck: the rich text's strikethrough cannot be carried (a text-label run takes only bold, italic, underline, colour and font size); the text is drawn without it"
+        ]
+      }
+    ]
+  },
+  "macros": []
+}

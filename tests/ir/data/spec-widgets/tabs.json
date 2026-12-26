@@ -1,0 +1,268 @@
+{
+  "id": "tabs",
+  "version": "1.4.0",
+  "description": "Multi-page container. Each tab is one named pane; children are assigned to tabs by index.",
+  "supportsPv": false,
+  "supportsRules": true,
+  "supportsChildren": true,
+  "propSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "tabs": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "The page titles, one per child page, in order."
+      },
+      "activeTab": {
+        "description": "The page shown at open, counting from 0.",
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 0
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ],
+        "default": 0
+      },
+      "tabDirection": {
+        "type": "string",
+        "enum": [
+          "horizontal",
+          "vertical"
+        ],
+        "default": "horizontal",
+        "description": "horizontal: the headers are a row above the pages. vertical: a column left of them."
+      },
+      "tabHeight": {
+        "description": "The height of a header, in authored px.",
+        "anyOf": [
+          {
+            "type": "number",
+            "minimum": 0
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ],
+        "default": 30
+      },
+      "tabWidth": {
+        "description": "With it, each header is a button this wide and tabHeight high, and a column of headers is this wide.",
+        "anyOf": [
+          {
+            "type": "number",
+            "minimum": 0
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
+      },
+      "tabSpacing": {
+        "description": "The gap between header buttons (with tabWidth), in authored px.",
+        "anyOf": [
+          {
+            "type": "number",
+            "minimum": 0
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ],
+        "default": 2
+      },
+      "selectedColor": {
+        "description": "The selected header's colour.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
+      },
+      "deselectedColor": {
+        "description": "The colour of the headers that are not selected.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
+      },
+      "backgroundColor": {
+        "description": "Fills the page area.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
+      },
+      "fontSize": {
+        "title": "Font Size (px)",
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
+      },
+      "pageChannel": {
+        "type": "object",
+        "description": "A channel the container's page follows: page = the value truncated toward zero, as in a caQtDM calc driving a tab or stack. Only a sample that is connected and has a finite numeric value counts; a disconnected sample, or no sample yet, neither selects a page nor updates the trigger state. trigger change: at open the page of initialValue is selected and lastInt = trunc(initialValue); then each value whose truncation p differs from lastInt selects page p (ignored when there is no such page), and lastInt = p always. Operator tab clicks and selectsPage selections never change lastInt. trigger first: at open the page of initialValue is selected, and never again. trigger rise / fall: as in caQtDM's calc, the previous value at open is initialValue, so a rise or fall trigger selects nothing at open; after that, rise fires when the rounded previous value and rounded new value go 0 to 1, and fall when they go 1 to 0, and the page selected is the new value truncated toward zero. Rounding is half away from zero. The selected page, of a container without pageChannel too, and the trigger state belong to the screen instance and survive the container being hidden or unmounted; a value that arrives while an embedded screen holding it is unmounted is not seen. The channel does not count toward the container's connection cue.",
+        "required": [
+          "channel",
+          "trigger"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "channel": {
+            "type": "string",
+            "format": "pv-channel"
+          },
+          "trigger": {
+            "type": "string",
+            "enum": [
+              "change",
+              "first",
+              "rise",
+              "fall"
+            ]
+          },
+          "initialValue": {
+            "description": "The value applied at open, before any sample. Default 0.",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string",
+                "pattern": "\\$[({]"
+              }
+            ]
+          },
+          "axis": {
+            "type": "string",
+            "enum": [
+              "page",
+              "row",
+              "column"
+            ],
+            "description": "What the page number selects: the page itself (absent or page), or, with pageGrid, the grid row or column."
+          }
+        }
+      },
+      "pageGrid": {
+        "type": "object",
+        "description": "The pages are a dense row-major grid with this many columns, shown on one merged tab bar (a caQtDM double-tab container). A row or column selection stores that coordinate and keeps the other, even when no page exists at the result, and a page is shown only when (row, column) names one; while it names none, the page shown stays as it was. An operator click on page k of the bar sets (row, column) = (floor(k / columns), k mod columns).",
+        "required": [
+          "columns"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "columns": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "string",
+                "pattern": "\\$[({]"
+              }
+            ]
+          },
+          "rowBar": {
+            "type": "boolean",
+            "description": "true draws two bars in place of the merged one: a horizontal bar, one tab per column, and a vertical bar, one tab per row. See the README."
+          },
+          "rowTitles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "With rowBar true, row tab r is titled rowTitles[r] when that entry exists, else by the page at row r, column 0. Leading and trailing spaces are part of the title and are drawn. See the README."
+          }
+        }
+      }
+    }
+  }
+}

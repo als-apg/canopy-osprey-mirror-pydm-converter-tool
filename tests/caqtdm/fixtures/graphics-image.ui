@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Form</class>
+ <widget class="QWidget" name="Form">
+   <property name="geometry"><rect><x>0</x><y>0</y><width>220</width><height>90</height></rect></property>
+   <property name="windowTitle"><string>Images</string></property>
+  <widget class="caImage" name="pic">
+   <property name="geometry"><rect><x>10</x><y>10</y><width>64</width><height>64</height></rect></property>
+   <property name="filename"><string>icons/valve.gif</string></property>
+  </widget>
+  <widget class="caImage" name="anim">
+   <property name="geometry"><rect><x>80</x><y>10</y><width>64</width><height>64</height></rect></property>
+   <property name="filename"><string>icons/state.gif</string></property>
+   <property name="imageCalc"><string>A</string></property>
+   <property name="channel"><string>DEV:STATE</string></property>
+  </widget>
+  <widget class="caImage" name="bad">
+   <property name="geometry"><rect><x>150</x><y>10</y><width>64</width><height>64</height></rect></property>
+   <property name="filename"><string>http://host/x.png</string></property>
+  </widget>
+ </widget>
+</ui>

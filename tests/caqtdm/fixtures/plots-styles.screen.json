@@ -1,0 +1,688 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "plots-styles",
+  "metadata": {
+    "title": "plots-styles",
+    "source": {
+      "type": "caqtdm-converter",
+      "sourceFile": "plots-styles.ui"
+    },
+    "size": {
+      "width": 860,
+      "height": 700
+    },
+    "colorMode": "light"
+  },
+  "localChannels": [
+    "loc://fxy1?type=float&init=10.0&precision=3",
+    "loc://fxy2?type=float&init=20.0&precision=3",
+    "loc://fxy3?type=float&init=30.0&precision=3",
+    "loc://fxy4?type=float&init=40.0&precision=3",
+    "loc://fxy5?type=float&init=50.0&precision=3",
+    "loc://fxy6?type=float&init=60.0&precision=3"
+  ],
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 860,
+      "height": 700
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 860,
+      "height": 700
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "pv-label",
+        "props": {
+          "pv": "loc://fxy1?type=float&init=10.0&precision=3",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        }
+      },
+      {
+        "id": "w-003",
+        "type": "pv-label",
+        "props": {
+          "pv": "loc://fxy2?type=float&init=20.0&precision=3",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        }
+      },
+      {
+        "id": "w-004",
+        "type": "pv-label",
+        "props": {
+          "pv": "loc://fxy3?type=float&init=30.0&precision=3",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        }
+      },
+      {
+        "id": "w-005",
+        "type": "pv-label",
+        "props": {
+          "pv": "loc://fxy4?type=float&init=40.0&precision=3",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        }
+      },
+      {
+        "id": "w-006",
+        "type": "pv-label",
+        "props": {
+          "pv": "loc://fxy5?type=float&init=50.0&precision=3",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        }
+      },
+      {
+        "id": "w-007",
+        "type": "pv-label",
+        "props": {
+          "pv": "loc://fxy6?type=float&init=60.0&precision=3",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        }
+      },
+      {
+        "id": "w-008",
+        "type": "xy-plot",
+        "props": {
+          "title": "Styles NoCurve..Dots",
+          "curves": [
+            {
+              "name": " / fxy1",
+              "y_channel": "loc://fxy1",
+              "color": "#ff0000",
+              "traceType": "none",
+              "lineStyle": 1,
+              "lineWidth": 3,
+              "symbol": "none",
+              "yAxisName": "y0"
+            },
+            {
+              "name": " / fxy2",
+              "y_channel": "loc://fxy2",
+              "color": "#00a000",
+              "traceType": "line",
+              "lineStyle": 1,
+              "lineWidth": 3,
+              "symbol": "none",
+              "yAxisName": "y0"
+            },
+            {
+              "name": " / fxy3",
+              "y_channel": "loc://fxy3",
+              "color": "#0000ff",
+              "traceType": "sticks",
+              "lineStyle": 1,
+              "lineWidth": 3,
+              "symbol": "none",
+              "yAxisName": "y0"
+            },
+            {
+              "name": " / fxy4",
+              "y_channel": "loc://fxy4",
+              "color": "#c800c8",
+              "traceType": "step",
+              "lineStyle": 1,
+              "lineWidth": 3,
+              "symbol": "none",
+              "yAxisName": "y0"
+            },
+            {
+              "name": " / fxy5",
+              "y_channel": "loc://fxy5",
+              "color": "#00a0a0",
+              "traceType": "none",
+              "lineStyle": 1,
+              "lineWidth": 1,
+              "symbol": "square",
+              "symbolSize": 1,
+              "yAxisName": "y0"
+            }
+          ],
+          "xAxis": {
+            "name": "x",
+            "label": "",
+            "minRange": 0.0,
+            "maxRange": 100.0,
+            "autoRange": true,
+            "logMode": false,
+            "grid": true,
+            "visible": true,
+            "ticks": 5
+          },
+          "yAxes": [
+            {
+              "name": "y0",
+              "label": "",
+              "minRange": 0.0,
+              "maxRange": 100.0,
+              "autoRange": true,
+              "logMode": false,
+              "grid": true,
+              "visible": true
+            }
+          ],
+          "showLegend": true,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#000000",
+          "surroundColor": "#ffffff",
+          "gridColor": "#a0a0a4",
+          "count": 50,
+          "plotMode": "stopAtCount",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 10,
+          "width": 420,
+          "height": 220
+        }
+      },
+      {
+        "id": "w-009",
+        "type": "xy-plot",
+        "props": {
+          "title": "Styles FillUnder..FatDots",
+          "curves": [
+            {
+              "name": " / fxy1",
+              "y_channel": "loc://fxy1",
+              "color": "#ff0000",
+              "traceType": "fill",
+              "lineStyle": 1,
+              "lineWidth": 2,
+              "symbol": "none",
+              "yAxisName": "y0"
+            },
+            {
+              "name": " / fxy2",
+              "y_channel": "loc://fxy2",
+              "color": "#00a000",
+              "traceType": "line",
+              "lineStyle": 1,
+              "lineWidth": 1,
+              "symbol": "none",
+              "yAxisName": "y0"
+            },
+            {
+              "name": " / fxy3",
+              "y_channel": "loc://fxy3",
+              "color": "#0000ff",
+              "traceType": "horizontalSticks",
+              "lineStyle": 1,
+              "lineWidth": 3,
+              "symbol": "none",
+              "yAxisName": "y0"
+            },
+            {
+              "name": " / fxy4",
+              "y_channel": "loc://fxy4",
+              "color": "#c800c8",
+              "traceType": "none",
+              "lineStyle": 1,
+              "lineWidth": 3,
+              "symbol": "square",
+              "symbolSize": 3,
+              "yAxisName": "y0"
+            }
+          ],
+          "xAxis": {
+            "name": "x",
+            "label": "",
+            "minRange": 0.0,
+            "maxRange": 100.0,
+            "autoRange": true,
+            "logMode": false,
+            "grid": true,
+            "visible": true,
+            "ticks": 5
+          },
+          "yAxes": [
+            {
+              "name": "y0",
+              "label": "",
+              "minRange": 0.0,
+              "maxRange": 100.0,
+              "autoRange": true,
+              "logMode": false,
+              "grid": true,
+              "visible": true
+            }
+          ],
+          "showLegend": true,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#000000",
+          "surroundColor": "#ffffff",
+          "gridColor": "#a0a0a4",
+          "count": 50,
+          "plotMode": "stopAtCount",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 430,
+          "y": 10,
+          "width": 420,
+          "height": 220
+        }
+      },
+      {
+        "id": "w-010",
+        "type": "xy-plot",
+        "props": {
+          "title": "Symbols NoSymbol..DTriangle",
+          "curves": [
+            {
+              "name": " / fxy1",
+              "y_channel": "loc://fxy1",
+              "color": "#ff0000",
+              "traceType": "none",
+              "lineStyle": 1,
+              "lineWidth": 3,
+              "symbol": "none",
+              "yAxisName": "y0"
+            },
+            {
+              "name": " / fxy2",
+              "y_channel": "loc://fxy2",
+              "color": "#00a000",
+              "traceType": "none",
+              "lineStyle": 1,
+              "lineWidth": 3,
+              "symbol": "circle",
+              "symbolSize": 4,
+              "yAxisName": "y0"
+            },
+            {
+              "name": " / fxy3",
+              "y_channel": "loc://fxy3",
+              "color": "#0000ff",
+              "traceType": "none",
+              "lineStyle": 1,
+              "lineWidth": 3,
+              "symbol": "circle",
+              "symbolSize": 4,
+              "yAxisName": "y0"
+            },
+            {
+              "name": " / fxy4",
+              "y_channel": "loc://fxy4",
+              "color": "#c800c8",
+              "traceType": "none",
+              "lineStyle": 1,
+              "lineWidth": 3,
+              "symbol": "diamond",
+              "symbolSize": 4,
+              "yAxisName": "y0"
+            },
+            {
+              "name": " / fxy5",
+              "y_channel": "loc://fxy5",
+              "color": "#00a0a0",
+              "traceType": "none",
+              "lineStyle": 1,
+              "lineWidth": 3,
+              "symbol": "triangle",
+              "symbolSize": 4,
+              "yAxisName": "y0"
+            },
+            {
+              "name": " / fxy6",
+              "y_channel": "loc://fxy6",
+              "color": "#a07800",
+              "traceType": "none",
+              "lineStyle": 1,
+              "lineWidth": 3,
+              "symbol": "triangleDown",
+              "symbolSize": 4,
+              "yAxisName": "y0"
+            }
+          ],
+          "xAxis": {
+            "name": "x",
+            "label": "",
+            "minRange": 0.0,
+            "maxRange": 100.0,
+            "autoRange": true,
+            "logMode": false,
+            "grid": true,
+            "visible": true,
+            "ticks": 5
+          },
+          "yAxes": [
+            {
+              "name": "y0",
+              "label": "",
+              "minRange": 0.0,
+              "maxRange": 100.0,
+              "autoRange": true,
+              "logMode": false,
+              "grid": true,
+              "visible": true
+            }
+          ],
+          "showLegend": true,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#000000",
+          "surroundColor": "#ffffff",
+          "gridColor": "#a0a0a4",
+          "count": 50,
+          "plotMode": "stopAtCount",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 240,
+          "width": 420,
+          "height": 220
+        }
+      },
+      {
+        "id": "w-011",
+        "type": "xy-plot",
+        "props": {
+          "title": "Symbols UTriangle..HLine",
+          "curves": [
+            {
+              "name": " / fxy1",
+              "y_channel": "loc://fxy1",
+              "color": "#ff0000",
+              "traceType": "none",
+              "lineStyle": 1,
+              "lineWidth": 3,
+              "symbol": "triangle",
+              "symbolSize": 4,
+              "yAxisName": "y0"
+            },
+            {
+              "name": " / fxy2",
+              "y_channel": "loc://fxy2",
+              "color": "#00a000",
+              "traceType": "none",
+              "lineStyle": 1,
+              "lineWidth": 3,
+              "symbol": "triangleLeft",
+              "symbolSize": 4,
+              "yAxisName": "y0"
+            },
+            {
+              "name": " / fxy3",
+              "y_channel": "loc://fxy3",
+              "color": "#0000ff",
+              "traceType": "none",
+              "lineStyle": 1,
+              "lineWidth": 3,
+              "symbol": "triangleRight",
+              "symbolSize": 4,
+              "yAxisName": "y0"
+            },
+            {
+              "name": " / fxy4",
+              "y_channel": "loc://fxy4",
+              "color": "#c800c8",
+              "traceType": "none",
+              "lineStyle": 1,
+              "lineWidth": 3,
+              "symbol": "cross",
+              "symbolSize": 4,
+              "yAxisName": "y0"
+            },
+            {
+              "name": " / fxy5",
+              "y_channel": "loc://fxy5",
+              "color": "#00a0a0",
+              "traceType": "none",
+              "lineStyle": 1,
+              "lineWidth": 3,
+              "symbol": "x",
+              "symbolSize": 4,
+              "yAxisName": "y0"
+            },
+            {
+              "name": " / fxy6",
+              "y_channel": "loc://fxy6",
+              "color": "#a07800",
+              "traceType": "none",
+              "lineStyle": 1,
+              "lineWidth": 3,
+              "symbol": "hline",
+              "symbolSize": 4,
+              "yAxisName": "y0"
+            }
+          ],
+          "xAxis": {
+            "name": "x",
+            "label": "",
+            "minRange": 0.0,
+            "maxRange": 100.0,
+            "autoRange": true,
+            "logMode": false,
+            "grid": true,
+            "visible": true,
+            "ticks": 5
+          },
+          "yAxes": [
+            {
+              "name": "y0",
+              "label": "",
+              "minRange": 0.0,
+              "maxRange": 100.0,
+              "autoRange": true,
+              "logMode": false,
+              "grid": true,
+              "visible": true
+            }
+          ],
+          "showLegend": true,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#000000",
+          "surroundColor": "#ffffff",
+          "gridColor": "#a0a0a4",
+          "count": 50,
+          "plotMode": "stopAtCount",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 430,
+          "y": 240,
+          "width": 420,
+          "height": 220
+        }
+      },
+      {
+        "id": "w-012",
+        "type": "xy-plot",
+        "props": {
+          "title": "Symbols VLine..Hexagon, scaled",
+          "curves": [
+            {
+              "name": " / fxy1",
+              "y_channel": "loc://fxy1",
+              "color": "#ff0000",
+              "traceType": "line",
+              "lineStyle": 1,
+              "lineWidth": 5,
+              "symbol": "vline",
+              "symbolSize": 7,
+              "yAxisName": "y0"
+            },
+            {
+              "name": " / fxy2",
+              "y_channel": "loc://fxy2",
+              "color": "#00a000",
+              "traceType": "line",
+              "lineStyle": 1,
+              "lineWidth": 5,
+              "symbol": "star1",
+              "symbolSize": 7,
+              "yAxisName": "y0"
+            },
+            {
+              "name": " / fxy3",
+              "y_channel": "loc://fxy3",
+              "color": "#0000ff",
+              "traceType": "line",
+              "lineStyle": 1,
+              "lineWidth": 5,
+              "symbol": "star2",
+              "symbolSize": 7,
+              "yAxisName": "y0"
+            },
+            {
+              "name": " / fxy4",
+              "y_channel": "loc://fxy4",
+              "color": "#c800c8",
+              "traceType": "line",
+              "lineStyle": 1,
+              "lineWidth": 5,
+              "symbol": "hexagon",
+              "symbolSize": 7,
+              "yAxisName": "y0"
+            }
+          ],
+          "xAxis": {
+            "name": "x",
+            "label": "",
+            "minRange": 0.0,
+            "maxRange": 100.0,
+            "autoRange": true,
+            "logMode": false,
+            "grid": true,
+            "visible": true,
+            "ticks": 5
+          },
+          "yAxes": [
+            {
+              "name": "y0",
+              "label": "",
+              "minRange": 0.0,
+              "maxRange": 100.0,
+              "autoRange": true,
+              "logMode": false,
+              "grid": true,
+              "visible": true
+            }
+          ],
+          "showLegend": true,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#000000",
+          "surroundColor": "#ffffff",
+          "gridColor": "#a0a0a4",
+          "count": 50,
+          "plotMode": "stopAtCount",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 470,
+          "width": 420,
+          "height": 220
+        }
+      },
+      {
+        "id": "w-013",
+        "type": "strip-chart",
+        "props": {
+          "title": "Strip FillUnder",
+          "timeRange": 60.0,
+          "traces": [
+            {
+              "pv": "loc://fxy1",
+              "name": "fxy1",
+              "axis": 0,
+              "traceType": "fill",
+              "lineWidth": 1,
+              "color": "#ffffff"
+            },
+            {
+              "pv": "loc://fxy2",
+              "name": "fxy2",
+              "axis": 1,
+              "traceType": "line",
+              "lineWidth": 1,
+              "color": "#ff0000"
+            }
+          ],
+          "yAxes": [
+            {
+              "title": "",
+              "autoscale": false,
+              "logScale": false,
+              "minimum": 0.0,
+              "maximum": 100.0,
+              "grid": true,
+              "visible": true,
+              "minSource": "channel",
+              "maxSource": "channel"
+            },
+            {
+              "title": "",
+              "autoscale": false,
+              "logScale": false,
+              "minimum": 0.0,
+              "maximum": 100.0,
+              "grid": true,
+              "visible": false,
+              "minSource": "channel",
+              "maxSource": "channel"
+            }
+          ],
+          "showLegend": true,
+          "showGrid": true,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#000000",
+          "surroundColor": "#85bee8",
+          "gridColor": "#a0a0a4",
+          "timeAxis": "clock",
+          "xTicks": 6,
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 430,
+          "y": 470,
+          "width": 420,
+          "height": 220
+        }
+      }
+    ]
+  },
+  "macros": []
+}

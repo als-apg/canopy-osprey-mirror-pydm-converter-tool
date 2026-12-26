@@ -1,0 +1,18 @@
+{
+  "id": "waveform-table",
+  "qtPropMap": {
+    "channel": { "to": "pv", "transform": "stripProtocol" },
+    "caElementChannels": { "to": "elementChannels" },
+    "caRows": { "to": "rows" },
+    "caColumns": { "to": "columns" },
+    "caFormat": { "to": "format" },
+    "caPrecision": { "to": "precision" },
+    "caPrecisionFromPV": { "to": "precisionFromPV" },
+    "caAlarmSensitive": { "to": "alarmSensitive" },
+    "caRowLabels": { "to": "rowLabels" },
+    "caColumnLabels": { "to": "columnLabels" },
+    "caAlignment": { "to": "alignment" },
+    "caColumnWidth": { "to": "columnWidth" },
+    "caEditable": { "to": "editable" }
+  }
+}

@@ -23,6 +23,10 @@ from pydmconverter.ir.model import (
     RuleCondition,
     RulePV,
     FormulaDeclaration,
+    MacroDerivation,
+    ReloadDisplayAction,
+    PrintDisplayAction,
+    MaximizeDisplayAction,
 )
 
 __all__ = [
@@ -38,4 +42,8 @@ __all__ = [
     "RuleCondition",
     "RulePV",
     "FormulaDeclaration",
+    "MacroDerivation",
+    "ReloadDisplayAction",
+    "PrintDisplayAction",
+    "MaximizeDisplayAction",
 ]

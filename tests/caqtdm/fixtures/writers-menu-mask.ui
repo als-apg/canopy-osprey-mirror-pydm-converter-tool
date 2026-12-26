@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Form</class>
+ <widget class="QWidget" name="Form">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>260</width><height>60</height></rect></property>
+  <property name="windowTitle"><string>Menu masked by a machine channel</string></property>
+  <widget class="caMenu" name="maskedMenu">
+   <property name="geometry"><rect><x>10</x><y>10</y><width>160</width><height>25</height></rect></property>
+   <property name="channel"><string>TEST:WRITERS:MENU</string></property>
+   <property name="channelMask"><string>TEST:WRITERS:MASK</string></property>
+  </widget>
+ </widget>
+</ui>

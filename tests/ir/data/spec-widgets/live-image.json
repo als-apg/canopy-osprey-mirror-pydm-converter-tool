@@ -1,0 +1,238 @@
+{
+  "id": "live-image",
+  "version": "1.1.0",
+  "description": "The image held in one array channel, as caQtDM's caCamera draws it, or built a row at a time in scan mode, as caQtDM's caScan2D does. See the README.",
+  "supportsPv": true,
+  "supportsRules": true,
+  "supportsChildren": false,
+  "propSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "pv": {
+        "type": "string",
+        "format": "pv-channel",
+        "description": "The array channel holding the frame or, in scan mode, one row. See the README."
+      },
+      "widthChannel": {
+        "type": "string",
+        "format": "pv-channel",
+        "description": "Channel giving the frame's width in pixels; nothing is drawn until it is above 0."
+      },
+      "heightChannel": {
+        "type": "string",
+        "format": "pv-channel",
+        "description": "Channel giving the frame's height in pixels; nothing is drawn until it is above 0."
+      },
+      "encoding": {
+        "type": "string",
+        "enum": [
+          "mono",
+          "mono8",
+          "mono10p",
+          "mono12p",
+          "mono10packed",
+          "rgb1",
+          "rgb2",
+          "rgb3",
+          "bayer-rg8",
+          "bayer-gb8",
+          "bayer-gr8",
+          "bayer-bg8",
+          "bayer-rg12",
+          "bayer-gb12",
+          "bayer-gr12",
+          "bayer-bg12",
+          "rgb8",
+          "bgr8",
+          "rgba8",
+          "bgra8",
+          "yuv444",
+          "yuv422",
+          "yuv411",
+          "yuv421"
+        ],
+        "description": "How the samples of a frame are laid out. A yuv421 frame is not decoded. See the README."
+      },
+      "packing": {
+        "type": "string",
+        "enum": [
+          "none",
+          "msb12",
+          "lsb12",
+          "reversed"
+        ],
+        "description": "How 12-bit samples are packed."
+      },
+      "colorMap": {
+        "type": "string",
+        "enum": [
+          "as-is",
+          "grey",
+          "wavelength",
+          "hot",
+          "heat",
+          "jet",
+          "custom"
+        ],
+        "description": "How intensities are coloured; custom uses customColors."
+      },
+      "customColors": {
+        "type": "array",
+        "items": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "$role",
+                "fallback"
+              ],
+              "properties": {
+                "$role": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "fallback": {
+                  "type": "string",
+                  "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+                },
+                "fallbackDark": {
+                  "type": "string",
+                  "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+                }
+              }
+            }
+          ]
+        },
+        "description": "The colours of the custom colour map, lowest intensity first."
+      },
+      "discreteCustomColors": {
+        "type": "boolean",
+        "description": "true: the custom colours are applied in steps; false: blended between them."
+      },
+      "simpleView": {
+        "type": "boolean",
+        "description": "false adds zoom and the x, y and intensity readout of the pointer, and lets a camera write its region of interest. true: neither. Absent means false."
+      },
+      "levels": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "fixed"
+        ],
+        "description": "The two levels the colours are scaled by. auto: the frame's minimum and maximum; fixed: minLevel and maxLevel, or the level channels when set. See the README."
+      },
+      "minLevel": {
+        "description": "Lower intensity level when levels is fixed and minLevelChannel is not set.",
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
+      },
+      "maxLevel": {
+        "description": "Upper intensity level when levels is fixed and maxLevelChannel is not set.",
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
+      },
+      "minLevelChannel": {
+        "type": "string",
+        "format": "pv-channel",
+        "description": "Channel giving the lower intensity level when levels is fixed. A lost level channel falls back to auto."
+      },
+      "maxLevelChannel": {
+        "type": "string",
+        "format": "pv-channel",
+        "description": "Channel giving the upper intensity level when levels is fixed. A lost level channel falls back to auto."
+      },
+      "fit": {
+        "type": "boolean",
+        "description": "true: the frame is scaled to the box."
+      },
+      "roiReadChannels": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "pv-channel"
+        },
+        "description": "Channels giving a region of interest drawn over the image, in the order roiReadType reads them. See the README."
+      },
+      "roiReadType": {
+        "type": "string",
+        "enum": [
+          "none",
+          "point",
+          "corners",
+          "upper-left-lower-right",
+          "center-size"
+        ],
+        "description": "How roiReadChannels describe the region."
+      },
+      "roiReadMarker": {
+        "type": "string",
+        "enum": [
+          "box",
+          "box-crosshairs",
+          "line",
+          "arrow"
+        ],
+        "description": "How the read region is drawn."
+      },
+      "roiWriteChannels": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "pv-channel"
+        },
+        "description": "Channels a mouse drag writes the dragged region to, in the order roiWriteType writes them. See the README."
+      },
+      "roiWriteType": {
+        "type": "string",
+        "enum": [
+          "none",
+          "point",
+          "corners",
+          "upper-left-lower-right",
+          "center-size"
+        ],
+        "description": "How the dragged region is written to roiWriteChannels; none and point write nothing. See the README."
+      },
+      "roiWriteMarker": {
+        "type": "string",
+        "enum": [
+          "box",
+          "box-crosshairs",
+          "line",
+          "arrow"
+        ],
+        "description": "How the written region is drawn until the next drag."
+      },
+      "rowChannel": {
+        "type": "string",
+        "format": "pv-channel",
+        "description": "Set: scan mode. Channel giving the row index each update of pv is placed at. See the README."
+      },
+      "newScanChannel": {
+        "type": "string",
+        "format": "pv-channel",
+        "description": "In scan mode, the image is cleared for a new scan when this channel goes to 0."
+      }
+    }
+  }
+}

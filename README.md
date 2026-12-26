@@ -10,13 +10,35 @@ For more information and a how to guide on PyDM Converter see [the project's web
 
 </p>
 
-## Phoebus .bob and color schemes (`--target react`)
+## Phoebus .bob, caQtDM and color schemes (`--target react`)
 
 The `--target react` path (the Canopy Screen IR pipeline) accepts Phoebus Display Builder `.bob` files beside EDM
 `.edl` and Qt Designer `.ui`; `convert_to_ir`/`convert_file`/`convert_folder` dispatch on the `.bob` suffix and
 `convert_bytes(data, kind="bob")` takes uploads. Anything the IR cannot express becomes a warning on its node
 (unlowered scripts keep their source in `meta.comment`); only malformed XML raises (`BobParseError`). See
 [`pydmconverter/bob/README.md`](pydmconverter/bob/README.md) for the module layout and the tier vocabulary.
+
+caQtDM screens are `.ui` files too, and take the same command: a `.ui` file that holds at least one caQtDM
+widget class (`caLineEdit`, `caLed`, `caInclude`, ...), or whose top widget is a `QMainWindow` and that holds no
+PyDM widget, is converted by the caQtDM front-end, and any other `.ui` file takes the Qt Designer/PyDM path as
+before (`convert_bytes(data, kind="ui")` decides the same way). The output
+says which ran in `metadata.source.type` (`caqtdm-converter` or `ui-converter`). The `--color-def` and `--scheme`
+options below do not apply to caQtDM screens. See [`pydmconverter/caqtdm/README.md`](pydmconverter/caqtdm/README.md)
+for what each caQtDM widget becomes and where a converted screen behaves differently from caQtDM.
+
+```bash
+pydmconverter motors.ui motors.screen.json --target react
+```
+
+An opt-in sweep converts every `.ui` file of a caQtDM checkout and prints, per widget class, how many converted,
+how many became placeholders and what warned. It is deselected by default; it needs the checkout at the pinned
+commit, kept outside this repo, and fails (never skips) without it:
+
+```bash
+git clone https://github.com/caqtdm/caqtdm ../caqtdm
+git -C ../caqtdm checkout bf3df34d02be08ba5c61a938ba1448c1d49803c3
+CAQTDM_REPO=../caqtdm pytest -m caqtdm_corpus -s --no-cov
+```
 
 - `--color-def PATH`: a Phoebus `color.def` whose named colors overlay the built-in palette (`.bob` inputs only).
 - `--scheme PATH`: a `canopy-color-scheme/1` facility scheme layered on the vendored `canopy-default`. Named colors

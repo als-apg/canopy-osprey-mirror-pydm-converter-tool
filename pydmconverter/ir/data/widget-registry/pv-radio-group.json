@@ -7,11 +7,17 @@
     "variant": { "to": "variant" },
     "items": { "to": "items" },
     "itemsFromPV": { "to": "itemsFromPV" },
+    "firstState": { "to": "firstState" },
+    "lastState": { "to": "lastState" },
     "selectedColor": { "to": "selectedColor" },
     "foregroundColor": { "to": "foregroundColor" },
     "backgroundColor": { "to": "backgroundColor" },
     "fontSize": { "to": "fontSize" },
     "fontWeight": { "to": "fontWeight" },
-    "fontStyle": { "to": "fontStyle" }
+    "fontStyle": { "to": "fontStyle" },
+    "selectsPage": { "to": "selectsPage" },
+    "caButtonBorderColor": { "to": "buttonBorderColor" },
+    "caFitText": { "to": "fitText" },
+    "caItemsReversed": { "to": "itemsReversed" }
   }
 }

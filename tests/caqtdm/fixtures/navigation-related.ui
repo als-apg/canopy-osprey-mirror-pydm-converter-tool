@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Form</class>
+ <widget class="QWidget" name="Form">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>360</width><height>200</height></rect></property>
+  <property name="windowTitle"><string>Navigation related displays</string></property>
+  <widget class="caRelatedDisplay" name="single">
+   <property name="geometry"><rect><x>10</x><y>10</y><width>120</width><height>28</height></rect></property>
+   <property name="label"><string>Motor</string></property>
+   <property name="labels"><string>Motor</string></property>
+   <property name="files"><string>motor.ui</string></property>
+   <property name="args"><string>M=$(P):MOT1</string></property>
+   <property name="removeParent"><string>true</string></property>
+  </widget>
+  <widget class="caRelatedDisplay" name="menu">
+   <property name="geometry"><rect><x>10</x><y>50</y><width>120</width><height>28</height></rect></property>
+   <property name="label"><string>Panels</string></property>
+   <property name="labels"><string>Vacuum;Legacy;Remote</string></property>
+   <property name="files"><string>vac/vacuum.ui;old.adl;https://host/remote.ui</string></property>
+   <property name="args"><string>S=1;S=2;S=3</string></property>
+   <property name="removeParent"><string>false;true;false</string></property>
+   <property name="stackingMode"><enum>caRowColMenu::Menu</enum></property>
+   <property name="foreground"><color><red>0</red><green>0</green><blue>0</blue></color></property>
+   <property name="background"><color><red>115</red><green>223</green><blue>255</blue></color></property>
+  </widget>
+  <widget class="caRelatedDisplay" name="hotspot">
+   <property name="geometry"><rect><x>200</x><y>10</y><width>140</width><height>140</height></rect></property>
+   <property name="labels"><string>Detail;Other</string></property>
+   <property name="files"><string>detail.ui;other.ui</string></property>
+   <property name="args"><string>D=A;D=B</string></property>
+   <property name="stackingMode"><enum>caRowColMenu::Hidden</enum></property>
+  </widget>
+ </widget>
+</ui>

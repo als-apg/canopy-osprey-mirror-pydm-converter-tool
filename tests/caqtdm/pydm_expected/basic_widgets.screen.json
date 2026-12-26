@@ -1,0 +1,97 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "basic_widgets",
+  "metadata": {
+    "title": "basic_widgets",
+    "source": {
+      "type": "ui-converter"
+    },
+    "size": {
+      "width": 400,
+      "height": 300
+    }
+  },
+  "macros": [
+    {
+      "name": "PREFIX",
+      "default": ""
+    }
+  ],
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 400,
+      "height": 300
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 400,
+      "height": 300
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "text-label",
+        "props": {
+          "text": "Label ${PREFIX}"
+        },
+        "geometry": {
+          "x": 10,
+          "y": 20,
+          "width": 120,
+          "height": 18
+        }
+      },
+      {
+        "id": "w-003",
+        "type": "pv-text-input",
+        "props": {
+          "pv": "${PREFIX}:SETPOINT"
+        },
+        "geometry": {
+          "x": 10,
+          "y": 50,
+          "width": 120,
+          "height": 18
+        }
+      },
+      {
+        "id": "w-004",
+        "type": "pv-button",
+        "props": {
+          "pv": "${PREFIX}:GO",
+          "pressValue": "1",
+          "label": "Go"
+        },
+        "geometry": {
+          "x": 10,
+          "y": 80,
+          "width": 80,
+          "height": 24
+        }
+      },
+      {
+        "id": "w-005",
+        "type": "unknown-widget",
+        "props": {
+          "originalClass": "PyDMMysteryGauge",
+          "originalProps": {
+            "customProp": "x"
+          }
+        },
+        "geometry": {
+          "x": 200,
+          "y": 20,
+          "width": 100,
+          "height": 50
+        },
+        "warnings": [
+          "No registry entry for PyDMMysteryGauge; rendering placeholder"
+        ]
+      }
+    ]
+  }
+}

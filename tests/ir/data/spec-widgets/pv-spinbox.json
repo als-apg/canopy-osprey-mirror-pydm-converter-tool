@@ -1,0 +1,253 @@
+{
+  "id": "pv-spinbox",
+  "version": "1.3.0",
+  "description": "Numeric spinbox bound to a PV. Writes the value on change.",
+  "supportsPv": true,
+  "supportsRules": true,
+  "supportsChildren": false,
+  "propSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "pv": {
+        "type": "string",
+        "format": "pv-channel"
+      },
+      "precision": {
+        "anyOf": [
+          {
+            "type": "number",
+            "minimum": 0
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
+      },
+      "precisionFromPV": {
+        "type": "boolean",
+        "default": true
+      },
+      "showStepExponent": {
+        "type": "boolean",
+        "default": false
+      },
+      "minValue": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
+      },
+      "maxValue": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
+      },
+      "limitsFromPV": {
+        "type": "boolean",
+        "default": true
+      },
+      "alarmSensitive": {
+        "type": "boolean",
+        "default": false
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "default",
+          "decimal",
+          "exponential",
+          "engineering",
+          "compact",
+          "significant",
+          "hex",
+          "binary",
+          "string"
+        ],
+        "default": "default",
+        "description": "How a number is written; see the README. default and string leave the text to the channel."
+      },
+      "increment": {
+        "description": "The step of the step buttons and arrow keys.",
+        "anyOf": [
+          {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ],
+        "default": 1
+      },
+      "buttonsOnLeft": {
+        "type": "boolean",
+        "default": false,
+        "description": "Puts the step buttons left of the value."
+      },
+      "fontSize": {
+        "title": "Font Size (px)",
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
+      },
+      "fontWeight": {
+        "type": "string",
+        "enum": [
+          "normal",
+          "bold"
+        ],
+        "default": "normal",
+        "title": "Font Weight"
+      },
+      "fontStyle": {
+        "type": "string",
+        "enum": [
+          "normal",
+          "italic"
+        ],
+        "default": "normal",
+        "title": "Font Style"
+      },
+      "foregroundColor": {
+        "description": "The value's colour.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
+      },
+      "backgroundColor": {
+        "description": "The field's colour.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
+      },
+      "digitStepping": {
+        "type": "string",
+        "enum": [
+          "per-digit",
+          "selected-digit"
+        ],
+        "description": "Draws a digit wheel. per-digit: an up and a down button per digit; selected-digit: one pair of buttons stepping the selected digit. Absent: the spin box with increment. See the README."
+      },
+      "integerDigits": {
+        "description": "With digitStepping: the digits before the point, fixed. Absent: sized from the channel. Without digitStepping: the spin box writes only what the digits can show. See the README.",
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 0
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
+      },
+      "decimalDigits": {
+        "description": "With digitStepping or integerDigits: the digits after the point, fixed. Absent: the channel's precision, at most maxChannelPrecision.",
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 0
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
+      },
+      "maxChannelPrecision": {
+        "description": "With digitStepping or integerDigits, and no decimalDigits: the most decimals the channel's precision gives.",
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 18
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ],
+        "default": 4
+      },
+      "writeOn": {
+        "type": "string",
+        "enum": [
+          "step",
+          "apply"
+        ],
+        "default": "step",
+        "description": "With digitStepping: step writes each step; apply changes only the shown value, and the apply button writes it, with no screen-requested confirmation."
+      }
+    }
+  }
+}

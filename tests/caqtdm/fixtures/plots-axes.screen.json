@@ -1,0 +1,409 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "plots-axes",
+  "metadata": {
+    "title": "plots-axes",
+    "source": {
+      "type": "caqtdm-converter",
+      "sourceFile": "plots-axes.ui"
+    },
+    "size": {
+      "width": 830,
+      "height": 850
+    },
+    "colorMode": "light"
+  },
+  "macros": [
+    {
+      "name": "P",
+      "default": "${P}"
+    }
+  ],
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 830,
+      "height": 850
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 830,
+      "height": 850
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "xy-plot",
+        "props": {
+          "title": "Channel X 0..50, Y from two limit channels",
+          "curves": [
+            {
+              "name": "${P}:X / ${P}:Y",
+              "x_channel": "${P}:X",
+              "y_channel": "${P}:Y",
+              "color": "#ffffff",
+              "traceType": "line",
+              "lineStyle": 1,
+              "lineWidth": 3,
+              "symbol": "none",
+              "yAxisName": "y0"
+            }
+          ],
+          "xAxis": {
+            "name": "x",
+            "label": "",
+            "rangeFromChannel": true,
+            "autoRange": false,
+            "minRange": 0.0,
+            "maxRange": 50.0,
+            "logMode": false,
+            "grid": true,
+            "visible": true,
+            "ticks": 4
+          },
+          "yAxes": [
+            {
+              "name": "y0",
+              "label": "",
+              "rangeFromChannel": true,
+              "autoRange": false,
+              "minChannel": "${P}:YLO",
+              "maxChannel": "${P}:YHI",
+              "logMode": false,
+              "grid": true,
+              "visible": true
+            }
+          ],
+          "showLegend": false,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#000000",
+          "surroundColor": "#ffffff",
+          "gridColor": "#a0a0a4",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 10,
+          "width": 400,
+          "height": 200
+        }
+      },
+      {
+        "id": "w-003",
+        "type": "xy-plot",
+        "props": {
+          "title": "Channel Y, no stated limits; Channel X, silent limits",
+          "curves": [
+            {
+              "name": "${P}:X / ${P}:WAVE",
+              "x_channel": "${P}:X",
+              "y_channel": "${P}:WAVE",
+              "color": "#ffffff",
+              "traceType": "line",
+              "lineStyle": 1,
+              "lineWidth": 3,
+              "symbol": "none",
+              "yAxisName": "y0"
+            }
+          ],
+          "xAxis": {
+            "name": "x",
+            "label": "",
+            "rangeFromChannel": true,
+            "autoRange": false,
+            "minRange": 0.0,
+            "maxRange": 1.0,
+            "logMode": false,
+            "grid": true,
+            "visible": true,
+            "ticks": 5
+          },
+          "yAxes": [
+            {
+              "name": "y0",
+              "label": "",
+              "rangeFromChannel": true,
+              "autoRange": false,
+              "logMode": false,
+              "grid": true,
+              "visible": true
+            }
+          ],
+          "showLegend": false,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#000000",
+          "surroundColor": "#ffffff",
+          "gridColor": "#a0a0a4",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 420,
+          "y": 10,
+          "width": 400,
+          "height": 200
+        }
+      },
+      {
+        "id": "w-004",
+        "type": "xy-plot",
+        "props": {
+          "title": "Channel X 0;10 with channels_1 ;Y: autoscale",
+          "curves": [
+            {
+              "name": " / ${P}:WAVE",
+              "y_channel": "${P}:WAVE",
+              "color": "#ffffff",
+              "traceType": "line",
+              "lineStyle": 1,
+              "lineWidth": 3,
+              "symbol": "none",
+              "yAxisName": "y0"
+            }
+          ],
+          "xAxis": {
+            "name": "x",
+            "label": "",
+            "minRange": 0.0,
+            "maxRange": 100.0,
+            "autoRange": true,
+            "logMode": false,
+            "grid": true,
+            "visible": true,
+            "ticks": 5
+          },
+          "yAxes": [
+            {
+              "name": "y0",
+              "label": "",
+              "minRange": 0.0,
+              "maxRange": 100.0,
+              "autoRange": true,
+              "logMode": false,
+              "grid": true,
+              "visible": true
+            }
+          ],
+          "showLegend": false,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#000000",
+          "surroundColor": "#ffffff",
+          "gridColor": "#a0a0a4",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 220,
+          "width": 400,
+          "height": 200
+        }
+      },
+      {
+        "id": "w-005",
+        "type": "xy-plot",
+        "props": {
+          "title": "channels_1 empty: stated Y -1..1, X limit channels",
+          "curves": [
+            {
+              "name": "${P}:X2 / ${P}:Y2",
+              "x_channel": "${P}:X2",
+              "y_channel": "${P}:Y2",
+              "color": "#ff0000",
+              "traceType": "line",
+              "lineStyle": 1,
+              "lineWidth": 3,
+              "symbol": "none",
+              "yAxisName": "y0"
+            }
+          ],
+          "xAxis": {
+            "name": "x",
+            "label": "",
+            "minRange": 0.0,
+            "maxRange": 1000.0,
+            "autoRange": false,
+            "minChannel": "${P}:XLO",
+            "maxChannel": "${P}:XHI",
+            "logMode": false,
+            "grid": true,
+            "visible": true,
+            "ticks": 5
+          },
+          "yAxes": [
+            {
+              "name": "y0",
+              "label": "",
+              "minRange": -1.0,
+              "maxRange": 1.0,
+              "autoRange": false,
+              "logMode": false,
+              "grid": true,
+              "visible": true
+            }
+          ],
+          "showLegend": false,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#000000",
+          "surroundColor": "#ffffff",
+          "gridColor": "#a0a0a4",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 420,
+          "y": 220,
+          "width": 400,
+          "height": 200
+        }
+      },
+      {
+        "id": "w-006",
+        "type": "xy-plot",
+        "props": {
+          "title": "Time X axis, time Y drawn linear",
+          "curves": [
+            {
+              "name": "${P}:T / ${P}:V",
+              "x_channel": "${P}:T",
+              "y_channel": "${P}:V",
+              "color": "#ffffff",
+              "traceType": "line",
+              "lineStyle": 1,
+              "lineWidth": 3,
+              "symbol": "none",
+              "yAxisName": "y0"
+            }
+          ],
+          "xAxis": {
+            "name": "x",
+            "label": "",
+            "minRange": 0.0,
+            "maxRange": 100.0,
+            "autoRange": true,
+            "logMode": false,
+            "grid": true,
+            "visible": true,
+            "timeScale": true,
+            "ticks": 3
+          },
+          "yAxes": [
+            {
+              "name": "y0",
+              "label": "",
+              "minRange": 0.0,
+              "maxRange": 100.0,
+              "autoRange": true,
+              "logMode": false,
+              "grid": true,
+              "visible": true
+            }
+          ],
+          "showLegend": false,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#000000",
+          "surroundColor": "#ffffff",
+          "gridColor": "#a0a0a4",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 430,
+          "width": 400,
+          "height": 200
+        }
+      },
+      {
+        "id": "w-007",
+        "type": "strip-chart",
+        "props": {
+          "timeRange": 300.0,
+          "traces": [
+            {
+              "pv": "${P}:CURRENT",
+              "name": "${P}:CURRENT",
+              "axis": 0,
+              "traceType": "line",
+              "lineWidth": 1,
+              "color": "#ffffff"
+            }
+          ],
+          "yAxes": [
+            {
+              "title": "",
+              "autoscale": false,
+              "logScale": false,
+              "minimum": 0.0,
+              "maximum": 100.0,
+              "grid": true,
+              "visible": true,
+              "minSource": "channel",
+              "maxSource": "channel"
+            }
+          ],
+          "showLegend": true,
+          "showGrid": true,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#000000",
+          "surroundColor": "#85bee8",
+          "gridColor": "#a0a0a4",
+          "timeAxis": "elapsed",
+          "elapsedUnit": "minute",
+          "xTicks": 4,
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 420,
+          "y": 430,
+          "width": 400,
+          "height": 200
+        }
+      },
+      {
+        "id": "w-008",
+        "type": "strip-chart",
+        "props": {
+          "timeRange": 0.5,
+          "traces": [
+            {
+              "pv": "${P}:CURRENT",
+              "name": "${P}:CURRENT",
+              "axis": 0,
+              "traceType": "line",
+              "lineWidth": 1,
+              "color": "#ffffff"
+            }
+          ],
+          "yAxes": [
+            {
+              "title": "",
+              "autoscale": false,
+              "logScale": false,
+              "minimum": 0.0,
+              "maximum": 100.0,
+              "grid": true,
+              "visible": true,
+              "minSource": "channel",
+              "maxSource": "channel"
+            }
+          ],
+          "showLegend": true,
+          "showGrid": true,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#000000",
+          "surroundColor": "#85bee8",
+          "gridColor": "#a0a0a4",
+          "timeAxis": "clockFixed",
+          "xTicks": 1,
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 640,
+          "width": 400,
+          "height": 200
+        }
+      }
+    ]
+  }
+}

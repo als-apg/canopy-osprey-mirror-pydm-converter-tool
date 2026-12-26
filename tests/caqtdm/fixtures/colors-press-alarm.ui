@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Form</class>
+ <widget class="QWidget" name="Form">
+  <property name="geometry">
+   <rect><x>0</x><y>0</y><width>320</width><height>120</height></rect>
+  </property>
+  <property name="windowTitle">
+   <string>Message and toggle alarm mode</string>
+  </property>
+  <widget class="caMessageButton" name="msg">
+   <property name="geometry">
+    <rect><x>10</x><y>10</y><width>140</width><height>24</height></rect>
+   </property>
+   <property name="channel" stdset="0">
+    <string>$(P):CMD</string>
+   </property>
+   <property name="label" stdset="0">
+    <string>Go</string>
+   </property>
+   <property name="pressMessage" stdset="0">
+    <string>1</string>
+   </property>
+   <property name="colorMode" stdset="0">
+    <enum>caMessageButton::Alarm</enum>
+   </property>
+   <property name="foreground">
+    <color><red>0</red><green>0</green><blue>255</blue></color>
+   </property>
+   <property name="background">
+    <color><red>255</red><green>255</green><blue>200</blue></color>
+   </property>
+  </widget>
+  <widget class="caToggleButton" name="tog">
+   <property name="geometry">
+    <rect><x>10</x><y>50</y><width>140</width><height>24</height></rect>
+   </property>
+   <property name="channel" stdset="0">
+    <string>$(P):ON</string>
+   </property>
+   <property name="text" stdset="0">
+    <string>On</string>
+   </property>
+   <property name="colorMode" stdset="0">
+    <enum>caToggleButton::Alarm</enum>
+   </property>
+   <property name="foreground">
+    <color><red>0</red><green>0</green><blue>255</blue></color>
+   </property>
+   <property name="background">
+    <color><red>255</red><green>255</green><blue>200</blue></color>
+   </property>
+  </widget>
+ </widget>
+</ui>

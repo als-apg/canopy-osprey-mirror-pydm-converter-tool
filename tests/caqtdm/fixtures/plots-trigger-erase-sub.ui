@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Form</class>
+ <widget class="QWidget" name="Form">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>410</width><height>210</height></rect></property>
+  <property name="windowTitle"><string>Plot acquisition sub-screen</string></property>
+  <widget class="caCartesianPlot" name="cart_align_wide">
+   <property name="geometry"><rect><x>5</x><y>5</y><width>400</width><height>200</height></rect></property>
+   <property name="Title"><string>Align group 1: wide Y labels (included)</string></property>
+   <property name="channels_1"><string>;$(P):WIDE</string></property>
+   <property name="YaxisScaling"><enum>caCartesianPlot::User</enum></property>
+   <property name="YaxisLimits"><string>-100000;100000</string></property>
+   <property name="XaxisSyncGroup" stdset="0"><number>1</number></property>
+  </widget>
+ </widget>
+</ui>

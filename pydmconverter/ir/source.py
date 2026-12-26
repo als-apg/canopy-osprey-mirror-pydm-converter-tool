@@ -30,12 +30,19 @@ from pydmconverter.ir.model import NodeMeta, Number
 #: * ``hoverLabel`` / ``hoverLabelAlways``: the label the renderer shows while the pointer
 #:   is on a node (props the screen schema lists for every widget), and that it shows in a
 #:   viewer whose hover labels are switched off too;
+#: * ``hoverText`` / ``hoverShowsChannels`` / ``hoverDisplay``: the authored hover text (a Qt
+#:   ``toolTip``, from either Qt front end), the switch that shows the channels the node reads on
+#:   hover, and the screen drawn next to the pointer while it is on the node;
 #: * ``alarmBorder``: the IR alarm-border flag, translated for every widget type by the
 #:   renderer's widget mapping.
 #: * ``enabled``: ``false`` disables the node: its widget writes nothing, its actions do
 #:   not run, and it is drawn faded.
 #: * ``writePasswordHash``: the node asks for a password before its writes and actions,
 #:   given as a salted hash.
+#: * ``writesBlockedReason``: the node's writes are refused with this sentence, on any channel,
+#:   while it stays operable for what is not a write (a page-switching sender still switches).
+#: * ``outlineColor`` / ``outlineWidth`` / ``outlineStyle``: the resting outline drawn just inside
+#:   the node's box (the frame Qt draws around a caQtDM push button).
 #:
 #: A registry slot that later covers one of these replaces its entry here: a prop the
 #: registry mapping already wrote is never overwritten by the carrier.
@@ -48,9 +55,16 @@ NODE_PROPS: frozenset[str] = frozenset(
         "confirmText",
         "hoverLabel",
         "hoverLabelAlways",
+        "hoverText",
+        "hoverShowsChannels",
+        "hoverDisplay",
         "alarmBorder",
         "enabled",
         "writePasswordHash",
+        "writesBlockedReason",
+        "outlineColor",
+        "outlineWidth",
+        "outlineStyle",
     }
 )
 

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Form</class>
+ <widget class="QWidget" name="Form">
+  <property name="geometry">
+   <rect><x>0</x><y>0</y><width>200</width><height>120</height></rect>
+  </property>
+  <property name="windowTitle">
+   <string>Labels</string>
+  </property>
+  <widget class="caLabel" name="title">
+   <property name="geometry">
+    <rect><x>10</x><y>10</y><width>180</width><height>20</height></rect>
+   </property>
+   <property name="text">
+    <string>Sector $(SEC) current</string>
+   </property>
+   <property name="colorMode" stdset="0">
+    <enum>caLabel::Static</enum>
+   </property>
+   <property name="foreground">
+    <color><red>0</red><green>0</green><blue>0</blue></color>
+   </property>
+   <property name="background">
+    <color><red>218</red><green>218</green><blue>218</blue></color>
+   </property>
+  </widget>
+  <widget class="caLabelVertical" name="side">
+   <property name="geometry">
+    <rect><x>10</x><y>40</y><width>20</width><height>70</height></rect>
+   </property>
+   <property name="text">
+    <string>Gap</string>
+   </property>
+   <property name="colorMode" stdset="0">
+    <enum>caLabelVertical::Static</enum>
+   </property>
+   <property name="direction" stdset="0">
+    <enum>caLabelVertical::Down</enum>
+   </property>
+   <property name="alignment" stdset="0">
+    <enum>caLabelVertical::Left</enum>
+   </property>
+  </widget>
+ </widget>
+</ui>

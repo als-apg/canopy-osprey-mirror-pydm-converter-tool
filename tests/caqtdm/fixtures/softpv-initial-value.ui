@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+<class>Form</class>
+<widget class="QWidget" name="Form">
+<property name="geometry"><rect><x>0</x><y>0</y><width>300</width><height>100</height></rect></property>
+<widget class="caCalc" name="seed"><property name="geometry"><rect><x>10</x><y>10</y><width>120</width><height>24</height></rect></property><property name="variable"><string>seeded</string></property><property name="calc"><string>A</string></property><property name="channel"><string>CANOPY:TEST:NEVER_CONNECTS</string></property><property name="initialValue"><double>5.000000000000000</double></property><property name="precision"><number>1</number></property></widget>
+<widget class="caLineEdit" name="reader"><property name="geometry"><rect><x>10</x><y>50</y><width>120</width><height>24</height></rect></property><property name="channel"><string>seeded</string></property><property name="colorMode"><enum>caLineEdit::Static</enum></property></widget>
+</widget>
+</ui>

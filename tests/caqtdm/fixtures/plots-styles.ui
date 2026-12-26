@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Form</class>
+ <widget class="QWidget" name="Form">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>860</width><height>700</height></rect></property>
+  <property name="windowTitle"><string>Plot styles and symbols</string></property>
+  <widget class="caCalc" name="fxy1_calc">
+   <property name="geometry"><rect><x>0</x><y>0</y><width>0</width><height>0</height></rect></property>
+   <property name="variable"><string>fxy1</string></property>
+   <property name="initialValue"><double>10.000000000000000</double></property>
+  </widget>
+  <widget class="caCalc" name="fxy2_calc">
+   <property name="geometry"><rect><x>0</x><y>0</y><width>0</width><height>0</height></rect></property>
+   <property name="variable"><string>fxy2</string></property>
+   <property name="initialValue"><double>20.000000000000000</double></property>
+  </widget>
+  <widget class="caCalc" name="fxy3_calc">
+   <property name="geometry"><rect><x>0</x><y>0</y><width>0</width><height>0</height></rect></property>
+   <property name="variable"><string>fxy3</string></property>
+   <property name="initialValue"><double>30.000000000000000</double></property>
+  </widget>
+  <widget class="caCalc" name="fxy4_calc">
+   <property name="geometry"><rect><x>0</x><y>0</y><width>0</width><height>0</height></rect></property>
+   <property name="variable"><string>fxy4</string></property>
+   <property name="initialValue"><double>40.000000000000000</double></property>
+  </widget>
+  <widget class="caCalc" name="fxy5_calc">
+   <property name="geometry"><rect><x>0</x><y>0</y><width>0</width><height>0</height></rect></property>
+   <property name="variable"><string>fxy5</string></property>
+   <property name="initialValue"><double>50.000000000000000</double></property>
+  </widget>
+  <widget class="caCalc" name="fxy6_calc">
+   <property name="geometry"><rect><x>0</x><y>0</y><width>0</width><height>0</height></rect></property>
+   <property name="variable"><string>fxy6</string></property>
+   <property name="initialValue"><double>60.000000000000000</double></property>
+  </widget>
+  <widget class="caCartesianPlot" name="styles_a">
+   <property name="geometry"><rect><x>10</x><y>10</y><width>420</width><height>220</height></rect></property>
+   <property name="Title"><string>Styles NoCurve..Dots</string></property>
+   <property name="LegendEnabled"><bool>true</bool></property>
+   <property name="countNumOrChannel"><string>50</string></property>
+   <property name="channels_1"><string>;fxy1</string></property>
+   <property name="color_1"><color><red>255</red><green>0</green><blue>0</blue></color></property>
+   <property name="Style_1"><enum>caCartesianPlot::NoCurve</enum></property>
+   <property name="channels_2"><string>;fxy2</string></property>
+   <property name="color_2"><color><red>0</red><green>160</green><blue>0</blue></color></property>
+   <property name="Style_2"><enum>caCartesianPlot::Lines</enum></property>
+   <property name="channels_3"><string>;fxy3</string></property>
+   <property name="color_3"><color><red>0</red><green>0</green><blue>255</blue></color></property>
+   <property name="Style_3"><enum>caCartesianPlot::Sticks</enum></property>
+   <property name="channels_4"><string>;fxy4</string></property>
+   <property name="color_4"><color><red>200</red><green>0</green><blue>200</blue></color></property>
+   <property name="Style_4"><enum>caCartesianPlot::Steps</enum></property>
+   <property name="channels_5"><string>;fxy5</string></property>
+   <property name="color_5"><color><red>0</red><green>160</green><blue>160</blue></color></property>
+   <property name="Style_5"><enum>caCartesianPlot::Dots</enum></property>
+  </widget>
+  <widget class="caCartesianPlot" name="styles_b">
+   <property name="geometry"><rect><x>430</x><y>10</y><width>420</width><height>220</height></rect></property>
+   <property name="Title"><string>Styles FillUnder..FatDots</string></property>
+   <property name="LegendEnabled"><bool>true</bool></property>
+   <property name="countNumOrChannel"><string>50</string></property>
+   <property name="channels_1"><string>;fxy1</string></property>
+   <property name="color_1"><color><red>255</red><green>0</green><blue>0</blue></color></property>
+   <property name="Style_1"><enum>caCartesianPlot::FillUnder</enum></property>
+   <property name="channels_2"><string>;fxy2</string></property>
+   <property name="color_2"><color><red>0</red><green>160</green><blue>0</blue></color></property>
+   <property name="Style_2"><enum>caCartesianPlot::ThinLines</enum></property>
+   <property name="channels_3"><string>;fxy3</string></property>
+   <property name="color_3"><color><red>0</red><green>0</green><blue>255</blue></color></property>
+   <property name="Style_3"><enum>caCartesianPlot::HorSticks</enum></property>
+   <property name="channels_4"><string>;fxy4</string></property>
+   <property name="color_4"><color><red>200</red><green>0</green><blue>200</blue></color></property>
+   <property name="Style_4"><enum>caCartesianPlot::FatDots</enum></property>
+  </widget>
+  <widget class="caCartesianPlot" name="symbols_a">
+   <property name="geometry"><rect><x>10</x><y>240</y><width>420</width><height>220</height></rect></property>
+   <property name="Title"><string>Symbols NoSymbol..DTriangle</string></property>
+   <property name="LegendEnabled"><bool>true</bool></property>
+   <property name="countNumOrChannel"><string>50</string></property>
+   <property name="channels_1"><string>;fxy1</string></property>
+   <property name="color_1"><color><red>255</red><green>0</green><blue>0</blue></color></property>
+   <property name="Style_1"><enum>caCartesianPlot::NoCurve</enum></property>
+   <property name="symbol_1"><enum>caCartesianPlot::NoSymbol</enum></property>
+   <property name="channels_2"><string>;fxy2</string></property>
+   <property name="color_2"><color><red>0</red><green>160</green><blue>0</blue></color></property>
+   <property name="Style_2"><enum>caCartesianPlot::NoCurve</enum></property>
+   <property name="symbol_2"><enum>caCartesianPlot::Ellipse</enum></property>
+   <property name="channels_3"><string>;fxy3</string></property>
+   <property name="color_3"><color><red>0</red><green>0</green><blue>255</blue></color></property>
+   <property name="Style_3"><enum>caCartesianPlot::NoCurve</enum></property>
+   <property name="symbol_3"><enum>caCartesianPlot::Rect</enum></property>
+   <property name="channels_4"><string>;fxy4</string></property>
+   <property name="color_4"><color><red>200</red><green>0</green><blue>200</blue></color></property>
+   <property name="Style_4"><enum>caCartesianPlot::NoCurve</enum></property>
+   <property name="symbol_4"><enum>caCartesianPlot::Diamond</enum></property>
+   <property name="channels_5"><string>;fxy5</string></property>
+   <property name="color_5"><color><red>0</red><green>160</green><blue>160</blue></color></property>
+   <property name="Style_5"><enum>caCartesianPlot::NoCurve</enum></property>
+   <property name="symbol_5"><enum>caCartesianPlot::Triangle</enum></property>
+   <property name="channels_6"><string>;fxy6</string></property>
+   <property name="color_6"><color><red>160</red><green>120</green><blue>0</blue></color></property>
+   <property name="Style_6"><enum>caCartesianPlot::NoCurve</enum></property>
+   <property name="symbol_6"><enum>caCartesianPlot::DTriangle</enum></property>
+  </widget>
+  <widget class="caCartesianPlot" name="symbols_b">
+   <property name="geometry"><rect><x>430</x><y>240</y><width>420</width><height>220</height></rect></property>
+   <property name="Title"><string>Symbols UTriangle..HLine</string></property>
+   <property name="LegendEnabled"><bool>true</bool></property>
+   <property name="countNumOrChannel"><string>50</string></property>
+   <property name="channels_1"><string>;fxy1</string></property>
+   <property name="color_1"><color><red>255</red><green>0</green><blue>0</blue></color></property>
+   <property name="Style_1"><enum>caCartesianPlot::NoCurve</enum></property>
+   <property name="symbol_1"><enum>caCartesianPlot::UTriangle</enum></property>
+   <property name="channels_2"><string>;fxy2</string></property>
+   <property name="color_2"><color><red>0</red><green>160</green><blue>0</blue></color></property>
+   <property name="Style_2"><enum>caCartesianPlot::NoCurve</enum></property>
+   <property name="symbol_2"><enum>caCartesianPlot::LTriangle</enum></property>
+   <property name="channels_3"><string>;fxy3</string></property>
+   <property name="color_3"><color><red>0</red><green>0</green><blue>255</blue></color></property>
+   <property name="Style_3"><enum>caCartesianPlot::NoCurve</enum></property>
+   <property name="symbol_3"><enum>caCartesianPlot::RTriangle</enum></property>
+   <property name="channels_4"><string>;fxy4</string></property>
+   <property name="color_4"><color><red>200</red><green>0</green><blue>200</blue></color></property>
+   <property name="Style_4"><enum>caCartesianPlot::NoCurve</enum></property>
+   <property name="symbol_4"><enum>caCartesianPlot::Cross</enum></property>
+   <property name="channels_5"><string>;fxy5</string></property>
+   <property name="color_5"><color><red>0</red><green>160</green><blue>160</blue></color></property>
+   <property name="Style_5"><enum>caCartesianPlot::NoCurve</enum></property>
+   <property name="symbol_5"><enum>caCartesianPlot::XCross</enum></property>
+   <property name="channels_6"><string>;fxy6</string></property>
+   <property name="color_6"><color><red>160</red><green>120</green><blue>0</blue></color></property>
+   <property name="Style_6"><enum>caCartesianPlot::NoCurve</enum></property>
+   <property name="symbol_6"><enum>caCartesianPlot::HLine</enum></property>
+  </widget>
+  <widget class="caCartesianPlot" name="symbols_c">
+   <property name="geometry"><rect><x>10</x><y>470</y><width>420</width><height>220</height></rect></property>
+   <property name="Title"><string>Symbols VLine..Hexagon, scaled</string></property>
+   <property name="LegendEnabled"><bool>true</bool></property>
+   <property name="countNumOrChannel"><string>50</string></property>
+   <property name="channels_1"><string>;fxy1</string></property>
+   <property name="color_1"><color><red>255</red><green>0</green><blue>0</blue></color></property>
+   <property name="Style_1"><enum>caCartesianPlot::Lines</enum></property>
+   <property name="symbol_1"><enum>caCartesianPlot::VLine</enum></property>
+   <property name="channels_2"><string>;fxy2</string></property>
+   <property name="color_2"><color><red>0</red><green>160</green><blue>0</blue></color></property>
+   <property name="Style_2"><enum>caCartesianPlot::Lines</enum></property>
+   <property name="symbol_2"><enum>caCartesianPlot::Star1</enum></property>
+   <property name="channels_3"><string>;fxy3</string></property>
+   <property name="color_3"><color><red>0</red><green>0</green><blue>255</blue></color></property>
+   <property name="Style_3"><enum>caCartesianPlot::Lines</enum></property>
+   <property name="symbol_3"><enum>caCartesianPlot::Star2</enum></property>
+   <property name="channels_4"><string>;fxy4</string></property>
+   <property name="color_4"><color><red>200</red><green>0</green><blue>200</blue></color></property>
+   <property name="Style_4"><enum>caCartesianPlot::Lines</enum></property>
+   <property name="symbol_4"><enum>caCartesianPlot::Hexagon</enum></property>
+   <property name="symbolResizeFactor"><double>1.500000000000000</double></property>
+  </widget>
+  <widget class="caStripPlot" name="strip_fill">
+   <property name="geometry"><rect><x>430</x><y>470</y><width>420</width><height>220</height></rect></property>
+   <property name="Title"><string>Strip FillUnder</string></property>
+   <property name="channels"><string>fxy1;fxy2</string></property>
+   <property name="Style_1"><enum>caStripPlot::FillUnder</enum></property>
+   <property name="Style_2"><enum>caStripPlot::Lines</enum></property>
+  </widget>
+ </widget>
+</ui>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Form</class>
+ <widget class="QWidget" name="Form">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>520</width><height>300</height></rect></property>
+  <property name="windowTitle"><string>Write-denied senders</string></property>
+  <widget class="caMenu" name="deniedMenu">
+   <property name="geometry"><rect><x>10</x><y>10</y><width>140</width><height>25</height></rect></property>
+   <property name="channel"><string>TEST:DENIED:MENU</string></property>
+  </widget>
+  <widget class="caMessageButton" name="deniedButton">
+   <property name="geometry"><rect><x>10</x><y>45</y><width>140</width><height>30</height></rect></property>
+   <property name="channel"><string>TEST:DENIED:BTN</string></property>
+   <property name="colorMode"><enum>caMessageButton::Static</enum></property>
+   <property name="label"><string>Denied page 2</string></property>
+   <property name="pressMessage"><string>2</string></property>
+  </widget>
+  <widget class="caChoice" name="deniedChoice">
+   <property name="geometry"><rect><x>10</x><y>85</y><width>140</width><height>80</height></rect></property>
+   <property name="channel"><string>TEST:DENIED:MENU</string></property>
+  </widget>
+  <widget class="caMenu" name="unknownMenu">
+   <property name="geometry"><rect><x>10</x><y>175</y><width>140</width><height>25</height></rect></property>
+   <property name="channel"><string>TEST:UNKNOWN:MENU</string></property>
+  </widget>
+  <widget class="caMessageButton" name="unknownButton">
+   <property name="geometry"><rect><x>10</x><y>210</y><width>140</width><height>30</height></rect></property>
+   <property name="channel"><string>TEST:UNKNOWN:BTN</string></property>
+   <property name="colorMode"><enum>caMessageButton::Static</enum></property>
+   <property name="label"><string>Unknown page 2</string></property>
+   <property name="pressMessage"><string>2</string></property>
+  </widget>
+  <widget class="QTabWidget" name="tabs">
+   <property name="geometry"><rect><x>160</x><y>10</y><width>350</width><height>280</height></rect></property>
+   <widget class="QWidget" name="tab0">
+    <attribute name="title"><string>Zero</string></attribute>
+    <widget class="caLabel" name="tabLabel0"><property name="geometry"><rect><x>10</x><y>10</y><width>160</width><height>20</height></rect></property><property name="text"><string>Page 0</string></property></widget>
+   </widget>
+   <widget class="QWidget" name="tab1">
+    <attribute name="title"><string>One</string></attribute>
+    <widget class="caLabel" name="tabLabel1"><property name="geometry"><rect><x>10</x><y>10</y><width>160</width><height>20</height></rect></property><property name="text"><string>Page 1</string></property></widget>
+   </widget>
+   <widget class="QWidget" name="tab2">
+    <attribute name="title"><string>Two</string></attribute>
+    <widget class="caLabel" name="tabLabel2"><property name="geometry"><rect><x>10</x><y>10</y><width>160</width><height>20</height></rect></property><property name="text"><string>Page 2</string></property></widget>
+   </widget>
+  </widget>
+ </widget>
+ <connections>
+  <connection><sender>deniedMenu</sender><signal>activated(int)</signal><receiver>tabs</receiver><slot>setCurrentIndex(int)</slot></connection>
+  <connection><sender>deniedButton</sender><signal>pressClicked(int)</signal><receiver>tabs</receiver><slot>setCurrentIndex(int)</slot></connection>
+  <connection><sender>deniedChoice</sender><signal>clicked(int)</signal><receiver>tabs</receiver><slot>setCurrentIndex(int)</slot></connection>
+  <connection><sender>unknownMenu</sender><signal>activated(int)</signal><receiver>tabs</receiver><slot>setCurrentIndex(int)</slot></connection>
+  <connection><sender>unknownButton</sender><signal>pressClicked(int)</signal><receiver>tabs</receiver><slot>setCurrentIndex(int)</slot></connection>
+ </connections>
+</ui>

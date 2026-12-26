@@ -35,6 +35,14 @@ Number = Union[int, float]
 SchemaVersion = Literal["1.0", "1.1"]
 ScreenKind = Literal["screen", "template"]
 FormulaKind = Literal["scalar", "timeseries", "waveform"]
+#: ``metadata.colorMode``: ``light`` draws the screen in its colours' light mode whatever the theme.
+ColorMode = Literal["light"]
+#: ``MacroDeclaration.hostValue``: what the viewer fills the macro with at run time.
+HostValue = Literal["file-name", "file-path", "file", "start-time", "start-date"]
+#: The registry id of the widget that chooses a macro's value (caQtDM's caReplaceMacro).
+MACRO_CHOOSER_TYPE = "macro-chooser"
+#: The scheme every ``localChannels`` entry starts with.
+LOCAL_CHANNEL_PREFIX = "loc://"
 
 # Matches the published @slaclab/canopy-screen-ir contract: accepts lowercase/
 # mixed-case macros (${dev}, ${signal}) that PyDM/EDM sources author, rather than
@@ -55,7 +63,9 @@ class Source(IRModel):
     """Provenance of the screen. ``type`` is e.g. ``"edl-converter"``.
 
     ``source_file`` (wire ``sourceFile``) is the converted file's path relative to the
-    conversion root, with forward slashes; it is set only when a root is known.
+    conversion root, with forward slashes; the viewer fills caQtDM's ``file*`` macros from
+    it. A ``.bob`` screen has it only when a root is known. A caQtDM screen always has it: a
+    display root holding the file is its root, and without any root it is the file's name.
     """
 
     type: str
@@ -72,6 +82,16 @@ class Metadata(IRModel):
     title: str
     source: Source
     size: Size
+    color_mode: ColorMode | None = None
+
+
+class MacroDerivation(IRModel):
+    """A macro whose value is another macro's, with ``pattern`` (an ECMAScript regex)
+    replaced by ``replacement`` everywhere, as Qt's ``QString::replace`` does."""
+
+    macro: str
+    pattern: str
+    replacement: str
 
 
 class MacroDeclaration(IRModel):
@@ -84,6 +104,9 @@ class MacroDeclaration(IRModel):
     name: str = Field(pattern=MACRO_NAME_PATTERN)
     default: str | None = None
     description: str | None = None
+    #: The viewer fills the macro at run time, ignoring any value passed for it.
+    host_value: HostValue | None = None
+    derived_from: MacroDerivation | None = None
 
 
 class RulePV(IRModel):
@@ -133,6 +156,37 @@ class FormulaDeclaration(IRModel):
     kind: FormulaKind = "scalar"
     expression: str
     bindings: dict[str, str] = Field(default_factory=dict)
+    #: The formula channel's value until its first computed answer (``None``: not stated).
+    initial_value: Union[int, float, str, None] = None
+    #: Evaluated again every ``period_ms`` ms besides on binding updates (``None``: binding updates only).
+    period_ms: int | None = None
+
+
+class ReloadDisplayAction(IRModel):
+    """Reload the hosting screen (caQtDM's reload window command)."""
+
+    type: Literal["reload_display"] = "reload_display"
+
+
+class PrintDisplayAction(IRModel):
+    """Print the hosting screen."""
+
+    type: Literal["print_display"] = "print_display"
+
+
+class MaximizeDisplayAction(IRModel):
+    """Maximize the hosting screen's window, or show it full screen with ``full_screen``."""
+
+    type: Literal["maximize_display"] = "maximize_display"
+    full_screen: bool | None = None
+
+
+WindowAction = Union[ReloadDisplayAction, PrintDisplayAction, MaximizeDisplayAction]
+
+
+def action_dict(action: WindowAction) -> dict[str, Any]:
+    """The wire form of an action, for a node's ``actions`` list (which holds plain dicts)."""
+    return action.model_dump(by_alias=True, exclude_none=True)
 
 
 class NodeMeta(IRModel):
@@ -174,7 +228,16 @@ class ScreenIR(IRModel):
     metadata: Metadata
     macros: list[MacroDeclaration] = Field(default_factory=list)
     formulas: list[FormulaDeclaration] = Field(default_factory=list)
+    #: ``loc://`` channels the viewer declares when the screen starts (empty: none, not emitted).
+    local_channels: list[str] = Field(default_factory=list)
     root: WidgetNode
+
+    @model_validator(mode="after")
+    def _check_local_channels(self) -> ScreenIR:
+        for channel in self.local_channels:
+            if not channel.startswith(LOCAL_CHANNEL_PREFIX):
+                raise ValueError(f"local channel {channel!r} is not a {LOCAL_CHANNEL_PREFIX} address")
+        return self
 
     @model_validator(mode="after")
     def _check_macro_defaults(self) -> ScreenIR:

@@ -1,0 +1,224 @@
+{
+  "id": "pv-text-input",
+  "version": "1.6.0",
+  "description": "Editable text field bound to a PV. Writes on Enter.",
+  "supportsPv": true,
+  "supportsRules": true,
+  "supportsChildren": false,
+  "propSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "pv": {
+        "type": "string",
+        "format": "pv-channel"
+      },
+      "kind": {
+        "type": "string",
+        "enum": [
+          "text",
+          "search",
+          "password",
+          "numeric",
+          "read-only"
+        ],
+        "default": "text"
+      },
+      "writeOnEnter": {
+        "type": "boolean",
+        "default": true,
+        "description": "true: Enter writes the typed value; leaving the field without Enter writes nothing, and the field shows the channel's value again. false: the entry does not write."
+      },
+      "placeholder": {
+        "type": "string"
+      },
+      "alarmSensitive": {
+        "type": "boolean",
+        "default": false
+      },
+      "fontSize": {
+        "title": "Font Size (px)",
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
+      },
+      "fontWeight": {
+        "type": "string",
+        "enum": [
+          "normal",
+          "bold"
+        ],
+        "default": "normal",
+        "title": "Font Weight"
+      },
+      "fontStyle": {
+        "type": "string",
+        "enum": [
+          "normal",
+          "italic"
+        ],
+        "default": "normal",
+        "title": "Font Style"
+      },
+      "fontFace": {
+        "type": "string",
+        "enum": [
+          "proportional",
+          "fixed-width"
+        ],
+        "default": "proportional",
+        "description": "The kind of face the viewer picks: proportional or fixed-width. A screen names no font family; see the README."
+      },
+      "fitText": {
+        "type": "boolean",
+        "description": "The text starts at fontSize and shrinks until it fits the box. See the README."
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "default",
+          "decimal",
+          "exponential",
+          "engineering",
+          "compact",
+          "significant",
+          "hex",
+          "octal",
+          "binary",
+          "string"
+        ],
+        "default": "default",
+        "description": "How a number is written; see the README. default and string leave the text to the channel. octal and, with entryBase, hex write the 32-bit word unpadded."
+      },
+      "precision": {
+        "description": "Digits for format; the channel's precision when absent or when precisionFromPV is true.",
+        "anyOf": [
+          {
+            "type": "number",
+            "minimum": 0
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
+      },
+      "precisionFromPV": {
+        "type": "boolean",
+        "default": true,
+        "description": "false: the widget's own precision wins over the channel's."
+      },
+      "showUnits": {
+        "type": "boolean",
+        "default": false,
+        "description": "Shows the channel's units after the value."
+      },
+      "foregroundColor": {
+        "description": "The text's colour.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
+      },
+      "backgroundColor": {
+        "description": "The field's colour.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
+      },
+      "minValue": {
+        "description": "The lowest value an entry may have. It applies only when maxValue is also present; equal limits mean no check.",
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
+      },
+      "maxValue": {
+        "description": "The highest value an entry may have. It applies only when minValue is also present; equal limits mean no check.",
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
+      },
+      "limitsFromPV": {
+        "type": "boolean",
+        "description": "true checks entries against the channel's display limits in place of minValue and maxValue. Absent means false. Every numeric channel is checked, integer and floating-point alike: a connected number value with no enum choices. Enum and string channels, and loc:// and formula:// channels, are never checked. An out-of-range entry is neither staged nor written, and the reason shows beside the field."
+      },
+      "entryBase": {
+        "type": "string",
+        "enum": [
+          "decimal",
+          "octal",
+          "hex"
+        ],
+        "default": "decimal",
+        "description": "The base typed text is read in. octal or hex: Enter reads the text in that base as a 32-bit word, Enter on untouched text writes the shown value, and the field shows the value in that base; see the README. Stated with the matching format (octal, hex)."
+      }
+    }
+  }
+}

@@ -14,12 +14,23 @@ screen schema (`validate_screen_json`); it does not mint any of these contracts.
 - Screen IR schema version: `1.1` (accepts documents declaring `1.0` or `1.1`).
   The color-scheme schema is taken from canopy-spec v0.2.0 (`466fd0a`). ALS
   build: the screen-ir schema is taken from the ALS canopy-spec mirror
-  (`als-apg/canopy-osprey-mirror-spec`) at `3737644` (tag `v0.4.0-als.1`):
-  v0.2.0 plus the outside `hoverLabelPlacement` values, `hoverLabelAlways`,
-  `actionsOn`, `writePasswordHash` and the other common node props
+  (`als-apg/canopy-osprey-mirror-spec`) at `5c22e15`, its tag
+  `v0.4.0-als.17`. Beyond v0.2.0 it holds the outside
+  `hoverLabelPlacement` values, `hoverLabelAlways`, `actionsOn`,
+  `writePasswordHash`, `outlineStyle` and the other common node props
   (`alarmBorder`, `actionsAsMenu`, `confirmWrites`, `confirmText`, `enabled`,
-  `visible`, `opacity`); re-vendor from slaclab/canopy-spec once a release
+  `visible`, `opacity`, `writesBlockedReason`); the hover props (`hoverText`,
+  `hoverShowsChannels`, `hoverDisplay`); `localChannels` and
+  `metadata.colorMode`; the macros' `hostValue` and `derivedFrom`; and the
+  formulas' `initialValue`, `periodMs` and reserved `{prev}` token (no binding
+  is named `prev`). Re-vendor from slaclab/canopy-spec once a release there
   carries them.
+- Widget definitions of the same commit (`screen-ir/widgets/*.json`) are test
+  data in `tests/ir/data/spec-widgets/`, pinned in
+  `tests/ir/test_spec_widget_keys.py`. `test_prop_schema` there validates every
+  golden's props against them, and
+  `tests/caqtdm/test_corpus.py::test_corpus_prop_schema` the props of the
+  pinned caQtDM corpus.
 - Canonical macro-name pattern: `^[A-Za-z][A-Za-z0-9_]*$` (accepts lowercase —
   PyDM/EDM sources author `${dev}`/`${signal}`).
 - Widget registry: **not vendored**. `widget-registry/*.json` holds only each
@@ -33,7 +44,7 @@ source repo. Sources are repo-relative (`<repo>: <path>`).
 
 | Vendored file | Source | sha256 |
 |---|---|---|
-| `screen-ir.schema.json` | `canopy-spec: screen-ir/screen-ir.schema.json` | `1aeb7d83cbc9875eb5a8369afeb8d593ef6529368f03425f6b4c64016f41bde7` |
+| `screen-ir.schema.json` | `canopy-spec: screen-ir/screen-ir.schema.json` | `08cfb4e6e1502661ffb411d0378e25fff8b70cf52500dca8ffd1ed8503afea1c` |
 | `canopy-color-scheme-1.schema.json` | `canopy-spec: screen-ir/color-scheme.schema.json` | `df8f1e22d28263ce19b7c7726a61d78e12c866c0ad92565fe279a75cc39f83ce` |
 | `schemes/canopy-default.json` | `canopy: src/canopy/core/data/canopy-default.json` | `0a8f403e70f0b9a5dc2eb9679da24f72f54209e19a8a9043d3de636e49ce810d` |
 

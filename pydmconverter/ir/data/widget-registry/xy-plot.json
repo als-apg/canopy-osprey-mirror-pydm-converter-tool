@@ -8,6 +8,15 @@
     "yAxes": { "to": "yAxes", "transform": "parseJsonStrings" },
     "showLegend": { "to": "showLegend" },
     "foregroundColor": { "to": "foregroundColor" },
-    "backgroundColor": { "to": "backgroundColor" }
+    "backgroundColor": { "to": "backgroundColor" },
+    "caSurroundColor": { "to": "surroundColor" },
+    "caGridColor": { "to": "gridColor" },
+    "caTriggerChannel": { "to": "triggerChannel", "transform": "stripProtocol" },
+    "caEraseChannel": { "to": "eraseChannel", "transform": "stripProtocol" },
+    "caEraseMode": { "to": "eraseMode" },
+    "caCount": { "to": "count" },
+    "caCountChannel": { "to": "countChannel", "transform": "stripProtocol" },
+    "caPlotMode": { "to": "plotMode" },
+    "caAlignGroup": { "to": "alignGroup" }
   }
 }

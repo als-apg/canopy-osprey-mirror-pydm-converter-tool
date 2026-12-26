@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Form</class>
+ <widget class="QWidget" name="Form">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>420</width><height>260</height></rect></property>
+  <property name="windowTitle"><string>Guarded senders</string></property>
+  <widget class="caMessageButton" name="guardedButton">
+   <property name="geometry"><rect><x>10</x><y>10</y><width>120</width><height>30</height></rect></property>
+   <property name="channel"><string>TEST:GUARD:BTN</string></property>
+   <property name="colorMode"><enum>caMessageButton::Static</enum></property>
+   <property name="label"><string>Page 1</string></property>
+   <property name="pressMessage"><string>1</string></property>
+   <property name="disableChannel"><string>TEST:GUARD:BUSY</string></property>
+  </widget>
+  <widget class="caCalc" name="sum">
+   <property name="geometry"><rect><x>0</x><y>0</y><width>0</width><height>0</height></rect></property>
+   <property name="variable"><string>sum</string></property>
+   <property name="calc"><string>A+1</string></property>
+   <property name="channel"><string>TEST:GUARD:A</string></property>
+  </widget>
+  <widget class="caMessageButton" name="computedButton">
+   <property name="geometry"><rect><x>10</x><y>50</y><width>120</width><height>30</height></rect></property>
+   <property name="channel"><string>sum</string></property>
+   <property name="colorMode"><enum>caMessageButton::Static</enum></property>
+   <property name="label"><string>Page 0</string></property>
+   <property name="pressMessage"><string>0</string></property>
+  </widget>
+  <widget class="QTabWidget" name="tabs">
+   <property name="geometry"><rect><x>140</x><y>10</y><width>270</width><height>240</height></rect></property>
+   <widget class="QWidget" name="first">
+    <attribute name="title"><string>First</string></attribute>
+    <widget class="caLabel" name="firstLabel"><property name="geometry"><rect><x>10</x><y>10</y><width>160</width><height>20</height></rect></property><property name="text"><string>First page</string></property></widget>
+   </widget>
+   <widget class="QWidget" name="second">
+    <attribute name="title"><string>Second</string></attribute>
+    <widget class="caLabel" name="secondLabel"><property name="geometry"><rect><x>10</x><y>10</y><width>160</width><height>20</height></rect></property><property name="text"><string>Second page</string></property></widget>
+   </widget>
+  </widget>
+ </widget>
+ <connections>
+  <connection><sender>guardedButton</sender><signal>pressClicked(int)</signal><receiver>tabs</receiver><slot>setCurrentIndex(int)</slot></connection>
+  <connection><sender>computedButton</sender><signal>pressClicked(int)</signal><receiver>tabs</receiver><slot>setCurrentIndex(int)</slot></connection>
+ </connections>
+</ui>

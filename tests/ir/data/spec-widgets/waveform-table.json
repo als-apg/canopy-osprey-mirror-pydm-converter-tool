@@ -1,0 +1,129 @@
+{
+  "id": "waveform-table",
+  "version": "1.1.0",
+  "description": "The elements of one array channel in a grid of cells, as caQtDM's caWaveTable shows them; read-only unless editable is true.",
+  "supportsPv": true,
+  "supportsRules": true,
+  "supportsChildren": false,
+  "propSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "pv": {
+        "type": "string",
+        "format": "pv-channel",
+        "description": "The array channel shown. Element i is drawn in the cell at row * columns + col. See the README."
+      },
+      "elementChannels": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "pv-channel"
+        },
+        "description": "The viewer composes the array from these channels, element i from entry i, as caQtDM's vector caCalc. null is an empty entry. See the README."
+      },
+      "rows": {
+        "description": "Number of rows of the grid.",
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 0
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
+      },
+      "columns": {
+        "description": "Number of columns of the grid; 0 adapts to the array, as caQtDM does.",
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 0
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "decimal",
+          "exponential",
+          "compact",
+          "hex",
+          "octal",
+          "string"
+        ],
+        "description": "How each element is written, and the base typed text is read in; a string table takes no edits. See the README."
+      },
+      "precision": {
+        "description": "Digits after the decimal point of a double element when precisionFromPV is false.",
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
+      },
+      "precisionFromPV": {
+        "type": "boolean",
+        "description": "true: double elements take the channel's precision; false: precision."
+      },
+      "alarmSensitive": {
+        "type": "boolean",
+        "description": "true: the cells take the channel's alarm colour."
+      },
+      "rowLabels": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Row header texts, the i-th entry for row i. A row without an entry keeps its number."
+      },
+      "columnLabels": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Column header texts, the i-th entry for column i. A column without an entry keeps its number."
+      },
+      "alignment": {
+        "type": "string",
+        "enum": [
+          "left",
+          "center",
+          "right"
+        ],
+        "description": "Horizontal alignment of the cell text."
+      },
+      "columnWidth": {
+        "description": "caWaveTable's columnSize: the default width of a column in px, 80 when absent. The columns share the table's width equally, so it does not change the drawn width; see the README.",
+        "anyOf": [
+          {
+            "type": "number",
+            "minimum": 0
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
+      },
+      "editable": {
+        "type": "boolean",
+        "description": "true: a cell can be edited and the table pasted into, writing the element to pv, except with format string. Absent or false: the table is read-only. See the README."
+      }
+    }
+  }
+}

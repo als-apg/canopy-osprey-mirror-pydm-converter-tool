@@ -15,15 +15,23 @@ import os
 import shutil
 import tempfile
 from collections.abc import Iterable, Iterator
+from importlib.resources import files
 from pathlib import Path
 from typing import Literal
 
 from pydmconverter.bob.ir_adapter import bob_file_to_ir
+from pydmconverter.caqtdm.ir_adapter import SOURCE_TYPE as CAQTDM_SOURCE_TYPE
+from pydmconverter.caqtdm.ir_adapter import caqtdm_file_to_ir
+from pydmconverter.caqtdm.parser import is_caqtdm_ui
+from pydmconverter.caqtdm.widgets.include import prc_screen_source, prc_to_ui
+from pydmconverter.caqtdm.widgets.misc_displays import MIME_ICON
+from pydmconverter.caqtdm.widgets.navigation import MENU_ICON
 from pydmconverter.colors import SchemeLike
+from pydmconverter.edm.display_roots import path_below_root, resolve_display_roots
 from pydmconverter.edm.ir_adapter import edm_file_to_ir
 from pydmconverter.edm.parser_helpers import SearchPaths
 from pydmconverter.ir.emit import write_screen_json
-from pydmconverter.ir.model import ScreenIR, WidgetNode
+from pydmconverter.ir.model import Rule, RuleCondition, RulePV, ScreenIR, WidgetNode
 from pydmconverter.ir.registry import RegistryClient
 from pydmconverter.scheme import contains_color_role
 from pydmconverter.ui.ir_adapter import ui_file_to_ir
@@ -32,6 +40,16 @@ logger = logging.getLogger(__name__)
 
 _ADAPTERS = {".edl": edm_file_to_ir, ".ui": ui_file_to_ir, ".bob": bob_file_to_ir}
 SUPPORTED_SUFFIXES = tuple(_ADAPTERS)
+
+#: File suffixes an image prop names; a prop value ending in one is an image asset.
+IMAGE_SUFFIXES = (".gif", ".png", ".jpg", ".jpeg", ".bmp", ".svg", ".xpm")
+IMAGE_MISSING_WARNING = "image {file!r} is not found beside the source ({source}); not copied, so it will not show"
+IMAGE_OUTSIDE_WARNING = "image {file!r} is not a path below the screen's folder; not copied, so it may not show"
+#: Icons caQtDM draws from its own program: a caMimeDisplay's and a Menu caRelatedDisplay's.
+PACKAGED_ICONS = (MIME_ICON, MENU_ICON)
+PRC_MISSING_WARNING = (
+    "prc file {file!r} is not found beside the source ({source}); its screen {screen!r} is not written"
+)
 
 
 def convert_to_ir(
@@ -48,6 +66,10 @@ def convert_to_ir(
     display_roots: SearchPaths = None,
 ) -> ScreenIR:
     """Parse an ``.edl``, ``.ui`` or ``.bob`` file into a Screen IR, dispatching by suffix.
+
+    A ``.ui`` file holding any caQtDM widget class (:func:`~pydmconverter.caqtdm.parser.is_caqtdm_ui`)
+    goes to :func:`~pydmconverter.caqtdm.ir_adapter.caqtdm_file_to_ir`; every other ``.ui`` file
+    goes to :func:`ui_file_to_ir`.
 
     ``color_list_path`` (``.edl`` inputs only) points at an EDM ``colors.list`` palette
     used to resolve "index N" color props; when omitted it is located via (in order)
@@ -71,9 +93,10 @@ def convert_to_ir(
     :func:`convert_bytes`, :func:`edm_file_to_ir`, :func:`ui_file_to_ir` and
     :func:`bob_file_to_ir`).
 
-    ``display_roots`` (``.edl`` inputs only) are absolute directories whose display
-    names become root-relative (see :mod:`pydmconverter.edm.display_roots`); when
-    omitted they come from the ``PYDMCONVERTER_DISPLAY_ROOTS`` env var.
+    ``display_roots`` are absolute directories whose display names become root-relative
+    in an ``.edl`` input (see :mod:`pydmconverter.edm.display_roots`), and which a caQtDM
+    file's ``metadata.source.sourceFile`` is relative to (the file's name when none holds
+    it); when omitted they come from the ``PYDMCONVERTER_DISPLAY_ROOTS`` env var.
     """
     # By name, not Path.suffix, which is "" for a file named just ".edl".
     suffix = next((s for s in _ADAPTERS if Path(input_path).name.lower().endswith(s)), Path(input_path).suffix.lower())
@@ -99,6 +122,11 @@ def convert_to_ir(
             color_def_path=color_def_path,
             scheme=scheme,
             confine_file_refs=confine_file_refs,
+        )
+    elif is_caqtdm_ui(input_path):
+        # caQtDM shares the .ui suffix with PyDM, so the content decides: any caQtDM widget class.
+        ir = caqtdm_file_to_ir(
+            input_path, registry=registry, confine_file_refs=confine_file_refs, display_roots=display_roots
         )
     else:
         ir = ui_file_to_ir(input_path, registry=registry, confine_file_refs=confine_file_refs)
@@ -193,7 +221,8 @@ def convert_bytes(
 
     ``display_roots`` (``kind="edl"`` only) are absolute directories whose display
     names become root-relative (see :mod:`pydmconverter.edm.display_roots`); when
-    omitted they come from the ``PYDMCONVERTER_DISPLAY_ROOTS`` env var.
+    omitted they come from the ``PYDMCONVERTER_DISPLAY_ROOTS`` env var. An uploaded caQtDM
+    screen has no place under one: it records the upload's file name.
     """
     if kind not in ("edl", "ui", "bob"):
         raise ValueError(f"convert_bytes kind must be 'edl', 'ui' or 'bob', not {kind!r}")
@@ -212,7 +241,7 @@ def convert_bytes(
             logger.warning("Cannot stage upload as %r (%s); using screen.%s", filename, exc, kind)
             staged = tmp_dir / f"screen.{kind}"
             staged.write_bytes(data)
-        return convert_to_ir(
+        ir = convert_to_ir(
             staged,
             registry=registry,
             color_list_path=color_list_path,
@@ -224,6 +253,9 @@ def convert_bytes(
             confine_file_refs=confine_file_refs,
             display_roots=display_roots,
         )
+        if ir.metadata.source.type == CAQTDM_SOURCE_TYPE:
+            ir.metadata.source.source_file = staged.name  # never the staging folder, also under a display root
+        return ir
     finally:
         shutil.rmtree(tmp_dir, ignore_errors=True)
 
@@ -247,12 +279,16 @@ def _screen_json_path(input_path: Path, output_path: Path) -> Path:
     return output_path.parent / f"{output_path.stem or input_path.stem}.screen.json"
 
 
-def _with_source_file(ir: ScreenIR, source: Path, root: Path) -> ScreenIR:
-    """Stamp ``metadata.source.source_file`` on a screen converted from a ``.bob`` file:
-    ``source``'s path relative to the conversion ``root``, with forward slashes. Other
-    input types are left as they are."""
-    if source.name.lower().endswith(".bob"):
-        ir.metadata.source.source_file = source.relative_to(root).as_posix()
+def _with_source_file(ir: ScreenIR, source: Path, root: Path, display_roots: SearchPaths = None) -> ScreenIR:
+    """Stamp ``metadata.source.source_file`` on a screen converted from a ``.bob`` or caQtDM file:
+    ``source``'s path relative to the conversion ``root``, with forward slashes. A caQtDM file
+    under one of ``display_roots`` is relative to that instead. Other input types are left as
+    they are."""
+    is_caqtdm = ir.metadata.source.type == CAQTDM_SOURCE_TYPE
+    if not is_caqtdm and not source.name.lower().endswith(".bob"):
+        return ir
+    below = path_below_root(source, resolve_display_roots(display_roots)) if is_caqtdm else None
+    ir.metadata.source.source_file = below or source.relative_to(root).as_posix()
     return ir
 
 
@@ -278,12 +314,14 @@ def convert_file(
     overlay the built-in named colours; when omitted only the built-in names resolve.
     ``scheme`` is a flattened colour scheme; see :func:`convert_to_ir`.
 
-    ``display_roots`` (``.edl`` inputs only) are absolute directories whose display
-    names become root-relative (see :mod:`pydmconverter.edm.display_roots`); when
-    omitted they come from the ``PYDMCONVERTER_DISPLAY_ROOTS`` env var.
+    ``display_roots`` are absolute directories whose display names become root-relative
+    in an ``.edl`` input (see :mod:`pydmconverter.edm.display_roots`), and which a caQtDM
+    file's own recorded path is relative to (below); when omitted they come from the
+    ``PYDMCONVERTER_DISPLAY_ROOTS`` env var.
 
-    A ``.bob`` input's screen records the file's name as ``metadata.source.sourceFile``:
-    the conversion root of a single file is its own directory.
+    A ``.bob`` or caQtDM input's screen records the file's name as
+    ``metadata.source.sourceFile``: the conversion root of a single file is its own directory.
+    A caQtDM file under a display root records its path relative to that root.
     """
     inp = Path(input_path)
     out = _screen_json_path(inp, Path(output_path))
@@ -299,7 +337,186 @@ def convert_file(
         scheme=scheme,
         display_roots=display_roots,
     )
-    return write_screen_json(_with_source_file(ir, inp, inp.parent), out)
+    return _write_screen(_with_source_file(ir, inp, inp.parent, display_roots), inp, out, registry)
+
+
+def _write_screen(ir: ScreenIR, source: Path, out: Path, registry: RegistryClient | None) -> Path:
+    """Write ``ir`` to ``out`` with the files a caQtDM screen needs beside it (images, ``.prc`` screens)."""
+    copy_image_assets(ir, source.parent, out.parent)
+    write_prc_screens(ir, source.parent, out.parent, registry=registry)
+    return write_screen_json(ir, out)
+
+
+def copy_image_assets(ir: ScreenIR, source_dir: Path, output_dir: Path) -> list[Path]:
+    """Copy the image files a caQtDM screen names to the same relative path beside its output.
+
+    caQtDM loads a ``caImage`` file, a ``QLabel`` pixmap or a button icon from the screen's
+    folder at run time; the runtime fetches it relative to the ``.screen.json``. Every prop
+    value that names an image (a relative path ending in an image suffix, no macro, no URL) is
+    copied from ``source_dir`` to ``output_dir``; one missing at the source, or that leaves the
+    screen's folder, warns on its node instead. One of :data:`PACKAGED_ICONS`
+    missing at the source is written from the converter's package data instead, once per output
+    directory. Other front-ends are untouched. Returns the files written.
+    """
+    if ir.metadata.source.type != CAQTDM_SOURCE_TYPE:
+        return []
+    copied: list[Path] = []
+    for node in _walk_nodes(ir.root):
+        for value in node.props.values():
+            if not isinstance(value, str) or not value.lower().endswith(IMAGE_SUFFIXES):
+                continue
+            if "${" in value or "$(" in value or "://" in value:
+                continue
+            relative = Path(value.replace("\\", "/"))
+            if relative.is_absolute() or ".." in relative.parts:
+                _note(node, IMAGE_OUTSIDE_WARNING.format(file=value))
+                continue
+            source = source_dir / relative
+            if not source.is_file():
+                if value in PACKAGED_ICONS and node.type == "regular-button":
+                    if (written := _write_packaged_icon(value, output_dir)) is not None:
+                        copied.append(written)
+                    continue
+                _note(node, IMAGE_MISSING_WARNING.format(file=value, source=source_dir.absolute().name))
+                continue
+            target = output_dir / relative
+            if target.exists() and target.samefile(source):
+                continue
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source, target)
+            copied.append(target)
+    return copied
+
+
+def packaged_icon(name: str) -> bytes:
+    """The bytes of one of :data:`PACKAGED_ICONS`."""
+    return files("pydmconverter.caqtdm").joinpath("data", name).read_bytes()
+
+
+def _write_packaged_icon(name: str, output_dir: Path) -> Path | None:
+    """Write a packaged icon as ``output_dir/name``; the path, or ``None`` when it is already there."""
+    data = packaged_icon(name)
+    target = output_dir / name
+    if target.is_file() and target.read_bytes() == data:
+        return None
+    output_dir.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(data)
+    return target
+
+
+def prc_file_to_ir(
+    input_path: str | Path,
+    *,
+    registry: RegistryClient | None = None,
+    macro_sets: list[dict[str, str]] | None = None,
+) -> ScreenIR:
+    """Convert a caQtDM ``.prc`` file to the Screen IR of the screen ``<stem>.prc.screen.json``.
+
+    caQtDM's prc parser turns the file into a ``.ui`` document;
+    :func:`~pydmconverter.caqtdm.widgets.include.prc_to_ui` does the same, and that document is
+    converted like any caQtDM screen. What the generation cannot carry warns on the root.
+    ``macro_sets`` are the macros of the includes that show the file; labels are sized for them.
+    """
+    path = Path(input_path)
+    document, warnings = prc_to_ui(path.read_text(encoding="utf-8", errors="replace"), path.name, macro_sets)
+    with tempfile.TemporaryDirectory() as directory:
+        staged = Path(directory) / f"{path.name}.ui"  # its stem, test.prc, is the screen id
+        staged.write_text(document, encoding="utf-8")
+        ir = caqtdm_file_to_ir(staged, registry=registry)
+    for message in warnings:
+        _note(ir.root, message)
+    _prc_major_text(ir)
+    ir.schema_version = "1.1" if _has_color_role(ir) else "1.0"
+    return ir
+
+
+def _prc_major_text(ir: ScreenIR) -> None:
+    """Give each prc readout caQtDM's text colour at MAJOR.
+
+    The prc readouts are caLineEdit Alarm_Default onBackground (parseprcfile.cpp:743-745). At MAJOR
+    caQtDM sets the stylesheet's text colour to the widget's own background, white in a prc file
+    (calineedit.cpp:193-201, the ``caLineEdit {background: white}`` sheet the parser writes), so the
+    text is white on red; the alarm rule recolours only the background. A second rule on
+    ``foregroundColor`` carries it.
+    """
+    nodes = list(_walk_nodes(ir.root))
+    used = [int(rule.id[2:]) for node in nodes for rule in node.rules if rule.id[2:].isdigit()]
+    next_id = max(used, default=0) + 1
+    for node in nodes:
+        background, foreground = node.props.get("backgroundColor"), node.props.get("foregroundColor")
+        alarm = next(
+            (r for r in node.rules if r.name == "alarm color" and r.target_property == "backgroundColor"), None
+        )
+        if alarm is None or not isinstance(background, str) or not isinstance(foreground, str):
+            continue
+        if any(rule.target_property == "foregroundColor" for rule in node.rules):
+            continue
+        node.rules.append(
+            Rule(
+                id=f"r-{next_id:03d}",
+                name="alarm text color",
+                target_property="foregroundColor",
+                pvs=[RulePV(name=pv.name, trigger=pv.trigger) for pv in alarm.pvs],
+                conditions=[RuleCondition(expression="severity({0})==2", value=background)],
+                default=foreground,
+            )
+        )
+        next_id += 1
+
+
+def write_prc_screens(
+    ir: ScreenIR, source_dir: Path, output_dir: Path, *, registry: RegistryClient | None = None
+) -> list[Path]:
+    """Write the screen of every caQtDM ``.prc`` file ``ir`` embeds or opens, beside its output.
+
+    A caInclude or caRelatedDisplay of ``test.prc`` names the screen ``test.prc.screen.json``
+    (:data:`~pydmconverter.caqtdm.widgets.include.PRC_SCREEN_SUFFIX`); the ``.prc`` file is read
+    from ``source_dir`` at the same relative path and its screen written there below
+    ``output_dir``. A ``.prc`` file not found warns on the node naming it. Other front-ends and
+    screens without ``.prc`` references are untouched. Returns the files written.
+    """
+    if ir.metadata.source.type != CAQTDM_SOURCE_TYPE:
+        return []
+    written: list[Path] = []
+    # The macros each .prc screen is shown with here, so its labels fit the substituted text.
+    macro_sets: dict[str, list[dict[str, str]]] = {}
+    for node in _walk_nodes(ir.root):
+        name = node.props.get("file")
+        macros = node.props.get("macros")
+        if isinstance(name, str) and isinstance(macros, dict) and macros:
+            macro_sets.setdefault(name, []).append({str(k): str(v) for k, v in macros.items()})
+    for node in _walk_nodes(ir.root):
+        names = [node.props.get("file")]
+        names += [a.get("file") for a in node.props.get("actions") or [] if isinstance(a, dict)]
+        for name in names:
+            source_name = prc_screen_source(name) if isinstance(name, str) else None
+            if source_name is None or "${" in source_name or "://" in source_name:
+                continue
+            relative = Path(source_name)
+            target = output_dir / f"{source_name[: -len('.prc')]}.prc.screen.json"
+            if relative.is_absolute() or ".." in relative.parts or target in written:
+                continue
+            source = source_dir / relative
+            if not source.is_file():
+                _note(
+                    node, PRC_MISSING_WARNING.format(file=source_name, source=source_dir.absolute().name, screen=name)
+                )
+                continue
+            target.parent.mkdir(parents=True, exist_ok=True)
+            write_screen_json(prc_file_to_ir(source, registry=registry, macro_sets=macro_sets.get(name)), target)
+            written.append(target)
+    return written
+
+
+def _walk_nodes(node: WidgetNode) -> Iterator[WidgetNode]:
+    yield node
+    for child in node.children:
+        yield from _walk_nodes(child)
+
+
+def _note(node: WidgetNode, message: str) -> None:
+    if message not in node.warnings:
+        node.warnings.append(message)
 
 
 def _folder_sources(root: Path) -> Iterator[Path]:
@@ -375,12 +592,14 @@ def convert_folder(
     overlay the built-in named colours; when omitted only the built-in names resolve.
     ``scheme`` is a flattened colour scheme; see :func:`convert_to_ir`.
 
-    ``display_roots`` (``.edl`` inputs only) are absolute directories whose display
-    names become root-relative (see :mod:`pydmconverter.edm.display_roots`); when
-    omitted they come from the ``PYDMCONVERTER_DISPLAY_ROOTS`` env var.
+    ``display_roots`` are absolute directories whose display names become root-relative
+    in an ``.edl`` input (see :mod:`pydmconverter.edm.display_roots`), and which a caQtDM
+    file's own recorded path is relative to (below); when omitted they come from the
+    ``PYDMCONVERTER_DISPLAY_ROOTS`` env var.
 
-    Each screen converted from a ``.bob`` file records that file's path relative to
-    ``input_dir``, with forward slashes, as ``metadata.source.sourceFile``.
+    Each screen converted from a ``.bob`` or caQtDM file records that file's path relative to
+    ``input_dir``, with forward slashes, as ``metadata.source.sourceFile``. A caQtDM file under
+    a display root records its path relative to that root.
     """
     input_dir = Path(input_dir)
     output_dir = Path(output_dir)
@@ -415,7 +634,7 @@ def convert_folder(
                 scheme=scheme,
                 display_roots=display_roots,
             )
-            write_screen_json(_with_source_file(ir, source, input_dir), out)
+            _write_screen(_with_source_file(ir, source, input_dir, display_roots), source, out, registry)
             written[out] = source
         except Exception as exc:  # noqa: BLE001 - report and continue the walk
             failed.append(str(source))

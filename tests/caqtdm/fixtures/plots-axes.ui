@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Form</class>
+ <widget class="QWidget" name="Form">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>830</width><height>850</height></rect></property>
+  <property name="windowTitle"><string>Plot axes</string></property>
+  <widget class="caCartesianPlot" name="cart_limit_channels">
+   <property name="geometry"><rect><x>10</x><y>10</y><width>400</width><height>200</height></rect></property>
+   <property name="Title"><string>Channel X 0..50, Y from two limit channels</string></property>
+   <property name="channels_1"><string>$(P):X;$(P):Y</string></property>
+   <property name="XaxisScaling"><enum>caCartesianPlot::Channel</enum></property>
+   <property name="XaxisLimits"><string>0;50</string></property>
+   <property name="YaxisScaling"><enum>caCartesianPlot::Channel</enum></property>
+   <property name="YaxisLimits"><string>$(P):YLO;$(P):YHI</string></property>
+   <property name="numberOfXticks" stdset="0"><number>4</number></property>
+  </widget>
+  <widget class="caCartesianPlot" name="cart_channel_no_limits">
+   <property name="geometry"><rect><x>420</x><y>10</y><width>400</width><height>200</height></rect></property>
+   <property name="Title"><string>Channel Y, no stated limits; Channel X, silent limits</string></property>
+   <property name="channels_1"><string>$(P):X;$(P):WAVE</string></property>
+   <property name="XaxisScaling"><enum>caCartesianPlot::Channel</enum></property>
+   <property name="YaxisScaling"><enum>caCartesianPlot::Channel</enum></property>
+   <property name="YaxisLimits"><string></string></property>
+  </widget>
+  <widget class="caCartesianPlot" name="cart_setup_autoscale">
+   <property name="geometry"><rect><x>10</x><y>220</y><width>400</width><height>200</height></rect></property>
+   <property name="Title"><string>Channel X 0;10 with channels_1 ;Y: autoscale</string></property>
+   <property name="channels_1"><string>;$(P):WAVE</string></property>
+   <property name="XaxisScaling"><enum>caCartesianPlot::Channel</enum></property>
+   <property name="XaxisLimits"><string>0;10</string></property>
+  </widget>
+  <widget class="caCartesianPlot" name="cart_slot_one_empty">
+   <property name="geometry"><rect><x>420</x><y>220</y><width>400</width><height>200</height></rect></property>
+   <property name="Title"><string>channels_1 empty: stated Y -1..1, X limit channels</string></property>
+   <property name="channels_2"><string>$(P):X2;$(P):Y2</string></property>
+   <property name="XaxisScaling"><enum>caCartesianPlot::Channel</enum></property>
+   <property name="XaxisLimits"><string>$(P):XLO;$(P):XHI</string></property>
+   <property name="YaxisScaling"><enum>caCartesianPlot::Channel</enum></property>
+   <property name="YaxisLimits"><string>-1;1</string></property>
+   <property name="XaxisType"><enum>caCartesianPlot::axisType::linear</enum></property>
+  </widget>
+  <widget class="caCartesianPlot" name="cart_time">
+   <property name="geometry"><rect><x>10</x><y>430</y><width>400</width><height>200</height></rect></property>
+   <property name="Title"><string>Time X axis, time Y drawn linear</string></property>
+   <property name="channels_1"><string>$(P):T;$(P):V</string></property>
+   <property name="XaxisType"><enum>caCartesianPlot::time</enum></property>
+   <property name="YAxisType"><enum>caCartesianPlot::time</enum></property>
+   <property name="numberOfXticks" stdset="0"><number>3</number></property>
+  </widget>
+  <widget class="caStripPlot" name="strip_value_scale">
+   <property name="geometry"><rect><x>420</x><y>430</y><width>400</width><height>200</height></rect></property>
+   <property name="channels"><string>$(P):CURRENT</string></property>
+   <property name="period"><double>5</double></property>
+   <property name="units"><enum>caStripPlot::Minute</enum></property>
+   <property name="XaxisType"><enum>ValueScale</enum></property>
+   <property name="numberOfXticks" stdset="0"><number>4</number></property>
+  </widget>
+  <widget class="caStripPlot" name="strip_time_fix">
+   <property name="geometry"><rect><x>10</x><y>640</y><width>400</width><height>200</height></rect></property>
+   <property name="channels"><string>$(P):CURRENT</string></property>
+   <property name="units"><enum>caStripPlot::units::Millisecond</enum></property>
+   <property name="period"><double>500</double></property>
+   <property name="XaxisType"><enum>caStripPlot::xAxisType::TimeScaleFix</enum></property>
+   <property name="numberOfXticks" stdset="0"><number>0</number></property>
+  </widget>
+ </widget>
+</ui>

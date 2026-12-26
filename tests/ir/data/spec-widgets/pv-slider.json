@@ -1,0 +1,226 @@
+{
+  "id": "pv-slider",
+  "version": "1.5.0",
+  "description": "Slider control bound to a PV setpoint.",
+  "supportsPv": true,
+  "supportsRules": true,
+  "supportsChildren": false,
+  "propSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "required": [
+      "pv"
+    ],
+    "properties": {
+      "pv": {
+        "type": "string",
+        "format": "pv-channel"
+      },
+      "min": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
+      },
+      "max": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
+      },
+      "showValue": {
+        "type": "boolean",
+        "default": false,
+        "description": "true writes the value as text beside the slider. Only a stated true draws it. See the README."
+      },
+      "valueColor": {
+        "description": "The value text. Absent: foregroundColor.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "default",
+          "decimal",
+          "exponential",
+          "engineering",
+          "compact",
+          "significant",
+          "hex",
+          "binary",
+          "string"
+        ],
+        "default": "default",
+        "description": "How the value text is written, as on pv-label; see the README."
+      },
+      "precision": {
+        "oneOf": [
+          {
+            "type": "number",
+            "minimum": 0
+          },
+          {
+            "type": "string",
+            "enum": [
+              "fromPV"
+            ]
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ],
+        "default": "fromPV"
+      },
+      "precisionFromPV": {
+        "type": "boolean",
+        "default": true,
+        "description": "false: the widget's own precision wins over the channel's."
+      },
+      "orientation": {
+        "type": "string",
+        "enum": [
+          "horizontal",
+          "vertical"
+        ],
+        "default": "horizontal"
+      },
+      "scalePosition": {
+        "type": "string",
+        "enum": [
+          "leading",
+          "trailing"
+        ],
+        "description": "Draws a labelled scale along the slider: leading below a horizontal slider and right of a vertical one, trailing above a horizontal slider and left of a vertical one, as Qwt's slider scale positions. Absent: no scale is drawn. See the README."
+      },
+      "foregroundColor": {
+        "description": "The colour of the text and the track.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
+      },
+      "backgroundColor": {
+        "description": "Fills the box.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
+      },
+      "minSource": {
+        "type": "string",
+        "enum": [
+          "channel",
+          "stated"
+        ],
+        "description": "Where the lower end of the range comes from. channel takes the channel's display limit when lowerLimit and upperLimit differ, else the stated min; stated takes the stated min. If either end is still missing, minSource or maxSource is absent, or min is not below max, the range is min to max, an end not stated taken from the channel, or the channel's display limits when that is no range, or 0 to 100."
+      },
+      "maxSource": {
+        "type": "string",
+        "enum": [
+          "channel",
+          "stated"
+        ],
+        "description": "Where the upper end of the range comes from. channel takes the channel's display limit when lowerLimit and upperLimit differ, else the stated max; stated takes the stated max. If either end is still missing, minSource or maxSource is absent, or min is not below max, the range is min to max, an end not stated taken from the channel, or the channel's display limits when that is no range, or 0 to 100."
+      },
+      "increment": {
+        "description": "The step of the arrow keys, a press on the trough and the mouse wheel. Absent: the arrow keys step by 1 and a press on the trough jumps to the pointer. See the README.",
+        "anyOf": [
+          {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Form</class>
+ <widget class="QWidget" name="Form">
+   <property name="geometry"><rect><x>0</x><y>0</y><width>420</width><height>240</height></rect></property>
+   <property name="windowTitle"><string>Strip</string></property>
+  <widget class="caStripPlot" name="strip">
+   <property name="geometry"><rect><x>10</x><y>10</y><width>400</width><height>220</height></rect></property>
+   <property name="Title"><string>Beam current</string></property>
+   <property name="TitleY"><string>mA</string></property>
+   <property name="channels"><string>$(P):CURRENT;$(P):LIFETIME</string></property>
+   <property name="period"><double>2.000000000000000</double></property>
+   <property name="units"><enum>caStripPlot::Minute</enum></property>
+   <property name="color_1"><color><red>255</red><green>0</green><blue>0</blue></color></property>
+   <property name="color_2"><color><red>0</red><green>0</green><blue>255</blue></color></property>
+   <property name="YaxisScalingMin_1"><enum>caStripPlot::User</enum></property>
+   <property name="YaxisScalingMax_1"><enum>caStripPlot::User</enum></property>
+   <property name="YaxisLimitsMin_1"><double>0.000000000000000</double></property>
+   <property name="YaxisLimitsMax_1"><double>500.000000000000000</double></property>
+   <property name="refreshRate"><enum>caStripPlot::Medium</enum></property>
+  </widget>
+ </widget>
+</ui>

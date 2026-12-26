@@ -1,0 +1,143 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "navigation-related",
+  "metadata": {
+    "title": "navigation-related",
+    "source": {
+      "type": "caqtdm-converter",
+      "sourceFile": "navigation-related.ui"
+    },
+    "size": {
+      "width": 360,
+      "height": 200
+    },
+    "colorMode": "light"
+  },
+  "macros": [
+    {
+      "name": "P",
+      "default": "${P}"
+    }
+  ],
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 360,
+      "height": 200
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 360,
+      "height": 200
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "related-display-button",
+        "props": {
+          "file": "motor.screen.json",
+          "label": "Motor",
+          "macros": {
+            "M": "${P}:MOT1"
+          },
+          "openInNewWindow": false,
+          "fontSize": 18,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#a0a0a4",
+          "actions": [
+            {
+              "type": "open_display",
+              "file": "motor.screen.json",
+              "target": "replace",
+              "macros": {
+                "M": "${P}:MOT1"
+              },
+              "description": "Motor"
+            }
+          ],
+          "outlineColor": "#6b6b6d",
+          "outlineWidth": 2,
+          "outlineStyle": "outset"
+        },
+        "geometry": {
+          "x": 10,
+          "y": 10,
+          "width": 120,
+          "height": 28
+        }
+      },
+      {
+        "id": "w-003",
+        "type": "regular-button",
+        "props": {
+          "label": "Panels",
+          "actions": [
+            {
+              "type": "open_display",
+              "file": "vac/vacuum.screen.json",
+              "target": "window",
+              "macros": {
+                "S": "1"
+              },
+              "description": "Vacuum"
+            },
+            {
+              "type": "open_display",
+              "file": "old.screen.json",
+              "target": "replace",
+              "macros": {
+                "S": "2"
+              },
+              "description": "Legacy"
+            }
+          ],
+          "actionsAsMenu": true,
+          "fontSize": 18,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#73dfff",
+          "icon": "related-display-icon.svg",
+          "outlineColor": "#4d95aa",
+          "outlineWidth": 2,
+          "outlineStyle": "outset"
+        },
+        "geometry": {
+          "x": 10,
+          "y": 50,
+          "width": 120,
+          "height": 28
+        },
+        "warnings": [
+          "menu: related display file 'old.adl' is a MEDM file; the sub-screen itself is not converted",
+          "menu: related display file 'https://host/remote.ui' is not a file path; dropped"
+        ]
+      },
+      {
+        "id": "w-004",
+        "type": "regular-button",
+        "props": {
+          "actions": [
+            {
+              "type": "open_display",
+              "file": "detail.screen.json",
+              "target": "window",
+              "macros": {
+                "D": "A"
+              },
+              "description": "Detail"
+            }
+          ],
+          "transparent": true
+        },
+        "geometry": {
+          "x": 200,
+          "y": 10,
+          "width": 140,
+          "height": 140
+        }
+      }
+    ]
+  }
+}

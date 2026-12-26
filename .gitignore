@@ -124,6 +124,9 @@ ENV/
 !pydmconverter/ir/data/*.json
 !pydmconverter/ir/data/widget-registry/*.json
 
+# Spec widget definitions pinned as test data (tests/ir/test_spec_widget_keys.py)
+!tests/ir/data/spec-widgets/*.json
+
 # The macros a caller hands a Phoebus comparison panel
 !tests/phoebus_oracle/panels/*/macros.json
 

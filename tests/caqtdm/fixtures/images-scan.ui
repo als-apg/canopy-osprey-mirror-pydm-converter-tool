@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Form</class>
+ <widget class="QWidget" name="Form">
+  <property name="geometry">
+   <rect><x>0</x><y>0</y><width>420</width><height>320</height></rect>
+  </property>
+  <property name="windowTitle">
+   <string>Scan</string>
+  </property>
+  <widget class="caScan2D" name="cascan2d">
+   <property name="geometry">
+    <rect><x>10</x><y>10</y><width>400</width><height>300</height></rect>
+   </property>
+   <property name="channelData">
+    <string>TEST:scan1.D03DA</string>
+   </property>
+   <property name="channelWidth">
+    <string>TEST:scan1.NPTS</string>
+   </property>
+   <property name="channelHeight">
+    <string>TEST:scan2.NPTS</string>
+   </property>
+   <property name="Zoom">
+    <enum>caScan2D::zoom::Yes</enum>
+   </property>
+   <property name="channelYCPT">
+    <string>TEST:scan2.CPT.{"caqtdm_monitor":{"maxdisplayrate":10}}</string>
+   </property>
+   <property name="channelXNEWDATA">
+    <string>TEST:scan1.DATA</string>
+   </property>
+   <property name="channelYNEWDATA">
+    <string>TEST:scan2.DATA</string>
+   </property>
+   <property name="automaticLevels">
+    <bool>false</bool>
+   </property>
+   <property name="minLevel">
+    <string>0</string>
+   </property>
+   <property name="maxLevel">
+    <string>65535</string>
+   </property>
+   <property name="ROI_readChannels">
+    <string>roi:x;roi:y;roi:w;roi:h</string>
+   </property>
+   <property name="ROI_readType">
+    <enum>caScan2D::ROI_type::xycenter_width_height</enum>
+   </property>
+   <property name="ROI_writeChannels">
+    <string>roi:x;roi:y;roi:w;roi:h</string>
+   </property>
+  </widget>
+ </widget>
+</ui>

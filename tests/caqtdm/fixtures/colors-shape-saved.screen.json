@@ -1,0 +1,51 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "colors-shape-saved",
+  "metadata": {
+    "title": "colors-shape-saved",
+    "source": {
+      "type": "caqtdm-converter",
+      "sourceFile": "colors-shape-saved.ui"
+    },
+    "size": {
+      "width": 320,
+      "height": 80
+    },
+    "colorMode": "light"
+  },
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 320,
+      "height": 80
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 320,
+      "height": 80
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "rectangle",
+        "props": {
+          "lineColor": "#000000",
+          "lineStyle": "solid",
+          "fill": true,
+          "fillColor": "#0000ff",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 10,
+          "width": 140,
+          "height": 24
+        }
+      }
+    ]
+  },
+  "macros": []
+}

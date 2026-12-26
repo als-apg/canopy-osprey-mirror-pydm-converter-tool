@@ -1,0 +1,28 @@
+{
+  "id": "live-image",
+  "qtPropMap": {
+    "channel": { "to": "pv", "transform": "stripProtocol" },
+    "caWidthChannel": { "to": "widthChannel", "transform": "stripProtocol" },
+    "caHeightChannel": { "to": "heightChannel", "transform": "stripProtocol" },
+    "caEncoding": { "to": "encoding" },
+    "caPacking": { "to": "packing" },
+    "caColorMap": { "to": "colorMap" },
+    "caCustomColors": { "to": "customColors" },
+    "caDiscreteCustomColors": { "to": "discreteCustomColors" },
+    "caSimpleView": { "to": "simpleView" },
+    "caLevels": { "to": "levels" },
+    "caMinLevel": { "to": "minLevel" },
+    "caMaxLevel": { "to": "maxLevel" },
+    "caMinLevelChannel": { "to": "minLevelChannel", "transform": "stripProtocol" },
+    "caMaxLevelChannel": { "to": "maxLevelChannel", "transform": "stripProtocol" },
+    "caFit": { "to": "fit" },
+    "caRoiReadChannels": { "to": "roiReadChannels" },
+    "caRoiReadType": { "to": "roiReadType" },
+    "caRoiReadMarker": { "to": "roiReadMarker" },
+    "caRoiWriteChannels": { "to": "roiWriteChannels" },
+    "caRoiWriteType": { "to": "roiWriteType" },
+    "caRoiWriteMarker": { "to": "roiWriteMarker" },
+    "caRowChannel": { "to": "rowChannel", "transform": "stripProtocol" },
+    "caNewScanChannel": { "to": "newScanChannel", "transform": "stripProtocol" }
+  }
+}

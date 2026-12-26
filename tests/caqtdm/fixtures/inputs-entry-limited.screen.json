@@ -1,0 +1,65 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "inputs-entry-limited",
+  "metadata": {
+    "title": "inputs-entry-limited",
+    "source": {
+      "type": "caqtdm-converter",
+      "sourceFile": "inputs-entry-limited.ui"
+    },
+    "size": {
+      "width": 240,
+      "height": 120
+    },
+    "colorMode": "light"
+  },
+  "macros": [
+    {
+      "name": "P",
+      "default": "${P}"
+    }
+  ],
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 240,
+      "height": 120
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 240,
+      "height": 120
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "pv-text-input",
+        "props": {
+          "pv": "${P}:SETPOINT",
+          "writeOnEnter": true,
+          "precision": 2,
+          "precisionFromPV": false,
+          "minValue": -5.0,
+          "maxValue": 5.0,
+          "format": "decimal",
+          "showUnits": false,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#a0a0a4",
+          "fontSize": 23,
+          "fontFace": "fixed-width",
+          "fitText": true,
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 10,
+          "width": 160,
+          "height": 30
+        }
+      }
+    ]
+  }
+}

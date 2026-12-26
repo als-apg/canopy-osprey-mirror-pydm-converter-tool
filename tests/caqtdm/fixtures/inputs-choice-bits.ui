@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Form</class>
+ <widget class="QWidget" name="Form">
+  <property name="geometry">
+   <rect><x>0</x><y>0</y><width>240</width><height>120</height></rect>
+  </property>
+  <property name="windowTitle">
+   <string>Inputs</string>
+  </property>
+  <widget class="caChoice" name="choice">
+   <property name="geometry"><rect><x>10</x><y>10</y><width>160</width><height>30</height></rect></property>
+   <property name="channel"><string>SR:MODE</string></property>
+   <property name="colorMode"><enum>caChoice::Static</enum></property>
+   <property name="stackingMode"><enum>caChoice::Row</enum></property>
+   <property name="startBit"><number>1</number></property>
+   <property name="endBit"><number>3</number></property>
+  </widget>
+  <widget class="caMenu" name="menu">
+   <property name="geometry"><rect><x>10</x><y>60</y><width>160</width><height>30</height></rect></property>
+   <property name="channel"><string>SR:MODE</string></property>
+   <property name="colorMode"><enum>caMenu::Static</enum></property>
+  </widget>
+ </widget>
+</ui>

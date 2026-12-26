@@ -1,0 +1,52 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "colors-label-saved",
+  "metadata": {
+    "title": "colors-label-saved",
+    "source": {
+      "type": "caqtdm-converter",
+      "sourceFile": "colors-label-saved.ui"
+    },
+    "size": {
+      "width": 320,
+      "height": 80
+    },
+    "colorMode": "light"
+  },
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 320,
+      "height": 80
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 320,
+      "height": 80
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "text-label",
+        "props": {
+          "text": "Beam",
+          "align": "center",
+          "foregroundColor": "#0000ff",
+          "backgroundColor": "#ffffc8",
+          "fontSize": 18,
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 10,
+          "width": 140,
+          "height": 24
+        }
+      }
+    ]
+  },
+  "macros": []
+}

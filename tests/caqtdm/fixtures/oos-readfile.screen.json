@@ -1,0 +1,66 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "oos-readfile",
+  "metadata": {
+    "title": "oos-readfile",
+    "source": {
+      "type": "caqtdm-converter",
+      "sourceFile": "oos-readfile.ui"
+    },
+    "size": {
+      "width": 400,
+      "height": 300
+    },
+    "colorMode": "light"
+  },
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 400,
+      "height": 300
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 400,
+      "height": 300
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "group",
+        "props": {
+          "layoutMode": "absolute"
+        },
+        "geometry": {
+          "x": 10,
+          "y": 10,
+          "width": 300,
+          "height": 200
+        },
+        "children": [
+          {
+            "id": "w-003",
+            "type": "embedded-display",
+            "props": {
+              "file": "cell.screen.json"
+            },
+            "geometry": {
+              "x": 10,
+              "y": 10,
+              "width": 300,
+              "height": 200
+            }
+          }
+        ],
+        "warnings": [
+          "fromfile: macro list '%(read cells.txt)' is read from a file at run time; one instance without those macros",
+          "fromfile: instance size derived from the caInclude's saved size over 1 x 1 cells; the included file is not read, so adjustSizeToContents is not applied"
+        ]
+      }
+    ]
+  },
+  "macros": []
+}

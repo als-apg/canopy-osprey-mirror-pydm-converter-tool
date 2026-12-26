@@ -1,0 +1,71 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "text-labels",
+  "metadata": {
+    "title": "text-labels",
+    "source": {
+      "type": "caqtdm-converter",
+      "sourceFile": "text-labels.ui"
+    },
+    "size": {
+      "width": 200,
+      "height": 120
+    },
+    "colorMode": "light"
+  },
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 200,
+      "height": 120
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 200,
+      "height": 120
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "text-label",
+        "props": {
+          "text": "Sector $(SEC) current",
+          "align": "center",
+          "foregroundColor": "#000000",
+          "backgroundColor": "#dadada",
+          "fontSize": 15
+        },
+        "geometry": {
+          "x": 10,
+          "y": 10,
+          "width": 180,
+          "height": 20
+        },
+        "warnings": [
+          "text macro $(SEC) is kept as written: it shows as $(SEC) unless the caller passes SEC (as in caQtDM)"
+        ]
+      },
+      {
+        "id": "w-003",
+        "type": "text-label",
+        "props": {
+          "text": "Gap",
+          "align": "left",
+          "foregroundColor": "#000000",
+          "fontSize": 15,
+          "textDirection": "down"
+        },
+        "geometry": {
+          "x": 10,
+          "y": 40,
+          "width": 20,
+          "height": 70
+        }
+      }
+    ]
+  },
+  "macros": []
+}

@@ -448,11 +448,33 @@ def _expand_template_repeater(
 def _widget_to_sources(
     widget: ET.Element, source_dir: Path | None, *, confine_file_refs: bool = False
 ) -> list[SourceNode]:
-    """Normalize one ``<widget>`` into one *or more* SourceNodes.
+    """Normalize one ``<widget>`` and its whole subtree into one *or more* SourceNodes.
+
+    The widget itself goes through :func:`widget_to_source`; its child widgets are
+    converted recursively and attached to the single node it returns. A fanned-out
+    template repeater keeps no children.
+    """
+    nodes = widget_to_source(widget, source_dir, confine_file_refs=confine_file_refs)
+    if len(nodes) == 1 and not _is_repeater_instance(nodes[0]):
+        for child in _child_widgets(widget):
+            nodes[0].children.extend(_widget_to_sources(child, source_dir, confine_file_refs=confine_file_refs))
+    return nodes
+
+
+def _is_repeater_instance(node: SourceNode) -> bool:
+    """True for an embedded display a template repeater fanned out (it takes no children)."""
+    return node.raw_class == "PyDMTemplateRepeater" and node.qt_class == "PyDMEmbeddedDisplay"
+
+
+def widget_to_source(
+    widget: ET.Element, source_dir: Path | None = None, *, confine_file_refs: bool = False
+) -> list[SourceNode]:
+    """Normalize ONE ``<widget>`` into one *or more* SourceNodes, children not attached.
 
     Almost every widget yields a single node; a ``PyDMTemplateRepeater`` fans out
     into one embedded-display per dataSource record (falling back to a single
-    unknown-widget node if the dataSource can't be resolved).
+    unknown-widget node if the dataSource can't be resolved). Other front-ends that
+    delegate plain Qt and PyDM widgets here attach the converted children themselves.
     """
     raw_class = widget.get("class")
     qt_class = _QT_CLASS_ALIASES.get(raw_class, raw_class)  # raw_class kept for provenance
@@ -491,6 +513,13 @@ def _widget_to_sources(
             else:
                 props[prop_name] = unescape_qt_mnemonic(value)
 
+    # Qt shows a widget's toolTip on hover (QWidget::toolTip): the spec's hoverText, on any node. PyDM
+    # substitutes its macros in the whole file, so a ${NAME} in the tip is a screen macro.
+    node_props: dict[str, Any] = {}
+    tooltip = props.pop("toolTip", None)
+    if isinstance(tooltip, str) and tooltip.strip():
+        node_props["hoverText"] = tooltip
+
     warnings: list[str] = []
     if qt_class in ("PyDMRelatedDisplayButton", "PyDMEmbeddedDisplay") and "macros" in props:
         # The IR passes macros as an object; the runtime ignores a JSON string.
@@ -520,10 +549,6 @@ def _widget_to_sources(
             return expanded
         # else fall through to the unknown-widget placeholder below
 
-    children: list[SourceNode] = []
-    for child in _child_widgets(widget):
-        children.extend(_widget_to_sources(child, source_dir, confine_file_refs=confine_file_refs))
-
     return [
         SourceNode(
             qt_class=qt_class,
@@ -531,9 +556,10 @@ def _widget_to_sources(
             geometry=geometry,
             raw_class=raw_class,
             raw_props=dict(props),
-            children=children,
+            children=[],
             rules=rules,
             warnings=warnings,
+            node_props=node_props,
         )
     ]
 

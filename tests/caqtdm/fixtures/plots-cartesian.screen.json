@@ -1,0 +1,163 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "plots-cartesian",
+  "metadata": {
+    "title": "plots-cartesian",
+    "source": {
+      "type": "caqtdm-converter",
+      "sourceFile": "plots-cartesian.ui"
+    },
+    "size": {
+      "width": 420,
+      "height": 460
+    },
+    "colorMode": "light"
+  },
+  "macros": [
+    {
+      "name": "P",
+      "default": "${P}"
+    }
+  ],
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 420,
+      "height": 460
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 420,
+      "height": 460
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "xy-plot",
+        "props": {
+          "title": "Orbit",
+          "curves": [
+            {
+              "name": "${P}:S / ${P}:X",
+              "x_channel": "${P}:S",
+              "y_channel": "${P}:X",
+              "color": "#ff0000",
+              "traceType": "line",
+              "lineStyle": 1,
+              "lineWidth": 3,
+              "symbol": "circle",
+              "symbolSize": 4,
+              "yAxisName": "y0"
+            },
+            {
+              "name": "${P}:S / ${P}:Y",
+              "x_channel": "${P}:S",
+              "y_channel": "${P}:Y",
+              "color": "#ff0000",
+              "traceType": "none",
+              "lineStyle": 1,
+              "lineWidth": 3,
+              "symbol": "square",
+              "symbolSize": 3,
+              "yAxisName": "y0"
+            }
+          ],
+          "xAxis": {
+            "name": "x",
+            "label": "",
+            "minRange": 0.0,
+            "maxRange": 200.0,
+            "autoRange": false,
+            "logMode": false,
+            "grid": true,
+            "visible": true,
+            "ticks": 5
+          },
+          "yAxes": [
+            {
+              "name": "y0",
+              "label": "",
+              "minRange": -5.0,
+              "maxRange": 5.0,
+              "autoRange": false,
+              "logMode": false,
+              "grid": true,
+              "visible": true
+            }
+          ],
+          "showLegend": false,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#000000",
+          "surroundColor": "#ffffff",
+          "gridColor": "#a0a0a4",
+          "triggerChannel": "${P}:TRIG",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 10,
+          "width": 400,
+          "height": 220
+        }
+      },
+      {
+        "id": "w-003",
+        "type": "xy-plot",
+        "props": {
+          "curves": [
+            {
+              "name": " / ${P}:WAVE",
+              "y_channel": "${P}:WAVE",
+              "color": "#ffffff",
+              "traceType": "line",
+              "lineStyle": 1,
+              "lineWidth": 3,
+              "symbol": "none",
+              "yAxisName": "y0"
+            }
+          ],
+          "xAxis": {
+            "name": "x",
+            "label": "",
+            "minRange": 0.0,
+            "maxRange": 100.0,
+            "autoRange": true,
+            "logMode": false,
+            "grid": true,
+            "visible": true,
+            "ticks": 5
+          },
+          "yAxes": [
+            {
+              "name": "y0",
+              "label": "",
+              "minRange": 0.0,
+              "maxRange": 100.0,
+              "autoRange": true,
+              "logMode": false,
+              "grid": true,
+              "visible": true
+            }
+          ],
+          "showLegend": false,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#000000",
+          "surroundColor": "#ffffff",
+          "gridColor": "#a0a0a4",
+          "count": 1024,
+          "plotMode": "stopAtCount",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 240,
+          "width": 400,
+          "height": 210
+        }
+      }
+    ]
+  }
+}

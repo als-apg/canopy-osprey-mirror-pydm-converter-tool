@@ -1,0 +1,104 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "plots-strip",
+  "metadata": {
+    "title": "plots-strip",
+    "source": {
+      "type": "caqtdm-converter",
+      "sourceFile": "plots-strip.ui"
+    },
+    "size": {
+      "width": 420,
+      "height": 240
+    },
+    "colorMode": "light"
+  },
+  "macros": [
+    {
+      "name": "P",
+      "default": "${P}"
+    }
+  ],
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 420,
+      "height": 240
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 420,
+      "height": 240
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "strip-chart",
+        "props": {
+          "title": "Beam current",
+          "timeRange": 120.0,
+          "traces": [
+            {
+              "pv": "${P}:CURRENT",
+              "name": "${P}:CURRENT",
+              "axis": 0,
+              "traceType": "line",
+              "lineWidth": 1,
+              "color": "#ff0000"
+            },
+            {
+              "pv": "${P}:LIFETIME",
+              "name": "${P}:LIFETIME",
+              "axis": 1,
+              "traceType": "line",
+              "lineWidth": 1,
+              "color": "#0000ff"
+            }
+          ],
+          "yAxes": [
+            {
+              "title": "mA",
+              "autoscale": false,
+              "logScale": false,
+              "minimum": 0.0,
+              "maximum": 500.0,
+              "grid": true,
+              "visible": true,
+              "minSource": "stated",
+              "maxSource": "stated"
+            },
+            {
+              "title": "",
+              "autoscale": false,
+              "logScale": false,
+              "minimum": 0.0,
+              "maximum": 100.0,
+              "grid": true,
+              "visible": false,
+              "minSource": "channel",
+              "maxSource": "channel"
+            }
+          ],
+          "showLegend": true,
+          "showGrid": true,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#000000",
+          "surroundColor": "#85bee8",
+          "gridColor": "#a0a0a4",
+          "timeAxis": "clock",
+          "xTicks": 6,
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 10,
+          "width": 400,
+          "height": 220
+        }
+      }
+    ]
+  }
+}

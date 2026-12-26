@@ -1,0 +1,110 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "text-readouts",
+  "metadata": {
+    "title": "text-readouts",
+    "source": {
+      "type": "caqtdm-converter",
+      "sourceFile": "text-readouts.ui"
+    },
+    "size": {
+      "width": 300,
+      "height": 160
+    },
+    "colorMode": "light"
+  },
+  "macros": [
+    {
+      "name": "P",
+      "default": "${P}"
+    }
+  ],
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 300,
+      "height": 160
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 300,
+      "height": 160
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "pv-label",
+        "props": {
+          "pv": "${P}:CURRENT",
+          "precision": 2,
+          "precisionFromPV": false,
+          "showUnits": true,
+          "format": "engineering",
+          "foregroundColor": "#0000ff",
+          "backgroundColor": "#ffffff00",
+          "fontSize": 17,
+          "align": "right",
+          "exponentForm": "printf",
+          "fitText": true,
+          "fontFace": "fixed-width",
+          "arrayText": "first",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 10,
+          "width": 140,
+          "height": 24
+        }
+      },
+      {
+        "id": "w-003",
+        "type": "pv-label",
+        "props": {
+          "pv": "SR:ANGLE",
+          "showUnits": false,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#ffffff00",
+          "fontSize": 16,
+          "align": "center",
+          "fitText": true,
+          "fontFace": "fixed-width",
+          "formatTemplate": "%.0f",
+          "textDirection": "up",
+          "arrayText": "first",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 50,
+          "width": 140,
+          "height": 24
+        }
+      },
+      {
+        "id": "w-004",
+        "type": "pv-label",
+        "props": {
+          "pv": "SR:MESSAGE",
+          "showUnits": false,
+          "format": "string",
+          "foregroundColor": "#000000",
+          "backgroundColor": "#a0a0a4",
+          "fontSize": 13,
+          "fontFace": "fixed-width",
+          "verticalAlign": "top",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 90,
+          "width": 280,
+          "height": 60
+        }
+      }
+    ]
+  }
+}

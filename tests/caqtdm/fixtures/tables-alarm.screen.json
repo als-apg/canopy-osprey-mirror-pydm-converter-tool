@@ -1,0 +1,82 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "tables-alarm",
+  "metadata": {
+    "title": "tables-alarm",
+    "source": {
+      "type": "caqtdm-converter",
+      "sourceFile": "tables-alarm.ui"
+    },
+    "size": {
+      "width": 400,
+      "height": 340
+    },
+    "colorMode": "light"
+  },
+  "macros": [
+    {
+      "name": "P",
+      "default": "${P}"
+    }
+  ],
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 400,
+      "height": 340
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 400,
+      "height": 340
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "pv-table",
+        "props": {
+          "channels": [
+            "${P}:TBL:NO_ALARM:1",
+            "${P}:TBL:MINOR:1",
+            "${P}:TBL:MAJOR:1",
+            "${P}:TBL:INVALID:1",
+            "${P}:TBL:LOST:1",
+            "${P}:TBL:NO_ALARM:2",
+            "${P}:TBL:MINOR:2",
+            "${P}:TBL:MAJOR:2",
+            "${P}:TBL:INVALID:2",
+            "${P}:TBL:LOST:2"
+          ],
+          "names": [
+            "${P}:TBL:NO_ALARM:1",
+            "${P}:TBL:MINOR:1",
+            "${P}:TBL:MAJOR:1",
+            "${P}:TBL:INVALID:1",
+            "${P}:TBL:LOST:1",
+            "${P}:TBL:NO_ALARM:2",
+            "${P}:TBL:MINOR:2",
+            "${P}:TBL:MAJOR:2",
+            "${P}:TBL:INVALID:2",
+            "${P}:TBL:LOST:2"
+          ],
+          "alarmSensitive": true,
+          "columnWidths": [
+            200,
+            120,
+            60
+          ],
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 10,
+          "width": 380,
+          "height": 320
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "id": "macro-chooser",
+  "version": "1.0.0",
+  "description": "Chooses the value of one of the screen's macros from a list, a channel or typed text, and can reload the screen with it, as caQtDM's caMacroControl and a line edit wired to caReplaceMacro do.",
+  "supportsPv": true,
+  "supportsRules": true,
+  "supportsChildren": false,
+  "propSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "macroName": {
+        "type": "string",
+        "description": "The macro whose value the widget chooses. nameChannel, when bound, sets it instead."
+      },
+      "entry": {
+        "type": "string",
+        "enum": [
+          "list",
+          "channel",
+          "typed"
+        ],
+        "description": "How the value is chosen: list picks one of choices; channel offers the states of the enum channel pv; typed edits the value of the fixed macroName, committed on Enter."
+      },
+      "choices": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "The entries a list offers, exactly caQtDM's combobox entries, including the leading blank one. Selecting an entry whose index is above 0 reloads with reloadOnChange; the blank entry never reloads."
+      },
+      "pv": {
+        "type": "string",
+        "format": "pv-channel",
+        "description": "The enum channel whose states are offered with entry channel."
+      },
+      "reloadOnChange": {
+        "type": "boolean",
+        "description": "true: selecting an entry whose index is above 0 reloads the hosting screen with the macro replaced. The start selection never reloads."
+      },
+      "addsMissingMacro": {
+        "type": "boolean",
+        "description": "true: a macro key the screen doesn't have (one neither passed by the caller nor replaced since; a declared default doesn't count) is added; false: it is not. It governs only keys the screen doesn't have."
+      },
+      "nameChannel": {
+        "type": "string",
+        "format": "pv-channel",
+        "description": "Each change of this channel's value, after the first value it delivers, sets the macro key. It never reloads."
+      },
+      "valueChannel": {
+        "type": "string",
+        "format": "pv-channel",
+        "description": "With entry list, each change of this channel's value, after the first value it delivers, selects the entry equal to it when choices holds it, else appends it (replacing the entry it appended before) and selects it."
+      },
+      "indexChannel": {
+        "type": "string",
+        "format": "pv-channel",
+        "description": "Each change of this channel's value i, after the first value it delivers, selects entry i of the list as shown, counted from 0: choices, or the channel's states with entry channel, then the appended entry. An index outside the list does nothing."
+      }
+    }
+  }
+}

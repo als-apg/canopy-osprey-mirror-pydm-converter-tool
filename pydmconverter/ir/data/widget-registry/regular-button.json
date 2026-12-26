@@ -11,6 +11,8 @@
     "fontStyle": { "to": "fontStyle" },
     "foregroundColor": { "to": "foregroundColor" },
     "backgroundColor": { "to": "backgroundColor" },
-    "flat": { "to": "transparent" }
+    "flat": { "to": "transparent" },
+    "caMimeIcon": { "to": "icon" },
+    "caMenuIcon": { "to": "icon" }
   }
 }

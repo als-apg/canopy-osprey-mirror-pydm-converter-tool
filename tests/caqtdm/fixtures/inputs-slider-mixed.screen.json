@@ -1,0 +1,54 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "inputs-slider-mixed",
+  "metadata": {
+    "title": "inputs-slider-mixed",
+    "source": {
+      "type": "caqtdm-converter",
+      "sourceFile": "inputs-slider-mixed.ui"
+    },
+    "size": {
+      "width": 240,
+      "height": 120
+    },
+    "colorMode": "light"
+  },
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 240,
+      "height": 120
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 240,
+      "height": 120
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "pv-slider",
+        "props": {
+          "pv": "SR:GAIN",
+          "min": 1.0,
+          "max": 50.0,
+          "minSource": "stated",
+          "maxSource": "channel",
+          "orientation": "horizontal",
+          "increment": 1.0,
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 10,
+          "width": 160,
+          "height": 30
+        }
+      }
+    ]
+  },
+  "macros": []
+}

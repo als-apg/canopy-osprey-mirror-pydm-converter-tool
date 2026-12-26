@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Form</class>
+ <widget class="QWidget" name="Form">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>260</width><height>80</height></rect></property>
+  <property name="windowTitle"><string>Mixed-limit slider</string></property>
+  <widget class="caSlider" name="mixedSlider">
+   <property name="geometry"><rect><x>10</x><y>10</y><width>240</width><height>40</height></rect></property>
+   <property name="channel"><string>TEST:WRITERS:SLIDER</string></property>
+   <property name="colorMode"><enum>caSlider::Static</enum></property>
+   <property name="lowLimitMode"><enum>caSlider::User</enum></property>
+   <property name="highLimitMode"><enum>caSlider::Channel</enum></property>
+   <property name="minValue"><double>-10.000000000000000</double></property>
+   <property name="maxValue"><double>10.000000000000000</double></property>
+   <property name="direction"><enum>caSlider::Right</enum></property>
+  </widget>
+ </widget>
+</ui>

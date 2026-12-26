@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Form</class>
+ <widget class="QWidget" name="Form">
+  <property name="geometry">
+   <rect><x>0</x><y>0</y><width>640</width><height>330</height></rect>
+  </property>
+  <property name="windowTitle">
+   <string>Classes</string>
+  </property>
+  <widget class="caCalc" name="fxsoft_calc">
+   <property name="geometry"><rect><x>0</x><y>0</y><width>0</width><height>0</height></rect></property>
+   <property name="variable"><string>fxsoft</string></property>
+   <property name="initialValue"><double>2.500000000000000</double></property>
+  </widget>
+  <widget class="caTable" name="table_alarm">
+   <property name="geometry"><rect><x>10</x><y>10</y><width>360</width><height>140</height></rect></property>
+   <property name="channels"><string>FX:TABLE:VALUE;FX:TABLE:STATE;fxsoft</string></property>
+   <property name="columnSizes"><string>160;120;60</string></property>
+   <property name="colorMode"><enum>caTable::colMode::Alarm</enum></property>
+   <property name="limitsMode"><enum>caTable::SourceMode::User</enum></property>
+   <property name="minValue"><double>0.000000000000000</double></property>
+   <property name="maxValue"><double>10.000000000000000</double></property>
+  </widget>
+  <widget class="caClock" name="clock_receive">
+   <property name="geometry"><rect><x>380</x><y>10</y><width>120</width><height>120</height></rect></property>
+   <property name="channel"><string>FX:CLOCK</string></property>
+   <property name="timeType"><enum>caClock::TimeType::ReceiveTime</enum></property>
+   <property name="colorMode"><enum>caClock::colMode::Alarm</enum></property>
+  </widget>
+  <widget class="caClock" name="clock_internal">
+   <property name="geometry"><rect><x>510</x><y>10</y><width>120</width><height>120</height></rect></property>
+   <property name="timeType"><enum>caClock::TimeType::InternalTime</enum></property>
+   <property name="colorMode"><enum>caClock::colMode::Alarm</enum></property>
+  </widget>
+  <widget class="caBitnames" name="bitnames">
+   <property name="geometry"><rect><x>10</x><y>160</y><width>160</width><height>160</height></rect></property>
+   <property name="channelEnum"><string>FX:BITS:NAMES</string></property>
+   <property name="channelValue"><string>FX:BITS</string></property>
+   <property name="startBit"><number>2</number></property>
+   <property name="endBit"><number>9</number></property>
+  </widget>
+  <widget class="caMimeDisplay" name="mime_menu">
+   <property name="geometry"><rect><x>200</x><y>160</y><width>160</width><height>25</height></rect></property>
+   <property name="label"><string>Help</string></property>
+   <property name="files"><string>https://example.org/help.html;help.html</string></property>
+  </widget>
+  <widget class="caMimeDisplay" name="mime_single">
+   <property name="geometry"><rect><x>200</x><y>195</y><width>160</width><height>25</height></rect></property>
+   <property name="label"><string>Web</string></property>
+   <property name="labels"><string>Web</string></property>
+   <property name="files"><string>https://example.org/</string></property>
+  </widget>
+ </widget>
+</ui>

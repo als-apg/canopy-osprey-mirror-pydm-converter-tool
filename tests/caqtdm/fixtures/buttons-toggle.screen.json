@@ -1,0 +1,66 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "buttons-toggle",
+  "metadata": {
+    "title": "buttons-toggle",
+    "source": {
+      "type": "caqtdm-converter",
+      "sourceFile": "buttons-toggle.ui"
+    },
+    "size": {
+      "width": 200,
+      "height": 80
+    },
+    "colorMode": "light"
+  },
+  "macros": [
+    {
+      "name": "P",
+      "default": "${P}"
+    }
+  ],
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 200,
+      "height": 80
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 200,
+      "height": 80
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "pv-checkbox",
+        "props": {
+          "pv": "${P}:PWR",
+          "label": "Power",
+          "foregroundColor": "#000000",
+          "fontSize": 18,
+          "onValue": 5,
+          "offValue": "2.5",
+          "backgroundColor": "#c8c8c8",
+          "disconnectedStyle": "toggle",
+          "enabled": false,
+          "hoverLabel": "Read-only: caQtDM writes 5/2.5, and 2.5 is not a whole number it can write",
+          "hoverLabelAlways": true,
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 10,
+          "width": 120,
+          "height": 24
+        },
+        "warnings": [
+          "power: trueValue/falseValue 5/2.5: 2.5 is blank or reads as a number without being integer text, which caQtDM writes as 0 on an integer channel; made read-only"
+        ]
+      }
+    ]
+  }
+}

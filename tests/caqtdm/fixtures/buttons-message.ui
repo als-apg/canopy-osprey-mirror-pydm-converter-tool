@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Form</class>
+ <widget class="QWidget" name="Form">
+  <property name="geometry">
+   <rect><x>0</x><y>0</y><width>200</width><height>120</height></rect>
+  </property>
+  <property name="windowTitle">
+   <string>Message buttons</string>
+  </property>
+  <widget class="caMessageButton" name="start">
+   <property name="geometry">
+    <rect><x>10</x><y>10</y><width>90</width><height>24</height></rect>
+   </property>
+   <property name="channel">
+    <string>$(P):CMD</string>
+   </property>
+   <property name="label">
+    <string>Start</string>
+   </property>
+   <property name="pressMessage">
+    <string>1</string>
+   </property>
+   <property name="releaseMessage">
+    <string>0</string>
+   </property>
+   <property name="disableChannel">
+    <string>$(P):BUSY</string>
+   </property>
+   <property name="colorMode" stdset="0">
+    <enum>caMessageButton::Static</enum>
+   </property>
+   <property name="foreground">
+    <color><red>0</red><green>0</green><blue>0</blue></color>
+   </property>
+   <property name="background">
+    <color><red>115</red><green>223</green><blue>255</blue></color>
+   </property>
+  </widget>
+  <widget class="caMessageButton" name="mode">
+   <property name="geometry">
+    <rect><x>10</x><y>50</y><width>90</width><height>24</height></rect>
+   </property>
+   <property name="channel">
+    <string>$(P):MODE</string>
+   </property>
+   <property name="label">
+    <string>Auto</string>
+   </property>
+   <property name="pressMessage">
+    <string>AUTO</string>
+   </property>
+   <property name="colorMode" stdset="0">
+    <enum>caMessageButton::Static</enum>
+   </property>
+  </widget>
+ </widget>
+</ui>

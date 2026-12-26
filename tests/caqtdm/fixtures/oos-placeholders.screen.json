@@ -1,0 +1,290 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "oos-placeholders",
+  "metadata": {
+    "title": "oos-placeholders",
+    "source": {
+      "type": "caqtdm-converter",
+      "sourceFile": "oos-placeholders.ui"
+    },
+    "size": {
+      "width": 400,
+      "height": 300
+    },
+    "colorMode": "light"
+  },
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 400,
+      "height": 300
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 400,
+      "height": 300
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "unknown-widget",
+        "props": {
+          "originalClass": "caAlarmLog",
+          "originalProps": {
+            "channel": "OOS:caAlarmLog",
+            "note": 0
+          },
+          "hoverLabel": "Not converted: the Screen IR has no widget for caAlarmLog",
+          "hoverLabelAlways": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 10,
+          "width": 60,
+          "height": 30
+        },
+        "warnings": [
+          "No registry entry for caAlarmLog; rendering placeholder"
+        ]
+      },
+      {
+        "id": "w-003",
+        "type": "unknown-widget",
+        "props": {
+          "originalClass": "caAlarmTree",
+          "originalProps": {
+            "channel": "OOS:caAlarmTree",
+            "note": 1
+          },
+          "hoverLabel": "Not converted: the Screen IR has no widget for caAlarmTree",
+          "hoverLabelAlways": true
+        },
+        "geometry": {
+          "x": 80,
+          "y": 10,
+          "width": 60,
+          "height": 30
+        },
+        "warnings": [
+          "No registry entry for caAlarmTree; rendering placeholder"
+        ]
+      },
+      {
+        "id": "w-004",
+        "type": "pv-byte-led",
+        "props": {
+          "numBits": 16,
+          "shift": 0,
+          "orientation": "vertical",
+          "onColor": "#0000ff",
+          "offColor": "#a0a0a4",
+          "square": true,
+          "cellStyle": "sunken",
+          "labelAlignment": "left",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 150,
+          "y": 10,
+          "width": 60,
+          "height": 30
+        }
+      },
+      {
+        "id": "w-005",
+        "type": "live-image",
+        "props": {
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 220,
+          "y": 10,
+          "width": 60,
+          "height": 30
+        }
+      },
+      {
+        "id": "w-006",
+        "type": "analog-clock",
+        "props": {
+          "pv": "OOS:caClock",
+          "timeSource": "local",
+          "baseColor": "#a0a0a4",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 290,
+          "y": 10,
+          "width": 60,
+          "height": 30
+        }
+      },
+      {
+        "id": "w-007",
+        "type": "unknown-widget",
+        "props": {
+          "originalClass": "caHMIConfig",
+          "originalProps": {
+            "channel": "OOS:caHMIConfig",
+            "note": 5
+          },
+          "hoverLabel": "Not converted: the Screen IR has no widget for caHMIConfig",
+          "hoverLabelAlways": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 50,
+          "width": 60,
+          "height": 30
+        },
+        "warnings": [
+          "No registry entry for caHMIConfig; rendering placeholder"
+        ]
+      },
+      {
+        "id": "w-008",
+        "type": "regular-button",
+        "props": {
+          "actions": [
+            {
+              "type": "open_file",
+              "file": "1",
+              "description": "1"
+            },
+            {
+              "type": "open_file",
+              "file": "2",
+              "description": "2"
+            }
+          ],
+          "actionsAsMenu": true,
+          "fontSize": 23,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#a0a0a4",
+          "icon": "mime-icon.png",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 80,
+          "y": 50,
+          "width": 60,
+          "height": 30
+        },
+        "warnings": [
+          "w6: file '1' is opened by caQtDM's desktop handler; the viewer does not open it",
+          "w6: file '2' is opened by caQtDM's desktop handler; the viewer does not open it"
+        ]
+      },
+      {
+        "id": "w-009",
+        "type": "live-image",
+        "props": {
+          "colorMap": "wavelength",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 150,
+          "y": 50,
+          "width": 60,
+          "height": 30
+        }
+      },
+      {
+        "id": "w-010",
+        "type": "pv-table",
+        "props": {
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 220,
+          "y": 50,
+          "width": 60,
+          "height": 30
+        }
+      },
+      {
+        "id": "w-011",
+        "type": "waterfall-plot",
+        "props": {
+          "pv": "OOS:caWaterfallPlot",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 290,
+          "y": 50,
+          "width": 60,
+          "height": 30
+        },
+        "warnings": [
+          "w9: caQtDM's demo curve, drawn until the first array arrives, is not carried; nothing is drawn before then"
+        ]
+      },
+      {
+        "id": "w-012",
+        "type": "waveform-table",
+        "props": {
+          "pv": "OOS:caWaveTable",
+          "rows": 1,
+          "columns": 1,
+          "columnWidth": 80,
+          "editable": true,
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 90,
+          "width": 60,
+          "height": 30
+        }
+      },
+      {
+        "id": "w-013",
+        "type": "unknown-widget",
+        "props": {
+          "originalClass": "genSoftPV",
+          "originalProps": {
+            "channel": "OOS:genSoftPV",
+            "note": 11
+          },
+          "hoverLabel": "Not converted: the Screen IR has no widget for genSoftPV",
+          "hoverLabelAlways": true
+        },
+        "geometry": {
+          "x": 80,
+          "y": 90,
+          "width": 60,
+          "height": 30
+        },
+        "warnings": [
+          "No registry entry for genSoftPV; rendering placeholder"
+        ]
+      },
+      {
+        "id": "w-014",
+        "type": "unknown-widget",
+        "props": {
+          "originalClass": "wmSignalRescale",
+          "originalProps": {
+            "channel": "OOS:wmSignalRescale",
+            "note": 12
+          },
+          "hoverLabel": "Not converted: the Screen IR has no widget for wmSignalRescale",
+          "hoverLabelAlways": true
+        },
+        "geometry": {
+          "x": 290,
+          "y": 90,
+          "width": 60,
+          "height": 30
+        },
+        "warnings": [
+          "No registry entry for wmSignalRescale; rendering placeholder"
+        ]
+      }
+    ]
+  },
+  "macros": []
+}

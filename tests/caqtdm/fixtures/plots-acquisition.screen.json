@@ -1,0 +1,309 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "screen",
+  "id": "plots-acquisition",
+  "metadata": {
+    "title": "plots-acquisition",
+    "source": {
+      "type": "caqtdm-converter",
+      "sourceFile": "plots-acquisition.ui"
+    },
+    "size": {
+      "width": 840,
+      "height": 680
+    },
+    "colorMode": "light"
+  },
+  "macros": [
+    {
+      "name": "NAME",
+      "default": "${NAME}"
+    }
+  ],
+  "root": {
+    "id": "w-001",
+    "type": "absolute-canvas",
+    "props": {
+      "width": 840,
+      "height": 680
+    },
+    "geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 840,
+      "height": 680
+    },
+    "children": [
+      {
+        "id": "w-002",
+        "type": "xy-plot",
+        "props": {
+          "curves": [
+            {
+              "name": " / ${NAME}:PROFILE",
+              "y_channel": "${NAME}:PROFILE",
+              "color": "#ffffff",
+              "traceType": "line",
+              "lineStyle": 1,
+              "lineWidth": 3,
+              "symbol": "none",
+              "yAxisName": "y0"
+            }
+          ],
+          "xAxis": {
+            "name": "x",
+            "label": "",
+            "minRange": 0.0,
+            "maxRange": 100.0,
+            "autoRange": true,
+            "logMode": false,
+            "grid": true,
+            "visible": true,
+            "ticks": 5
+          },
+          "yAxes": [
+            {
+              "name": "y0",
+              "label": "",
+              "minRange": 0.0,
+              "maxRange": 100.0,
+              "autoRange": true,
+              "logMode": false,
+              "grid": true,
+              "visible": true
+            }
+          ],
+          "showLegend": false,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#000000",
+          "surroundColor": "#ffffff",
+          "gridColor": "#a0a0a4",
+          "eraseChannel": "${NAME}:CLEAR",
+          "eraseMode": "ifNotZero",
+          "countChannel": "${NAME}:WIDTH",
+          "plotMode": "stopAtCount",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 10,
+          "width": 400,
+          "height": 200
+        }
+      },
+      {
+        "id": "w-003",
+        "type": "xy-plot",
+        "props": {
+          "curves": [
+            {
+              "name": " / ${NAME}:PROFILE",
+              "y_channel": "${NAME}:PROFILE",
+              "color": "#ffffff",
+              "traceType": "line",
+              "lineStyle": 1,
+              "lineWidth": 3,
+              "symbol": "none",
+              "yAxisName": "y0"
+            }
+          ],
+          "xAxis": {
+            "name": "x",
+            "label": "",
+            "minRange": 0.0,
+            "maxRange": 100.0,
+            "autoRange": true,
+            "logMode": false,
+            "grid": true,
+            "visible": true,
+            "ticks": 5
+          },
+          "yAxes": [
+            {
+              "name": "y0",
+              "label": "",
+              "minRange": 0.0,
+              "maxRange": 100.0,
+              "autoRange": true,
+              "logMode": false,
+              "grid": true,
+              "visible": true
+            }
+          ],
+          "showLegend": false,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#000000",
+          "surroundColor": "#ffffff",
+          "gridColor": "#a0a0a4",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 420,
+          "y": 10,
+          "width": 400,
+          "height": 200
+        },
+        "warnings": [
+          "count_one_macro: countNumOrChannel '$(N)' is one macro reference, which caQtDM reads as a point count once expanded; not carried, every curve plots all its points",
+          "count_one_macro: XaxisSyncGroup -2 is a negative group; not carried, the plot's Y axis width is not matched to its group's"
+        ]
+      },
+      {
+        "id": "w-004",
+        "type": "xy-plot",
+        "props": {
+          "curves": [
+            {
+              "name": " / ${NAME}:PROFILE",
+              "y_channel": "${NAME}:PROFILE",
+              "color": "#ffffff",
+              "traceType": "line",
+              "lineStyle": 1,
+              "lineWidth": 3,
+              "symbol": "none",
+              "yAxisName": "y0"
+            }
+          ],
+          "xAxis": {
+            "name": "x",
+            "label": "",
+            "minRange": 0.0,
+            "maxRange": 100.0,
+            "autoRange": true,
+            "logMode": false,
+            "grid": true,
+            "visible": true,
+            "ticks": 5
+          },
+          "yAxes": [
+            {
+              "name": "y0",
+              "label": "",
+              "minRange": 0.0,
+              "maxRange": 100.0,
+              "autoRange": true,
+              "logMode": false,
+              "grid": true,
+              "visible": true
+            }
+          ],
+          "showLegend": false,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#000000",
+          "surroundColor": "#ffffff",
+          "gridColor": "#a0a0a4",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 230,
+          "width": 400,
+          "height": 200
+        }
+      },
+      {
+        "id": "w-005",
+        "type": "xy-plot",
+        "props": {
+          "curves": [
+            {
+              "name": " / ${NAME}:PROFILE",
+              "y_channel": "${NAME}:PROFILE",
+              "color": "#ffffff",
+              "traceType": "line",
+              "lineStyle": 1,
+              "lineWidth": 3,
+              "symbol": "none",
+              "yAxisName": "y0"
+            }
+          ],
+          "xAxis": {
+            "name": "x",
+            "label": "",
+            "minRange": 0.0,
+            "maxRange": 100.0,
+            "autoRange": true,
+            "logMode": false,
+            "grid": true,
+            "visible": true,
+            "ticks": 5
+          },
+          "yAxes": [
+            {
+              "name": "y0",
+              "label": "",
+              "minRange": 0.0,
+              "maxRange": 100.0,
+              "autoRange": true,
+              "logMode": false,
+              "grid": true,
+              "visible": true
+            }
+          ],
+          "showLegend": false,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#000000",
+          "surroundColor": "#ffffff",
+          "gridColor": "#a0a0a4",
+          "plotMode": "lastCount",
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 420,
+          "y": 230,
+          "width": 400,
+          "height": 200
+        }
+      },
+      {
+        "id": "w-006",
+        "type": "strip-chart",
+        "props": {
+          "timeRange": 60.0,
+          "traces": [
+            {
+              "pv": "${NAME}:A",
+              "name": "${NAME}:A",
+              "axis": 0,
+              "traceType": "line",
+              "lineWidth": 1,
+              "color": "#ffffff"
+            }
+          ],
+          "yAxes": [
+            {
+              "title": "",
+              "autoscale": false,
+              "logScale": false,
+              "minimum": 0.0,
+              "maximum": 100.0,
+              "grid": true,
+              "visible": true,
+              "minSource": "channel",
+              "maxSource": "channel"
+            }
+          ],
+          "showLegend": true,
+          "showGrid": true,
+          "foregroundColor": "#000000",
+          "backgroundColor": "#000000",
+          "surroundColor": "#85bee8",
+          "gridColor": "#a0a0a4",
+          "timeAxis": "clock",
+          "xTicks": 6,
+          "showXAxis": true,
+          "hoverShowsChannels": true
+        },
+        "geometry": {
+          "x": 10,
+          "y": 450,
+          "width": 400,
+          "height": 200
+        },
+        "warnings": [
+          "strip_group: XaxisSyncGroup 3 is not carried; the strip chart's Y axis width is not matched to its group's"
+        ]
+      }
+    ]
+  }
+}

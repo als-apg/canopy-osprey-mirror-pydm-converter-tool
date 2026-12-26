@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Form</class>
+ <widget class="QWidget" name="Form">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>260</width><height>60</height></rect></property>
+  <property name="windowTitle"><string>Channel-mode text entry</string></property>
+  <widget class="caTextEntry" name="channelEntry">
+   <property name="geometry"><rect><x>10</x><y>10</y><width>160</width><height>30</height></rect></property>
+   <property name="channel"><string>TEST:WRITERS:ENTRY</string></property>
+   <property name="colorMode"><enum>caLineEdit::Static</enum></property>
+   <property name="limitsMode"><enum>caLineEdit::Channel</enum></property>
+  </widget>
+ </widget>
+</ui>
