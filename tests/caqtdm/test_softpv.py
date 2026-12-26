@@ -240,14 +240,33 @@ def test_vector_calc_is_local_and_not_carried(tmp_path):
     assert ctx.soft == {"vec": "loc://vec"} and ctx.soft_uncarried == {"loc://vec"}
 
 
-def test_event_signal_warns_and_is_not_carried(tmp_path):
+def test_event_signal_leaves_the_value_carried(tmp_path):
+    """caQtDM stores the value before it looks at eventSignal (cacalc.cpp:69-125)."""
     body = (
         f'<widget class="caCalc" name="e">{_geom(0, 0, 0, 0)}{_str("variable", "ev")}'
         f"{_enum('eventSignal', 'caCalc::onAnyChange')}{_str('calc', 'A')}{_str('channel', 'SR:a')}</widget>"
     )
     ctx = _collect(tmp_path, body)
     assert ctx.soft["ev"] in ctx.soft_computed
-    assert ctx.soft["ev"] in ctx.soft_uncarried
+    assert ctx.soft_uncarried == set()
+    # Nothing listens to the signal, so nothing is lost and nothing warns.
+    assert "eventSignal" not in str(_convert(tmp_path, body))
+
+
+@pytest.mark.parametrize("signal", ["emitSignal", "reduced_emitSignal"])
+def test_event_signal_warns_when_a_connection_listens(tmp_path, signal):
+    """Both signals wait on eventSignal (cacalc.cpp:81-121)."""
+    body = (
+        f'<widget class="caCalc" name="e">{_geom(0, 0, 50, 20)}{_str("variable", "ev")}'
+        f"{_enum('eventSignal', 'caCalc::onAnyChange')}{_str('calc', 'A')}{_str('channel', 'SR:a')}</widget>"
+        + _readout("r", "ev")
+    )
+    connection = (
+        f"<connection><sender>e</sender><signal>{signal}(double)</signal>"
+        "<receiver>r</receiver><slot>hideObject(double)</slot></connection>"
+    )
+    assert "eventSignal onAnyChange is not carried" in str(_convert(tmp_path, body, connection))
+    assert _collect(tmp_path, body, connection).soft_uncarried == set()
 
 
 def test_duplicate_variable_first_wins_second_warns(tmp_path):

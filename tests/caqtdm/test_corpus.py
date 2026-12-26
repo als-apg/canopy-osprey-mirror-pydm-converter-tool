@@ -1852,7 +1852,7 @@ _STILL_EMITTED: dict[str, str] = {
     "softpv.CYCLE_WARNING": "a calc reading its own result needs a last value, which a formula channel has not",
     "softpv.DUPLICATE_WARNING": "a second caCalc of one name: caQtDM keeps the first, and so does the converter",
     "softpv.EMPTY_CALC_WARNING": "operand channels with no calc compute nothing",
-    "softpv.EVENT_SIGNAL_WARNING": "a caCalc's eventSignal is a Qt connection the converter does not carry",
+    "softpv.EVENT_SIGNAL_WARNING": "an emitSignal connection of a caCalc that is not carried",
     "softpv.MISSING_OPERAND_WARNING": "a calc reading an operand that is not set, which caQtDM reads as 0",
     "softpv.NOT_COMPUTED_LABEL": "the hover of a reader of a caCalc that is not converted",
     "softpv.NOT_COMPUTED_READER_WARNING": "a reader of a caCalc that is not converted",

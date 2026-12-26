@@ -362,6 +362,93 @@ def test_disable_channel_on_uncarried_soft_channel_is_read_only(tmp_path):
     assert any("disableChannel" in w for w in _warnings(button))
 
 
+# --- a calc with an eventSignal, or one that mixes && with || ------------------------------------------
+
+
+def _signal(calc: str) -> str:
+    return calc.replace("</widget>", _enum("eventSignal", "caCalc::onAnyChange") + "</widget>")
+
+
+def _soft_hide(variable: str, cls: str = "caFrame") -> str:
+    return _enum("visibility", f"{cls}::IfNotZero") + _str("channel", variable)
+
+
+MIXED = "A=1||A=2&&A#3"
+#: A caCalc on the soft variable ``flag`` whose value is carried, and the same one with a calc that is not.
+_CARRIED_CALCS = {
+    "eventSignal": _signal(_soft("flag", CARRIED)),
+    "mixed && and ||": _soft("flag", MIXED),
+    "reads a mixed one": _soft("first", MIXED, name="one") + _soft("flag", "A", channel="first", name="two"),
+}
+_UNCARRIED_CALCS = {
+    "eventSignal": _signal(_soft("flag", NOT_CARRIED)),
+    "mixed && and ||": _soft("flag", "A%2=1||A=2&&A#3"),
+    "reads a mixed one": _soft("first", "A%2=1||A=2&&A#3", name="one")
+    + _soft("flag", "A", channel="first", name="two"),
+}
+
+
+def _targets(node: dict) -> list[str]:
+    return [rule["targetProperty"] for rule in node.get("rules", [])]
+
+
+@pytest.mark.parametrize("calc", _CARRIED_CALCS.values(), ids=_CARRIED_CALCS)
+@pytest.mark.parametrize("cls", sorted(WRITING_CLASSES))
+def test_every_writing_class_behind_a_calc_that_is_carried_stays_writable(tmp_path, cls, calc):
+    frame = _top(_convert(tmp_path, calc + _frame(_writer(cls), _soft_hide("flag"))))
+    assert _targets(frame) == ["visible"]
+    (node,) = frame["children"]
+    _assert_unguarded(node)
+
+
+@pytest.mark.parametrize("calc", _UNCARRIED_CALCS.values(), ids=_UNCARRIED_CALCS)
+@pytest.mark.parametrize("cls", sorted(WRITING_CLASSES))
+def test_every_writing_class_behind_a_calc_that_is_not_carried_is_read_only(tmp_path, cls, calc):
+    frame = _top(_convert(tmp_path, calc + _frame(_writer(cls), _soft_hide("flag"))))
+    assert _targets(frame) == []
+    (node,) = frame["children"]
+    _assert_read_only(node, frame, "w")
+
+
+def test_writer_behind_a_mixed_visibility_calc_stays_writable(tmp_path):
+    frame = _top(_convert(tmp_path, _frame(_entry(), _calc_frame(MIXED))))
+    assert _targets(frame) == ["visible"]
+    _assert_unguarded(frame["children"][0])
+
+
+@pytest.mark.parametrize("kind", _CARRIED_CALCS)
+def test_disable_channel_on_such_a_calc_is_a_rule_only_when_it_is_carried(tmp_path, kind):
+    button = _button(extra=_str("disableChannel", "flag"))
+    carried = _top(_convert(tmp_path, _CARRIED_CALCS[kind] + button))
+    _assert_writable(carried)
+    assert _targets(carried) == ["enabled"]
+    _assert_read_only(_top(_convert(tmp_path, _UNCARRIED_CALCS[kind] + button)))
+
+
+@pytest.mark.parametrize("kind", _CARRIED_CALCS)
+def test_writer_under_an_overlay_such_a_calc_hides_is_read_only_unless_it_is_carried(tmp_path, kind):
+    page = _page(_covered_entry() + _overlay(props=_soft_hide("flag", "caGraphics")), [])
+    _assert_unguarded(_entry_node(_convert(tmp_path, _CARRIED_CALCS[kind] + page)))
+    entry = _entry_node(_convert(tmp_path, _UNCARRIED_CALCS[kind] + page))
+    _assert_read_only(entry)
+    assert "until its hide condition, which is not carried, hides it" in entry["props"]["hoverLabel"]
+
+
+@pytest.mark.parametrize("kind", _CARRIED_CALCS)
+def test_include_such_a_calc_hides_is_shown_and_enabled_only_when_it_is_carried(tmp_path, kind):
+    own = _include(extra=_soft_hide("flag", "caInclude"))
+    inside = _frame(_include(), _soft_hide("flag"))
+    include = _top(_convert(tmp_path, _CARRIED_CALCS[kind] + own))
+    assert _targets(include) == ["visible"]
+    for node in (include, _top(_convert(tmp_path, _CARRIED_CALCS[kind] + inside))["children"][0]):
+        assert "enabled" not in node["props"] and node["props"].get("visible") is not False
+        assert not any("hidden" in w for w in _warnings(node))
+    hidden = _top(_convert(tmp_path, _UNCARRIED_CALCS[kind] + own))
+    assert any("its hide condition is not carried; hidden" in w for w in _warnings(hidden))
+    frame = _top(_convert(tmp_path, _UNCARRIED_CALCS[kind] + inside))
+    assert any("the includes inside are hidden" in w for w in _warnings(frame))
+
+
 def test_disabled_ancestor_makes_writer_read_only(tmp_path):
     wire = _convert(tmp_path, _frame(_entry(), _bool("enabled", False)))
     (entry,) = _top(wire)["children"]

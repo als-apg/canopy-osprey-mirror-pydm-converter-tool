@@ -21,7 +21,8 @@ its actions.
 Not carried, each warned on the propagator's node with its reason: minimize and show-normal (no browser
 meaning); ``resizeMainWindow``, ``propagateToParent`` and ``wmFactorX`` / ``wmFactorY`` (window geometry);
 a menu action's signal (the menu bar and all window chrome are not drawn). A
-command slot reached from any other sender keeps the guards' generic connection warning.
+command slot reached from any other sender (a caCalc that reloads the window, for example) keeps the guards'
+generic connection warning, on the parent when the propagator lies outside the window and is not drawn.
 """
 
 from __future__ import annotations

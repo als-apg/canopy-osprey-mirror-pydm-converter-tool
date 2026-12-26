@@ -228,7 +228,7 @@ CENSUS: dict[str, tuple[str, str]] = {
         "a reader other than a soft caWaveTable or a caCartesianPlot curve of a vector caCalc",
     ),
     "softpv.VECTOR_READER_LABEL": ("ND-76", "the hover of that reader"),
-    "softpv.EVENT_SIGNAL_WARNING": ("ND-33", "a caCalc's eventSignal is a Qt connection not carried"),
+    "softpv.EVENT_SIGNAL_WARNING": ("ND-33", "an emitSignal connection of a caCalc is not carried"),
     "softpv.CYCLE_WARNING": ("ND-37", "a calc reading its own result through another caCalc is a calc form kept out"),
     "softpv.CONNECTION_WARNING": ("ND-33", "a connection to a caCalc not carried"),
     "softpv.UPSTREAM_WARNING": ("ND-37", "a calc reading a caCalc that is not converted"),

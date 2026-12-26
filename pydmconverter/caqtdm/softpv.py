@@ -41,14 +41,12 @@ mutexKnobData.cpp:208-213):
 - Not carried as written, each with a warning and recorded in ``soft_uncarried``: a calc
   :func:`translate_calc` cannot carry, an operand the calc reads that is not set, a vector
   ``caCalc`` (``variableType`` vector) and a ``caCalc`` in a cycle through another caCalc or
-  receiving a ``<connection>`` that is not carried become a local channel; an
-  ``eventSignal`` other than Never keeps the value but its signal is not carried.
-- That last reason is kept apart (``_Soft.signal_uncarried``): when the caCalc has an
-  ``emitSignal`` connection and the orchestrator's page-switch step carries every one of them as a
-  ``pageChannel`` (``ctx.signal_carried``), :data:`EVENT_SIGNAL_WARNING` and the mark are dropped.
-  A caCalc not carried for any other reason (a cycle, an uncarried calc) keeps its own warning and
-  its ``soft_uncarried`` entry. :func:`page_source` gives that step the caCalc's channel, its
-  ``eventSignal`` and its ``initialValue``.
+  receiving a ``<connection>`` that is not carried become a local channel.
+- An ``eventSignal`` other than Never does not touch the value: caQtDM stores the value first and then
+  only emits a Qt signal (cacalc.cpp:69-125). Its readers are carried. :data:`EVENT_SIGNAL_WARNING` says
+  that the signal is lost, only when an ``emitSignal`` or ``reduced_emitSignal`` connection listens to it
+  and the orchestrator's page-switch step does not carry it as a ``pageChannel`` (``ctx.signal_carried``).
+  :func:`page_source` gives that step the caCalc's channel, its ``eventSignal`` and its ``initialValue``.
 
 the soft variable and an operand lose any ``.{...}`` JSON group before they are matched, as
 caQtDM names the channel without it (``mycalc.{"caqtdm_monitor":...}`` reads itself); a vector
@@ -57,9 +55,8 @@ entry is resolved as an operand is, and a soft caWaveTable carries them as ``ele
 reader warns, :func:`vector_members`, :func:`warn_readers`); and a ``caCalc`` whose operand is the value of a
 ``caCalc`` not converted is not converted either (:data:`UPSTREAM_WARNING`).
 
-A ``caCalc`` with operand channels whose value is not carried (any of the above but the eventSignal)
-would show its initialValue as if it were the computed value. Its node is the
-not-converted placeholder with :data:`NOT_COMPUTED_REASON`, the channel is left undeclared, and
+A ``caCalc`` with operand channels whose value is not carried would show its
+initialValue as if it were the computed value. Its node is the not-converted placeholder with :data:`NOT_COMPUTED_REASON`, the channel is left undeclared, and
 :func:`warn_readers` warns on every widget that reads it.
 
 The ``caCalc`` node is an ESimpleLabel showing the value at ``precision`` (default 2, cacalc.cpp:52;
@@ -408,7 +405,7 @@ def collect(screen: CaScreen, ctx: Context) -> None:
             decision.warnings = [w for w in decision.warnings if not _is_event_signal_warning(w, widget)]
     for key, widget in owners.items():
         decision = _DECISIONS[widget]
-        if decision.uncarried or decision.signal_uncarried:
+        if decision.uncarried:
             ctx.soft_uncarried.add(ctx.soft[key])
     return None
 
@@ -443,8 +440,12 @@ class _Resolver:
         self.owners = owners
         # receiver name -> the connections into it, in file order; sender name -> its widget.
         self.incoming: dict[str, list[CaConnection]] = {}
+        # The names of the senders with a connection on a signal that eventSignal governs (cacalc.cpp:81-121).
+        self.emitting: set[str] = set()
         for connection in ctx.screen.connections:
             self.incoming.setdefault(connection.receiver, []).append(connection)
+            if _signature(connection.signal) in ("emitSignal", "reduced_emitSignal"):
+                self.emitting.add(connection.sender)
         self.senders: dict[str, CaWidget] = {}
         for widget in passes.walk(ctx.screen.root):
             if widget.name:
@@ -485,8 +486,9 @@ class _Resolver:
         )
         signal = _text(widget, "eventSignal").split("::")[-1] or "Never"
         if signal != "Never":
-            decision.warnings.append(EVENT_SIGNAL_WARNING.format(widget=label, signal=signal))
             decision.signal_uncarried = True
+            if widget.name in self.emitting:
+                decision.warnings.append(EVENT_SIGNAL_WARNING.format(widget=label, signal=signal))
         return decision
 
     def _formula(self, widget: CaWidget, decision: _Soft) -> _Formula | None:

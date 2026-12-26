@@ -332,7 +332,7 @@ def test_calc_with_an_uncarried_emit_signal_keeps_its_warning(tmp_path, monkeypa
     connections = _emit() + _connection("calc", "emitSignal(int)", "lbl", "setText(QString)")
     wire, ctx = _convert(tmp_path, _calc() + _container() + label, connections, monkeypatch)
     assert any(EVENT in w for w in _all_warnings(wire))
-    assert "loc://page" in ctx.soft_uncarried
+    assert "loc://page" not in ctx.soft_uncarried
     assert "pageChannel" in _tabs_node(wire)["props"]
 
 
@@ -544,3 +544,20 @@ def test_sender_with_an_uncarried_soft_disable_channel_is_disabled_with_a_warnin
     assert button["props"]["enabled"] is False
     assert any("disableChannel" in w for w in _warnings(button))
     assert "writesBlockedReason" not in button["props"]
+
+
+@pytest.mark.parametrize("signal", ["onAnyChange", "TriggerZeroToOne"])
+@pytest.mark.parametrize(("calc", "writable"), [("A=1", True), ("A=1||A=2&&A#3", True), ("A%2=1||A=2&&A#3", False)])
+def test_writer_on_a_stack_page_a_calc_selects_is_writable_when_the_calc_is_carried(
+    tmp_path, monkeypatch, signal, calc, writable
+):
+    entry = f'<widget class="caTextEntry" name="entry">{_geom(5, 5, 80, 20)}{_str("channel", "SR:set")}</widget>'
+    stack = (
+        f'<widget class="QStackedWidget" name="tabs">{_geom(0, 0, 200, 100)}'
+        f'<widget class="QWidget" name="p0"/><widget class="QWidget" name="p1">{entry}</widget></widget>'
+    )
+    body = _calc(variable="tab", signal=signal, calc=calc, channel="SR:a") + stack
+    wire, _ = _convert(tmp_path, body, _emit(), monkeypatch)
+    assert ("pageChannel" in _tabs_node(wire)["props"]) is writable
+    (node,) = _named(wire, "pv-text-input")
+    assert (node["props"].get("enabled") is not False) is writable
